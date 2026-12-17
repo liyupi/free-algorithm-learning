@@ -6,7 +6,7 @@ Doubly Linked List — Nodes hold both prev and next pointers for O(1) self-remo
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(n)` | `O(n)` |
+| Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
 ## Intuition First
 
@@ -215,7 +215,7 @@ class DoublyLinkedList:
             return False
         
         current = self.head
-        for current is not None:
+        while current is not None:
             if current.data == data:
                 return True
             current = current.next
@@ -2292,7 +2292,7 @@ int main() {
 
 **Q: What are the time and space complexities of Doubly Linked List?**
 
-Doubly Linked List operates in O(n) time and O(n) space.
+Doubly Linked List operates in O(1) / O(n) time and O(n) space.
 
 **Q: What is the fastest way for beginners to master Doubly Linked List?**
 

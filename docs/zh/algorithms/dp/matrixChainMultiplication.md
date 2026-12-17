@@ -566,148 +566,87 @@ func main() {
 #include <string.h>
 #include <limits.h>
 
-// 计算矩阵链的最小乘法次数
 int matrixChainOrder(int p[], int n) {
-    n = n - 1; // 矩阵数量
-    
-    // 创建dp表
+    n = n - 1;
     int** dp = (int**)malloc((n + 1) * sizeof(int*));
     for (int i = 0; i <= n; i++) {
-        dp[i] = (int*)malloc((n + 1) * sizeof(int));
-        // 初始化：单个矩阵的代价为0
-        for (int j = 0; j <= n; j++) {
-            dp[i][j] = (i == j) ? 0 : 0;
-        }
+        dp[i] = (int*)calloc(n + 1, sizeof(int));
     }
-    
-    // 填表：自底向上计算所有子链的最优解
-    for (int L = 2; L <= n; L++) {
-        for (int i = 1; i <= n - L + 1; i++) {
-            int j = i + L - 1; // 子链的结束位置
-            dp[i][j] = INT_MAX;
-            
-            // 尝试所有可能的分割点
-            for (int k = i; k < j; k++) {
-                // 当前分割的代价 = 左子链代价 + 右子链代价 + 合并两子链的代价
-                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                
-                // 更新最小代价
-                if (cost < dp[i][j]) {
-                    dp[i][j] = cost;
-                }
-            }
-        }
-    }
-    
-    int result = dp[1][n];
-    
-    // 释放内存
-    for (int i = 0; i <= n; i++) {
-        free(dp[i]);
-    }
-    free(dp);
-    
-    return result;
-}
 
-// 获取最优括号方案
-char* getOptimalParenthesis(int p[], int n) {
-    n = n - 1; // 矩阵数量
-    
-    // 创建dp表和分割点表
-    int** dp = (int**)malloc((n + 1) * sizeof(int*));
-    int** split = (int**)malloc((n + 1) * sizeof(int*));
-    
-    for (int i = 0; i <= n; i++) {
-        dp[i] = (int*)malloc((n + 1) * sizeof(int));
-        split[i] = (int*)malloc((n + 1) * sizeof(int));
-        
-        for (int j = 0; j <= n; j++) {
-            dp[i][j] = (i == j) ? 0 : 0;
-            split[i][j] = 0;
-        }
-    }
-    
-    // 填表
     for (int L = 2; L <= n; L++) {
         for (int i = 1; i <= n - L + 1; i++) {
             int j = i + L - 1;
             dp[i][j] = INT_MAX;
-            
             for (int k = i; k < j; k++) {
                 int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                
+                if (cost < dp[i][j]) dp[i][j] = cost;
+            }
+        }
+    }
+
+    int result = dp[1][n];
+    for (int i = 0; i <= n; i++) free(dp[i]);
+    free(dp);
+    return result;
+}
+
+static char* buildParenthesis(int** split, int i, int j) {
+    if (i == j) {
+        char* res = (char*)malloc(16);
+        sprintf(res, "A%d", i);
+        return res;
+    }
+    int k = split[i][j];
+    char* left = buildParenthesis(split, i, k);
+    char* right = buildParenthesis(split, k + 1, j);
+    size_t len = strlen(left) + strlen(right) + 3;
+    char* res = (char*)malloc(len);
+    sprintf(res, "(%s%s)", left, right);
+    free(left);
+    free(right);
+    return res;
+}
+
+char* getOptimalParenthesis(int p[], int n) {
+    n = n - 1;
+    int** dp = (int**)malloc((n + 1) * sizeof(int*));
+    int** split = (int**)malloc((n + 1) * sizeof(int*));
+    for (int i = 0; i <= n; i++) {
+        dp[i] = (int*)calloc(n + 1, sizeof(int));
+        split[i] = (int*)calloc(n + 1, sizeof(int));
+    }
+
+    for (int L = 2; L <= n; L++) {
+        for (int i = 1; i <= n - L + 1; i++) {
+            int j = i + L - 1;
+            dp[i][j] = INT_MAX;
+            for (int k = i; k < j; k++) {
+                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
                 if (cost < dp[i][j]) {
                     dp[i][j] = cost;
-                    split[i][j] = k; // 记录最优分割点
+                    split[i][j] = k;
                 }
             }
         }
     }
-    
-    // 递归构建括号方案的函数
-    char* buildParenthesis(int i, int j) {
-        if (i == j) {
-            char* result = (char*)malloc(10); // 足够存储"A"+数字
-            sprintf(result, "A%d", i);
-            return result;
-        }
-        
-        int k = split[i][j];
-        char* left = buildParenthesis(i, k);
-        char* right = buildParenthesis(k + 1, j);
-        
-        // 计算结果长度
-        int len = strlen(left) + strlen(right) + 3; // 额外的括号和终止符
-        char* result = (char*)malloc(len);
-        
-        sprintf(result, "(%s%s)", left, right);
-        
-        // 释放临时字符串
-        free(left);
-        free(right);
-        
-        return result;
-    }
-    
-    char* result = buildParenthesis(1, n);
-    
-    // 释放内存
+
+    char* result = buildParenthesis(split, 1, n);
     for (int i = 0; i <= n; i++) {
         free(dp[i]);
         free(split[i]);
     }
     free(dp);
     free(split);
-    
     return result;
 }
 
 int main() {
-    int dimensions[] = {30, 35, 15, 5, 10};
-    int size = sizeof(dimensions) / sizeof(dimensions[0]);
-    
-    int minOperations = matrixChainOrder(dimensions, size);
-    char* optimalParenthesis = getOptimalParenthesis(dimensions, size);
-    
-    printf("最小乘法运算次数: %d\n", minOperations);
-    printf("最优括号方案: %s\n", optimalParenthesis);
-    
-    // 另一个例子
-    int dimensions2[] = {5, 10, 3, 12, 5, 50, 6};
-    int size2 = sizeof(dimensions2) / sizeof(dimensions2[0]);
-    
-    int minOperations2 = matrixChainOrder(dimensions2, size2);
-    char* optimalParenthesis2 = getOptimalParenthesis(dimensions2, size2);
-    
-    printf("\n另一个例子:\n");
-    printf("最小乘法运算次数: %d\n", minOperations2);
-    printf("最优括号方案: %s\n", optimalParenthesis2);
-    
-    // 释放内存
-    free(optimalParenthesis);
-    free(optimalParenthesis2);
-    
+    int dims[] = {30, 35, 15, 5, 10};
+    int size = (int)(sizeof(dims) / sizeof(dims[0]));
+    printf("最小乘法次数: %d\n", matrixChainOrder(dims, size));
+    char* expr = getOptimalParenthesis(dims, size);
+    printf("最优括号方案: %s\n", expr);
+    free(expr);
     return 0;
 }
 ```

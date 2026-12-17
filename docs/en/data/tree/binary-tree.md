@@ -37,14 +37,40 @@ Whenever a problem mentions cues like 二叉树, Binary Tree, binary-tree, 二�
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class TreeNode:
+    def __init__(self, val: int, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def max_depth(root: TreeNode | None) -> int:
+    if not root:
+        return 0
+    return 1 + max(max_depth(root.left), max_depth(root.right))
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 二叉树 (Binary Tree) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class TreeNode {
+  constructor(val, left = null, right = null) {
+    this.val = val; this.left = left; this.right = right;
+  }
+}
+
+function maxDepth(root) {
+  if (!root) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+
+function invertTree(root) {
+  if (!root) return null;
+  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];
+  return root;
 }
 ```
 
@@ -54,16 +80,86 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Binary Tree
-// 二叉树 (Binary Tree) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class TreeNode {
+  constructor(public val: number, public left: TreeNode | null = null, public right: TreeNode | null = null) {}
+}
+
+export function maxDepth(root: TreeNode | null): number {
+  if (!root) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class BinaryTree {
+    static class TreeNode {
+        int val; TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+    public static int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+
+struct TreeNode {
+    int val;
+    TreeNode *left, *right;
+    explicit TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
+};
+
+int maxDepth(TreeNode* root) {
+    if (!root) return 0;
+    return 1 + std::max(maxDepth(root->left), maxDepth(root->right));
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+func MaxDepth(root *TreeNode) int {
+	if root == nil {
+		return 0
+	}
+	l, r := MaxDepth(root.Left), MaxDepth(root.Right)
+	if l > r {
+		return l + 1
+	}
+	return r + 1
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#104 Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) (Easy)
+- [#226 Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) (Easy)
 
 ## Frequently Asked Questions
 

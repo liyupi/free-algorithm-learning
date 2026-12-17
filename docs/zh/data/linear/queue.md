@@ -6,7 +6,7 @@
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
-| 线性结构 | `O(n)` | `O(n)` | `O(n)` |
+| 线性结构 | `O(1)` | `O(n)` | `O(1)` |
 
 ## 一句话听懂队列（Queue）
 
@@ -279,7 +279,7 @@ public class Queue<T> {
 }
 
 // 使用例子
-public class QueueExample {
+class QueueExample {
     public static void main(String[] args) {
         Queue<String> queue = new Queue<>();
         queue.enqueue("编");
@@ -536,7 +536,7 @@ int main() {
 
 **Q: 队列 的时间和空间复杂度分别是多少？**
 
-队列 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。
+队列 的核心时间复杂度为 O(1)，空间复杂度为 O(n)。
 
 **Q: 零基础怎么最快掌握 队列？**
 

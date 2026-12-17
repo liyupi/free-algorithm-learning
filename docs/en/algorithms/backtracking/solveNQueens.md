@@ -109,96 +109,43 @@ def solve_n_queens(n):
 
 ```javascript
 /**
- * 解决N皇后问题并生成可视化步骤
- * @param {number} n - 棋盘大小和皇后数量
- * @return {Object} - 包含步骤和求解状态的对象
+ * N 皇后回溯求解（返回所有合法棋盘方案）
+ * @param {number} n - 棋盘大小
+ * @return {string[][]}
  */
 function solveNQueens(n) {
-  // 创建棋盘 (0表示空位，1表示皇后，2表示被攻击的位置)
-  const board = Array(n).fill().map(() => Array(n).fill(0));
-  const steps = [];
-  let solved = false;
-  let solutions = 0;
-  
-  // 记录初始状态
-  steps.push({
-    board: copyBoard(board),
-    description: `开始解决${n}皇后问题，使用回溯法尝试在每一行放置皇后。`,
-    type: "initialization"
-  });
-  
-  // 回溯函数 - 按行放置皇后
+  const solutions = [];
+  const cols = new Set();
+  const diag1 = new Set(); // row - col
+  const diag2 = new Set(); // row + col
+  const board = Array.from({ length: n }, () => Array(n).fill("."));
+
   function backtrack(row) {
-    // 如果已经放置了N个皇后，说明找到了解决方案
     if (row === n) {
-      steps.push({
-        board: copyBoard(board),
-        description: `找到第${++solutions}个解决方案！所有${n}个皇后都已放置且互不攻击。`,
-        type: "solution"
-      });
-      solved = true;
-      return true;
+      solutions.push(board.map((r) => r.join("")));
+      return;
     }
-    
-    // 尝试在当前行的每一列放置皇后
     for (let col = 0; col < n; col++) {
-      // 检查是否可以放置皇后
-      const valid = isValid(board, row, col);
-      
-      // 标记攻击范围
-      const markedBoard = valid ? markAttackedPositions(board, row, col) : copyBoard(board);
-      
-      // 记录尝试步骤
-      steps.push({
-        board: markedBoard,
-        row,
-        col,
-        isValid: valid,
-        description: `尝试在第${row + 1}行第${col + 1}列放置皇后，${valid ? "位置有效" : "位置无效"}。`,
-        type: "trying"
-      });
-      
-      if (valid) {
-        // 放置皇后
-        board[row][col] = 1;
-        
-        // 记录放置步骤
-        steps.push({
-          board: markAttackedPositions(board, row, col),
-          row,
-          col,
-          description: `在第${row + 1}行第${col + 1}列放置皇后。`,
-          type: "placing"
-        });
-        
-        // 递归处理下一行
-        if (backtrack(row + 1)) {
-          return true;
-        }
-        
-        // 如果无法解决，回溯
-        board[row][col] = 0;
-        
-        // 记录回溯步骤
-        steps.push({
-          board: copyBoard(board),
-          row,
-          col,
-          description: `放置皇后在第${row + 1}行第${col + 1}列后无法解决，回溯。`,
-          type: "backtracking"
-        });
-      }
+      if (cols.has(col) || diag1.has(row - col) || diag2.has(row + col)) continue;
+      board[row][col] = "Q";
+      cols.add(col);
+      diag1.add(row - col);
+      diag2.add(row + col);
+      backtrack(row + 1);
+      board[row][col] = ".";
+      cols.delete(col);
+      diag1.delete(row - col);
+      diag2.delete(row + col);
     }
-    
-    // 当前行所有列都尝试过，无解
-    return false;
   }
-  
-  // 从第0行开始回溯
+
   backtrack(0);
-  
   return solutions;
 }
+
+const sols = solveNQueens(4);
+console.log("4 皇后解数量:", sols.length);
+console.log("解 1:", JSON.stringify(sols[0]));
 ```
 
 </details>
@@ -209,96 +156,43 @@ function solveNQueens(n) {
 ```typescript
 // TypeScript edition of N-Queens
 /**
- * 解决N皇后问题并生成可视化步骤
- * @param {number} n - 棋盘大小和皇后数量
- * @return {Object} - 包含步骤和求解状态的对象
+ * N 皇后回溯求解（返回所有合法棋盘方案）
+ * @param {number} n - 棋盘大小
+ * @return {string[][]}
  */
 function solveNQueens(n) {
-  // 创建棋盘 (0表示空位，1表示皇后，2表示被攻击的位置)
-  const board = Array(n).fill().map(() => Array(n).fill(0));
-  const steps = [];
-  let solved = false;
-  let solutions = 0;
-  
-  // 记录初始状态
-  steps.push({
-    board: copyBoard(board),
-    description: `开始解决${n}皇后问题，使用回溯法尝试在每一行放置皇后。`,
-    type: "initialization"
-  });
-  
-  // 回溯函数 - 按行放置皇后
+  const solutions = [];
+  const cols = new Set();
+  const diag1 = new Set(); // row - col
+  const diag2 = new Set(); // row + col
+  const board = Array.from({ length: n }, () => Array(n).fill("."));
+
   function backtrack(row) {
-    // 如果已经放置了N个皇后，说明找到了解决方案
     if (row === n) {
-      steps.push({
-        board: copyBoard(board),
-        description: `找到第${++solutions}个解决方案！所有${n}个皇后都已放置且互不攻击。`,
-        type: "solution"
-      });
-      solved = true;
-      return true;
+      solutions.push(board.map((r) => r.join("")));
+      return;
     }
-    
-    // 尝试在当前行的每一列放置皇后
     for (let col = 0; col < n; col++) {
-      // 检查是否可以放置皇后
-      const valid = isValid(board, row, col);
-      
-      // 标记攻击范围
-      const markedBoard = valid ? markAttackedPositions(board, row, col) : copyBoard(board);
-      
-      // 记录尝试步骤
-      steps.push({
-        board: markedBoard,
-        row,
-        col,
-        isValid: valid,
-        description: `尝试在第${row + 1}行第${col + 1}列放置皇后，${valid ? "位置有效" : "位置无效"}。`,
-        type: "trying"
-      });
-      
-      if (valid) {
-        // 放置皇后
-        board[row][col] = 1;
-        
-        // 记录放置步骤
-        steps.push({
-          board: markAttackedPositions(board, row, col),
-          row,
-          col,
-          description: `在第${row + 1}行第${col + 1}列放置皇后。`,
-          type: "placing"
-        });
-        
-        // 递归处理下一行
-        if (backtrack(row + 1)) {
-          return true;
-        }
-        
-        // 如果无法解决，回溯
-        board[row][col] = 0;
-        
-        // 记录回溯步骤
-        steps.push({
-          board: copyBoard(board),
-          row,
-          col,
-          description: `放置皇后在第${row + 1}行第${col + 1}列后无法解决，回溯。`,
-          type: "backtracking"
-        });
-      }
+      if (cols.has(col) || diag1.has(row - col) || diag2.has(row + col)) continue;
+      board[row][col] = "Q";
+      cols.add(col);
+      diag1.add(row - col);
+      diag2.add(row + col);
+      backtrack(row + 1);
+      board[row][col] = ".";
+      cols.delete(col);
+      diag1.delete(row - col);
+      diag2.delete(row + col);
     }
-    
-    // 当前行所有列都尝试过，无解
-    return false;
   }
-  
-  // 从第0行开始回溯
+
   backtrack(0);
-  
   return solutions;
 }
+
+const sols = solveNQueens(4);
+console.log("4 皇后解数量:", sols.length);
+console.log("解 1:", JSON.stringify(sols[0]));
 ```
 
 </details>

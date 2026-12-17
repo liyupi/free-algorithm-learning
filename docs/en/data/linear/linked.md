@@ -6,7 +6,7 @@ Singly Linked List — Pointer-chained nodes enabling O(1) splice with zero shif
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(n)` | `O(n)` |
+| Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
 ## Singly Linked List in Plain English
 
@@ -1112,7 +1112,7 @@ int main() {
 
 **Q: What are the time and space complexities of Singly Linked List?**
 
-Singly Linked List operates in O(n) time and O(n) space.
+Singly Linked List operates in O(1) / O(n) time and O(n) space.
 
 **Q: What is the fastest way for beginners to master Singly Linked List?**
 

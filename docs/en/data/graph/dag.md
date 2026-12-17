@@ -37,14 +37,50 @@ Whenever a problem mentions cues like 有向无环图（DAG）, Directed Acyclic
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+from collections import deque
+
+def topo_order_if_dag(n: int, edges: list[tuple[int, int]]) -> list[int] | None:
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        adj[u].append(v)
+        indeg[v] += 1
+    q = deque(i for i in range(n) if indeg[i] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == n else None
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 有向无环图（DAG） (Directed Acyclic Graph (DAG)) — Reference Skeleton
-// Time: O(V+E) | Space: O(V + E)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+// 验证有向图是否为无环图（DAG）并输出一个合法拓扑序（Kahn 算法）
+function topologicalOrderIfDAG(n, edges) {
+  const adj = Array.from({ length: n }, () => []);
+  const indeg = Array(n).fill(0);
+  for (const [u, v] of edges) { adj[u].push(v); indeg[v]++; }
+
+  const q = [];
+  for (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);
+  const order = [];
+  for (let h = 0; h < q.length; h++) {
+    const u = q[h];
+    order.push(u);
+    for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);
+  }
+  return order.length === n ? order : null; // null 表示存在环
 }
 ```
 
@@ -54,16 +90,112 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Directed Acyclic Graph (DAG)
-// 有向无环图（DAG） (Directed Acyclic Graph (DAG)) — Reference Skeleton
-// Time: O(V+E) | Space: O(V + E)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function topologicalOrderIfDAG(n: number, edges: [number, number][]): number[] | null {
+  const adj: number[][] = Array.from({ length: n }, () => []);
+  const indeg = Array<number>(n).fill(0);
+  for (const [u, v] of edges) { adj[u].push(v); indeg[v]++; }
+  const q: number[] = [];
+  for (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);
+  const order: number[] = [];
+  for (let h = 0; h < q.length; h++) {
+    const u = q[h];
+    order.push(u);
+    for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);
+  }
+  return order.length === n ? order : null;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class DAGCheck {
+    public static int[] topoOrder(int n, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) { adj.get(e[0]).add(e[1]); indeg[e[1]]++; }
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.offer(i);
+        int[] order = new int[n];
+        int idx = 0;
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            order[idx++] = u;
+            for (int v : adj.get(u)) if (--indeg[v] == 0) q.offer(v);
+        }
+        return idx == n ? order : new int[0];
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <queue>
+
+std::vector<int> topoOrderIfDAG(int n, const std::vector<std::pair<int,int>>& edges) {
+    std::vector<std::vector<int>> adj(n);
+    std::vector<int> indeg(n, 0);
+    for (auto [u, v] : edges) { adj[u].push_back(v); indeg[v]++; }
+    std::queue<int> q;
+    for (int i = 0; i < n; ++i) if (indeg[i] == 0) q.push(i);
+    std::vector<int> order;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+    }
+    return (int)order.size() == n ? order : std::vector<int>{};
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package graph
+
+func TopoOrderIfDAG(n int, edges [][2]int) ([]int, bool) {
+	adj := make([][]int, n)
+	indeg := make([]int, n)
+	for _, e := range edges {
+		adj[e[0]] = append(adj[e[0]], e[1])
+		indeg[e[1]]++
+	}
+	var q, order []int
+	for i := 0; i < n; i++ {
+		if indeg[i] == 0 { q = append(q, i) }
+	}
+	for len(q) > 0 {
+		u := q[0]; q = q[1:]
+		order = append(order, u)
+		for _, v := range adj[u] {
+			indeg[v]--
+			if indeg[v] == 0 { q = append(q, v) }
+		}
+	}
+	return order, len(order) == n
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#207 Course Schedule](https://leetcode.com/problems/course-schedule/) (Medium)
+- [#797 All Paths From Source to Target](https://leetcode.com/problems/all-paths-from-source-to-target/) (Medium)
 
 ## Frequently Asked Questions
 

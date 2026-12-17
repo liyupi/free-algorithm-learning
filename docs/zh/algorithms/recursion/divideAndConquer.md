@@ -37,14 +37,58 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def count_inversions(arr: list[int]) -> int:
+    nums = arr[:]
+    def sort_count(l: int, r: int) -> int:
+        if l >= r:
+            return 0
+        mid = (l + r) // 2
+        inv = sort_count(l, mid) + sort_count(mid + 1, r)
+        tmp, i, j = [], l, mid + 1
+        while i <= mid and j <= r:
+            if nums[i] <= nums[j]:
+                tmp.append(nums[i]); i += 1
+            else:
+                inv += mid - i + 1
+                tmp.append(nums[j]); j += 1
+        tmp.extend(nums[i:mid + 1])
+        tmp.extend(nums[j:r + 1])
+        nums[l:r + 1] = tmp
+        return inv
+    return sort_count(0, len(nums) - 1)
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 分治算法思想 (Divide and Conquer) — Reference Skeleton
-// Time: O(n log n) | Space: O(log n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+// 分治经典代表：归并统计逆序对总数（O(n log n)）
+function countInversions(arr) {
+  const nums = [...arr];
+  function sortAndCount(l, r) {
+    if (l >= r) return 0;
+    const mid = (l + r) >> 1;
+    let inv = sortAndCount(l, mid) + sortAndCount(mid + 1, r);
+    const tmp = [];
+    let i = l, j = mid + 1;
+    while (i <= mid && j <= r) {
+      if (nums[i] <= nums[j]) tmp.push(nums[i++]);
+      else {
+        inv += mid - i + 1; // 左侧剩余元素全部大于 nums[j]
+        tmp.push(nums[j++]);
+      }
+    }
+    while (i <= mid) tmp.push(nums[i++]);
+    while (j <= r) tmp.push(nums[j++]);
+    for (let k = 0; k < tmp.length; k++) nums[l + k] = tmp[k];
+    return inv;
+  }
+  return sortAndCount(0, nums.length - 1);
 }
 ```
 
@@ -54,16 +98,126 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Divide and Conquer
-// 分治算法思想 (Divide and Conquer) — Reference Skeleton
-// Time: O(n log n) | Space: O(log n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function countInversions(arr: number[]): number {
+  const nums = [...arr];
+  const solve = (l: number, r: number): number => {
+    if (l >= r) return 0;
+    const mid = (l + r) >> 1;
+    let inv = solve(l, mid) + solve(mid + 1, r);
+    const tmp: number[] = [];
+    let i = l, j = mid + 1;
+    while (i <= mid && j <= r) {
+      if (nums[i] <= nums[j]) tmp.push(nums[i++]);
+      else { inv += mid - i + 1; tmp.push(nums[j++]); }
+    }
+    while (i <= mid) tmp.push(nums[i++]);
+    while (j <= r) tmp.push(nums[j++]);
+    for (let k = 0; k < tmp.length; k++) nums[l + k] = tmp[k];
+    return inv;
+  };
+  return solve(0, nums.length - 1);
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class DivideAndConquer {
+    public static long countInversions(int[] nums) {
+        int[] copy = nums.clone();
+        return sortCount(copy, 0, copy.length - 1);
+    }
+    private static long sortCount(int[] a, int l, int r) {
+        if (l >= r) return 0;
+        int mid = l + (r - l) / 2;
+        long inv = sortCount(a, l, mid) + sortCount(a, mid + 1, r);
+        int[] tmp = new int[r - l + 1];
+        int i = l, j = mid + 1, k = 0;
+        while (i <= mid && j <= r) {
+            if (a[i] <= a[j]) tmp[k++] = a[i++];
+            else { inv += mid - i + 1; tmp[k++] = a[j++]; }
+        }
+        while (i <= mid) tmp[k++] = a[i++];
+        while (j <= r) tmp[k++] = a[j++];
+        System.arraycopy(tmp, 0, a, l, tmp.length);
+        return inv;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+long long sortCount(std::vector<int>& a, int l, int r) {
+    if (l >= r) return 0;
+    int mid = l + (r - l) / 2;
+    long long inv = sortCount(a, l, mid) + sortCount(a, mid + 1, r);
+    std::vector<int> tmp;
+    tmp.reserve(r - l + 1);
+    int i = l, j = mid + 1;
+    while (i <= mid && j <= r) {
+        if (a[i] <= a[j]) tmp.push_back(a[i++]);
+        else { inv += mid - i + 1; tmp.push_back(a[j++]); }
+    }
+    while (i <= mid) tmp.push_back(a[i++]);
+    while (j <= r) tmp.push_back(a[j++]);
+    for (int k = 0; k < (int)tmp.size(); ++k) a[l + k] = tmp[k];
+    return inv;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package dnc
+
+func CountInversions(arr []int) int {
+	a := append([]int(nil), arr...)
+	var solve func(l, r int) int
+	solve = func(l, r int) int {
+		if l >= r {
+			return 0
+		}
+		mid := l + (r-l)/2
+		inv := solve(l, mid) + solve(mid+1, r)
+		tmp := make([]int, 0, r-l+1)
+		i, j := l, mid+1
+		for i <= mid && j <= r {
+			if a[i] <= a[j] {
+				tmp = append(tmp, a[i])
+				i++
+			} else {
+				inv += mid - i + 1
+				tmp = append(tmp, a[j])
+				j++
+			}
+		}
+		tmp = append(tmp, a[i:mid+1]...)
+		tmp = append(tmp, a[j:r+1]...)
+		copy(a[l:r+1], tmp)
+		return inv
+	}
+	return solve(0, len(a)-1)
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#315 计算右侧小于当前元素的个数](https://leetcode.cn/problems/count-of-smaller-numbers-after-self/) (Hard)
+- [#493 翻转对](https://leetcode.cn/problems/reverse-pairs/) (Hard)
 
 ## 常见问题 (FAQ)
 

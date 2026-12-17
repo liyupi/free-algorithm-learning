@@ -6,7 +6,7 @@ Deque — Double-ended queue allowing O(1) push and pop at both ends — foundat
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(n)` | `O(n)` |
+| Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
 ## Intuition First
 
@@ -761,7 +761,7 @@ int main() {
 
 **Q: What are the time and space complexities of Deque?**
 
-Deque operates in O(n) time and O(n) space.
+Deque operates in O(1) time and O(n) space.
 
 **Q: What is the fastest way for beginners to master Deque?**
 

@@ -6,7 +6,7 @@ Circular Queue (Ring Buffer) — Wrap a fixed array into a ring using modulo ari
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(k)` | `O(n)` |
+| Linear Data Structures | `O(1)` | `O(k)` | `O(1)` |
 
 ## Intuition First
 
@@ -252,7 +252,7 @@ int deQueue(CircularQueue *q) {
 
 **Q: What are the time and space complexities of Circular Queue (Ring Buffer)?**
 
-Circular Queue (Ring Buffer) operates in O(n) time and O(k) space.
+Circular Queue (Ring Buffer) operates in O(1) time and O(k) space.
 
 **Q: What is the fastest way for beginners to master Circular Queue (Ring Buffer)?**
 

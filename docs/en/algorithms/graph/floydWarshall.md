@@ -74,194 +74,35 @@ def floyd_warshall(graph):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
+/**
+ * Floyd-Warshall 全源最短路径算法
+ * @param {number[][]} graph - 邻接矩阵（无边用 Infinity 表示）
+ * @return {number[][]} - 任意两点间的最短距离矩阵
+ */
 function floydWarshall(graph) {
-  // 创建图的副本避免修改原始数据
-  const adjacencyMatrix = JSON.parse(JSON.stringify(graph));
-  const vertexCount = adjacencyMatrix.length;
-  
-  // 初始化距离矩阵和路径记录矩阵
-  const dist = Array(vertexCount);
-  const next = Array(vertexCount);
-  
-  // 初始化两个矩阵
-  for (let i = 0; i < vertexCount; i++) {
-    dist[i] = Array(vertexCount);
-    next[i] = Array(vertexCount);
-    for (let j = 0; j < vertexCount; j++) {
-      dist[i][j] = adjacencyMatrix[i][j];
-      if (i !== j && adjacencyMatrix[i][j] < Infinity) {
-        next[i][j] = j; // 直接连接时，下一个节点就是目标节点
-      } else {
-        next[i][j] = null; // 没有路径或是自环
-      }
-    }
-  }
-  
-  // 收集算法执行步骤（用于可视化）
-  const steps = [];
-  
-  // 记录初始状态
-  steps.push({
-    adjacencyMatrix: JSON.parse(JSON.stringify(adjacencyMatrix)),
-    dist: JSON.parse(JSON.stringify(dist)),
-    next: JSON.parse(JSON.stringify(next)),
-    vertexCount,
-    description: "初始化：准备开始Floyd-Warshall全源最短路径算法",
-    type: "initialization"
-  });
-  
-  // Floyd-Warshall算法的核心部分 - 三重循环
-  for (let k = 0; k < vertexCount; k++) {         // 外层循环：枚举所有可能的中间节点k
-    // 记录k迭代开始
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      k,
-      description: `开始第${k+1}轮迭代，通过顶点[${k}]作为中间节点更新最短路径`,
-      type: "k-iteration-start"
-    });
-    
-    for (let i = 0; i < vertexCount; i++) {       // 中层循环：枚举所有可能的起点i
-      for (let j = 0; j < vertexCount; j++) {     // 内层循环：枚举所有可能的终点j
-        // 只有当两个距离都不是无穷大时才考虑更新
-        if (dist[i][k] !== Infinity && dist[k][j] !== Infinity) {
-          // 计算通过顶点k的新路径长度
-          const newDist = dist[i][k] + dist[k][j];
-          
-          // 记录检查路径的步骤
-          steps.push({
-            dist: JSON.parse(JSON.stringify(dist)),
-            next: JSON.parse(JSON.stringify(next)),
-            k, i, j,
-            current: [i, j],
-            intermediate: k,
-            newDist,
-            currentDist: dist[i][j],
-            description: `检查从[${i}]到[${j}]经过[${k}]的路径，新距离: ${newDist}，当前距离: ${
-              dist[i][j] === Infinity ? "∞" : dist[i][j]
-            }`,
-            type: "check-path"
-          });
-          
-          // 如果找到更短的路径，更新距离和路径
-          if (newDist < dist[i][j]) {
-            const oldDist = dist[i][j];
-            dist[i][j] = newDist;
-            next[i][j] = next[i][k]; // 更新路径记录
-            
-            // 记录更新距离的步骤
-            steps.push({
-              dist: JSON.parse(JSON.stringify(dist)),
-              next: JSON.parse(JSON.stringify(next)),
-              k, i, j,
-              current: [i, j],
-              intermediate: k,
-              oldDist,
-              newDist,
-              description: `更新从[${i}]到[${j}]的最短路径，经过[${k}]，距离从${
-                oldDist === Infinity ? "∞" : oldDist
-              }更新为${newDist}`,
-              type: "update-distance"
-            });
-          }
-        }
-      }
-    }
-    
-    // 记录k迭代完成
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      k,
-      description: `完成第${k+1}轮迭代，已更新所有通过顶点[${k}]的最短路径`,
-      type: "k-iteration-complete"
-    });
-  }
-  
-  // 检测负权环 - 对角线上出现负值表示存在负权环
-  let hasNegativeCycle = false;
-  let negativeCycleVertex = null;
-  
-  // 记录开始检测负权环
-  steps.push({
-    dist: JSON.parse(JSON.stringify(dist)),
-    next: JSON.parse(JSON.stringify(next)),
-    description: "检测是否存在负权环...",
-    type: "negative-cycle-check-start"
-  });
-  
-  for (let i = 0; i < vertexCount; i++) {
-    if (dist[i][i] < 0) {
-      hasNegativeCycle = true;
-      negativeCycleVertex = i;
-      
-      // 记录发现负权环
-      steps.push({
-        dist: JSON.parse(JSON.stringify(dist)),
-        next: JSON.parse(JSON.stringify(next)),
-        negativeCycleFound: true,
-        negativeCycleVertex: i,
-        description: `发现负权环! 顶点[${i}]到自身的距离为负值: ${dist[i][i]}`,
-        type: "negative-cycle-found"
-      });
-      
-      break;
-    }
-  }
-  
-  // 如果没有找到负权环，记录算法完成状态
-  if (!hasNegativeCycle) {
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      description: "Floyd-Warshall算法完成，已找到所有顶点对之间的最短路径",
-      type: "complete"
-    });
-  }
-  
-  // 辅助函数：重建从起点到目标节点的路径
-  function reconstructPath(source, target) {
-    if (next[source][target] === null) {
-      return []; // 没有路径
-    }
-    
-    const path = [source];
-    let current = source;
-    
-    while (current !== target) {
-      current = next[current][target];
-      if (current === null) {
-        return []; // 路径中断
-      }
-      path.push(current);
-    }
-    
-    return path;
-  }
-  
-  // 构建所有顶点对之间的最短路径
-  const paths = {};
-  if (!hasNegativeCycle) {
-    for (let i = 0; i < vertexCount; i++) {
-      paths[i] = {};
-      for (let j = 0; j < vertexCount; j++) {
-        if (i !== j) {
-          paths[i][j] = reconstructPath(i, j);
+  const n = graph.length;
+  const dist = graph.map((row) => [...row]);
+
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (dist[i][k] + dist[k][j] < dist[i][j]) {
+          dist[i][j] = dist[i][k] + dist[k][j];
         }
       }
     }
   }
-  
-  // 返回结果，包含所有步骤、距离矩阵、路径等信息
-  return {
-    steps,
-    distances: dist,
-    next,
-    paths,
-    hasNegativeCycle,
-    negativeCycleVertex
-  };
+  return dist;
 }
+
+const INF = Infinity;
+const g = [
+  [0, 3, INF, 7],
+  [8, 0, 2, INF],
+  [5, INF, 0, 1],
+  [2, INF, INF, 0],
+];
+console.log("全源最短路径矩阵:", JSON.stringify(floydWarshall(g)));
 ```
 
 </details>
@@ -271,194 +112,35 @@ function floydWarshall(graph) {
 
 ```typescript
 // TypeScript edition of Floyd-Warshall
+/**
+ * Floyd-Warshall 全源最短路径算法
+ * @param {number[][]} graph - 邻接矩阵（无边用 Infinity 表示）
+ * @return {number[][]} - 任意两点间的最短距离矩阵
+ */
 function floydWarshall(graph) {
-  // 创建图的副本避免修改原始数据
-  const adjacencyMatrix = JSON.parse(JSON.stringify(graph));
-  const vertexCount = adjacencyMatrix.length;
-  
-  // 初始化距离矩阵和路径记录矩阵
-  const dist = Array(vertexCount);
-  const next = Array(vertexCount);
-  
-  // 初始化两个矩阵
-  for (let i = 0; i < vertexCount; i++) {
-    dist[i] = Array(vertexCount);
-    next[i] = Array(vertexCount);
-    for (let j = 0; j < vertexCount; j++) {
-      dist[i][j] = adjacencyMatrix[i][j];
-      if (i !== j && adjacencyMatrix[i][j] < Infinity) {
-        next[i][j] = j; // 直接连接时，下一个节点就是目标节点
-      } else {
-        next[i][j] = null; // 没有路径或是自环
-      }
-    }
-  }
-  
-  // 收集算法执行步骤（用于可视化）
-  const steps = [];
-  
-  // 记录初始状态
-  steps.push({
-    adjacencyMatrix: JSON.parse(JSON.stringify(adjacencyMatrix)),
-    dist: JSON.parse(JSON.stringify(dist)),
-    next: JSON.parse(JSON.stringify(next)),
-    vertexCount,
-    description: "初始化：准备开始Floyd-Warshall全源最短路径算法",
-    type: "initialization"
-  });
-  
-  // Floyd-Warshall算法的核心部分 - 三重循环
-  for (let k = 0; k < vertexCount; k++) {         // 外层循环：枚举所有可能的中间节点k
-    // 记录k迭代开始
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      k,
-      description: `开始第${k+1}轮迭代，通过顶点[${k}]作为中间节点更新最短路径`,
-      type: "k-iteration-start"
-    });
-    
-    for (let i = 0; i < vertexCount; i++) {       // 中层循环：枚举所有可能的起点i
-      for (let j = 0; j < vertexCount; j++) {     // 内层循环：枚举所有可能的终点j
-        // 只有当两个距离都不是无穷大时才考虑更新
-        if (dist[i][k] !== Infinity && dist[k][j] !== Infinity) {
-          // 计算通过顶点k的新路径长度
-          const newDist = dist[i][k] + dist[k][j];
-          
-          // 记录检查路径的步骤
-          steps.push({
-            dist: JSON.parse(JSON.stringify(dist)),
-            next: JSON.parse(JSON.stringify(next)),
-            k, i, j,
-            current: [i, j],
-            intermediate: k,
-            newDist,
-            currentDist: dist[i][j],
-            description: `检查从[${i}]到[${j}]经过[${k}]的路径，新距离: ${newDist}，当前距离: ${
-              dist[i][j] === Infinity ? "∞" : dist[i][j]
-            }`,
-            type: "check-path"
-          });
-          
-          // 如果找到更短的路径，更新距离和路径
-          if (newDist < dist[i][j]) {
-            const oldDist = dist[i][j];
-            dist[i][j] = newDist;
-            next[i][j] = next[i][k]; // 更新路径记录
-            
-            // 记录更新距离的步骤
-            steps.push({
-              dist: JSON.parse(JSON.stringify(dist)),
-              next: JSON.parse(JSON.stringify(next)),
-              k, i, j,
-              current: [i, j],
-              intermediate: k,
-              oldDist,
-              newDist,
-              description: `更新从[${i}]到[${j}]的最短路径，经过[${k}]，距离从${
-                oldDist === Infinity ? "∞" : oldDist
-              }更新为${newDist}`,
-              type: "update-distance"
-            });
-          }
-        }
-      }
-    }
-    
-    // 记录k迭代完成
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      k,
-      description: `完成第${k+1}轮迭代，已更新所有通过顶点[${k}]的最短路径`,
-      type: "k-iteration-complete"
-    });
-  }
-  
-  // 检测负权环 - 对角线上出现负值表示存在负权环
-  let hasNegativeCycle = false;
-  let negativeCycleVertex = null;
-  
-  // 记录开始检测负权环
-  steps.push({
-    dist: JSON.parse(JSON.stringify(dist)),
-    next: JSON.parse(JSON.stringify(next)),
-    description: "检测是否存在负权环...",
-    type: "negative-cycle-check-start"
-  });
-  
-  for (let i = 0; i < vertexCount; i++) {
-    if (dist[i][i] < 0) {
-      hasNegativeCycle = true;
-      negativeCycleVertex = i;
-      
-      // 记录发现负权环
-      steps.push({
-        dist: JSON.parse(JSON.stringify(dist)),
-        next: JSON.parse(JSON.stringify(next)),
-        negativeCycleFound: true,
-        negativeCycleVertex: i,
-        description: `发现负权环! 顶点[${i}]到自身的距离为负值: ${dist[i][i]}`,
-        type: "negative-cycle-found"
-      });
-      
-      break;
-    }
-  }
-  
-  // 如果没有找到负权环，记录算法完成状态
-  if (!hasNegativeCycle) {
-    steps.push({
-      dist: JSON.parse(JSON.stringify(dist)),
-      next: JSON.parse(JSON.stringify(next)),
-      description: "Floyd-Warshall算法完成，已找到所有顶点对之间的最短路径",
-      type: "complete"
-    });
-  }
-  
-  // 辅助函数：重建从起点到目标节点的路径
-  function reconstructPath(source, target) {
-    if (next[source][target] === null) {
-      return []; // 没有路径
-    }
-    
-    const path = [source];
-    let current = source;
-    
-    while (current !== target) {
-      current = next[current][target];
-      if (current === null) {
-        return []; // 路径中断
-      }
-      path.push(current);
-    }
-    
-    return path;
-  }
-  
-  // 构建所有顶点对之间的最短路径
-  const paths = {};
-  if (!hasNegativeCycle) {
-    for (let i = 0; i < vertexCount; i++) {
-      paths[i] = {};
-      for (let j = 0; j < vertexCount; j++) {
-        if (i !== j) {
-          paths[i][j] = reconstructPath(i, j);
+  const n = graph.length;
+  const dist = graph.map((row) => [...row]);
+
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (dist[i][k] + dist[k][j] < dist[i][j]) {
+          dist[i][j] = dist[i][k] + dist[k][j];
         }
       }
     }
   }
-  
-  // 返回结果，包含所有步骤、距离矩阵、路径等信息
-  return {
-    steps,
-    distances: dist,
-    next,
-    paths,
-    hasNegativeCycle,
-    negativeCycleVertex
-  };
+  return dist;
 }
+
+const INF = Infinity;
+const g = [
+  [0, 3, INF, 7],
+  [8, 0, 2, INF],
+  [5, INF, 0, 1],
+  [2, INF, INF, 0],
+];
+console.log("全源最短路径矩阵:", JSON.stringify(floydWarshall(g)));
 ```
 
 </details>

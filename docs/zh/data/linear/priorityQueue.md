@@ -6,7 +6,7 @@
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
-| 线性结构 | `O(n)` | `O(n)` | `O(n)` |
+| 线性结构 | `O(log n)` | `O(n)` | `O(log n)` |
 
 ## 一句话建立直觉
 
@@ -39,14 +39,60 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+import heapq
+
+def top_k_elements(nums: list[int], k: int) -> list[int]:
+    min_heap: list[int] = []
+    for x in nums:
+        heapq.heappush(min_heap, x)
+        if len(min_heap) > k:
+            heapq.heappop(min_heap)
+    return sorted(min_heap, reverse=True)
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 优先队列 (Priority Queue) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class MinPriorityQueue {
+  constructor() { this.heap = []; }
+  size() { return this.heap.length; }
+  peek() { return this.heap[0]; }
+
+  push(val) {
+    this.heap.push(val);
+    let i = this.heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.heap[p] <= this.heap[i]) break;
+      [this.heap[p], this.heap[i]] = [this.heap[i], this.heap[p]];
+      i = p;
+    }
+  }
+
+  pop() {
+    if (!this.heap.length) return undefined;
+    const top = this.heap[0];
+    const last = this.heap.pop();
+    if (this.heap.length) {
+      this.heap[0] = last;
+      let i = 0, n = this.heap.length;
+      while (true) {
+        let smallest = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < n && this.heap[l] < this.heap[smallest]) smallest = l;
+        if (r < n && this.heap[r] < this.heap[smallest]) smallest = r;
+        if (smallest === i) break;
+        [this.heap[i], this.heap[smallest]] = [this.heap[smallest], this.heap[i]];
+        i = smallest;
+      }
+    }
+    return top;
+  }
 }
 ```
 
@@ -56,22 +102,129 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Priority Queue
-// 优先队列 (Priority Queue) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class MinPriorityQueue {
+  private heap: number[] = [];
+  get size(): number { return this.heap.length; }
+  peek(): number | undefined { return this.heap[0]; }
+  push(val: number): void {
+    this.heap.push(val);
+    let i = this.heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.heap[p] <= this.heap[i]) break;
+      [this.heap[p], this.heap[i]] = [this.heap[i], this.heap[p]];
+      i = p;
+    }
+  }
+  pop(): number | undefined {
+    if (!this.heap.length) return undefined;
+    const top = this.heap[0];
+    const last = this.heap.pop()!;
+    if (this.heap.length) {
+      this.heap[0] = last;
+      let i = 0;
+      const n = this.heap.length;
+      while (true) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < n && this.heap[l] < this.heap[s]) s = l;
+        if (r < n && this.heap[r] < this.heap[s]) s = r;
+        if (s === i) break;
+        [this.heap[i], this.heap[s]] = [this.heap[s], this.heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  }
 }
 ```
 
 </details>
 
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class PriorityQueueDemo {
+    public static int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+        for (int x : nums) {
+            minHeap.offer(x);
+            if (minHeap.size() > k) minHeap.poll();
+        }
+        return minHeap.peek();
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <queue>
+#include <vector>
+
+int findKthLargest(const std::vector<int>& nums, int k) {
+    std::priority_queue<int, std::vector<int>, std::greater<int>> minHeap;
+    for (int x : nums) {
+        minHeap.push(x);
+        if ((int)minHeap.size() > k) minHeap.pop();
+    }
+    return minHeap.top();
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package ds
+
+import "container/heap"
+
+type IntMinHeap []int
+func (h IntMinHeap) Len() int           { return len(h) }
+func (h IntMinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntMinHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *IntMinHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func TopK(nums []int, k int) []int {
+	h := &IntMinHeap{}
+	heap.Init(h)
+	for _, x := range nums {
+		heap.Push(h, x)
+		if h.Len() > k {
+			heap.Pop(h)
+		}
+	}
+	return *h
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#215 数组中的第 K 个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/) (Medium)
+- [#23 合并 K 个升序链表](https://leetcode.cn/problems/merge-k-sorted-lists/) (Hard)
+
 ## 常见问题 (FAQ)
 
 **Q: 优先队列 的时间和空间复杂度分别是多少？**
 
-优先队列 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。
+优先队列 的核心时间复杂度为 O(log n)，空间复杂度为 O(n)。
 
 **Q: 零基础怎么最快掌握 优先队列？**
 

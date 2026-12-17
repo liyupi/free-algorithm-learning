@@ -359,6 +359,7 @@ public class PrimMST {
             System.out.println("最小生成树总权重: " + totalWeight);
         }
     }
+}
 ```
 
 </details>

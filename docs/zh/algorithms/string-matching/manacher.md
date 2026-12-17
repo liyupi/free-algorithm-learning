@@ -37,14 +37,50 @@ Manacher 最长回文子串（Manacher's Algorithm）是插入 `#` 统一奇偶�
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def longest_palindrome_manacher(s: str) -> str:
+    if not s:
+        return ""
+    t = "^#" + "#".join(s) + "#$"
+    p = [0] * len(t)
+    center = right = best_c = best_len = 0
+    for i in range(1, len(t) - 1):
+        if i < right:
+            p[i] = min(right - i, p[2 * center - i])
+        while t[i + 1 + p[i]] == t[i - 1 - p[i]]:
+            p[i] += 1
+        if i + p[i] > right:
+            center, right = i, i + p[i]
+        if p[i] > best_len:
+            best_len, best_c = p[i], i
+    start = (best_c - best_len) // 2
+    return s[start:start + best_len]
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// Manacher 最长回文子串 (Manacher's Algorithm) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+function longestPalindromeManacher(s) {
+  if (!s) return "";
+  // 插入 '#' 统一奇偶回文，首尾加哨兵 '^' 和 '$'
+  const t = "^#" + s.split("").join("#") + "#$";
+  const p = Array(t.length).fill(0);
+  let center = 0, right = 0, bestCenter = 0, bestLen = 0;
+
+  for (let i = 1; i < t.length - 1; i++) {
+    const mirror = 2 * center - i;
+    if (i < right) p[i] = Math.min(right - i, p[mirror]);
+    while (t[i + 1 + p[i]] === t[i - 1 - p[i]]) p[i]++;
+    if (i + p[i] > right) { center = i; right = i + p[i]; }
+    if (p[i] > bestLen) { bestLen = p[i]; bestCenter = i; }
+  }
+  const start = (bestCenter - bestLen) >> 1;
+  return s.slice(start, start + bestLen);
 }
 ```
 
@@ -54,16 +90,130 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Manacher's Algorithm
-// Manacher 最长回文子串 (Manacher's Algorithm) — Reference Skeleton
-// Time: O(n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function longestPalindromeManacher(s: string): string {
+  if (!s) return "";
+  const t = "^#" + s.split("").join("#") + "#$";
+  const p = Array<number>(t.length).fill(0);
+  let c = 0, r = 0, bestC = 0, bestLen = 0;
+  for (let i = 1; i < t.length - 1; i++) {
+    if (i < r) p[i] = Math.min(r - i, p[2 * c - i]);
+    while (t[i + 1 + p[i]] === t[i - 1 - p[i]]) p[i]++;
+    if (i + p[i] > r) { c = i; r = i + p[i]; }
+    if (p[i] > bestLen) { bestLen = p[i]; bestC = i; }
+  }
+  const start = (bestC - bestLen) >> 1;
+  return s.slice(start, start + bestLen);
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class Manacher {
+    public static String longestPalindrome(String s) {
+        if (s.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder("^#");
+        for (char ch : s.toCharArray()) sb.append(ch).append('#');
+        sb.append('$');
+        String t = sb.toString();
+        int[] p = new int[t.length()];
+        int c = 0, r = 0, bestC = 0, bestLen = 0;
+        for (int i = 1; i < t.length() - 1; i++) {
+            if (i < r) p[i] = Math.min(r - i, p[2 * c - i]);
+            while (t.charAt(i + 1 + p[i]) == t.charAt(i - 1 - p[i])) p[i]++;
+            if (i + p[i] > r) { c = i; r = i + p[i]; }
+            if (p[i] > bestLen) { bestLen = p[i]; bestC = i; }
+        }
+        int start = (bestC - bestLen) / 2;
+        return s.substring(start, start + bestLen);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <string>
+#include <vector>
+#include <algorithm>
+
+std::string longestPalindromeManacher(const std::string& s) {
+    if (s.empty()) return "";
+    std::string t = "^#";
+    for (char ch : s) { t.push_back(ch); t.push_back('#'); }
+    t.push_back('$');
+    std::vector<int> p(t.size(), 0);
+    int c = 0, r = 0, bestC = 0, bestLen = 0;
+    for (int i = 1; i < (int)t.size() - 1; ++i) {
+        if (i < r) p[i] = std::min(r - i, p[2 * c - i]);
+        while (t[i + 1 + p[i]] == t[i - 1 - p[i]]) ++p[i];
+        if (i + p[i] > r) { c = i; r = i + p[i]; }
+        if (p[i] > bestLen) { bestLen = p[i]; bestC = i; }
+    }
+    return s.substr((bestC - bestLen) / 2, bestLen);
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package stralgo
+
+import "strings"
+
+func LongestPalindromeManacher(s string) string {
+	if len(s) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("^#")
+	for i := 0; i < len(s); i++ {
+		b.WriteByte(s[i])
+		b.WriteByte('#')
+	}
+	b.WriteByte('$')
+	t := b.String()
+	p := make([]int, len(t))
+	c, r, bestC, bestLen := 0, 0, 0, 0
+	for i := 1; i < len(t)-1; i++ {
+		if i < r {
+			m := 2*c - i
+			if r-i < p[m] {
+				p[i] = r - i
+			} else {
+				p[i] = p[m]
+			}
+		}
+		for t[i+1+p[i]] == t[i-1-p[i]] {
+			p[i]++
+		}
+		if i+p[i] > r {
+			c, r = i, i+p[i]
+		}
+		if p[i] > bestLen {
+			bestLen, bestC = p[i], i
+		}
+	}
+	start := (bestC - bestLen) / 2
+	return s[start : start+bestLen]
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#5 最长回文子串](https://leetcode.cn/problems/longest-palindromic-substring/) (Medium)
+- [#647 回文子串](https://leetcode.cn/problems/palindromic-substrings/) (Medium)
 
 ## 常见问题 (FAQ)
 

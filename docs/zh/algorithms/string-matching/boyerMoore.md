@@ -380,106 +380,68 @@ function boyerMoore(text, pattern) {
 <summary><b>Java</b></summary>
 
 ```java
+import java.util.*;
+
 /**
- * Boyer-Moore字符串匹配算法
+ * Boyer-Moore 字符串匹配算法
  */
 public class BoyerMoore {
-    /**
-     * 使用Boyer-Moore算法在文本中搜索模式
-     * 
-     * @param text 要搜索的文本
-     * @param pattern 要匹配的模式
-     * @return 匹配的起始位置，未找到则返回-1
-     */
     public static int search(String text, String pattern) {
         int n = text.length();
         int m = pattern.length();
-        
-        // 如果模式为空，直接返回0
         if (m == 0) return 0;
-        
-        // 构建坏字符规则表
+        if (n < m) return -1;
+
         Map<Character, Integer> badCharTable = buildBadCharTable(pattern);
-        
-        // 构建好后缀规则表
         int[] goodSuffixTable = buildGoodSuffixTable(pattern);
-        
-        // 主搜索过程
+
         int i = 0;
         while (i <= n - m) {
             int j = m - 1;
-            
-            // 从右向左比较
             while (j >= 0 && pattern.charAt(j) == text.charAt(i + j)) {
                 j--;
             }
-            
-            // 完全匹配
-            if (j < 0) {
-                return i; // 找到匹配，返回位置
-            }
-            
-            // 计算坏字符规则的移动距离
+            if (j < 0) return i;
+
             char badChar = text.charAt(i + j);
-            int badCharShift = badCharTable.containsKey(badChar) 
-                ? badCharTable.get(badChar) 
-                : m;
-            
-            // 计算好后缀规则的移动距离
+            int badCharShift = badCharTable.getOrDefault(badChar, m);
             int goodSuffixShift = j < m - 1 ? goodSuffixTable[j] : 1;
-            
-            // 取两种规则的最大值
-            i += Math.max(badCharShift, goodSuffixShift);
+            i += Math.max(1, Math.max(badCharShift, goodSuffixShift));
         }
-        
-        return -1; // 未找到匹配
+        return -1;
     }
-    
-    /**
-     * 构建坏字符规则表
-     */
+
     private static Map<Character, Integer> buildBadCharTable(String pattern) {
         int m = pattern.length();
         Map<Character, Integer> table = new HashMap<>();
-        
-        // 填充表，记录每个字符最靠右的位置
         for (int i = 0; i < m - 1; i++) {
             table.put(pattern.charAt(i), m - 1 - i);
         }
-        
         return table;
     }
-    
-    /**
-     * 构建好后缀规则表
-     */
+
+    private static boolean isPrefix(String pattern, int pos) {
+        int m = pattern.length();
+        for (int i = pos, j = 0; i < m; i++, j++) {
+            if (pattern.charAt(i) != pattern.charAt(j)) return false;
+        }
+        return true;
+    }
+
+    private static int suffixLength(String pattern, int pos) {
+        int m = pattern.length();
+        int len = 0;
+        for (int i = pos, j = m - 1; i >= 0 && pattern.charAt(i) == pattern.charAt(j); i--, j--) {
+            len++;
+        }
+        return len;
+    }
+
     private static int[] buildGoodSuffixTable(String pattern) {
         int m = pattern.length();
         int[] suffixShift = new int[m];
         Arrays.fill(suffixShift, m);
-        
-        // 辅助函数: 检查从pos位置开始的后缀是否匹配模式串的前缀
-        boolean isPrefix(String pattern, int pos) {
-            int m = pattern.length();
-            for (int i = pos, j = 0; i < m; i++, j++) {
-                if (pattern.charAt(i) != pattern.charAt(j)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        
-        // 辅助函数: 计算从0到pos的后缀与模式末尾的匹配长度
-        int suffixLength(String pattern, int pos) {
-            int m = pattern.length();
-            int len = 0;
-            for (int i = pos, j = m - 1; i >= 0 && pattern.charAt(i) == pattern.charAt(j); i--, j--) {
-                len++;
-            }
-            return len;
-        }
-        
-        // 第一部分：计算后缀匹配
+
         int lastPrefixPosition = m;
         for (int i = m - 1; i >= 0; i--) {
             if (isPrefix(pattern, i + 1)) {
@@ -487,18 +449,16 @@ public class BoyerMoore {
             }
             suffixShift[i] = lastPrefixPosition + (m - 1 - i);
         }
-        
-        // 第二部分：处理子串匹配情况
+
         for (int i = 0; i < m - 1; i++) {
             int suffixLen = suffixLength(pattern, i);
             if (suffixLen > 0) {
                 int j = m - 1 - suffixLen;
-                if (j < m) {
+                if (j >= 0 && j < m) {
                     suffixShift[j] = Math.min(suffixShift[j], m - 1 - i + suffixLen);
                 }
             }
         }
-        
         return suffixShift;
     }
 }
@@ -605,7 +565,7 @@ public:
         
         return -1; // 未找到匹配
     }
-}
+};
 ```
 
 </details>

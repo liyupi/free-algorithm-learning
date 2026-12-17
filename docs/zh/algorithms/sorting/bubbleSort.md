@@ -37,14 +37,43 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def bubble_sort(arr: list[int]) -> list[int]:
+    res = arr[:]
+    n = len(res)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if res[j] > res[j + 1]:
+                res[j], res[j + 1] = res[j + 1], res[j]
+                swapped = True
+        if not swapped:
+            break
+    return res
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 冒泡排序 (Bubble Sort) — Reference Skeleton
-// Time: O(n²) | Space: O(1)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+function bubbleSort(arr) {
+  const res = [...arr];
+  const n = res.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - 1 - i; j++) {
+      if (res[j] > res[j + 1]) {
+        [res[j], res[j + 1]] = [res[j + 1], res[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break; // 提前终止：已有序时 O(n)
+  }
+  return res;
 }
 ```
 
@@ -54,16 +83,103 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Bubble Sort
-// 冒泡排序 (Bubble Sort) — Reference Skeleton
-// Time: O(n²) | Space: O(1)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function bubbleSort(arr: number[]): number[] {
+  const res = [...arr];
+  for (let i = 0; i < res.length - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < res.length - 1 - i; j++) {
+      if (res[j] > res[j + 1]) {
+        [res[j], res[j + 1]] = [res[j + 1], res[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break;
+  }
+  return res;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class BubbleSort {
+    public static void sort(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    int tmp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = tmp;
+                    swapped = true;
+                }
+            }
+            if (!swapped) break;
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <utility>
+
+void bubbleSort(std::vector<int>& arr) {
+    int n = static_cast<int>(arr.size());
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (arr[j] > arr[j + 1]) {
+                std::swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package sortalgo
+
+func BubbleSort(arr []int) []int {
+	res := append([]int(nil), arr...)
+	for i := 0; i < len(res)-1; i++ {
+		swapped := false
+		for j := 0; j < len(res)-1-i; j++ {
+			if res[j] > res[j+1] {
+				res[j], res[j+1] = res[j+1], res[j]
+				swapped = true
+			}
+		}
+		if !swapped {
+			break
+		}
+	}
+	return res
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#912 排序数组](https://leetcode.cn/problems/sort-an-array/) (Medium)
+- [#283 移动零](https://leetcode.cn/problems/move-zeroes/) (Easy)
 
 ## 常见问题 (FAQ)
 

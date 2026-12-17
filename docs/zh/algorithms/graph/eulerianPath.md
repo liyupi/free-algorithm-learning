@@ -37,14 +37,50 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+from collections import defaultdict
+
+def find_eulerian_path(tickets: list[list[str]], start: str = "JFK") -> list[str]:
+    adj = defaultdict(list)
+    for u, v in sorted(tickets, reverse=True):
+        adj[u].append(v)
+    route, stack = [], [start]
+    while stack:
+        while adj[stack[-1]]:
+            stack.append(adj[stack[-1]].pop())
+        route.append(stack.pop())
+    return route[::-1]
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 欧拉路径（一笔画） (Eulerian Path (Hierholzer)) — Reference Skeleton
-// Time: O(E log E) | Space: O(V + E)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+// Hierholzer 算法求字典序最小欧拉路径（LC 332 重新安排行程模板）
+function findEulerianPath(tickets, start = "JFK") {
+  const adj = new Map();
+  for (const [u, v] of tickets) {
+    if (!adj.has(u)) adj.set(u, []);
+    adj.get(u).push(v);
+  }
+  for (const list of adj.values()) list.sort().reverse(); // 逆序便于 O(1) pop
+
+  const route = [];
+  const stack = [start];
+  while (stack.length) {
+    const u = stack[stack.length - 1];
+    const nexts = adj.get(u);
+    if (nexts && nexts.length > 0) {
+      stack.push(nexts.pop());
+    } else {
+      route.push(stack.pop());
+    }
+  }
+  return route.reverse();
 }
 ```
 
@@ -54,16 +90,123 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Eulerian Path (Hierholzer)
-// 欧拉路径（一笔画） (Eulerian Path (Hierholzer)) — Reference Skeleton
-// Time: O(E log E) | Space: O(V + E)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function findEulerianPath(tickets: [string, string][], start = "JFK"): string[] {
+  const adj = new Map<string, string[]>();
+  for (const [u, v] of tickets) {
+    const list = adj.get(u) ?? [];
+    list.push(v);
+    adj.set(u, list);
+  }
+  for (const list of adj.values()) list.sort().reverse();
+  const route: string[] = [];
+  const stack = [start];
+  while (stack.length) {
+    const u = stack[stack.length - 1];
+    const nexts = adj.get(u);
+    if (nexts && nexts.length) stack.push(nexts.pop()!);
+    else route.push(stack.pop()!);
+  }
+  return route.reverse();
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class EulerianPath {
+    public static List<String> findItinerary(List<List<String>> tickets) {
+        Map<String, PriorityQueue<String>> adj = new HashMap<>();
+        for (List<String> t : tickets) {
+            adj.computeIfAbsent(t.get(0), k -> new PriorityQueue<>()).offer(t.get(1));
+        }
+        LinkedList<String> route = new LinkedList<>();
+        Deque<String> stack = new ArrayDeque<>();
+        stack.push("JFK");
+        while (!stack.isEmpty()) {
+            PriorityQueue<String> pq = adj.get(stack.peek());
+            if (pq != null && !pq.isEmpty()) stack.push(pq.poll());
+            else route.addFirst(stack.pop());
+        }
+        return route;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <string>
+#include <unordered_map>
+#include <queue>
+#include <algorithm>
+
+std::vector<std::string> findItinerary(const std::vector<std::pair<std::string,std::string>>& tickets) {
+    std::unordered_map<std::string, std::priority_queue<std::string, std::vector<std::string>, std::greater<>>> adj;
+    for (const auto& [u, v] : tickets) adj[u].push(v);
+    std::vector<std::string> route, st = {"JFK"};
+    while (!st.empty()) {
+        auto& pq = adj[st.back()];
+        if (!pq.empty()) { st.push_back(pq.top()); pq.pop(); }
+        else { route.push_back(st.back()); st.pop_back(); }
+    }
+    std::reverse(route.begin(), route.end());
+    return route;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package graph
+
+import "sort"
+
+func FindEulerianPath(tickets [][2]string, start string) []string {
+	adj := map[string][]string{}
+	for _, t := range tickets {
+		adj[t[0]] = append(adj[t[0]], t[1])
+	}
+	for k := range adj {
+		sort.Sort(sort.Reverse(sort.StringSlice(adj[k])))
+	}
+	var route []string
+	stack := []string{start}
+	for len(stack) > 0 {
+		u := stack[len(stack)-1]
+		if len(adj[u]) > 0 {
+			nxt := adj[u][len(adj[u])-1]
+			adj[u] = adj[u][:len(adj[u])-1]
+			stack = append(stack, nxt)
+		} else {
+			route = append(route, u)
+			stack = stack[:len(stack)-1]
+		}
+	}
+	for i, j := 0, len(route)-1; i < j; i, j = i+1, j-1 {
+		route[i], route[j] = route[j], route[i]
+	}
+	return route
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#332 重新安排行程](https://leetcode.cn/problems/reconstruct-itinerary/) (Hard)
+- [#2097 合法重新排列数对](https://leetcode.cn/problems/valid-arrangement-of-pairs/) (Hard)
 
 ## 常见问题 (FAQ)
 

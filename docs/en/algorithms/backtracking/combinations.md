@@ -35,14 +35,46 @@ Whenever a problem mentions cues like 组合与组合总和, Combinations & Comb
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def combine(n: int, k: int) -> list[list[int]]:
+    res, path = [], []
+    def backtrack(start: int):
+        if len(path) == k:
+            res.append(path[:])
+            return
+        for i in range(start, n - (k - len(path)) + 2):
+            path.append(i)
+            backtrack(i + 1)
+            path.pop()
+    backtrack(1)
+    return res
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 组合与组合总和 (Combinations & Combination Sum) — Reference Skeleton
-// Time: O(C(n,k) · k) | Space: O(k)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+function combine(n, k) {
+  const res = [];
+  const path = [];
+  function backtrack(start) {
+    if (path.length === k) {
+      res.push([...path]);
+      return;
+    }
+    // 剪枝：剩余数字个数必须够凑齐 k 个
+    for (let i = start; i <= n - (k - path.length) + 1; i++) {
+      path.push(i);
+      backtrack(i + 1);
+      path.pop();
+    }
+  }
+  backtrack(1);
+  return res;
 }
 ```
 
@@ -52,16 +84,107 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Combinations & Combination Sum
-// 组合与组合总和 (Combinations & Combination Sum) — Reference Skeleton
-// Time: O(C(n,k) · k) | Space: O(k)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function combine(n: number, k: number): number[][] {
+  const res: number[][] = [];
+  const path: number[] = [];
+  const dfs = (start: number) => {
+    if (path.length === k) { res.push([...path]); return; }
+    for (let i = start; i <= n - (k - path.length) + 1; i++) {
+      path.push(i);
+      dfs(i + 1);
+      path.pop();
+    }
+  };
+  dfs(1);
+  return res;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class Combinations {
+    public static List<List<Integer>> combine(int n, int k) {
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(n, k, 1, new ArrayList<>(), res);
+        return res;
+    }
+    private static void backtrack(int n, int k, int start, List<Integer> path, List<List<Integer>> res) {
+        if (path.size() == k) { res.add(new ArrayList<>(path)); return; }
+        for (int i = start; i <= n - (k - path.size()) + 1; i++) {
+            path.add(i);
+            backtrack(n, k, i + 1, path, res);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+void dfsCombine(int n, int k, int start, std::vector<int>& path, std::vector<std::vector<int>>& res) {
+    if ((int)path.size() == k) { res.push_back(path); return; }
+    for (int i = start; i <= n - (k - (int)path.size()) + 1; ++i) {
+        path.push_back(i);
+        dfsCombine(n, k, i + 1, path, res);
+        path.pop_back();
+    }
+}
+
+std::vector<std::vector<int>> combine(int n, int k) {
+    std::vector<std::vector<int>> res;
+    std::vector<int> path;
+    dfsCombine(n, k, 1, path, res);
+    return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package backtrack
+
+func Combine(n, k int) [][]int {
+	var res [][]int
+	var path []int
+	var dfs func(start int)
+	dfs = func(start int) {
+		if len(path) == k {
+			cp := append([]int(nil), path...)
+			res = append(res, cp)
+			return
+		}
+		for i := start; i <= n-(k-len(path))+1; i++ {
+			path = append(path, i)
+			dfs(i + 1)
+			path = path[:len(path)-1]
+		}
+	}
+	dfs(1)
+	return res
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#77 Combinations](https://leetcode.com/problems/combinations/) (Medium)
+- [#39 Combination Sum](https://leetcode.com/problems/combination-sum/) (Medium)
 
 ## Frequently Asked Questions
 

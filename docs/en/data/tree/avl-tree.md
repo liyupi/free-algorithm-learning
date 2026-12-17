@@ -37,14 +37,98 @@ Whenever a problem mentions cues like AVL 平衡二叉树, AVL Tree, avl-tree, �
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class AVLNode:
+    def __init__(self, val: int):
+        self.val, self.h, self.left, self.right = val, 1, None, None
+
+def height(n: AVLNode | None) -> int:
+    return n.h if n else 0
+
+def update(n: AVLNode) -> AVLNode:
+    n.h = 1 + max(height(n.left), height(n.right))
+    return n
+
+def rotate_right(y: AVLNode) -> AVLNode:
+    x = y.left
+    y.left, x.right = x.right, y
+    update(y)
+    return update(x)
+
+def rotate_left(x: AVLNode) -> AVLNode:
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x)
+    return update(y)
+
+def insert_avl(n: AVLNode | None, val: int) -> AVLNode:
+    if not n:
+        return AVLNode(val)
+    if val < n.val:
+        n.left = insert_avl(n.left, val)
+    elif val > n.val:
+        n.right = insert_avl(n.right, val)
+    else:
+        return n
+    update(n)
+    bf = height(n.left) - height(n.right)
+    if bf > 1 and val < n.left.val:
+        return rotate_right(n)
+    if bf < -1 and val > n.right.val:
+        return rotate_left(n)
+    if bf > 1 and val > n.left.val:
+        n.left = rotate_left(n.left)
+        return rotate_right(n)
+    if bf < -1 and val < n.right.val:
+        n.right = rotate_right(n.right)
+        return rotate_left(n)
+    return n
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// AVL 平衡二叉树 (AVL Tree) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class AVLNode {
+  constructor(val) { this.val = val; this.h = 1; this.left = null; this.right = null; }
+}
+const height = (n) => (n ? n.h : 0);
+const balance = (n) => (n ? height(n.left) - height(n.right) : 0);
+const update = (n) => { n.h = 1 + Math.max(height(n.left), height(n.right)); return n; };
+
+function rotateRight(y) {
+  const x = y.left;
+  y.left = x.right;
+  x.right = y;
+  update(y);
+  return update(x);
+}
+
+function rotateLeft(x) {
+  const y = x.right;
+  x.right = y.left;
+  y.left = x;
+  update(x);
+  return update(y);
+}
+
+function insertAVL(node, val) {
+  if (!node) return new AVLNode(val);
+  if (val < node.val) node.left = insertAVL(node.left, val);
+  else if (val > node.val) node.right = insertAVL(node.right, val);
+  else return node;
+
+  update(node);
+  const bf = balance(node);
+  if (bf > 1 && val < node.left.val) return rotateRight(node);            // LL
+  if (bf < -1 && val > node.right.val) return rotateLeft(node);           // RR
+  if (bf > 1 && val > node.left.val) { node.left = rotateLeft(node.left); return rotateRight(node); }   // LR
+  if (bf < -1 && val < node.right.val) { node.right = rotateRight(node.right); return rotateLeft(node); } // RL
+  return node;
 }
 ```
 
@@ -54,16 +138,137 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of AVL Tree
-// AVL 平衡二叉树 (AVL Tree) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class AVLNode {
+  h = 1;
+  left: AVLNode | null = null;
+  right: AVLNode | null = null;
+  constructor(public val: number) {}
+}
+const h = (n: AVLNode | null) => n?.h ?? 0;
+const upd = (n: AVLNode) => { n.h = 1 + Math.max(h(n.left), h(n.right)); return n; };
+const rotR = (y: AVLNode) => { const x = y.left!; y.left = x.right; x.right = y; upd(y); return upd(x); };
+const rotL = (x: AVLNode) => { const y = x.right!; x.right = y.left; y.left = x; upd(x); return upd(y); };
+
+export function insertAVL(n: AVLNode | null, val: number): AVLNode {
+  if (!n) return new AVLNode(val);
+  if (val < n.val) n.left = insertAVL(n.left, val);
+  else if (val > n.val) n.right = insertAVL(n.right, val);
+  else return n;
+  upd(n);
+  const bf = h(n.left) - h(n.right);
+  if (bf > 1 && val < n.left!.val) return rotR(n);
+  if (bf < -1 && val > n.right!.val) return rotL(n);
+  if (bf > 1 && val > n.left!.val) { n.left = rotL(n.left!); return rotR(n); }
+  if (bf < -1 && val < n.right!.val) { n.right = rotR(n.right!); return rotL(n); }
+  return n;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class AVLTree {
+    static class Node {
+        int val, h = 1; Node left, right;
+        Node(int v) { val = v; }
+    }
+    static int h(Node n) { return n == null ? 0 : n.h; }
+    static Node upd(Node n) { n.h = 1 + Math.max(h(n.left), h(n.right)); return n; }
+    static Node rotR(Node y) { Node x = y.left; y.left = x.right; x.right = y; upd(y); return upd(x); }
+    static Node rotL(Node x) { Node y = x.right; x.right = y.left; y.left = x; upd(x); return upd(y); }
+
+    public static Node insert(Node n, int val) {
+        if (n == null) return new Node(val);
+        if (val < n.val) n.left = insert(n.left, val);
+        else if (val > n.val) n.right = insert(n.right, val);
+        else return n;
+        upd(n);
+        int bf = h(n.left) - h(n.right);
+        if (bf > 1 && val < n.left.val) return rotR(n);
+        if (bf < -1 && val > n.right.val) return rotL(n);
+        if (bf > 1 && val > n.left.val) { n.left = rotL(n.left); return rotR(n); }
+        if (bf < -1 && val < n.right.val) { n.right = rotR(n.right); return rotL(n); }
+        return n;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+
+struct AVLNode {
+    int val, h = 1;
+    AVLNode *left = nullptr, *right = nullptr;
+    explicit AVLNode(int v) : val(v) {}
+};
+int height(AVLNode* n) { return n ? n->h : 0; }
+AVLNode* upd(AVLNode* n) { n->h = 1 + std::max(height(n->left), height(n->right)); return n; }
+AVLNode* rotR(AVLNode* y) { auto* x = y->left; y->left = x->right; x->right = y; upd(y); return upd(x); }
+AVLNode* rotL(AVLNode* x) { auto* y = x->right; x->right = y->left; y->left = x; upd(x); return upd(y); }
+
+AVLNode* insertAVL(AVLNode* n, int val) {
+    if (!n) return new AVLNode(val);
+    if (val < n->val) n->left = insertAVL(n->left, val);
+    else if (val > n->val) n->right = insertAVL(n->right, val);
+    else return n;
+    upd(n);
+    int bf = height(n->left) - height(n->right);
+    if (bf > 1 && val < n->left->val) return rotR(n);
+    if (bf < -1 && val > n->right->val) return rotL(n);
+    if (bf > 1 && val > n->left->val) { n->left = rotL(n->left); return rotR(n); }
+    if (bf < -1 && val < n->right->val) { n->right = rotR(n->right); return rotL(n); }
+    return n;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type AVLNode struct {
+	Val, H      int
+	Left, Right *AVLNode
+}
+func height(n *AVLNode) int { if n == nil { return 0 }; return n.H }
+func upd(n *AVLNode) *AVLNode {
+	l, r := height(n.Left), height(n.Right)
+	if l > r { n.H = l + 1 } else { n.H = r + 1 }
+	return n
+}
+func rotR(y *AVLNode) *AVLNode { x := y.Left; y.Left = x.Right; x.Right = y; upd(y); return upd(x) }
+func rotL(x *AVLNode) *AVLNode { y := x.Right; x.Right = y.Left; y.Left = x; upd(x); return upd(y) }
+
+func InsertAVL(n *AVLNode, val int) *AVLNode {
+	if n == nil { return &AVLNode{Val: val, H: 1} }
+	if val < n.Val { n.Left = InsertAVL(n.Left, val) } else if val > n.Val { n.Right = InsertAVL(n.Right, val) } else { return n }
+	upd(n)
+	bf := height(n.Left) - height(n.Right)
+	if bf > 1 && val < n.Left.Val { return rotR(n) }
+	if bf < -1 && val > n.Right.Val { return rotL(n) }
+	if bf > 1 && val > n.Left.Val { n.Left = rotL(n.Left); return rotR(n) }
+	if bf < -1 && val < n.Right.Val { n.Right = rotR(n.Right); return rotL(n) }
+	return n
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#110 Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) (Easy)
+- [#1382 Balance a Binary Search Tree](https://leetcode.com/problems/balance-a-binary-search-tree/) (Medium)
 
 ## Frequently Asked Questions
 

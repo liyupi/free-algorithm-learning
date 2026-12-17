@@ -39,14 +39,79 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class SegmentTree:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [0] * (4 * self.n)
+        if self.n:
+            self._build(nums, 1, 0, self.n - 1)
+
+    def _build(self, a: list[int], u: int, l: int, r: int) -> None:
+        if l == r:
+            self.tree[u] = a[l]
+            return
+        m = (l + r) // 2
+        self._build(a, u * 2, l, m)
+        self._build(a, u * 2 + 1, m + 1, r)
+        self.tree[u] = self.tree[u * 2] + self.tree[u * 2 + 1]
+
+    def update(self, idx: int, val: int, u: int = 1, l: int = 0, r: int | None = None) -> None:
+        if r is None: r = self.n - 1
+        if l == r:
+            self.tree[u] = val
+            return
+        m = (l + r) // 2
+        if idx <= m: self.update(idx, val, u * 2, l, m)
+        else: self.update(idx, val, u * 2 + 1, m + 1, r)
+        self.tree[u] = self.tree[u * 2] + self.tree[u * 2 + 1]
+
+    def query(self, ql: int, qr: int, u: int = 1, l: int = 0, r: int | None = None) -> int:
+        if r is None: r = self.n - 1
+        if ql <= l and r <= qr:
+            return self.tree[u]
+        m, s = (l + r) // 2, 0
+        if ql <= m: s += self.query(ql, qr, u * 2, l, m)
+        if qr > m: s += self.query(ql, qr, u * 2 + 1, m + 1, r)
+        return s
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 线段树 (Segment Tree) — Reference Skeleton
-// Time: O(log n) | Space: O(4n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class SegmentTree {
+  constructor(nums) {
+    this.n = nums.length;
+    this.tree = new Array(4 * this.n).fill(0);
+    if (this.n > 0) this._build(nums, 1, 0, this.n - 1);
+  }
+  _build(nums, node, l, r) {
+    if (l === r) { this.tree[node] = nums[l]; return; }
+    const mid = (l + r) >> 1;
+    this._build(nums, node * 2, l, mid);
+    this._build(nums, node * 2 + 1, mid + 1, r);
+    this.tree[node] = this.tree[node * 2] + this.tree[node * 2 + 1];
+  }
+  update(idx, val, node = 1, l = 0, r = this.n - 1) {
+    if (l === r) { this.tree[node] = val; return; }
+    const mid = (l + r) >> 1;
+    if (idx <= mid) this.update(idx, val, node * 2, l, mid);
+    else this.update(idx, val, node * 2 + 1, mid + 1, r);
+    this.tree[node] = this.tree[node * 2] + this.tree[node * 2 + 1];
+  }
+  query(ql, qr, node = 1, l = 0, r = this.n - 1) {
+    if (ql <= l && r <= qr) return this.tree[node];
+    const mid = (l + r) >> 1;
+    let sum = 0;
+    if (ql <= mid) sum += this.query(ql, qr, node * 2, l, mid);
+    if (qr > mid) sum += this.query(ql, qr, node * 2 + 1, mid + 1, r);
+    return sum;
+  }
 }
 ```
 
@@ -56,16 +121,154 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Segment Tree
-// 线段树 (Segment Tree) — Reference Skeleton
-// Time: O(log n) | Space: O(4n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class SegmentTree {
+  private n: number;
+  private tree: number[];
+  constructor(nums: number[]) {
+    this.n = nums.length;
+    this.tree = new Array(4 * this.n).fill(0);
+    if (this.n > 0) this.build(nums, 1, 0, this.n - 1);
+  }
+  private build(a: number[], u: number, l: number, r: number): void {
+    if (l === r) { this.tree[u] = a[l]; return; }
+    const m = (l + r) >> 1;
+    this.build(a, u * 2, l, m);
+    this.build(a, u * 2 + 1, m + 1, r);
+    this.tree[u] = this.tree[u * 2] + this.tree[u * 2 + 1];
+  }
+  update(idx: number, val: number, u = 1, l = 0, r = this.n - 1): void {
+    if (l === r) { this.tree[u] = val; return; }
+    const m = (l + r) >> 1;
+    if (idx <= m) this.update(idx, val, u * 2, l, m);
+    else this.update(idx, val, u * 2 + 1, m + 1, r);
+    this.tree[u] = this.tree[u * 2] + this.tree[u * 2 + 1];
+  }
+  query(ql: number, qr: number, u = 1, l = 0, r = this.n - 1): number {
+    if (ql <= l && r <= qr) return this.tree[u];
+    const m = (l + r) >> 1;
+    let sum = 0;
+    if (ql <= m) sum += this.query(ql, qr, u * 2, l, m);
+    if (qr > m) sum += this.query(ql, qr, u * 2 + 1, m + 1, r);
+    return sum;
+  }
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class SegmentTree {
+    private final int n;
+    private final int[] tree;
+
+    public SegmentTree(int[] nums) {
+        n = nums.length;
+        tree = new int[4 * n];
+        if (n > 0) build(nums, 1, 0, n - 1);
+    }
+    private void build(int[] a, int u, int l, int r) {
+        if (l == r) { tree[u] = a[l]; return; }
+        int m = (l + r) >>> 1;
+        build(a, u * 2, l, m);
+        build(a, u * 2 + 1, m + 1, r);
+        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+    }
+    public void update(int idx, int val) { update(1, 0, n - 1, idx, val); }
+    private void update(int u, int l, int r, int idx, int val) {
+        if (l == r) { tree[u] = val; return; }
+        int m = (l + r) >>> 1;
+        if (idx <= m) update(u * 2, l, m, idx, val);
+        else update(u * 2 + 1, m + 1, r, idx, val);
+        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+    }
+    public int query(int ql, int qr) { return query(1, 0, n - 1, ql, qr); }
+    private int query(int u, int l, int r, int ql, int qr) {
+        if (ql <= l && r <= qr) return tree[u];
+        int m = (l + r) >>> 1, sum = 0;
+        if (ql <= m) sum += query(u * 2, l, m, ql, qr);
+        if (qr > m) sum += query(u * 2 + 1, m + 1, r, ql, qr);
+        return sum;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+class SegmentTree {
+    int n;
+    std::vector<int> tree;
+    void build(const std::vector<int>& a, int u, int l, int r) {
+        if (l == r) { tree[u] = a[l]; return; }
+        int m = (l + r) / 2;
+        build(a, u * 2, l, m);
+        build(a, u * 2 + 1, m + 1, r);
+        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+    }
+    void upd(int u, int l, int r, int idx, int val) {
+        if (l == r) { tree[u] = val; return; }
+        int m = (l + r) / 2;
+        if (idx <= m) upd(u * 2, l, m, idx, val);
+        else upd(u * 2 + 1, m + 1, r, idx, val);
+        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+    }
+    int qry(int u, int l, int r, int ql, int qr) const {
+        if (ql <= l && r <= qr) return tree[u];
+        int m = (l + r) / 2, sum = 0;
+        if (ql <= m) sum += qry(u * 2, l, m, ql, qr);
+        if (qr > m) sum += qry(u * 2 + 1, m + 1, r, ql, qr);
+        return sum;
+    }
+public:
+    explicit SegmentTree(const std::vector<int>& a) : n((int)a.size()), tree(4 * n, 0) {
+        if (n) build(a, 1, 0, n - 1);
+    }
+    void update(int idx, int val) { upd(1, 0, n - 1, idx, val); }
+    int query(int ql, int qr) const { return qry(1, 0, n - 1, ql, qr); }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type SegmentTree struct {
+	n    int
+	tree []int
+}
+
+func NewSegmentTree(nums []int) *SegmentTree {
+	st := &SegmentTree{n: len(nums), tree: make([]int, 4*len(nums))}
+	var build func(u, l, r int)
+	build = func(u, l, r int) {
+		if l == r { st.tree[u] = nums[l]; return }
+		m := (l + r) / 2
+		build(u*2, l, m)
+		build(u*2+1, m+1, r)
+		st.tree[u] = st.tree[u*2] + st.tree[u*2+1]
+	}
+	if st.n > 0 { build(1, 0, st.n-1) }
+	return st
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#307 区域和检索 - 数组可修改](https://leetcode.cn/problems/range-sum-query-mutable/) (Medium)
 
 ## 常见问题 (FAQ)
 

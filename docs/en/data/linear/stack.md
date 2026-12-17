@@ -6,7 +6,7 @@ Stack — Last-In First-Out (LIFO) container with O(1) push/pop — powers call 
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(n)` | `O(n)` |
+| Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
 ## Stack in Plain English
 
@@ -265,7 +265,7 @@ public class Stack<T> {
 }
 
 // 使用例子
-public class StackExample {
+class StackExample {
     public static void main(String[] args) {
         Stack<String> stack = new Stack<>();
         stack.push("编");
@@ -512,7 +512,7 @@ int main() {
 
 **Q: What are the time and space complexities of Stack?**
 
-Stack operates in O(n) time and O(n) space.
+Stack operates in O(1) time and O(n) space.
 
 **Q: What is the fastest way for beginners to master Stack?**
 

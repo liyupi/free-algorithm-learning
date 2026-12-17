@@ -290,40 +290,36 @@ func min(a, b int) int {
 <summary><b>C</b></summary>
 
 ```c
-int jumpSearch(int arr[], int n, int target) {
-    // 确定最佳步长
-    int step = sqrt(n);
-    
-    // 跳跃查找阶段
-    int prev = 0;
-    while (arr[fmin(step, n) - 1] < target) {
-        prev = step;
-        step += sqrt(n);
-        if (prev >= n) {
-            return -1; // 未找到元素
-        }
-    }
-    
-    // 线性查找阶段
-    while (arr[prev] < target) {
-        prev++;
-        
-        // 如果已到达下一步长或数组末尾，则未找到元素
-        if (prev == fmin(step, n)) {
-            return -1;
-        }
-    }
-    
-    // 检查是否找到目标元素
-    if (arr[prev] == target) {
-        return prev; // 返回元素索引
-    }
-    
-    return -1; // 未找到元素
+#include <math.h>
+
+static int minInt(int a, int b) {
+    return (a < b) ? a : b;
 }
 
-int fmin(int a, int b) {
-    return (a < b) ? a : b;
+int jumpSearch(int arr[], int n, int target) {
+    if (n <= 0) return -1;
+    int block = (int)sqrt((double)n);
+    if (block < 1) block = 1;
+    int step = block;
+    int prev = 0;
+
+    // 跳跃查找阶段
+    while (arr[minInt(step, n) - 1] < target) {
+        prev = step;
+        step += block;
+        if (prev >= n) return -1;
+    }
+
+    // 块内线性查找阶段
+    int limit = minInt(step, n);
+    while (prev < limit && arr[prev] < target) {
+        prev++;
+    }
+
+    if (prev < limit && arr[prev] == target) {
+        return prev;
+    }
+    return -1;
 }
 ```
 

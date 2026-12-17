@@ -790,10 +790,8 @@ public:
                     neighbor->h = heuristic(*neighbor, goal);
                     neighbor->f = neighbor->g + neighbor->h;
                     
-                    // 将邻居加入openSet
-                    if isNewNode {
-                        openSet.push(*neighbor);
-                    }
+                    // 将更新后的邻居加入 openSet（延迟删除旧条目）
+                    openSet.push(*neighbor);
                 }
             }
         }

@@ -155,23 +155,15 @@ class UndirectedGraph {
     this.adjacencyList = {};
   }
 
-  // 创建空集合
-  const vertexSet = new Set();
-  
-  // 添加顶点
   addVertex(vertex) {
     if (!this.adjacencyList[vertex]) {
       this.adjacencyList[vertex] = [];
     }
   }
-  
-  // 添加无向边
+
   addEdge(vertex1, vertex2, weight = null) {
-    // 确保顶点存在
     this.addVertex(vertex1);
     this.addVertex(vertex2);
-    
-    // 添加双向边（无向图的边是双向的）
     if (weight !== null) {
       this.adjacencyList[vertex1].push({ vertex: vertex2, weight });
       this.adjacencyList[vertex2].push({ vertex: vertex1, weight });
@@ -180,98 +172,79 @@ class UndirectedGraph {
       this.adjacencyList[vertex2].push(vertex1);
     }
   }
-  
-  // 计算顶点的度数（与该顶点相连的边数）
+
   degree(vertex) {
     return this.adjacencyList[vertex] ? this.adjacencyList[vertex].length : 0;
   }
-  
-  // 深度优先搜索遍历
+
   dfs(startVertex) {
     const result = [];
-    const visited = {};
+    const visited = { [startVertex]: true };
     const stack = [startVertex];
-    
-    // 将起始顶点标记为已访问
-    visited[startVertex] = true;
-    
     while (stack.length > 0) {
-      // 从栈中弹出一个顶点
-      const currentVertex = stack.pop();
-      result.push(currentVertex);
-      
-      // 处理所有邻接点
-      this.adjacencyList[currentVertex].forEach(neighbor => {
-        const neighborVertex = neighbor.vertex || neighbor;
-        if (!visited[neighborVertex]) {
-          visited[neighborVertex] = true;
-          stack.push(neighborVertex);
+      const current = stack.pop();
+      result.push(current);
+      for (const neighbor of this.adjacencyList[current] || []) {
+        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
+        if (!visited[next]) {
+          visited[next] = true;
+          stack.push(next);
         }
-      });
+      }
     }
-    
     return result;
   }
-  
-  // 广度优先搜索遍历
+
   bfs(startVertex) {
-    const queue = [startVertex];
     const result = [];
-    const visited = {};
-    visited[startVertex] = true;
-    
-    while (queue.length) {
-      const currentVertex = queue.shift();
-      result.push(currentVertex);
-      
-      this.adjacencyList[currentVertex].forEach(neighbor => {
-        const neighborVertex = neighbor.vertex || neighbor;
-        if (!visited[neighborVertex]) {
-          visited[neighborVertex] = true;
-          queue.push(neighborVertex);
+    const visited = { [startVertex]: true };
+    const queue = [startVertex];
+    for (let head = 0; head < queue.length; head++) {
+      const current = queue[head];
+      result.push(current);
+      for (const neighbor of this.adjacencyList[current] || []) {
+        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
+        if (!visited[next]) {
+          visited[next] = true;
+          queue.push(next);
         }
-      });
+      }
     }
-    
     return result;
   }
-  
-  // 查找连通分量
+
   findConnectedComponents() {
     const components = [];
     const visited = {};
-    
-    // 遍历所有顶点
-    for (const vertex in this.adjacencyList) {
+    for (const vertex of Object.keys(this.adjacencyList)) {
       if (!visited[vertex]) {
-        const component = [];
-        const queue = [parseInt(vertex)];
-        
-        // 使用BFS找到一个连通分量中的所有顶点
-        while (queue.length > 0) {
-          const currentVertex = queue.shift();
-          
-          if (visited[currentVertex]) continue;
-          
-          visited[currentVertex] = true;
-          component.push(currentVertex);
-          
-          // 将所有未访问的邻接点加入队列
-          this.adjacencyList[currentVertex].forEach(neighbor => {
-            const neighborVertex = neighbor.vertex || neighbor;
-            if (!visited[neighborVertex]) {
-              queue.push(neighborVertex);
+        const comp = [];
+        const queue = [vertex];
+        visited[vertex] = true;
+        for (let head = 0; head < queue.length; head++) {
+          const curr = queue[head];
+          comp.push(curr);
+          for (const neighbor of this.adjacencyList[curr] || []) {
+            const next = String(typeof neighbor === "object" ? neighbor.vertex : neighbor);
+            if (!visited[next]) {
+              visited[next] = true;
+              queue.push(next);
             }
-          });
+          }
         }
-        
-        components.push(component);
+        components.push(comp);
       }
     }
-    
     return components;
   }
 }
+
+const g = new UndirectedGraph();
+g.addEdge("A", "B");
+g.addEdge("B", "C");
+g.addEdge("D", "E");
+console.log("BFS from A:", JSON.stringify(g.bfs("A")));
+console.log("Connected Components:", JSON.stringify(g.findConnectedComponents()));
 ```
 
 </details>
@@ -287,23 +260,15 @@ class UndirectedGraph {
     this.adjacencyList = {};
   }
 
-  // 创建空集合
-  const vertexSet = new Set();
-  
-  // 添加顶点
   addVertex(vertex) {
     if (!this.adjacencyList[vertex]) {
       this.adjacencyList[vertex] = [];
     }
   }
-  
-  // 添加无向边
+
   addEdge(vertex1, vertex2, weight = null) {
-    // 确保顶点存在
     this.addVertex(vertex1);
     this.addVertex(vertex2);
-    
-    // 添加双向边（无向图的边是双向的）
     if (weight !== null) {
       this.adjacencyList[vertex1].push({ vertex: vertex2, weight });
       this.adjacencyList[vertex2].push({ vertex: vertex1, weight });
@@ -312,98 +277,79 @@ class UndirectedGraph {
       this.adjacencyList[vertex2].push(vertex1);
     }
   }
-  
-  // 计算顶点的度数（与该顶点相连的边数）
+
   degree(vertex) {
     return this.adjacencyList[vertex] ? this.adjacencyList[vertex].length : 0;
   }
-  
-  // 深度优先搜索遍历
+
   dfs(startVertex) {
     const result = [];
-    const visited = {};
+    const visited = { [startVertex]: true };
     const stack = [startVertex];
-    
-    // 将起始顶点标记为已访问
-    visited[startVertex] = true;
-    
     while (stack.length > 0) {
-      // 从栈中弹出一个顶点
-      const currentVertex = stack.pop();
-      result.push(currentVertex);
-      
-      // 处理所有邻接点
-      this.adjacencyList[currentVertex].forEach(neighbor => {
-        const neighborVertex = neighbor.vertex || neighbor;
-        if (!visited[neighborVertex]) {
-          visited[neighborVertex] = true;
-          stack.push(neighborVertex);
+      const current = stack.pop();
+      result.push(current);
+      for (const neighbor of this.adjacencyList[current] || []) {
+        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
+        if (!visited[next]) {
+          visited[next] = true;
+          stack.push(next);
         }
-      });
+      }
     }
-    
     return result;
   }
-  
-  // 广度优先搜索遍历
+
   bfs(startVertex) {
-    const queue = [startVertex];
     const result = [];
-    const visited = {};
-    visited[startVertex] = true;
-    
-    while (queue.length) {
-      const currentVertex = queue.shift();
-      result.push(currentVertex);
-      
-      this.adjacencyList[currentVertex].forEach(neighbor => {
-        const neighborVertex = neighbor.vertex || neighbor;
-        if (!visited[neighborVertex]) {
-          visited[neighborVertex] = true;
-          queue.push(neighborVertex);
+    const visited = { [startVertex]: true };
+    const queue = [startVertex];
+    for (let head = 0; head < queue.length; head++) {
+      const current = queue[head];
+      result.push(current);
+      for (const neighbor of this.adjacencyList[current] || []) {
+        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
+        if (!visited[next]) {
+          visited[next] = true;
+          queue.push(next);
         }
-      });
+      }
     }
-    
     return result;
   }
-  
-  // 查找连通分量
+
   findConnectedComponents() {
     const components = [];
     const visited = {};
-    
-    // 遍历所有顶点
-    for (const vertex in this.adjacencyList) {
+    for (const vertex of Object.keys(this.adjacencyList)) {
       if (!visited[vertex]) {
-        const component = [];
-        const queue = [parseInt(vertex)];
-        
-        // 使用BFS找到一个连通分量中的所有顶点
-        while (queue.length > 0) {
-          const currentVertex = queue.shift();
-          
-          if (visited[currentVertex]) continue;
-          
-          visited[currentVertex] = true;
-          component.push(currentVertex);
-          
-          // 将所有未访问的邻接点加入队列
-          this.adjacencyList[currentVertex].forEach(neighbor => {
-            const neighborVertex = neighbor.vertex || neighbor;
-            if (!visited[neighborVertex]) {
-              queue.push(neighborVertex);
+        const comp = [];
+        const queue = [vertex];
+        visited[vertex] = true;
+        for (let head = 0; head < queue.length; head++) {
+          const curr = queue[head];
+          comp.push(curr);
+          for (const neighbor of this.adjacencyList[curr] || []) {
+            const next = String(typeof neighbor === "object" ? neighbor.vertex : neighbor);
+            if (!visited[next]) {
+              visited[next] = true;
+              queue.push(next);
             }
-          });
+          }
         }
-        
-        components.push(component);
+        components.push(comp);
       }
     }
-    
     return components;
   }
 }
+
+const g = new UndirectedGraph();
+g.addEdge("A", "B");
+g.addEdge("B", "C");
+g.addEdge("D", "E");
+console.log("BFS from A:", JSON.stringify(g.bfs("A")));
+console.log("Connected Components:", JSON.stringify(g.findConnectedComponents()));
 ```
 
 </details>

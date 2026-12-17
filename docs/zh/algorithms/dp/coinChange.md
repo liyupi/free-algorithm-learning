@@ -130,61 +130,56 @@ for coin, count in result["used_coins"].items():
 ```javascript
 /**
  * 硬币找零问题的动态规划解法
- * @param {Array} coins - 硬币面值数组
- * @param {Number} amount - 目标金额
- * @return {Number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回-1
+ * @param {number[]} coins - 硬币面值数组
+ * @param {number} amount - 目标金额
+ * @return {number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回 -1
  */
-function coinChangeWithTracking(coins, amount) {
-  if (amount === 0) {
-    return { count: 0, usedCoins: {} };
-  }
-  
+function coinChange(coins, amount) {
   const dp = Array(amount + 1).fill(Infinity);
   dp[0] = 0;
-  
-  // 用于追踪每个金额使用的硬币
+  for (let i = 1; i <= amount; i++) {
+    for (const coin of coins) {
+      if (coin <= i && dp[i - coin] + 1 < dp[i]) {
+        dp[i] = dp[i - coin] + 1;
+      }
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}
+
+function coinChangeWithTracking(coins, amount) {
+  if (amount === 0) return { count: 0, usedCoins: {} };
+  const dp = Array(amount + 1).fill(Infinity);
   const coinUsed = Array(amount + 1).fill(-1);
-  
+  dp[0] = 0;
+
   for (let i = 1; i <= amount; i++) {
     for (let j = 0; j < coins.length; j++) {
       const coin = coins[j];
       if (coin <= i && dp[i - coin] !== Infinity && dp[i - coin] + 1 < dp[i]) {
         dp[i] = dp[i - coin] + 1;
-        coinUsed[i] = j; // 记录使用的硬币索引
+        coinUsed[i] = j;
       }
     }
   }
-  
-  if (dp[amount] === Infinity) {
-    return { count: -1, usedCoins: {} };
-  }
-  
-  // 回溯找出所使用的硬币
+
+  if (dp[amount] === Infinity) return { count: -1, usedCoins: {} };
+
   const usedCoins = {};
-  let remainingAmount = amount;
-  
-  while (remainingAmount > 0) {
-    const coinIndex = coinUsed[remainingAmount];
-    const coin = coins[coinIndex];
+  let remaining = amount;
+  while (remaining > 0) {
+    const coin = coins[coinUsed[remaining]];
     usedCoins[coin] = (usedCoins[coin] || 0) + 1;
-    remainingAmount -= coin;
+    remaining -= coin;
   }
-  
   return { count: dp[amount], usedCoins };
 }
 
-// 示例使用
 const coins = [1, 2, 5];
 const amount = 11;
-
-console.log(`凑齐金额 ${amount} 需要的最少硬币数量: ${coinChange(coins, amount)}`);
-
+console.log(`最少硬币数量: ${coinChange(coins, amount)}`);
 const result = coinChangeWithTracking(coins, amount);
-console.log(`凑齐金额 ${amount} 需要的最少硬币数量: ${result.count}`);
-console.log('使用的硬币:');
-for (const [coin, count] of Object.entries(result.usedCoins)) {
-  console.log(`面值 ${coin}: ${count} 个`);
-}
+console.log("硬币组合:", JSON.stringify(result.usedCoins));
 ```
 
 </details>
@@ -196,61 +191,56 @@ for (const [coin, count] of Object.entries(result.usedCoins)) {
 // TypeScript edition of Coin Change
 /**
  * 硬币找零问题的动态规划解法
- * @param {Array} coins - 硬币面值数组
- * @param {Number} amount - 目标金额
- * @return {Number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回-1
+ * @param {number[]} coins - 硬币面值数组
+ * @param {number} amount - 目标金额
+ * @return {number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回 -1
  */
-function coinChangeWithTracking(coins, amount) {
-  if (amount === 0) {
-    return { count: 0, usedCoins: {} };
-  }
-  
+function coinChange(coins, amount) {
   const dp = Array(amount + 1).fill(Infinity);
   dp[0] = 0;
-  
-  // 用于追踪每个金额使用的硬币
+  for (let i = 1; i <= amount; i++) {
+    for (const coin of coins) {
+      if (coin <= i && dp[i - coin] + 1 < dp[i]) {
+        dp[i] = dp[i - coin] + 1;
+      }
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}
+
+function coinChangeWithTracking(coins, amount) {
+  if (amount === 0) return { count: 0, usedCoins: {} };
+  const dp = Array(amount + 1).fill(Infinity);
   const coinUsed = Array(amount + 1).fill(-1);
-  
+  dp[0] = 0;
+
   for (let i = 1; i <= amount; i++) {
     for (let j = 0; j < coins.length; j++) {
       const coin = coins[j];
       if (coin <= i && dp[i - coin] !== Infinity && dp[i - coin] + 1 < dp[i]) {
         dp[i] = dp[i - coin] + 1;
-        coinUsed[i] = j; // 记录使用的硬币索引
+        coinUsed[i] = j;
       }
     }
   }
-  
-  if (dp[amount] === Infinity) {
-    return { count: -1, usedCoins: {} };
-  }
-  
-  // 回溯找出所使用的硬币
+
+  if (dp[amount] === Infinity) return { count: -1, usedCoins: {} };
+
   const usedCoins = {};
-  let remainingAmount = amount;
-  
-  while (remainingAmount > 0) {
-    const coinIndex = coinUsed[remainingAmount];
-    const coin = coins[coinIndex];
+  let remaining = amount;
+  while (remaining > 0) {
+    const coin = coins[coinUsed[remaining]];
     usedCoins[coin] = (usedCoins[coin] || 0) + 1;
-    remainingAmount -= coin;
+    remaining -= coin;
   }
-  
   return { count: dp[amount], usedCoins };
 }
 
-// 示例使用
 const coins = [1, 2, 5];
 const amount = 11;
-
-console.log(`凑齐金额 ${amount} 需要的最少硬币数量: ${coinChange(coins, amount)}`);
-
+console.log(`最少硬币数量: ${coinChange(coins, amount)}`);
 const result = coinChangeWithTracking(coins, amount);
-console.log(`凑齐金额 ${amount} 需要的最少硬币数量: ${result.count}`);
-console.log('使用的硬币:');
-for (const [coin, count] of Object.entries(result.usedCoins)) {
-  console.log(`面值 ${coin}: ${count} 个`);
-}
+console.log("硬币组合:", JSON.stringify(result.usedCoins));
 ```
 
 </details>

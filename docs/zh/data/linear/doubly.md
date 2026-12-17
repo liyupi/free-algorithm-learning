@@ -6,7 +6,7 @@
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
-| 线性结构 | `O(n)` | `O(n)` | `O(n)` |
+| 线性结构 | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
 ## 一句话建立直觉
 
@@ -217,7 +217,7 @@ class DoublyLinkedList:
             return False
         
         current = self.head
-        for current is not None:
+        while current is not None:
             if current.data == data:
                 return True
             current = current.next
@@ -2294,7 +2294,7 @@ int main() {
 
 **Q: 双向链表 的时间和空间复杂度分别是多少？**
 
-双向链表 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。
+双向链表 的核心时间复杂度为 O(1) / O(n)，空间复杂度为 O(n)。
 
 **Q: 零基础怎么最快掌握 双向链表？**
 

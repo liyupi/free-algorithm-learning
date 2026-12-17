@@ -39,14 +39,63 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class BSTNode:
+    def __init__(self, val: int):
+        self.val, self.left, self.right = val, None, None
+
+def insert_bst(root: BSTNode | None, val: int) -> BSTNode:
+    if not root:
+        return BSTNode(val)
+    if val < root.val:
+        root.left = insert_bst(root.left, val)
+    elif val > root.val:
+        root.right = insert_bst(root.right, val)
+    return root
+
+def search_bst(root: BSTNode | None, target: int) -> BSTNode | None:
+    cur = root
+    while cur:
+        if cur.val == target:
+            return cur
+        cur = cur.left if target < cur.val else cur.right
+    return None
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 二叉搜索树（BST） (Binary Search Tree (BST)) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class BSTNode {
+  constructor(val) { this.val = val; this.left = null; this.right = null; }
+}
+
+function insertBST(root, val) {
+  if (!root) return new BSTNode(val);
+  if (val < root.val) root.left = insertBST(root.left, val);
+  else if (val > root.val) root.right = insertBST(root.right, val);
+  return root;
+}
+
+function searchBST(root, target) {
+  let cur = root;
+  while (cur) {
+    if (cur.val === target) return cur;
+    cur = target < cur.val ? cur.left : cur.right;
+  }
+  return null;
+}
+
+function inorder(root, out = []) {
+  if (!root) return out;
+  inorder(root.left, out);
+  out.push(root.val);
+  inorder(root.right, out);
+  return out;
 }
 ```
 
@@ -56,16 +105,125 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Binary Search Tree (BST)
-// 二叉搜索树（BST） (Binary Search Tree (BST)) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class BSTNode {
+  left: BSTNode | null = null;
+  right: BSTNode | null = null;
+  constructor(public val: number) {}
+}
+
+export function insertBST(root: BSTNode | null, val: number): BSTNode {
+  if (!root) return new BSTNode(val);
+  if (val < root.val) root.left = insertBST(root.left, val);
+  else if (val > root.val) root.right = insertBST(root.right, val);
+  return root;
+}
+
+export function searchBST(root: BSTNode | null, target: number): BSTNode | null {
+  let cur = root;
+  while (cur) {
+    if (cur.val === target) return cur;
+    cur = target < cur.val ? cur.left : cur.right;
+  }
+  return null;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class BinarySearchTree {
+    static class Node {
+        int val; Node left, right;
+        Node(int v) { val = v; }
+    }
+    public static Node insert(Node root, int val) {
+        if (root == null) return new Node(val);
+        if (val < root.val) root.left = insert(root.left, val);
+        else if (val > root.val) root.right = insert(root.right, val);
+        return root;
+    }
+    public static Node search(Node root, int target) {
+        while (root != null && root.val != target) {
+            root = target < root.val ? root.left : root.right;
+        }
+        return root;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+struct BSTNode {
+    int val;
+    BSTNode *left = nullptr, *right = nullptr;
+    explicit BSTNode(int v) : val(v) {}
+};
+
+BSTNode* insertBST(BSTNode* root, int val) {
+    if (!root) return new BSTNode(val);
+    if (val < root->val) root->left = insertBST(root->left, val);
+    else if (val > root->val) root->right = insertBST(root->right, val);
+    return root;
+}
+
+BSTNode* searchBST(BSTNode* root, int target) {
+    while (root && root->val != target) {
+        root = target < root->val ? root->left : root->right;
+    }
+    return root;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type BSTNode struct {
+	Val         int
+	Left, Right *BSTNode
+}
+
+func InsertBST(root *BSTNode, val int) *BSTNode {
+	if root == nil {
+		return &BSTNode{Val: val}
+	}
+	if val < root.Val {
+		root.Left = InsertBST(root.Left, val)
+	} else if val > root.Val {
+		root.Right = InsertBST(root.Right, val)
+	}
+	return root
+}
+
+func SearchBST(root *BSTNode, target int) *BSTNode {
+	for root != nil && root.Val != target {
+		if target < root.Val {
+			root = root.Left
+		} else {
+			root = root.Right
+		}
+	}
+	return root
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#700 二叉搜索树中的搜索](https://leetcode.cn/problems/search-in-a-binary-search-tree/) (Easy)
+- [#98 验证二叉搜索树](https://leetcode.cn/problems/validate-binary-search-tree/) (Medium)
 
 ## 常见问题 (FAQ)
 

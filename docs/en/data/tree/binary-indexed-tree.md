@@ -37,14 +37,53 @@ Whenever a problem mentions cues like 树状数组（Fenwick Tree）, Fenwick Tr
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class FenwickTree:
+    def __init__(self, n: int):
+        self.n = n
+        self.bit = [0] * (n + 1)
+
+    def add(self, idx: int, delta: int) -> None:
+        while idx <= self.n:
+            self.bit[idx] += delta
+            idx += idx & -idx
+
+    def prefix_sum(self, idx: int) -> int:
+        s = 0
+        while idx > 0:
+            s += self.bit[idx]
+            idx -= idx & -idx
+        return s
+
+    def range_sum(self, l: int, r: int) -> int:
+        return self.prefix_sum(r) - self.prefix_sum(l - 1)
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 树状数组（Fenwick Tree） (Fenwick Tree (BIT)) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+// 树状数组（Fenwick Tree / BIT）：lowbit(x) = x & -x
+class FenwickTree {
+  constructor(n) {
+    this.n = n;
+    this.bit = new Array(n + 1).fill(0);
+  }
+  add(idx, delta) {
+    for (let i = idx; i <= this.n; i += i & -i) this.bit[i] += delta;
+  }
+  prefixSum(idx) {
+    let sum = 0;
+    for (let i = idx; i > 0; i -= i & -i) sum += this.bit[i];
+    return sum;
+  }
+  rangeSum(l, r) {
+    return this.prefixSum(r) - this.prefixSum(l - 1);
+  }
 }
 ```
 
@@ -54,16 +93,106 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Fenwick Tree (BIT)
-// 树状数组（Fenwick Tree） (Fenwick Tree (BIT)) — Reference Skeleton
-// Time: O(log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class FenwickTree {
+  private bit: number[];
+  constructor(private readonly n: number) {
+    this.bit = new Array(n + 1).fill(0);
+  }
+  add(idx: number, delta: number): void {
+    for (let i = idx; i <= this.n; i += i & -i) this.bit[i] += delta;
+  }
+  prefixSum(idx: number): number {
+    let s = 0;
+    for (let i = idx; i > 0; i -= i & -i) s += this.bit[i];
+    return s;
+  }
+  rangeSum(l: number, r: number): number {
+    return this.prefixSum(r) - this.prefixSum(l - 1);
+  }
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class FenwickTree {
+    private final int n;
+    private final int[] bit;
+
+    public FenwickTree(int n) {
+        this.n = n;
+        this.bit = new int[n + 1];
+    }
+    public void add(int idx, int delta) {
+        for (int i = idx; i <= n; i += i & -i) bit[i] += delta;
+    }
+    public int prefixSum(int idx) {
+        int s = 0;
+        for (int i = idx; i > 0; i -= i & -i) s += bit[i];
+        return s;
+    }
+    public int rangeSum(int l, int r) { return prefixSum(r) - prefixSum(l - 1); }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+class FenwickTree {
+    int n;
+    std::vector<int> bit;
+public:
+    explicit FenwickTree(int n) : n(n), bit(n + 1, 0) {}
+    void add(int i, int delta) {
+        for (; i <= n; i += i & -i) bit[i] += delta;
+    }
+    int prefixSum(int i) const {
+        int s = 0;
+        for (; i > 0; i -= i & -i) s += bit[i];
+        return s;
+    }
+    int rangeSum(int l, int r) const { return prefixSum(r) - prefixSum(l - 1); }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type FenwickTree struct {
+	n   int
+	bit []int
+}
+
+func NewFenwickTree(n int) *FenwickTree { return &FenwickTree{n: n, bit: make([]int, n+1)} }
+func (f *FenwickTree) Add(i, delta int) {
+	for ; i <= f.n; i += i & -i { f.bit[i] += delta }
+}
+func (f *FenwickTree) PrefixSum(i int) int {
+	s := 0
+	for ; i > 0; i -= i & -i { s += f.bit[i] }
+	return s
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#307 Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/) (Medium)
+- [#315 Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) (Hard)
 
 ## Frequently Asked Questions
 

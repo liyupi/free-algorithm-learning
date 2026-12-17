@@ -286,6 +286,21 @@ public class HashSearch {
             size++;
         }
         
+        // 扩容并重新哈希
+        private void resize(int newCapacity) {
+            Node[] oldBuckets = buckets;
+            this.capacity = newCapacity;
+            this.buckets = new Node[newCapacity];
+            this.size = 0;
+            for (Node head : oldBuckets) {
+                Node cur = head;
+                while (cur != null) {
+                    put(cur.key, cur.value);
+                    cur = cur.next;
+                }
+            }
+        }
+
         // 查找键对应的值
         public Integer get(String key) {
             int index = hash(key);

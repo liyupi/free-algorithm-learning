@@ -6,7 +6,7 @@
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
-| 线性结构 | `O(n)` | `O(n)` | `O(n)` |
+| 线性结构 | `O(1)` | `O(n)` | `O(1)` |
 
 ## 一句话听懂栈（Stack）
 
@@ -265,7 +265,7 @@ public class Stack<T> {
 }
 
 // 使用例子
-public class StackExample {
+class StackExample {
     public static void main(String[] args) {
         Stack<String> stack = new Stack<>();
         stack.push("编");
@@ -512,7 +512,7 @@ int main() {
 
 **Q: 栈 的时间和空间复杂度分别是多少？**
 
-栈 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。
+栈 的核心时间复杂度为 O(1)，空间复杂度为 O(n)。
 
 **Q: 零基础怎么最快掌握 栈？**
 

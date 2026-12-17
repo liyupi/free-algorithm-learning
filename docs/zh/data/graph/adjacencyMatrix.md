@@ -39,14 +39,38 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+class AdjacencyMatrixGraph:
+    def __init__(self, n: int):
+        self.mat = [[0] * n for _ in range(n)]
+
+    def add_edge(self, u: int, v: int, weight: int = 1, directed: bool = False) -> None:
+        self.mat[u][v] = weight
+        if not directed:
+            self.mat[v][u] = weight
+
+    def has_edge(self, u: int, v: int) -> bool:
+        return self.mat[u][v] != 0
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 邻接矩阵 (Adjacency Matrix) — Reference Skeleton
-// Time: O(1) | Space: O(V²)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+class AdjacencyMatrixGraph {
+  constructor(n) {
+    this.n = n;
+    this.mat = Array.from({ length: n }, () => Array(n).fill(0));
+  }
+  addEdge(u, v, weight = 1, directed = false) {
+    this.mat[u][v] = weight;
+    if (!directed) this.mat[v][u] = weight;
+  }
+  hasEdge(u, v) { return this.mat[u][v] !== 0; }
 }
 ```
 
@@ -56,16 +80,81 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Adjacency Matrix
-// 邻接矩阵 (Adjacency Matrix) — Reference Skeleton
-// Time: O(1) | Space: O(V²)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export class AdjacencyMatrixGraph {
+  mat: number[][];
+  constructor(public readonly n: number) {
+    this.mat = Array.from({ length: n }, () => Array<number>(n).fill(0));
+  }
+  addEdge(u: number, v: number, weight = 1, directed = false): void {
+    this.mat[u][v] = weight;
+    if (!directed) this.mat[v][u] = weight;
+  }
+  hasEdge(u: number, v: number): boolean { return this.mat[u][v] !== 0; }
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class AdjacencyMatrixGraph {
+    private final int[][] mat;
+    public AdjacencyMatrixGraph(int n) { mat = new int[n][n]; }
+    public void addEdge(int u, int v, int w, boolean directed) {
+        mat[u][v] = w;
+        if (!directed) mat[v][u] = w;
+    }
+    public boolean hasEdge(int u, int v) { return mat[u][v] != 0; }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+struct AdjacencyMatrixGraph {
+    std::vector<std::vector<int>> mat;
+    explicit AdjacencyMatrixGraph(int n) : mat(n, std::vector<int>(n, 0)) {}
+    void addEdge(int u, int v, int w = 1, bool directed = false) {
+        mat[u][v] = w;
+        if (!directed) mat[v][u] = w;
+    }
+    bool hasEdge(int u, int v) const { return mat[u][v] != 0; }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package graph
+
+type AdjacencyMatrixGraph struct{ Mat [][]int }
+
+func NewAdjMatrix(n int) *AdjacencyMatrixGraph {
+	m := make([][]int, n)
+	for i := range m { m[i] = make([]int, n) }
+	return &AdjacencyMatrixGraph{Mat: m}
+}
+func (g *AdjacencyMatrixGraph) AddEdge(u, v, w int, directed bool) {
+	g.Mat[u][v] = w
+	if !directed { g.Mat[v][u] = w }
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#547 省份数量](https://leetcode.cn/problems/number-of-provinces/) (Medium)
 
 ## 常见问题 (FAQ)
 

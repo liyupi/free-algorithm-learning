@@ -35,14 +35,41 @@ Whenever a problem mentions cues like 合并区间, Merge Intervals, mergeInterv
 ## Multi-Language Implementations
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
+    if not intervals:
+        return []
+    intervals.sort(key=lambda x: x[0])
+    merged = [intervals[0][:]]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 合并区间 (Merge Intervals) — Reference Skeleton
-// Time: O(n log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+function mergeIntervals(intervals) {
+  if (intervals.length <= 1) return intervals;
+  const sorted = intervals.map(([s, e]) => [s, e]).sort((a, b) => a[0] - b[0]);
+  const res = [sorted[0]];
+  for (let i = 1; i < sorted.length; i++) {
+    const last = res[res.length - 1];
+    if (sorted[i][0] <= last[1]) {
+      last[1] = Math.max(last[1], sorted[i][1]);
+    } else {
+      res.push(sorted[i]);
+    }
+  }
+  return res;
 }
 ```
 
@@ -52,16 +79,103 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Merge Intervals
-// 合并区间 (Merge Intervals) — Reference Skeleton
-// Time: O(n log n) | Space: O(n)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function mergeIntervals(intervals: [number, number][]): [number, number][] {
+  if (intervals.length <= 1) return intervals;
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+  const res: [number, number][] = [[sorted[0][0], sorted[0][1]]];
+  for (let i = 1; i < sorted.length; i++) {
+    const last = res[res.length - 1];
+    if (sorted[i][0] <= last[1]) last[1] = Math.max(last[1], sorted[i][1]);
+    else res.push([sorted[i][0], sorted[i][1]]);
+  }
+  return res;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class MergeIntervals {
+    public static int[][] merge(int[][] intervals) {
+        if (intervals.length <= 1) return intervals;
+        Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
+        List<int[]> res = new ArrayList<>();
+        res.add(intervals[0]);
+        for (int i = 1; i < intervals.length; i++) {
+            int[] last = res.get(res.size() - 1);
+            if (intervals[i][0] <= last[1]) last[1] = Math.max(last[1], intervals[i][1]);
+            else res.add(intervals[i]);
+        }
+        return res.toArray(new int[0][]);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+std::vector<std::vector<int>> mergeIntervals(std::vector<std::vector<int>> intervals) {
+    if (intervals.size() <= 1) return intervals;
+    std::sort(intervals.begin(), intervals.end());
+    std::vector<std::vector<int>> res = {intervals[0]};
+    for (size_t i = 1; i < intervals.size(); ++i) {
+        if (intervals[i][0] <= res.back()[1]) {
+            res.back()[1] = std::max(res.back()[1], intervals[i][1]);
+        } else {
+            res.push_back(intervals[i]);
+        }
+    }
+    return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package greedy
+
+import "sort"
+
+func MergeIntervals(intervals [][]int) [][]int {
+	if len(intervals) <= 1 {
+		return intervals
+	}
+	sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })
+	res := [][]int{{intervals[0][0], intervals[0][1]}}
+	for _, iv := range intervals[1:] {
+		last := res[len(res)-1]
+		if iv[0] <= last[1] {
+			if iv[1] > last[1] {
+				last[1] = iv[1]
+			}
+		} else {
+			res = append(res, []int{iv[0], iv[1]})
+		}
+	}
+	return res
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#56 Merge Intervals](https://leetcode.com/problems/merge-intervals/) (Medium)
+- [#57 Insert Interval](https://leetcode.com/problems/insert-interval/) (Medium)
 
 ## Frequently Asked Questions
 

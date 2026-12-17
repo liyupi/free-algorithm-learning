@@ -6,7 +6,7 @@ Queue — First-In First-Out (FIFO) container powering BFS level-order traversal
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
-| Linear Data Structures | `O(n)` | `O(n)` | `O(n)` |
+| Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
 ## Queue in Plain English
 
@@ -277,7 +277,7 @@ public class Queue<T> {
 }
 
 // 使用例子
-public class QueueExample {
+class QueueExample {
     public static void main(String[] args) {
         Queue<String> queue = new Queue<>();
         queue.enqueue("编");
@@ -534,7 +534,7 @@ int main() {
 
 **Q: What are the time and space complexities of Queue?**
 
-Queue operates in O(n) time and O(n) space.
+Queue operates in O(1) time and O(n) space.
 
 **Q: What is the fastest way for beginners to master Queue?**
 

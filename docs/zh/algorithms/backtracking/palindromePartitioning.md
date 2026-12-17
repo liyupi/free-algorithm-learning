@@ -37,14 +37,56 @@
 ## 多语言参考实现
 
 <details open>
+<summary><b>Python</b></summary>
+
+```python
+def partition(s: str) -> list[list[str]]:
+    n = len(s)
+    dp = [[False] * n for _ in range(n)]
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            dp[i][j] = (s[i] == s[j]) and (j - i <= 2 or dp[i + 1][j - 1])
+    res, path = [], []
+    def dfs(start: int):
+        if start == n:
+            res.append(path[:])
+            return
+        for end in range(start, n):
+            if dp[start][end]:
+                path.append(s[start:end + 1])
+                dfs(end + 1)
+                path.pop()
+    dfs(0)
+    return res
+```
+
+</details>
+
+<details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 分割回文串 (Palindrome Partitioning) — Reference Skeleton
-// Time: O(n · 2ⁿ) | Space: O(n²)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+function partitionPalindrome(s) {
+  const n = s.length;
+  // 预处理区间 [i..j] 是否回文
+  const isPal = Array.from({ length: n }, () => Array(n).fill(false));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = i; j < n; j++) {
+      isPal[i][j] = s[i] === s[j] && (j - i <= 2 || isPal[i + 1][j - 1]);
+    }
+  }
+  const res = [], path = [];
+  function dfs(start) {
+    if (start === n) { res.push([...path]); return; }
+    for (let end = start; end < n; end++) {
+      if (!isPal[start][end]) continue;
+      path.push(s.slice(start, end + 1));
+      dfs(end + 1);
+      path.pop();
+    }
+  }
+  dfs(0);
+  return res;
 }
 ```
 
@@ -54,16 +96,141 @@ export function solve(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Palindrome Partitioning
-// 分割回文串 (Palindrome Partitioning) — Reference Skeleton
-// Time: O(n · 2ⁿ) | Space: O(n²)
-export function solve(input) {
-  // Refer to the interactive workshop above for step-by-step state transitions
-  return input;
+export function partitionPalindrome(s: string): string[][] {
+  const n = s.length;
+  const isPal = Array.from({ length: n }, () => Array<boolean>(n).fill(false));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = i; j < n; j++) {
+      isPal[i][j] = s[i] === s[j] && (j - i <= 2 || isPal[i + 1][j - 1]);
+    }
+  }
+  const res: string[][] = [], path: string[] = [];
+  const dfs = (start: number) => {
+    if (start === n) { res.push([...path]); return; }
+    for (let end = start; end < n; end++) {
+      if (!isPal[start][end]) continue;
+      path.push(s.slice(start, end + 1));
+      dfs(end + 1);
+      path.pop();
+    }
+  };
+  dfs(0);
+  return res;
 }
 ```
 
 </details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class PalindromePartitioning {
+    public static List<List<String>> partition(String s) {
+        int n = s.length();
+        boolean[][] dp = new boolean[n][n];
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = i; j < n; j++) {
+                dp[i][j] = s.charAt(i) == s.charAt(j) && (j - i <= 2 || dp[i + 1][j - 1]);
+            }
+        }
+        List<List<String>> res = new ArrayList<>();
+        dfs(s, 0, dp, new ArrayList<>(), res);
+        return res;
+    }
+    private static void dfs(String s, int start, boolean[][] dp, List<String> path, List<List<String>> res) {
+        if (start == s.length()) { res.add(new ArrayList<>(path)); return; }
+        for (int end = start; end < s.length(); end++) {
+            if (!dp[start][end]) continue;
+            path.add(s.substring(start, end + 1));
+            dfs(s, end + 1, dp, path, res);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <string>
+
+void dfsPal(const std::string& s, int start, const std::vector<std::vector<bool>>& dp,
+            std::vector<std::string>& path, std::vector<std::vector<std::string>>& res) {
+    if (start == (int)s.size()) { res.push_back(path); return; }
+    for (int end = start; end < (int)s.size(); ++end) {
+        if (!dp[start][end]) continue;
+        path.push_back(s.substr(start, end - start + 1));
+        dfsPal(s, end + 1, dp, path, res);
+        path.pop_back();
+    }
+}
+
+std::vector<std::vector<std::string>> partitionPalindrome(const std::string& s) {
+    int n = (int)s.size();
+    std::vector<std::vector<bool>> dp(n, std::vector<bool>(n, false));
+    for (int i = n - 1; i >= 0; --i)
+        for (int j = i; j < n; ++j)
+            dp[i][j] = s[i] == s[j] && (j - i <= 2 || dp[i + 1][j - 1]);
+    std::vector<std::vector<std::string>> res;
+    std::vector<std::string> path;
+    dfsPal(s, 0, dp, path, res);
+    return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package backtrack
+
+func PartitionPalindrome(s string) [][]string {
+	n := len(s)
+	dp := make([][]bool, n)
+	for i := range dp {
+		dp[i] = make([]bool, n)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i; j < n; j++ {
+			dp[i][j] = s[i] == s[j] && (j-i <= 2 || dp[i+1][j-1])
+		}
+	}
+	var res [][]string
+	var path []string
+	var dfs func(int)
+	dfs = func(start int) {
+		if start == n {
+			res = append(res, append([]string(nil), path...))
+			return
+		}
+		for end := start; end < n; end++ {
+			if dp[start][end] {
+				path = append(path, s[start:end+1])
+				dfs(end + 1)
+				path = path[:len(path)-1]
+			}
+		}
+	}
+	dfs(0)
+	return res
+}
+```
+
+</details>
+
+## 配套 LeetCode 真题
+
+- [#131 分割回文串](https://leetcode.cn/problems/palindrome-partitioning/) (Medium)
+- [#132 分割回文串 II](https://leetcode.cn/problems/palindrome-partitioning-ii/) (Hard)
 
 ## 常见问题 (FAQ)
 

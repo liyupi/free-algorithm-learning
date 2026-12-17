@@ -6,7 +6,7 @@
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
-| 线性结构 | `O(n)` | `O(n)` | `O(n)` |
+| 线性结构 | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
 ## 一句话听懂数组
 
@@ -241,82 +241,51 @@ function search(arr, value) {
 <summary><b>Java</b></summary>
 
 ```java
-// 创建数组
-int[] arr = new int[5]; // 创建指定大小的数组，初始值为0
-int[] arr2 = {10, 20, 30, 40, 50}; // 使用字面量创建并初始化数组
+import java.util.Arrays;
 
-// 访问元素 - O(1)
-int value = arr2[2]; // 访问索引2的元素，得到30
+public class ArrayDemo {
+    public static int[] insertAtBeginning(int[] arr, int value) {
+        int[] newArr = new int[arr.length + 1];
+        newArr[0] = value;
+        System.arraycopy(arr, 0, newArr, 1, arr.length);
+        return newArr;
+    }
 
-// 修改元素 - O(1)
-arr2[1] = 25; // 将索引1的元素修改为25
-
-// 在数组中插入和删除元素需要手动实现，Java原生数组不支持动态调整大小
-// 可以使用ArrayList作为替代，或者实现以下方法
-
-// 在开头插入元素 - O(n)
-public static int[] insertAtBeginning(int[] arr, int value) {
-    int[] newArr = new int[arr.length + 1];
-    newArr[0] = value;
-    for (int i = 0; i < arr.length; i++) {
-        newArr[i + 1] = arr[i];
-    }
-    return newArr;
-}
-
-// 在指定位置插入元素 - O(n)
-public static int[] insertAt(int[] arr, int index, int value) {
-    if (index < 0 || index > arr.length) {
-        throw new IndexOutOfBoundsException("Index out of bounds");
-    }
-    
-    int[] newArr = new int[arr.length + 1];
-    for (int i = 0; i < index; i++) {
-        newArr[i] = arr[i];
-    }
-    newArr[index] = value;
-    for (int i = index; i < arr.length; i++) {
-        newArr[i + 1] = arr[i];
-    }
-    return newArr;
-}
-
-// 删除开头元素 - O(n)
-public static int[] deleteFromBeginning(int[] arr) {
-    if (arr.length == 0) {
-        return arr;
-    }
-    
-    int[] newArr = new int[arr.length - 1];
-    for (int i = 1; i < arr.length; i++) {
-        newArr[i - 1] = arr[i];
-    }
-    return newArr;
-}
-
-// 从指定位置删除元素 - O(n)
-public static int[] deleteAt(int[] arr, int index) {
-    if (index < 0 || index >= arr.length) {
-        throw new IndexOutOfBoundsException("Index out of bounds");
-    }
-    
-    int[] newArr = new int[arr.length - 1];
-    for (int i = 0, j = 0; i < arr.length; i++) {
-        if (i != index) {
-            newArr[j++] = arr[i];
+    public static int[] insertAt(int[] arr, int index, int value) {
+        if (index < 0 || index > arr.length) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
         }
+        int[] newArr = new int[arr.length + 1];
+        System.arraycopy(arr, 0, newArr, 0, index);
+        newArr[index] = value;
+        System.arraycopy(arr, index, newArr, index + 1, arr.length - index);
+        return newArr;
     }
-    return newArr;
-}
 
-// 查找元素 - O(n)
-public static int search(int[] arr, int value) {
-    for (int i = 0; i < arr.length; i++) {
-        if (arr[i] == value) {
-            return i;
+    public static int[] deleteAt(int[] arr, int index) {
+        if (index < 0 || index >= arr.length) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
         }
+        int[] newArr = new int[arr.length - 1];
+        for (int i = 0, j = 0; i < arr.length; i++) {
+            if (i != index) newArr[j++] = arr[i];
+        }
+        return newArr;
     }
-    return -1; // 未找到返回-1
+
+    public static int search(int[] arr, int value) {
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] == value) return i;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {10, 20, 30, 40, 50};
+        arr[1] = 25; // O(1) 随机修改
+        arr = insertAtBeginning(arr, 5); // O(n) 头部插入
+        System.out.println(Arrays.toString(arr) + ", index of 30 = " + search(arr, 30));
+    }
 }
 ```
 
@@ -467,7 +436,7 @@ int main() {
 
 **Q: 数组 的时间和空间复杂度分别是多少？**
 
-数组 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。
+数组 的核心时间复杂度为 O(1) / O(n)，空间复杂度为 O(n)。
 
 **Q: 零基础怎么最快掌握 数组？**
 

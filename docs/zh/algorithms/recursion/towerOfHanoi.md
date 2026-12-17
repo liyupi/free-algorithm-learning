@@ -82,21 +82,16 @@ hanoi(3, 'A', 'C', 'B')
  * @param {string} auxiliary - 辅助柱子
  */
 function hanoi(n, source, target, auxiliary) {
-  // 基本情况：只有一个圆盘
   if (n === 1) {
-    console.log(`将圆盘1从${source}移动到${target}`);
+    console.log(`将圆盘 1 从 ${source} 移动到 ${target}`);
     return;
   }
-  
-  // 将n-1个圆盘从源柱子移动到辅助柱子
   hanoi(n - 1, source, auxiliary, target);
-  
-  // 将最大的圆盘从源柱子移动到目标柱子
-  console.log(`将圆盘${n}从${source}移动到${target}`);
-  
-  // 将n-1个圆盘从辅助柱子移动到目标柱子
+  console.log(`将圆盘 ${n} 从 ${source} 移动到 ${target}`);
   hanoi(n - 1, auxiliary, target, source);
 }
+
+hanoi(3, "A", "C", "B");
 ```
 
 </details>
@@ -114,21 +109,16 @@ function hanoi(n, source, target, auxiliary) {
  * @param {string} auxiliary - 辅助柱子
  */
 function hanoi(n, source, target, auxiliary) {
-  // 基本情况：只有一个圆盘
   if (n === 1) {
-    console.log(`将圆盘1从${source}移动到${target}`);
+    console.log(`将圆盘 1 从 ${source} 移动到 ${target}`);
     return;
   }
-  
-  // 将n-1个圆盘从源柱子移动到辅助柱子
   hanoi(n - 1, source, auxiliary, target);
-  
-  // 将最大的圆盘从源柱子移动到目标柱子
-  console.log(`将圆盘${n}从${source}移动到${target}`);
-  
-  // 将n-1个圆盘从辅助柱子移动到目标柱子
+  console.log(`将圆盘 ${n} 从 ${source} 移动到 ${target}`);
   hanoi(n - 1, auxiliary, target, source);
 }
+
+hanoi(3, "A", "C", "B");
 ```
 
 </details>
