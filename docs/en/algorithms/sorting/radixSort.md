@@ -1,0 +1,436 @@
+# Radix Sort (基数排序)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+Radix Sort — Sort numbers digit-by-digit from least to most significant using a stable pass for O(d(n + k)) time. It runs in O(d(n + k)) time and O(n + k) space and is stable, making it a staple technique for coding interviews and production systems.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Sorting Algorithms | `O(d(n + k))` | `O(n + k)` | `O(d(n + k))` |
+
+## Intuition First
+
+**Radix Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Sort numbers digit-by-digit from least to most significant using a stable pass for O(d(n + k)) time.
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Metric | Complexity | Notes |
+| --- | --- | --- |
+| Time | `O(d(n + k))` | Best O(d(n + k)), Worst O(d(n + k)) |
+| Space | `O(n + k)` | Auxiliary buffers or recursion call stack |
+| Stability | Stable | Preserves relative order of equal keys |
+
+## When to Reach for Radix Sort
+
+Whenever a problem mentions cues like 基数排序, Radix Sort, radixSort, 按位排序, or your brute-force draft risks Time Limit Exceeded, check whether **Radix Sort** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def radix_sort(arr):
+    # 找到最大值，确定位数
+    max_num = max(arr)
+    exp = 1  # 从个位开始
+    
+    # 逐位排序，直到处理完最大数的所有位
+    while max_num // exp > 0:
+        counting_sort_by_digit(arr, exp)
+        exp *= 10
+        
+    return arr
+
+def counting_sort_by_digit(arr, exp):
+    n = len(arr)
+    output = [0] * n
+    count = [0] * 10
+    
+    # 统计每个数字出现的次数
+    for i in range(n):
+        digit = (arr[i] // exp) % 10
+        count[digit] += 1
+    
+    # 计算每个数字的结束位置
+    for i in range(1, 10):
+        count[i] += count[i - 1]
+    
+    # 构建输出数组（从后向前，保证稳定性）
+    i = n - 1
+    while i >= 0:
+        digit = (arr[i] // exp) % 10
+        output[count[digit] - 1] = arr[i]
+        count[digit] -= 1
+        i -= 1
+    
+    # 将排序结果复制回原数组
+    for i in range(n):
+        arr[i] = output[i]
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 定义桶数组
+var counter = [];
+
+/**
+ * 基数排序算法
+ * @param {number[]} arr - 要排序的数组
+ * @param {number} maxDigit - 最大位数
+ * @returns {number[]} - 排序后的数组
+ */
+function radixSort(arr, maxDigit) {
+  // 初始化位数处理变量
+  var mod = 10;    // 用于获取当前位的余数
+  var dev = 1;     // 当前处理的位数(个位、十位、百位...)
+
+  // 对每一位进行排序(从个位到最高位)
+  for (var i = 0; i < maxDigit; i++, dev *= 10, mod *= 10) {
+    // 遍历数组，将元素分配到对应的桶中
+    for(var j = 0; j < arr.length; j++) {
+      // 计算当前位的数字(0-9)
+      var bucket = parseInt((arr[j] % mod) / dev);
+      
+      // 确保桶已初始化
+      if(counter[bucket]==null) {
+        counter[bucket] = [];
+      }
+      
+      // 将元素放入对应的桶
+      counter[bucket].push(arr[j]);
+    }
+    
+    // 收集桶中的元素
+    var pos = 0;  // 结果数组的位置指针
+    
+    // 按顺序(0-9)遍历所有桶
+    for(var j = 0; j < counter.length; j++) {
+      var value = null;
+      
+      // 从当前桶中取出所有元素
+      if(counter[j]!=null) {
+        while ((value = counter[j].shift()) != null) {
+          // 将元素放回原数组
+          arr[pos++] = value;
+        }
+      }
+    }
+  }
+  
+  // 返回排序后的数组
+  return arr;
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of Radix Sort
+// 定义桶数组
+var counter = [];
+
+/**
+ * 基数排序算法
+ * @param {number[]} arr - 要排序的数组
+ * @param {number} maxDigit - 最大位数
+ * @returns {number[]} - 排序后的数组
+ */
+function radixSort(arr, maxDigit) {
+  // 初始化位数处理变量
+  var mod = 10;    // 用于获取当前位的余数
+  var dev = 1;     // 当前处理的位数(个位、十位、百位...)
+
+  // 对每一位进行排序(从个位到最高位)
+  for (var i = 0; i < maxDigit; i++, dev *= 10, mod *= 10) {
+    // 遍历数组，将元素分配到对应的桶中
+    for(var j = 0; j < arr.length; j++) {
+      // 计算当前位的数字(0-9)
+      var bucket = parseInt((arr[j] % mod) / dev);
+      
+      // 确保桶已初始化
+      if(counter[bucket]==null) {
+        counter[bucket] = [];
+      }
+      
+      // 将元素放入对应的桶
+      counter[bucket].push(arr[j]);
+    }
+    
+    // 收集桶中的元素
+    var pos = 0;  // 结果数组的位置指针
+    
+    // 按顺序(0-9)遍历所有桶
+    for(var j = 0; j < counter.length; j++) {
+      var value = null;
+      
+      // 从当前桶中取出所有元素
+      if(counter[j]!=null) {
+        while ((value = counter[j].shift()) != null) {
+          // 将元素放回原数组
+          arr[pos++] = value;
+        }
+      }
+    }
+  }
+  
+  // 返回排序后的数组
+  return arr;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public static void radixSort(int[] arr) {
+    // 找到最大值，确定位数
+    int max = Arrays.stream(arr).max().getAsInt();
+    
+    // 从个位开始，逐位排序
+    for (int exp = 1; max / exp > 0; exp *= 10) {
+        countingSortByDigit(arr, exp);
+    }
+}
+
+private static void countingSortByDigit(int[] arr, int exp) {
+    int n = arr.length;
+    int[] output = new int[n];
+    int[] count = new int[10];
+    
+    // 初始化计数数组
+    Arrays.fill(count, 0);
+    
+    // 统计每个数字出现的次数
+    for (int i = 0; i < n; i++) {
+        int digit = (arr[i] / exp) % 10;
+        count[digit]++;
+    }
+    
+    // 计算每个数字的结束位置
+    for (int i = 1; i < 10; i++) {
+        count[i] += count[i - 1];
+    }
+    
+    // 构建输出数组（从后向前，保证稳定性）
+    for (int i = n - 1; i >= 0; i--) {
+        int digit = (arr[i] / exp) % 10;
+        output[count[digit] - 1] = arr[i];
+        count[digit]--;
+    }
+    
+    // 将排序结果复制回原数组
+    for (int i = 0; i < n; i++) {
+        arr[i] = output[i];
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+// 对数组按照特定数位进行计数排序
+void countingSortByDigit(std::vector<int>& arr, int exp) {
+    int n = arr.size();
+    std::vector<int> output(n);
+    std::vector<int> count(10, 0); // 计数数组，默认为10
+    
+    // 统计当前位上每个数字出现的次数
+    for (int i = 0; i < n; i++) {
+        count[(arr[i] / exp) % 10]++;
+    }
+    
+    // 计算累加数组，确定每个数字在输出数组中的位置
+    for (int i = 1; i < 10; i++) {
+        count[i] += count[i - 1];
+    }
+    
+    // 构建输出数组，从后向前遍历以保持稳定性
+    for (int i = n - 1; i >= 0; i--) {
+        output[count[(arr[i] / exp) % 10] - 1] = arr[i];
+        count[(arr[i] / exp) % 10]--;
+    }
+    
+    // 将排序好的数组复制回原数组
+    for (int i = 0; i < n; i++) {
+        arr[i] = output[i];
+    }
+}
+
+// 基数排序
+void radixSort(std::vector<int>& arr) {
+    if (arr.size() <= 1) {
+        return;
+    }
+    
+    // 找出最大值，确定最大位数
+    int max = *std::max_element(arr.begin(), arr.end());
+    
+    // 对每一位进行计数排序
+    for (int exp = 1; max / exp > 0; exp *= 10) {
+        countingSortByDigit(arr, exp);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+func radixSort(arr []int) []int {
+    if len(arr) <= 1 {
+        return arr
+    }
+    
+    // 找出最大值，确定最大位数
+    max := arr[0]
+    for i := 1; i < len(arr); i++ {
+        if arr[i] > max {
+            max = arr[i]
+        }
+    }
+    
+    // 对每一位进行计数排序
+    for exp := 1; max/exp > 0; exp *= 10 {
+        countingSortByDigit(arr, exp)
+    }
+    
+    return arr
+}
+
+func countingSortByDigit(arr []int, exp int) {
+    n := len(arr)
+    output := make([]int, n)
+    count := make([]int, 10) // 计数数组，默认为10
+    
+    // 统计当前位上每个数字出现的次数
+    for i := 0; i < n; i++ {
+        digit := (arr[i] / exp) % 10
+        count[digit]++
+    }
+    
+    // 计算累加数组，确定每个数字在输出数组中的位置
+    for i := 1; i < 10; i++ {
+        count[i] += count[i-1]
+    }
+    
+    // 构建输出数组，从后向前遍历以保持稳定性
+    for i := n - 1; i >= 0; i-- {
+        digit := (arr[i] / exp) % 10
+        output[count[digit]-1] = arr[i]
+        count[digit]--
+    }
+    
+    // 将排序好的数组复制回原数组
+    for i := 0; i < n; i++ {
+        arr[i] = output[i]
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C</b></summary>
+
+```c
+// 获取数组中的最大值
+int getMax(int arr[], int n) {
+    int max = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > max) {
+            max = arr[i];
+        }
+    }
+    return max;
+}
+
+// 对数组按照特定数位进行计数排序
+void countingSortByDigit(int arr[], int n, int exp) {
+    int* output = (int*)malloc(n * sizeof(int));
+    int count[10] = {0}; // 计数数组，默认为10
+    
+    // 统计当前位上每个数字出现的次数
+    for (int i = 0; i < n; i++) {
+        count[(arr[i] / exp) % 10]++;
+    }
+    
+    // 计算累加数组，确定每个数字在输出数组中的位置
+    for (int i = 1; i < 10; i++) {
+        count[i] += count[i - 1];
+    }
+    
+    // 构建输出数组，从后向前遍历以保持稳定性
+    for (int i = n - 1; i >= 0; i--) {
+        output[count[(arr[i] / exp) % 10] - 1] = arr[i];
+        count[(arr[i] / exp) % 10]--;
+    }
+    
+    // 将排序好的数组复制回原数组
+    for (int i = 0; i < n; i++) {
+        arr[i] = output[i];
+    }
+    
+    free(output);
+}
+
+// 基数排序
+void radixSort(int arr[], int n) {
+    if (n <= 1) {
+        return;
+    }
+    
+    // 找出最大值，确定最大位数
+    int max = getMax(arr, n);
+    
+    // 对每一位进行计数排序
+    for (int exp = 1; max / exp > 0; exp *= 10) {
+        countingSortByDigit(arr, n, exp);
+    }
+}
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of Radix Sort?**
+
+Radix Sort operates in O(d(n + k)) time and O(n + k) space. Worst-case time can reach O(d(n + k)).
+
+**Q: What is the fastest way for beginners to master Radix Sort?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose Radix Sort over alternatives?**
+
+Sort numbers digit-by-digit from least to most significant using a stable pass for O(d(n + k)) time. Reach for it whenever you encounter 基数排序, Radix Sort, radixSort requirements.
+
+**Q: What is the #1 interview pitfall with Radix Sort?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

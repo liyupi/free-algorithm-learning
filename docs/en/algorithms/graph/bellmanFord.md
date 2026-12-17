@@ -1,0 +1,620 @@
+# Bellman-Ford Algorithm (Bellman-Ford 算法)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+Bellman-Ford Algorithm — Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes. It runs in O(VE) time and O(V) space, making it a staple technique for coding interviews and production systems.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Graph Algorithms | `O(VE)` | `O(V)` | `O(VE)` |
+
+## Intuition First
+
+**Bellman-Ford Algorithm** is a foundational pillar of **Graph Algorithms**. In plain English: Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes.
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Metric | Complexity | Notes |
+| --- | --- | --- |
+| Time | `O(VE)` | Core asymptotic runtime |
+| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+
+
+## When to Reach for Bellman-Ford Algorithm
+
+Whenever a problem mentions cues like Bellman-Ford 算法, Bellman-Ford Algorithm, bellmanFord, 负权边最短路, or your brute-force draft risks Time Limit Exceeded, check whether **Bellman-Ford Algorithm** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+class BellmanFord:
+    # 图类
+    class Graph:
+        def __init__(self, V, E):
+            self.V = V  # 顶点数
+            self.E = E  # 边数
+            self.edges = []  # 边列表
+        
+        # 添加边
+        def add_edge(self, src, dest, weight):
+            self.edges.append((src, dest, weight))
+        
+        # Bellman-Ford算法实现
+        def bellman_ford(self, src):
+            # 初始化距离数组和前驱数组
+            dist = [float('inf')] * self.V
+            prev = [-1] * self.V
+            
+            # 初始化
+            dist[src] = 0
+            
+            # 松弛操作，V-1次
+            for i in range(1, self.V):
+                for edge in self.edges:
+                    u, v, weight = edge
+                    
+                    # 如果u可达且可以通过u到v的路径更新v的距离
+                    if dist[u] != float('inf') and dist[u] + weight < dist[v]:
+                        dist[v] = dist[u] + weight
+                        prev[v] = u
+            
+            # 检测负权环
+            has_negative_cycle = False
+            for edge in self.edges:
+                u, v, weight = edge
+                
+                # 如果仍然可以更新，说明有负权环
+                if dist[u] != float('inf') and dist[u] + weight < dist[v]:
+                    has_negative_cycle = True
+                    print("图中存在负权环，不存在最短路径。")
+                    break
+            
+            # 如果没有负权环，打印结果
+            if not has_negative_cycle:
+                self.print_solution(dist, prev, src)
+        
+        # 打印解决方案
+        def print_solution(self, dist, prev, src):
+            print(f"从顶点 {src} 到其他顶点的最短距离：")
+            for i in range(self.V):
+                if dist[i] == float('inf'):
+                    print(f"{i} : 不可达")
+                else:
+                    print(f"{i} : {dist[i]}")
+                    
+                    # 打印路径
+                    print("  路径: ", end="")
+                    self.print_path(prev, i)
+                    print()
+        
+        # 递归打印路径
+        def print_path(self, prev, vertex):
+            if vertex == -1:
+                return
+            
+            self.print_path(prev, prev[vertex])
+            print(vertex, end=" ")
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function bellmanFord(graph, startNode) {
+  // 获取所有顶点和边
+  const vertices = new Set();
+  const edges = [];
+  
+  // 提取所有顶点和边
+  for (const source in graph) {
+    vertices.add(parseInt(source));
+    for (const target in graph[source]) {
+      vertices.add(parseInt(target));
+      edges.push([parseInt(source), parseInt(target), graph[source][target]]);
+    }
+  }
+  
+  // 初始化距离和前驱
+  const distances = {};
+  const previous = {};
+  
+  // 所有顶点距离初始化为无穷大
+  vertices.forEach(vertex => {
+    distances[vertex] = Infinity;
+    previous[vertex] = null;
+  });
+  
+  // 起点距离为0
+  distances[startNode] = 0;
+  
+  // 主循环：进行|V|-1次迭代
+  for (let i = 0; i < vertices.size - 1; i++) {
+    let relaxed = false; // 标记本轮是否有松弛操作
+    
+    // 对每条边进行松弛操作
+    for (const [source, target, weight] of edges) {
+      // 只有源顶点可达时才考虑松弛
+      if (distances[source] !== Infinity) {
+        const newDistance = distances[source] + weight;
+        
+        // 如果找到更短路径则更新
+        if (newDistance < distances[target]) {
+          distances[target] = newDistance;
+          previous[target] = source;
+          relaxed = true;
+        }
+      }
+    }
+    
+    // 如果本轮没有松弛操作，提前结束
+    if (!relaxed) break;
+  }
+  
+  // 检测负权环
+  let hasNegativeCycle = false;
+  
+  for (const [source, target, weight] of edges) {
+    if (distances[source] !== Infinity && 
+        distances[source] + weight < distances[target]) {
+      hasNegativeCycle = true;
+      break;
+    }
+  }
+  
+  return {
+    distances,
+    previous,
+    hasNegativeCycle
+  };
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of Bellman-Ford Algorithm
+function bellmanFord(graph, startNode) {
+  // 获取所有顶点和边
+  const vertices = new Set();
+  const edges = [];
+  
+  // 提取所有顶点和边
+  for (const source in graph) {
+    vertices.add(parseInt(source));
+    for (const target in graph[source]) {
+      vertices.add(parseInt(target));
+      edges.push([parseInt(source), parseInt(target), graph[source][target]]);
+    }
+  }
+  
+  // 初始化距离和前驱
+  const distances = {};
+  const previous = {};
+  
+  // 所有顶点距离初始化为无穷大
+  vertices.forEach(vertex => {
+    distances[vertex] = Infinity;
+    previous[vertex] = null;
+  });
+  
+  // 起点距离为0
+  distances[startNode] = 0;
+  
+  // 主循环：进行|V|-1次迭代
+  for (let i = 0; i < vertices.size - 1; i++) {
+    let relaxed = false; // 标记本轮是否有松弛操作
+    
+    // 对每条边进行松弛操作
+    for (const [source, target, weight] of edges) {
+      // 只有源顶点可达时才考虑松弛
+      if (distances[source] !== Infinity) {
+        const newDistance = distances[source] + weight;
+        
+        // 如果找到更短路径则更新
+        if (newDistance < distances[target]) {
+          distances[target] = newDistance;
+          previous[target] = source;
+          relaxed = true;
+        }
+      }
+    }
+    
+    // 如果本轮没有松弛操作，提前结束
+    if (!relaxed) break;
+  }
+  
+  // 检测负权环
+  let hasNegativeCycle = false;
+  
+  for (const [source, target, weight] of edges) {
+    if (distances[source] !== Infinity && 
+        distances[source] + weight < distances[target]) {
+      hasNegativeCycle = true;
+      break;
+    }
+  }
+  
+  return {
+    distances,
+    previous,
+    hasNegativeCycle
+  };
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class BellmanFord {
+    // 边类
+    static class Edge {
+        int src, dest, weight;
+        
+        public Edge(int src, int dest, int weight) {
+            this.src = src;
+            this.dest = dest;
+            this.weight = weight;
+        }
+    }
+    
+    // 图类
+    static class Graph {
+        int V, E; // 顶点数和边数
+        List<Edge> edges; // 边列表
+        
+        public Graph(int V, int E) {
+            this.V = V;
+            this.E = E;
+            edges = new ArrayList<>();
+        }
+        
+        // 添加边
+        public void addEdge(int src, int dest, int weight) {
+            edges.add(new Edge(src, dest, weight));
+        }
+        
+        // Bellman-Ford算法实现
+        public void bellmanFord(int src) {
+            // 初始化距离数组和前驱数组
+            int[] dist = new int[V];
+            int[] prev = new int[V];
+            
+            // 初始化
+            for (int i = 0; i < V; i++) {
+                dist[i] = Integer.MAX_VALUE;
+                prev[i] = -1;
+            }
+            dist[src] = 0;
+            
+            // 松弛操作，V-1次
+            for (int i = 1; i < V; i++) {
+                for (Edge edge : edges) {
+                    int u = edge.src;
+                    int v = edge.dest;
+                    int weight = edge.weight;
+                    
+                    // 如果u可达且可以通过u到v的路径更新v的距离
+                    if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+                        dist[v] = dist[u] + weight;
+                        prev[v] = u;
+                    }
+                }
+            }
+            
+            // 检测负权环
+            boolean hasNegativeCycle = false;
+            for (Edge edge : edges) {
+                int u = edge.src;
+                int v = edge.dest;
+                int weight = edge.weight;
+                
+                // 如果仍然可以更新，说明有负权环
+                if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+                    hasNegativeCycle = true;
+                    System.out.println("图中存在负权环，不存在最短路径。");
+                    break;
+                }
+            }
+            
+            // 如果没有负权环，打印结果
+            if (!hasNegativeCycle) {
+                printSolution(dist, prev, src);
+            }
+        }
+        
+        // 打印解决方案
+        private void printSolution(int[] dist, int[] prev, int src) {
+            System.out.println("从顶点 " + src + " 到其他顶点的最短距离：");
+            for (int i = 0; i < V; i++) {
+                if (dist[i] == Integer.MAX_VALUE) {
+                    System.out.println(i + " : 不可达");
+                } else {
+                    System.out.println(i + " : " + dist[i]);
+                    
+                    // 打印路径
+                    System.out.print("  路径: ");
+                    printPath(prev, i);
+                    System.out.println();
+                }
+            }
+        }
+        
+        // 递归打印路径
+        private void printPath(int[] prev, int vertex) {
+            if (vertex == -1) {
+                return;
+            }
+            
+            printPath(prev, prev[vertex]);
+            System.out.print(vertex + " ");
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <iostream>
+#include <vector>
+#include <climits>
+
+// 边类
+struct Edge {
+    int src, dest, weight;
+    
+    Edge(int s, int d, int w) : src(s), dest(d), weight(w) {}
+};
+
+// 图类
+class Graph {
+private:
+    int V, E; // 顶点数和边数
+    std::vector<Edge> edges; // 边列表
+    
+    // 递归打印路径
+    void printPath(const std::vector<int>& prev, int vertex) {
+        if (vertex == -1) {
+            return;
+        }
+        
+        printPath(prev, prev[vertex]);
+        std::cout << vertex << " ";
+    }
+    
+    // 打印解决方案
+    void printSolution(const std::vector<int>& dist, const std::vector<int>& prev, int src) {
+        std::cout << "从顶点 " << src << " 到其他顶点的最短距离：" << std::endl;
+        for (int i = 0; i < V; i++) {
+            if (dist[i] == INT_MAX) {
+                std::cout << i << " : 不可达" << std::endl;
+            } else {
+                std::cout << i << " : " << dist[i] << std::endl;
+                
+                // 打印路径
+                std::cout << "  路径: ";
+                printPath(prev, i);
+                std::cout << std::endl;
+            }
+        }
+    }
+    
+public:
+    Graph(int V, int E) : V(V), E(E) {}
+    
+    // 添加边
+    void addEdge(int src, int dest, int weight) {
+        edges.push_back(Edge(src, dest, weight));
+    }
+    
+    // Bellman-Ford算法实现
+    void bellmanFord(int src) {
+        // 初始化距离数组和前驱数组
+        std::vector<int> dist(V, INT_MAX);
+        std::vector<int> prev(V, -1);
+        
+        // 初始化
+        dist[src] = 0;
+        
+        // 松弛操作，V-1次
+        for (int i = 1; i < V; i++) {
+            for (const Edge& edge : edges) {
+                int u = edge.src;
+                int v = edge.dest;
+                int weight = edge.weight;
+                
+                // 如果u可达且可以通过u到v的路径更新v的距离
+                if (dist[u] != INT_MAX && dist[u] + weight < dist[v]) {
+                    dist[v] = dist[u] + weight;
+                    prev[v] = u;
+                }
+            }
+        }
+        
+        // 检测负权环
+        bool hasNegativeCycle = false;
+        for (const Edge& edge : edges) {
+            int u = edge.src;
+            int v = edge.dest;
+            int weight = edge.weight;
+            
+            // 如果仍然可以更新，说明有负权环
+            if (dist[u] != INT_MAX && dist[u] + weight < dist[v]) {
+                hasNegativeCycle = true;
+                std::cout << "图中存在负权环，不存在最短路径。" << std::endl;
+                break;
+            }
+        }
+        
+        // 如果没有负权环，打印结果
+        if (!hasNegativeCycle) {
+            printSolution(dist, prev, src);
+        }
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import (
+    "fmt"
+    "math"
+)
+
+// 边类
+type Edge struct {
+    Src    int
+    Dest   int
+    Weight int
+}
+
+// 图类
+type Graph struct {
+    V     int    // 顶点数
+    E     int    // 边数
+    Edges []Edge // 边列表
+}
+
+// 创建新图
+func NewGraph(V, E int) *Graph {
+    return &Graph{
+        V:     V,
+        E:     E,
+        Edges: make([]Edge, 0, E),
+    }
+}
+
+// 添加边
+func (g *Graph) AddEdge(src, dest, weight int) {
+    g.Edges = append(g.Edges, Edge{src, dest, weight})
+}
+
+// 打印路径的辅助函数
+func printPath(prev []int, vertex int) {
+    if vertex == -1 {
+        return
+    }
+    
+    printPath(prev, prev[vertex])
+    fmt.Printf("%d ", vertex)
+}
+
+// 打印结果
+func (g *Graph) PrintSolution(dist []int, prev []int, src int) {
+    fmt.Printf("从顶点 %d 到其他顶点的最短距离：\n", src)
+    for i := 0; i < g.V; i++ {
+        if dist[i] == math.MaxInt32 {
+            fmt.Printf("%d : 不可达\n", i)
+        } else {
+            fmt.Printf("%d : %d\n", i, dist[i])
+            
+            // 打印路径
+            fmt.Printf("  路径: ")
+            printPath(prev, i)
+            fmt.Println()
+        }
+    }
+}
+
+// Bellman-Ford算法实现
+func (g *Graph) BellmanFord(src int) {
+    // 初始化距离数组和前驱数组
+    dist := make([]int, g.V)
+    prev := make([]int, g.V)
+    
+    // 初始化
+    for i := 0; i < g.V; i++ {
+        dist[i] = math.MaxInt32
+        prev[i] = -1
+    }
+    dist[src] = 0
+    
+    // 松弛操作，V-1次
+    for i := 1; i < g.V; i++ {
+        for _, edge := range g.Edges {
+            u := edge.Src
+            v := edge.Dest
+            weight := edge.Weight
+            
+            // 如果u可达且可以通过u到v的路径更新v的距离
+            if dist[u] != math.MaxInt32 && dist[u]+weight < dist[v] {
+                dist[v] = dist[u] + weight
+                prev[v] = u
+            }
+        }
+    }
+    
+    // 检测负权环
+    hasNegativeCycle := false
+    for _, edge := range g.Edges {
+        u := edge.Src
+        v := edge.Dest
+        weight := edge.Weight
+        
+        // 如果仍然可以更新，说明有负权环
+        if dist[u] != math.MaxInt32 && dist[u]+weight < dist[v] {
+            hasNegativeCycle = true
+            fmt.Println("图中存在负权环，不存在最短路径。")
+            break
+        }
+    }
+    
+    // 如果没有负权环，打印结果
+    if !hasNegativeCycle {
+        g.PrintSolution(dist, prev, src)
+    }
+}
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of Bellman-Ford Algorithm?**
+
+Bellman-Ford Algorithm operates in O(VE) time and O(V) space.
+
+**Q: What is the fastest way for beginners to master Bellman-Ford Algorithm?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose Bellman-Ford Algorithm over alternatives?**
+
+Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes. Reach for it whenever you encounter Bellman-Ford 算法, Bellman-Ford Algorithm, bellmanFord requirements.
+
+**Q: What is the #1 interview pitfall with Bellman-Ford Algorithm?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

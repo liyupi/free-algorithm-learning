@@ -1,0 +1,509 @@
+# B-Tree (B 树)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+B-Tree — Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
+
+## Intuition First
+
+**B-Tree** is a foundational pillar of **Tree Data Structures**. In plain English: Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O.
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Operation | Time Complexity | Notes |
+| --- | --- | --- |
+| Access | `O(log n)` | Read an element by position or key |
+| Search | `O(log n)` | Check membership or locate a target |
+| Insert | `O(log n)` | Add an item while preserving invariants |
+| Delete | `O(log n)` | Remove an item and restore structure |
+| Space | `O(n)` | Total memory footprint |
+
+## When to Reach for B-Tree
+
+Whenever a problem mentions cues like B 树, B-Tree, b-tree, 多路平衡树, or your brute-force draft risks Time Limit Exceeded, check whether **B-Tree** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// B树节点类
+class Node {
+  constructor(isLeaf = true, order = 3) {
+    this.keys = []; // 存储键值
+    this.values = []; // 存储与键值对应的数据
+    this.children = []; // 存储子节点
+    this.isLeaf = isLeaf; // 是否为叶子节点
+    this.order = order; // B树的阶数
+  }
+}
+
+// B树类实现
+class BTree {
+  constructor(order = 3) {
+    this.root = new Node(true, order);
+    this.order = order; // 树的阶数
+    this.minKeys = Math.floor(order / 2) - 1; // 非根节点的最小键数
+    this.maxKeys = order - 1; // 节点的最大键数
+  }
+
+  // 查找特定键值
+  search(key) {
+    return this._search(this.root, key);
+  }
+
+  // 内部查找方法，递归查找键值
+  _search(node, key) {
+    let i = 0;
+    while (i < node.keys.length && key > node.keys[i]) {
+      i++;
+    }
+
+    if (i < node.keys.length && key === node.keys[i]) {
+      return { node, index: i };
+    }
+
+    if (node.isLeaf) {
+      return null;
+    }
+
+    return this._search(node.children[i], key);
+  }
+
+  // 插入键值到B树
+  insert(key, value = key) {
+    // 如果根节点已满，需要分裂
+    if (this.root.keys.length === this.maxKeys) {
+      const newRoot = new Node(false, this.order);
+      newRoot.children.push(this.root);
+      this._splitChild(newRoot, 0);
+      this.root = newRoot;
+    }
+    this._insertNonFull(this.root, key, value);
+  }
+
+  // 向非满节点中插入键值
+  _insertNonFull(node, key, value) {
+    let i = node.keys.length - 1;
+
+    // 叶子节点：直接插入
+    if (node.isLeaf) {
+      while (i >= 0 && key < node.keys[i]) {
+        i--;
+      }
+      if (i >= 0 && key === node.keys[i]) {
+        node.values[i] = value;
+        return;
+      }
+      node.keys.splice(i + 1, 0, key);
+      node.values.splice(i + 1, 0, value);
+    } else {
+      // 非叶子节点：找到合适的子节点
+      while (i >= 0 && key < node.keys[i]) {
+        i--;
+      }
+      i++;
+
+      // 如果子节点已满，需要分裂
+      if (node.children[i].keys.length === this.maxKeys) {
+        this._splitChild(node, i);
+        if (key > node.keys[i]) {
+          i++;
+        }
+      }
+      this._insertNonFull(node.children[i], key, value);
+    }
+  }
+
+  // 分裂子节点 - 关键操作
+  _splitChild(parent, index) {
+    const child = parent.children[index];
+    const newChild = new Node(child.isLeaf, this.order);
+    
+    // 中间值索引
+    const mid = Math.floor(this.maxKeys / 2);
+    
+    // 获取中间键和值
+    const midKey = child.keys[mid];
+    const midValue = child.values[mid];
+    
+    // 将中间键后面的键和值移动到新节点
+    newChild.keys = child.keys.splice(mid + 1);
+    newChild.values = child.values.splice(mid + 1);
+    
+    // 如果不是叶子节点，移动子节点
+    if (!child.isLeaf) {
+      newChild.children = child.children.splice(mid + 1);
+    }
+    
+    // 从原节点中移除中间键和值（在B树中，中间键上升到父节点）
+    child.keys.splice(mid, 1);
+    child.values.splice(mid, 1);
+    
+    // 将中间键和值插入到父节点
+    parent.keys.splice(index, 0, midKey);
+    parent.values.splice(index, 0, midValue);
+    
+    // 将新节点加入到父节点的子节点列表
+    parent.children.splice(index + 1, 0, newChild);
+  }
+
+  // 删除键值
+  delete(key) {
+    if (!this.root) return;
+    
+    // 执行删除操作
+    this._delete(this.root, key);
+    
+    // 如果根节点为空，且有子节点，更新根节点
+    if (this.root.keys.length === 0 && !this.root.isLeaf) {
+      this.root = this.root.children[0];
+    }
+  }
+
+  // 删除操作的内部实现
+  _delete(node, key) {
+    let index = this._findKey(node, key);
+    
+    // 如果键值在当前节点中
+    if (index < node.keys.length && node.keys[index] === key) {
+      // 如果是叶子节点，直接删除
+      if (node.isLeaf) {
+        this._deleteFromLeaf(node, index);
+      } else {
+        // 如果是内部节点，使用前驱或后继替换
+        this._deleteFromNonLeaf(node, index);
+      }
+    } else {
+      // 键值不在当前节点，可能在子节点中
+      if (node.isLeaf) {
+        return; // 键不存在
+      }
+      
+      // 确保子节点有足够的键值
+      if (node.children[index].keys.length <= this.minKeys) {
+        this._fillChild(node, index);
+      }
+      
+      // 递归到子节点删除
+      if (index >= node.children.length) {
+        index--;
+      }
+      this._delete(node.children[index], key);
+    }
+  }
+  
+  // 从叶子节点删除键值
+  _deleteFromLeaf(node, index) {
+    node.keys.splice(index, 1);
+    node.values.splice(index, 1);
+  }
+  
+  // 合并节点 - 关键操作
+  _mergeNodes(node, index) {
+    const leftChild = node.children[index];
+    const rightChild = node.children[index + 1];
+    
+    // 将父节点的键值下移到左子节点
+    leftChild.keys.push(node.keys[index]);
+    leftChild.values.push(node.values[index]);
+    
+    // 合并键值和子节点
+    leftChild.keys = leftChild.keys.concat(rightChild.keys);
+    leftChild.values = leftChild.values.concat(rightChild.values);
+    
+    // 如果不是叶子节点，合并子节点
+    if (!leftChild.isLeaf) {
+      leftChild.children = leftChild.children.concat(rightChild.children);
+    }
+    
+    // 从父节点移除分隔键和右子节点
+    node.keys.splice(index, 1);
+    node.values.splice(index, 1);
+    node.children.splice(index + 1, 1);
+  }
+  
+  // 从兄弟节点借键 - 关键操作
+  _borrowFromPrev(node, index) {
+    const child = node.children[index];
+    const leftSibling = node.children[index - 1];
+    
+    // 为子节点腾出空间
+    child.keys.unshift(node.keys[index - 1]);
+    child.values.unshift(node.values[index - 1]);
+    
+    // 如果不是叶子节点，移动子节点
+    if (!child.isLeaf) {
+      child.children.unshift(leftSibling.children.pop());
+    }
+    
+    // 更新父节点键值
+    node.keys[index - 1] = leftSibling.keys.pop();
+    node.values[index - 1] = leftSibling.values.pop();
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of B-Tree
+// B树节点类
+class Node {
+  constructor(isLeaf = true, order = 3) {
+    this.keys = []; // 存储键值
+    this.values = []; // 存储与键值对应的数据
+    this.children = []; // 存储子节点
+    this.isLeaf = isLeaf; // 是否为叶子节点
+    this.order = order; // B树的阶数
+  }
+}
+
+// B树类实现
+class BTree {
+  constructor(order = 3) {
+    this.root = new Node(true, order);
+    this.order = order; // 树的阶数
+    this.minKeys = Math.floor(order / 2) - 1; // 非根节点的最小键数
+    this.maxKeys = order - 1; // 节点的最大键数
+  }
+
+  // 查找特定键值
+  search(key) {
+    return this._search(this.root, key);
+  }
+
+  // 内部查找方法，递归查找键值
+  _search(node, key) {
+    let i = 0;
+    while (i < node.keys.length && key > node.keys[i]) {
+      i++;
+    }
+
+    if (i < node.keys.length && key === node.keys[i]) {
+      return { node, index: i };
+    }
+
+    if (node.isLeaf) {
+      return null;
+    }
+
+    return this._search(node.children[i], key);
+  }
+
+  // 插入键值到B树
+  insert(key, value = key) {
+    // 如果根节点已满，需要分裂
+    if (this.root.keys.length === this.maxKeys) {
+      const newRoot = new Node(false, this.order);
+      newRoot.children.push(this.root);
+      this._splitChild(newRoot, 0);
+      this.root = newRoot;
+    }
+    this._insertNonFull(this.root, key, value);
+  }
+
+  // 向非满节点中插入键值
+  _insertNonFull(node, key, value) {
+    let i = node.keys.length - 1;
+
+    // 叶子节点：直接插入
+    if (node.isLeaf) {
+      while (i >= 0 && key < node.keys[i]) {
+        i--;
+      }
+      if (i >= 0 && key === node.keys[i]) {
+        node.values[i] = value;
+        return;
+      }
+      node.keys.splice(i + 1, 0, key);
+      node.values.splice(i + 1, 0, value);
+    } else {
+      // 非叶子节点：找到合适的子节点
+      while (i >= 0 && key < node.keys[i]) {
+        i--;
+      }
+      i++;
+
+      // 如果子节点已满，需要分裂
+      if (node.children[i].keys.length === this.maxKeys) {
+        this._splitChild(node, i);
+        if (key > node.keys[i]) {
+          i++;
+        }
+      }
+      this._insertNonFull(node.children[i], key, value);
+    }
+  }
+
+  // 分裂子节点 - 关键操作
+  _splitChild(parent, index) {
+    const child = parent.children[index];
+    const newChild = new Node(child.isLeaf, this.order);
+    
+    // 中间值索引
+    const mid = Math.floor(this.maxKeys / 2);
+    
+    // 获取中间键和值
+    const midKey = child.keys[mid];
+    const midValue = child.values[mid];
+    
+    // 将中间键后面的键和值移动到新节点
+    newChild.keys = child.keys.splice(mid + 1);
+    newChild.values = child.values.splice(mid + 1);
+    
+    // 如果不是叶子节点，移动子节点
+    if (!child.isLeaf) {
+      newChild.children = child.children.splice(mid + 1);
+    }
+    
+    // 从原节点中移除中间键和值（在B树中，中间键上升到父节点）
+    child.keys.splice(mid, 1);
+    child.values.splice(mid, 1);
+    
+    // 将中间键和值插入到父节点
+    parent.keys.splice(index, 0, midKey);
+    parent.values.splice(index, 0, midValue);
+    
+    // 将新节点加入到父节点的子节点列表
+    parent.children.splice(index + 1, 0, newChild);
+  }
+
+  // 删除键值
+  delete(key) {
+    if (!this.root) return;
+    
+    // 执行删除操作
+    this._delete(this.root, key);
+    
+    // 如果根节点为空，且有子节点，更新根节点
+    if (this.root.keys.length === 0 && !this.root.isLeaf) {
+      this.root = this.root.children[0];
+    }
+  }
+
+  // 删除操作的内部实现
+  _delete(node, key) {
+    let index = this._findKey(node, key);
+    
+    // 如果键值在当前节点中
+    if (index < node.keys.length && node.keys[index] === key) {
+      // 如果是叶子节点，直接删除
+      if (node.isLeaf) {
+        this._deleteFromLeaf(node, index);
+      } else {
+        // 如果是内部节点，使用前驱或后继替换
+        this._deleteFromNonLeaf(node, index);
+      }
+    } else {
+      // 键值不在当前节点，可能在子节点中
+      if (node.isLeaf) {
+        return; // 键不存在
+      }
+      
+      // 确保子节点有足够的键值
+      if (node.children[index].keys.length <= this.minKeys) {
+        this._fillChild(node, index);
+      }
+      
+      // 递归到子节点删除
+      if (index >= node.children.length) {
+        index--;
+      }
+      this._delete(node.children[index], key);
+    }
+  }
+  
+  // 从叶子节点删除键值
+  _deleteFromLeaf(node, index) {
+    node.keys.splice(index, 1);
+    node.values.splice(index, 1);
+  }
+  
+  // 合并节点 - 关键操作
+  _mergeNodes(node, index) {
+    const leftChild = node.children[index];
+    const rightChild = node.children[index + 1];
+    
+    // 将父节点的键值下移到左子节点
+    leftChild.keys.push(node.keys[index]);
+    leftChild.values.push(node.values[index]);
+    
+    // 合并键值和子节点
+    leftChild.keys = leftChild.keys.concat(rightChild.keys);
+    leftChild.values = leftChild.values.concat(rightChild.values);
+    
+    // 如果不是叶子节点，合并子节点
+    if (!leftChild.isLeaf) {
+      leftChild.children = leftChild.children.concat(rightChild.children);
+    }
+    
+    // 从父节点移除分隔键和右子节点
+    node.keys.splice(index, 1);
+    node.values.splice(index, 1);
+    node.children.splice(index + 1, 1);
+  }
+  
+  // 从兄弟节点借键 - 关键操作
+  _borrowFromPrev(node, index) {
+    const child = node.children[index];
+    const leftSibling = node.children[index - 1];
+    
+    // 为子节点腾出空间
+    child.keys.unshift(node.keys[index - 1]);
+    child.values.unshift(node.values[index - 1]);
+    
+    // 如果不是叶子节点，移动子节点
+    if (!child.isLeaf) {
+      child.children.unshift(leftSibling.children.pop());
+    }
+    
+    // 更新父节点键值
+    node.keys[index - 1] = leftSibling.keys.pop();
+    node.values[index - 1] = leftSibling.values.pop();
+  }
+}
+```
+
+</details>
+
+## Curated LeetCode Practice
+
+- [#700 Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/) (Easy)
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of B-Tree?**
+
+B-Tree operates in O(log n) time and O(n) space.
+
+**Q: What is the fastest way for beginners to master B-Tree?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose B-Tree over alternatives?**
+
+Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O. Reach for it whenever you encounter B 树, B-Tree, b-tree requirements.
+
+**Q: What is the #1 interview pitfall with B-Tree?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

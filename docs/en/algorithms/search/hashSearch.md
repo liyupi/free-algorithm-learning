@@ -1,0 +1,543 @@
+# Hash Search (哈希查找)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/search/hashSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/search/hashSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+Hash Search — Map keys directly to bucket slots via a hash function for amortized O(1) instant lookups. It runs in O(1) time and O(n) space, making it a staple technique for coding interviews and production systems.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Searching Algorithms | `O(1)` | `O(n)` | `O(n)` |
+
+## Intuition First
+
+**Hash Search** is a foundational pillar of **Searching Algorithms**. In plain English: Map keys directly to bucket slots via a hash function for amortized O(1) instant lookups.
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Metric | Complexity | Notes |
+| --- | --- | --- |
+| Time | `O(1)` | Best O(1), Worst O(n) |
+| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+
+
+## When to Reach for Hash Search
+
+Whenever a problem mentions cues like 哈希查找, Hash Search, hashSearch, 散列查找, or your brute-force draft risks Time Limit Exceeded, check whether **Hash Search** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+class HashTable:
+    def __init__(self, capacity=10):
+        self.capacity = capacity
+        self.buckets = [[] for _ in range(capacity)]
+        self.size = 0
+        self.LOAD_FACTOR = 0.75
+    
+    # 哈希函数
+    def hash(self, key):
+        hash_value = 0
+        for char in key:
+            hash_value = (hash_value * 31 + ord(char)) % self.capacity
+        return abs(hash_value)
+    
+    # 插入键值对
+    def put(self, key, value):
+        if self.size / self.capacity >= self.LOAD_FACTOR:
+            self.resize(2 * self.capacity)
+        
+        index = self.hash(key)
+        bucket = self.buckets[index]
+        
+        # 检查是否已存在相同的键
+        for i, (k, v) in enumerate(bucket):
+            if k == key:
+                bucket[i] = (key, value)  # 更新值
+                return
+        
+        # 添加新的键值对
+        bucket.append((key, value))
+        self.size += 1
+    
+    # 查找键对应的值
+    def get(self, key):
+        index = self.hash(key)
+        bucket = self.buckets[index]
+        
+        for k, v in bucket:
+            if k == key:
+                return v
+        
+        # 未找到
+        return None
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+class HashTable {
+    constructor(capacity = 10) {
+        this.capacity = capacity;
+        this.buckets = new Array(capacity).fill(null).map(() => []);
+        this.size = 0;
+        this.LOAD_FACTOR = 0.75;
+    }
+    
+    // 哈希函数
+    hash(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash = (hash * 31 + key.charCodeAt(i)) % this.capacity;
+        }
+        return Math.abs(hash);
+    }
+    
+    // 插入键值对
+    put(key, value) {
+        if (this.size / this.capacity >= this.LOAD_FACTOR) {
+            this.resize(2 * this.capacity);
+        }
+        
+        const index = this.hash(key);
+        const bucket = this.buckets[index];
+        
+        // 检查是否已存在相同的键
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                bucket[i].value = value; // 更新值
+                return;
+            }
+        }
+        
+        // 添加新的键值对
+        bucket.push({ key, value });
+        this.size++;
+    }
+    
+    // 查找键对应的值
+    get(key) {
+        const index = this.hash(key);
+        const bucket = this.buckets[index];
+        
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                return bucket[i].value;
+            }
+        }
+        
+        // 未找到
+        return undefined;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of Hash Search
+class HashTable {
+    constructor(capacity = 10) {
+        this.capacity = capacity;
+        this.buckets = new Array(capacity).fill(null).map(() => []);
+        this.size = 0;
+        this.LOAD_FACTOR = 0.75;
+    }
+    
+    // 哈希函数
+    hash(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash = (hash * 31 + key.charCodeAt(i)) % this.capacity;
+        }
+        return Math.abs(hash);
+    }
+    
+    // 插入键值对
+    put(key, value) {
+        if (this.size / this.capacity >= this.LOAD_FACTOR) {
+            this.resize(2 * this.capacity);
+        }
+        
+        const index = this.hash(key);
+        const bucket = this.buckets[index];
+        
+        // 检查是否已存在相同的键
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                bucket[i].value = value; // 更新值
+                return;
+            }
+        }
+        
+        // 添加新的键值对
+        bucket.push({ key, value });
+        this.size++;
+    }
+    
+    // 查找键对应的值
+    get(key) {
+        const index = this.hash(key);
+        const bucket = this.buckets[index];
+        
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                return bucket[i].value;
+            }
+        }
+        
+        // 未找到
+        return undefined;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class HashSearch {
+    // 哈希表节点类
+    static class Node {
+        String key;
+        int value;
+        Node next;
+        
+        public Node(String key, int value) {
+            this.key = key;
+            this.value = value;
+            this.next = null;
+        }
+    }
+    
+    // 哈希表类
+    static class HashTable {
+        private Node[] buckets;
+        private int capacity;
+        private int size;
+        private final float LOAD_FACTOR = 0.75f; // 负载因子阈值
+        
+        public HashTable(int capacity) {
+            this.capacity = capacity;
+            this.buckets = new Node[capacity];
+            this.size = 0;
+        }
+        
+        // 哈希函数
+        private int hash(String key) {
+            int hash = 0;
+            for (char c : key.toCharArray()) {
+                hash = (hash * 31 + c) % capacity;
+            }
+            return Math.abs(hash);
+        }
+        
+        // 插入键值对
+        public void put(String key, int value) {
+            if ((float)size / capacity >= LOAD_FACTOR) {
+                resize(2 * capacity);
+            }
+            
+            int index = hash(key);
+            Node newNode = new Node(key, value);
+            
+            // 如果桶为空，直接插入
+            if (buckets[index] == null) {
+                buckets[index] = newNode;
+                size++;
+                return;
+            }
+            
+            // 处理哈希冲突，使用链地址法
+            Node current = buckets[index];
+            
+            // 检查是否已存在相同的键
+            while (current != null) {
+                if (current.key.equals(key)) {
+                    current.value = value; // 更新值
+                    return;
+                }
+                if (current.next == null) {
+                    break;
+                }
+                current = current.next;
+            }
+            
+            // 在链表末尾添加新节点
+            current.next = newNode;
+            size++;
+        }
+        
+        // 查找键对应的值
+        public Integer get(String key) {
+            int index = hash(key);
+            Node current = buckets[index];
+            
+            // 遍历链表查找匹配的键
+            while (current != null) {
+                if (current.key.equals(key)) {
+                    return current.value;
+                }
+                current = current.next;
+            }
+            
+            // 未找到
+            return null;
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import (
+    "fmt"
+    "math"
+)
+
+// 哈希表节点
+type Node struct {
+    Key   string
+    Value int
+    Next  *Node
+}
+
+// 哈希表
+type HashTable struct {
+    Buckets    []*Node
+    Capacity   int
+    Size       int
+    LoadFactor float64
+}
+
+// 创建新的哈希表
+func NewHashTable(capacity int) *HashTable {
+    return &HashTable{
+        Buckets:    make([]*Node, capacity),
+        Capacity:   capacity,
+        Size:       0,
+        LoadFactor: 0.75,
+    }
+}
+
+// 哈希函数
+func (ht *HashTable) hash(key string) int {
+    h := 0
+    for _, c := range key {
+        h = (h*31 + int(c)) % ht.Capacity
+    }
+    return int(math.Abs(float64(h)))
+}
+
+// 插入键值对
+func (ht *HashTable) Put(key string, value int) {
+    if float64(ht.Size)/float64(ht.Capacity) >= ht.LoadFactor {
+        ht.resize(2 * ht.Capacity)
+    }
+    
+    index := ht.hash(key)
+    newNode := &Node{Key: key, Value: value}
+    
+    // 如果桶为空，直接插入
+    if ht.Buckets[index] == nil {
+        ht.Buckets[index] = newNode
+        ht.Size++
+        return
+    }
+    
+    // 处理哈希冲突，使用链地址法
+    current := ht.Buckets[index]
+    
+    // 检查是否已存在相同的键
+    for current != nil {
+        if current.Key == key {
+            current.Value = value // 更新值
+            return
+        }
+        if current.Next == nil {
+            break
+        }
+        current = current.Next
+    }
+    
+    // 在链表末尾添加新节点
+    current.Next = newNode
+    ht.Size++
+}
+
+// 查找键对应的值
+func (ht *HashTable) Get(key string) (int, bool) {
+    index := ht.hash(key)
+    current := ht.Buckets[index]
+    
+    // 遍历链表查找匹配的键
+    for current != nil {
+        if current.Key == key {
+            return current.Value, true
+        }
+        current = current.Next
+    }
+    
+    // 未找到
+    return 0, false
+}
+```
+
+</details>
+
+<details>
+<summary><b>C</b></summary>
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+// 哈希表节点
+typedef struct Node {
+    char* key;
+    int value;
+    struct Node* next;
+} Node;
+
+// 哈希表
+typedef struct {
+    Node** buckets;
+    int capacity;
+    int size;
+    float load_factor;
+} HashTable;
+
+// 创建新节点
+Node* create_node(const char* key, int value) {
+    Node* node = (Node*)malloc(sizeof(Node));
+    node->key = strdup(key);
+    node->value = value;
+    node->next = NULL;
+    return node;
+}
+
+// 创建哈希表
+HashTable* create_hash_table(int capacity) {
+    HashTable* ht = (HashTable*)malloc(sizeof(HashTable));
+    ht->capacity = capacity;
+    ht->size = 0;
+    ht->load_factor = 0.75f;
+    ht->buckets = (Node**)calloc(capacity, sizeof(Node*));
+    return ht;
+}
+
+// 哈希函数
+int hash(HashTable* ht, const char* key) {
+    unsigned long hash = 0;
+    for (int i = 0; i < strlen(key); i++) {
+        hash = (hash * 31 + key[i]) % ht->capacity;
+    }
+    return (int)hash;
+}
+
+// 插入键值对
+void put(HashTable* ht, const char* key, int value) {
+    // 检查负载因子
+    if ((float)ht->size / ht->capacity >= ht->load_factor) {
+        // 实际应用中需要实现扩容
+    }
+    
+    int index = hash(ht, key);
+    Node* new_node = create_node(key, value);
+    
+    // 如果桶为空，直接插入
+    if (ht->buckets[index] == NULL) {
+        ht->buckets[index] = new_node;
+        ht->size++;
+        return;
+    }
+    
+    // 处理哈希冲突，使用链地址法
+    Node* current = ht->buckets[index];
+    
+    // 检查是否已存在相同的键
+    while (current != NULL) {
+        if (strcmp(current->key, key) == 0) {
+            current->value = value; // 更新值
+            free(new_node->key);
+            free(new_node);
+            return;
+        }
+        if (current->next == NULL) {
+            break;
+        }
+        current = current->next;
+    }
+    
+    // 在链表末尾添加新节点
+    current->next = new_node;
+    ht->size++;
+}
+
+// 查找键对应的值
+bool get(HashTable* ht, const char* key, int* value) {
+    int index = hash(ht, key);
+    Node* current = ht->buckets[index];
+    
+    // 遍历链表查找匹配的键
+    while (current != NULL) {
+        if (strcmp(current->key, key) == 0) {
+            *value = current->value;
+            return true;
+        }
+        current = current->next;
+    }
+    
+    // 未找到
+    return false;
+}
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of Hash Search?**
+
+Hash Search operates in O(1) time and O(n) space. Worst-case time can reach O(n).
+
+**Q: What is the fastest way for beginners to master Hash Search?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose Hash Search over alternatives?**
+
+Map keys directly to bucket slots via a hash function for amortized O(1) instant lookups. Reach for it whenever you encounter 哈希查找, Hash Search, hashSearch requirements.
+
+**Q: What is the #1 interview pitfall with Hash Search?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

@@ -1,0 +1,313 @@
+# Euclidean GCD (欧几里得算法（GCD）)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+Euclidean GCD — Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps. It runs in O(log min(a,b)) time and O(1) space, making it a staple technique for coding interviews and production systems.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Number Theory | `O(log min(a,b))` | `O(1)` | `O(log min(a,b))` |
+
+## Intuition First
+
+**Euclidean GCD** is a foundational pillar of **Number Theory**. In plain English: Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps.
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Metric | Complexity | Notes |
+| --- | --- | --- |
+| Time | `O(log min(a,b))` | Core asymptotic runtime |
+| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+
+
+## When to Reach for Euclidean GCD
+
+Whenever a problem mentions cues like 欧几里得算法（GCD）, Euclidean GCD, gcd, 辗转相除法, or your brute-force draft risks Time Limit Exceeded, check whether **Euclidean GCD** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def gcd(a, b):
+    """
+    欧几里得算法 - 计算两个整数的最大公约数(GCD)
+    
+    Args:
+        a: 第一个整数
+        b: 第二个整数
+        
+    Returns:
+        两个数的最大公约数
+    """
+    # 取绝对值确保处理正数
+    a, b = abs(a), abs(b)
+    
+    # 处理特殊情况
+    if b == 0:
+        return a
+    if a == 0:
+        return b
+    
+    # 确保a >= b
+    if a < b:
+        a, b = b, a
+    
+    # 辗转相除法
+    while b != 0:
+        a, b = b, a % b
+    
+    return a
+
+# Python标准库中的math.gcd函数已实现此算法
+# 从Python 3.9开始，还可以使用math.gcd(*integers)计算多个数的GCD
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+/**
+ * 欧几里得算法 - 计算两个整数的最大公约数(GCD)
+ * @param {number} a - 第一个整数
+ * @param {number} b - 第二个整数
+ * @returns {number} - 最大公约数
+ */
+function gcd(a, b) {
+  // 取绝对值确保处理正数
+  a = Math.abs(a);
+  b = Math.abs(b);
+  
+  // 处理特殊情况
+  if (b === 0) return a;
+  if (a === 0) return b;
+  
+  // 确保a >= b
+  if (a < b) {
+    [a, b] = [b, a];
+  }
+  
+  // 辗转相除法
+  while (b !== 0) {
+    let r = a % b;
+    a = b;
+    b = r;
+  }
+  
+  return a;
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of Euclidean GCD
+/**
+ * 欧几里得算法 - 计算两个整数的最大公约数(GCD)
+ * @param {number} a - 第一个整数
+ * @param {number} b - 第二个整数
+ * @returns {number} - 最大公约数
+ */
+function gcd(a, b) {
+  // 取绝对值确保处理正数
+  a = Math.abs(a);
+  b = Math.abs(b);
+  
+  // 处理特殊情况
+  if (b === 0) return a;
+  if (a === 0) return b;
+  
+  // 确保a >= b
+  if (a < b) {
+    [a, b] = [b, a];
+  }
+  
+  // 辗转相除法
+  while (b !== 0) {
+    let r = a % b;
+    a = b;
+    b = r;
+  }
+  
+  return a;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+/**
+ * 欧几里得算法 - 计算两个整数的最大公约数(GCD)
+ * 
+ * @param a 第一个整数
+ * @param b 第二个整数
+ * @return 最大公约数
+ */
+public static int gcd(int a, int b) {
+    // 取绝对值确保处理正数
+    a = Math.abs(a);
+    b = Math.abs(b);
+    
+    // 处理特殊情况
+    if (b == 0) {
+        return a;
+    }
+    if (a == 0) {
+        return b;
+    }
+    
+    // 确保a >= b
+    if (a < b) {
+        int temp = a;
+        a = b;
+        b = temp;
+    }
+    
+    // 辗转相除法
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    
+    return a;
+}
+
+// 递归实现版本
+public static int gcdRecursive(int a, int b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    
+    if (b == 0) {
+        return a;
+    }
+    
+    return gcdRecursive(b, a % b);
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <iostream>
+
+// 递归实现
+int gcd(int a, int b) {
+    if (b == 0) {
+        return a;
+    }
+    return gcd(b, a % b);
+}
+
+// 迭代实现
+int gcdIterative(int a, int b) {
+    while (b != 0) {
+        int temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+// 扩展欧几里得算法，计算ax + by = gcd(a,b)的整数解
+struct ExtendedResult {
+    int gcd;
+    int x;
+    int y;
+};
+
+ExtendedResult extendedGcd(int a, int b) {
+    if (b == 0) {
+        return {a, 1, 0};
+    }
+    
+    ExtendedResult result = extendedGcd(b, a % b);
+    int gcdValue = result.gcd;
+    int x = result.y;
+    int y = result.x - (a / b) * result.y;
+    
+    return {gcdValue, x, y};
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "fmt"
+
+// 递归实现
+func gcd(a, b int) int {
+    if b == 0 {
+        return a
+    }
+    return gcd(b, a%b)
+}
+
+// 迭代实现
+func gcdIterative(a, b int) int {
+    for b != 0 {
+        a, b = b, a%b
+    }
+    return a
+}
+
+// 扩展欧几里得算法，计算ax + by = gcd(a,b)的整数解
+func extendedGcd(a, b int) (int, int, int) {
+    if b == 0 {
+        return a, 1, 0
+    }
+    
+    gcdValue, x, y := extendedGcd(b, a%b)
+    newX := y
+    newY := x - (a/b)*y
+    return gcdValue, newX, newY
+}
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of Euclidean GCD?**
+
+Euclidean GCD operates in O(log min(a,b)) time and O(1) space.
+
+**Q: What is the fastest way for beginners to master Euclidean GCD?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose Euclidean GCD over alternatives?**
+
+Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps. Reach for it whenever you encounter 欧几里得算法（GCD）, Euclidean GCD, gcd requirements.
+
+**Q: What is the #1 interview pitfall with Euclidean GCD?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

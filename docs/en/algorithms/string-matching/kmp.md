@@ -1,0 +1,567 @@
+# KMP String Matching (KMP 字符串匹配)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+KMP String Matching — Precompute the Longest Prefix-Suffix (LPS) table so mismatches shift smartly in guaranteed O(n + m). It runs in O(n + m) time and O(m) space, making it a staple technique for coding interviews and production systems.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| String Algorithms | `O(n + m)` | `O(m)` | `O(n + m)` |
+
+## Intuition First
+
+**KMP String Matching** is a foundational pillar of **String Algorithms**. In plain English: Precompute the Longest Prefix-Suffix (LPS) table so mismatches shift smartly in guaranteed O(n + m).
+
+Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+
+## 3-Step Mental Model
+
+1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
+2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
+3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+
+## Complexity Cheat Sheet
+
+| Metric | Complexity | Notes |
+| --- | --- | --- |
+| Time | `O(n + m)` | Core asymptotic runtime |
+| Space | `O(m)` | Auxiliary buffers or recursion call stack |
+
+
+## When to Reach for KMP String Matching
+
+Whenever a problem mentions cues like KMP 字符串匹配, KMP String Matching, kmp, next数组, or your brute-force draft risks Time Limit Exceeded, check whether **KMP String Matching** eliminates the bottleneck.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def kmp(text, pattern):
+    """
+    KMP字符串匹配算法
+    
+    Args:
+        text (str): 要搜索的文本
+        pattern (str): 要匹配的模式
+    
+    Returns:
+        int: 匹配的起始位置，未找到则返回-1
+    """
+    n = len(text)
+    m = len(pattern)
+    
+    # 如果模式为空字符串，直接返回0
+    if m == 0:
+        return 0
+    
+    # 计算部分匹配表
+    lps = compute_lps(pattern)
+    
+    i = 0  # 文本指针
+    j = 0  # 模式指针
+    
+    while i < n:
+        # 当前字符匹配
+        if pattern[j] == text[i]:
+            i += 1
+            j += 1
+        else:
+            # 字符不匹配
+            if j != 0:
+                j = lps[j - 1]  # 利用部分匹配表跳过一些比较
+            else:
+                i += 1  # 模式已经回到开始位置，只能移动文本指针
+        
+        # 完全匹配
+        if j == m:
+            return i - j  # 返回匹配起始位置
+    
+    return -1  # 未找到匹配
+
+def compute_lps(pattern):
+    """
+    计算部分匹配表（最长公共前后缀）
+    
+    Args:
+        pattern (str): 模式字符串
+    
+    Returns:
+        list: 部分匹配表
+    """
+    m = len(pattern)
+    lps = [0] * m  # 初始化为全0
+    
+    len_val = 0  # 当前已匹配的前缀长度
+    i = 1        # 从索引1开始计算（索引0始终为0）
+    
+    while i < m:
+        # 当前字符与前缀的下一个字符匹配
+        if pattern[i] == pattern[len_val]:
+            len_val += 1
+            lps[i] = len_val
+            i += 1
+        else:
+            # 不匹配时，回退到前一个可能的前缀位置
+            if len_val != 0:
+                len_val = lps[len_val - 1]
+            else:
+                # 无法回退，当前位置的LPS值为0
+                lps[i] = 0
+                i += 1
+    
+    return lps
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+/**
+ * KMP字符串匹配算法
+ * @param {string} text - 要搜索的文本
+ * @param {string} pattern - 要匹配的模式
+ * @return {number} - 匹配的起始位置，未找到则返回-1
+ */
+function kmp(text, pattern) {
+  const n = text.length;
+  const m = pattern.length;
+  
+  // 如果模式为空字符串，直接返回0
+  if (m === 0) {
+    return 0;
+  }
+  
+  // 计算部分匹配表（最长公共前后缀）
+  const lps = computeLPS(pattern);
+  
+  let i = 0; // 文本指针
+  let j = 0; // 模式指针
+  
+  while (i < n) {
+    // 当前字符匹配
+    if (pattern[j] === text[i]) {
+      i++;
+      j++;
+    } else {
+      // 字符不匹配
+      if (j !== 0) {
+        j = lps[j - 1]; // 利用部分匹配表跳过一些比较
+      } else {
+        i++; // 模式已经回到开始位置，只能移动文本指针
+      }
+    }
+    
+    // 完全匹配
+    if (j === m) {
+      return i - j; // 返回匹配起始位置
+    }
+  }
+  
+  return -1; // 未找到匹配
+}
+
+/**
+ * 计算部分匹配表（最长公共前后缀）
+ * @param {string} pattern - 模式字符串
+ * @return {Array} - 部分匹配表
+ */
+function computeLPS(pattern) {
+  const m = pattern.length;
+  const lps = new Array(m).fill(0); // 初始化为0
+  
+  let len = 0; // 当前已匹配的前缀长度
+  let i = 1;   // 从索引1开始计算（索引0始终为0）
+  
+  while (i < m) {
+    // 当前字符与前缀的下一个字符匹配
+    if (pattern[i] === pattern[len]) {
+      len++;
+      lps[i] = len;
+      i++;
+    } else {
+      // 不匹配时，回退到前一个可能的前缀位置
+      if (len !== 0) {
+        len = lps[len - 1];
+      } else {
+        // 无法回退，当前位置的LPS值为0
+        lps[i] = 0;
+        i++;
+      }
+    }
+  }
+  
+  return lps;
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+// TypeScript edition of KMP String Matching
+/**
+ * KMP字符串匹配算法
+ * @param {string} text - 要搜索的文本
+ * @param {string} pattern - 要匹配的模式
+ * @return {number} - 匹配的起始位置，未找到则返回-1
+ */
+function kmp(text, pattern) {
+  const n = text.length;
+  const m = pattern.length;
+  
+  // 如果模式为空字符串，直接返回0
+  if (m === 0) {
+    return 0;
+  }
+  
+  // 计算部分匹配表（最长公共前后缀）
+  const lps = computeLPS(pattern);
+  
+  let i = 0; // 文本指针
+  let j = 0; // 模式指针
+  
+  while (i < n) {
+    // 当前字符匹配
+    if (pattern[j] === text[i]) {
+      i++;
+      j++;
+    } else {
+      // 字符不匹配
+      if (j !== 0) {
+        j = lps[j - 1]; // 利用部分匹配表跳过一些比较
+      } else {
+        i++; // 模式已经回到开始位置，只能移动文本指针
+      }
+    }
+    
+    // 完全匹配
+    if (j === m) {
+      return i - j; // 返回匹配起始位置
+    }
+  }
+  
+  return -1; // 未找到匹配
+}
+
+/**
+ * 计算部分匹配表（最长公共前后缀）
+ * @param {string} pattern - 模式字符串
+ * @return {Array} - 部分匹配表
+ */
+function computeLPS(pattern) {
+  const m = pattern.length;
+  const lps = new Array(m).fill(0); // 初始化为0
+  
+  let len = 0; // 当前已匹配的前缀长度
+  let i = 1;   // 从索引1开始计算（索引0始终为0）
+  
+  while (i < m) {
+    // 当前字符与前缀的下一个字符匹配
+    if (pattern[i] === pattern[len]) {
+      len++;
+      lps[i] = len;
+      i++;
+    } else {
+      // 不匹配时，回退到前一个可能的前缀位置
+      if (len !== 0) {
+        len = lps[len - 1];
+      } else {
+        // 无法回退，当前位置的LPS值为0
+        lps[i] = 0;
+        i++;
+      }
+    }
+  }
+  
+  return lps;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+/**
+ * KMP字符串匹配算法
+ */
+public class KMP {
+    public static int search(String text, String pattern) {
+        int n = text.length();
+        int m = pattern.length();
+        
+        // 如果模式为空字符串，直接返回0
+        if (m == 0) {
+            return 0;
+        }
+        
+        // 计算部分匹配表
+        int[] lps = computeLPS(pattern);
+        
+        int i = 0;  // 文本指针
+        int j = 0;  // 模式指针
+        
+        while (i < n) {
+            // 当前字符匹配
+            if (pattern.charAt(j) == text.charAt(i)) {
+                i++;
+                j++;
+            } else {
+                // 字符不匹配
+                if (j != 0) {
+                    j = lps[j - 1];  // 利用部分匹配表跳过一些比较
+                } else {
+                    i++;  // 模式已经回到开始位置，只能移动文本指针
+                }
+            }
+            
+            // 完全匹配
+            if (j == m) {
+                return i - j;  // 返回匹配起始位置
+            }
+        }
+        
+        return -1;  // 未找到匹配
+    }
+    
+    private static int[] computeLPS(String pattern) {
+        int m = pattern.length();
+        int[] lps = new int[m];
+        
+        int len = 0;  // 当前已匹配的前缀长度
+        int i = 1;    // 从索引1开始计算（索引0始终为0）
+        
+        while (i < m) {
+            // 当前字符与前缀的下一个字符匹配
+            if (pattern.charAt(i) == pattern.charAt(len)) {
+                len++;
+                lps[i] = len;
+                i++;
+            } else {
+                // 不匹配时，回退到前一个可能的前缀位置
+                if (len != 0) {
+                    len = lps[len - 1];
+                } else {
+                    // 无法回退，当前位置的LPS值为0
+                    lps[i] = 0;
+                    i++;
+                }
+            }
+        }
+        
+        return lps;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+vector<int> buildNext(const string& pattern) {
+    int m = pattern.length();
+    vector<int> next(m, 0);
+    
+    for (int i = 1, j = 0; i < m; i++) {
+        while (j > 0 && pattern[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        
+        if (pattern[i] == pattern[j]) {
+            j++;
+        }
+        
+        next[i] = j;
+    }
+    
+    return next;
+}
+
+int kmpSearch(const string& text, const string& pattern) {
+    if (pattern.empty()) {
+        return 0;
+    }
+    
+    if (text.length() < pattern.length()) {
+        return -1;
+    }
+    
+    int n = text.length();
+    int m = pattern.length();
+    vector<int> next = buildNext(pattern);
+    
+    for (int i = 0, j = 0; i < n; i++) {
+        while (j > 0 && text[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        
+        if (text[i] == pattern[j]) {
+            j++;
+        }
+        
+        if (j == m) {
+            return i - m + 1;
+        }
+    }
+    
+    return -1;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "fmt"
+
+func buildNext(pattern string) []int {
+    m := len(pattern)
+    next := make([]int, m)
+    
+    for i, j := 1, 0; i < m; i++ {
+        for j > 0 && pattern[i] != pattern[j] {
+            j = next[j-1]
+        }
+        
+        if pattern[i] == pattern[j] {
+            j++
+        }
+        
+        next[i] = j
+    }
+    
+    return next
+}
+
+func kmpSearch(text, pattern string) int {
+    if len(pattern) == 0 {
+        return 0
+    }
+    
+    if len(text) < len(pattern) {
+        return -1
+    }
+    
+    n, m := len(text), len(pattern)
+    next := buildNext(pattern)
+    
+    for i, j := 0, 0; i < n; i++ {
+        for j > 0 && text[i] != pattern[j] {
+            j = next[j-1]
+        }
+        
+        if text[i] == pattern[j] {
+            j++
+        }
+        
+        if j == m {
+            return i - m + 1
+        }
+    }
+    
+    return -1
+}
+```
+
+</details>
+
+<details>
+<summary><b>C</b></summary>
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void buildNext(const char* pattern, int* next, int m) {
+    next[0] = 0;
+    
+    for (int i = 1, j = 0; i < m; i++) {
+        while (j > 0 && pattern[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        
+        if (pattern[i] == pattern[j]) {
+            j++;
+        }
+        
+        next[i] = j;
+    }
+}
+
+int kmpSearch(const char* text, const char* pattern) {
+    if (pattern == NULL || strlen(pattern) == 0) {
+        return 0;
+    }
+    
+    if (text == NULL || strlen(text) < strlen(pattern)) {
+        return -1;
+    }
+    
+    int n = strlen(text);
+    int m = strlen(pattern);
+    int* next = (int*)malloc(m * sizeof(int));
+    
+    buildNext(pattern, next, m);
+    
+    int j = 0;
+    for (int i = 0; i < n; i++) {
+        while (j > 0 && text[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        
+        if (text[i] == pattern[j]) {
+            j++;
+        }
+        
+        if (j == m) {
+            free(next);
+            return i - m + 1;
+        }
+    }
+    
+    free(next);
+    return -1;
+}
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: What are the time and space complexities of KMP String Matching?**
+
+KMP String Matching operates in O(n + m) time and O(m) space.
+
+**Q: What is the fastest way for beginners to master KMP String Matching?**
+
+Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+
+**Q: When should I choose KMP String Matching over alternatives?**
+
+Precompute the Longest Prefix-Suffix (LPS) table so mismatches shift smartly in guaranteed O(n + m). Reach for it whenever you encounter KMP 字符串匹配, KMP String Matching, kmp requirements.
+
+**Q: What is the #1 interview pitfall with KMP String Matching?**
+
+Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

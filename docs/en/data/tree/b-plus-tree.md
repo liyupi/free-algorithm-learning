@@ -1,0 +1,238 @@
+# B+ Tree (Database Index) (B+ 树（MySQL 索引）)
+
+> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+
+B+ Tree (Database Index) — MySQL InnoDB's index engine: key-only internal pages keep height ~3 while linked leaves fly through range scans. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
+
+| Category | Time | Space | Worst |
+| --- | --- | --- | --- |
+| Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
+
+![B+ Tree (Database Index) Whiteboard Diagram](../../../../assets/whiteboard/b-plus-tree-en.jpg)
+
+## The #1 Database Interview Question: Why B+ Tree Over Red-Black Tree or B-Tree?
+
+Disk I/O is roughly **100,000× slower** than RAM. A database index isn't optimizing CPU comparisons — it is minimizing **disk page reads**.
+
+1. **Why not Red-Black / AVL Trees?**
+   Binary trees split only 2 ways. Storing 20 million rows produces a tree ~25 levels tall — up to 25 random disk reads per query.
+2. **Why not a plain B-Tree?**
+   B-Trees store full row payloads inside internal nodes. Inside a fixed 16KB InnoDB page, big row payloads slash fanout (keys per page), increasing tree height. Range queries (`BETWEEN 100 AND 500`) also force costly up-and-down tree traversal.
+3. **B+ Tree's Two Killer Design Choices**
+   - **Key-only internal nodes**: A single 16KB internal page packs ~1,000+ keys. A **3-level B+ Tree easily indexes 20+ million rows**, capping lookups at 1–3 disk I/Os.
+   - **Doubly linked leaves**: All row payloads live in leaves chained together. Range scans locate the start leaf once and glide sequentially across adjacent leaf pages.
+
+## Multi-Language Implementations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+class BPlusLeaf:
+    def __init__(self, keys, values, nxt=None):
+        self.is_leaf = True
+        self.keys = keys
+        self.values = values
+        self.next = nxt
+
+def range_scan(leaf: BPlusLeaf, low: int, high: int):
+    res = []
+    cur = leaf
+    while cur:
+        for k, v in zip(cur.keys, cur.values):
+            if k > high:
+                return res
+            if k >= low:
+                res.append((k, v))
+        cur = cur.next
+    return res
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 极简内存版 B+ 树（核心：内部节点仅存分隔键，叶子节点链表串联）
+class BPlusLeaf {
+  constructor() { this.keys = []; this.values = []; this.next = null; }
+}
+
+class BPlusTree {
+  constructor(order = 4) {
+    this.order = order;
+    this.root = new BPlusLeaf();
+  }
+  search(key) {
+    let cur = this.root;
+    while (cur.children) {
+      let i = 0;
+      while (i < cur.keys.length && key >= cur.keys[i]) i++;
+      cur = cur.children[i];
+    }
+    const idx = cur.keys.indexOf(key);
+    return idx === -1 ? null : cur.values[idx];
+  }
+  rangeScan(low, high) {
+    let cur = this.root;
+    while (cur.children) {
+      let i = 0;
+      while (i < cur.keys.length && low >= cur.keys[i]) i++;
+      cur = cur.children[i];
+    }
+    const res = [];
+    while (cur) {
+      for (let i = 0; i < cur.keys.length; i++) {
+        if (cur.keys[i] > high) return res;
+        if (cur.keys[i] >= low) res.push([cur.keys[i], cur.values[i]]);
+      }
+      cur = cur.next;
+    }
+    return res;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export interface BPlusLeaf<V> {
+  isLeaf: true;
+  keys: number[];
+  values: V[];
+  next: BPlusLeaf<V> | null;
+}
+
+export interface BPlusInternal<V> {
+  isLeaf: false;
+  keys: number[];
+  children: BPlusNode<V>[];
+}
+
+export type BPlusNode<V> = BPlusLeaf<V> | BPlusInternal<V>;
+
+export function rangeQuery<V>(root: BPlusNode<V>, low: number, high: number): Array<[number, V]> {
+  let node: BPlusNode<V> = root;
+  while (!node.isLeaf) {
+    let i = 0;
+    while (i < node.keys.length && low >= node.keys[i]) i++;
+    node = node.children[i];
+  }
+  const out: Array<[number, V]> = [];
+  let leaf: BPlusLeaf<V> | null = node;
+  while (leaf) {
+    for (let i = 0; i < leaf.keys.length; i++) {
+      if (leaf.keys[i] > high) return out;
+      if (leaf.keys[i] >= low) out.push([leaf.keys[i], leaf.values[i]]);
+    }
+    leaf = leaf.next;
+  }
+  return out;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class BPlusRangeScan {
+    static class Leaf {
+        int[] keys; String[] vals; Leaf next;
+        Leaf(int[] k, String[] v) { keys = k; vals = v; }
+    }
+    public static List<String> scan(Leaf start, int low, int high) {
+        List<String> out = new ArrayList<>();
+        for (Leaf cur = start; cur != null; cur = cur.next) {
+            for (int i = 0; i < cur.keys.length; i++) {
+                if (cur.keys[i] > high) return out;
+                if (cur.keys[i] >= low) out.add(cur.vals[i]);
+            }
+        }
+        return out;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+struct BPlusLeaf {
+    std::vector<int> keys;
+    BPlusLeaf* next = nullptr;
+};
+std::vector<int> rangeScan(BPlusLeaf* leaf, int low, int high) {
+    std::vector<int> out;
+    for (auto* cur = leaf; cur; cur = cur->next) {
+        for (int k : cur->keys) {
+            if (k > high) return out;
+            if (k >= low) out.push_back(k);
+        }
+    }
+    return out;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package tree
+
+type BPlusLeaf struct {
+	Keys []int
+	Next *BPlusLeaf
+}
+
+func RangeScan(leaf *BPlusLeaf, low, high int) []int {
+	var out []int
+	for cur := leaf; cur != nil; cur = cur.Next {
+		for _, k := range cur.Keys {
+			if k > high { return out }
+			if k >= low { out = append(out, k) }
+		}
+	}
+	return out
+}
+```
+
+</details>
+
+<details>
+<summary><b>C</b></summary>
+
+```c
+typedef struct BPlusLeaf {
+    int keys[4];
+    int count;
+    struct BPlusLeaf *next;
+} BPlusLeaf;
+```
+
+</details>
+
+## Frequently Asked Questions
+
+**Q: How can a 3-level B+ Tree hold 20+ million rows?**
+
+Each 16KB internal page holds ~1,170 key+pointer entries (14 bytes each). Two internal levels point to 1,170² leaf pages; at 16 rows per 16KB leaf page, a 3-level tree stores ~21.9 million rows.
+
+**Q: What is the difference between a Clustered Index and a Secondary Index?**
+
+A clustered (primary) index stores complete rows in its leaves. Secondary index leaves store only the primary key, requiring a second lookup ('back-to-table') unless a covering index satisfies the query.
+
+---
+👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).
