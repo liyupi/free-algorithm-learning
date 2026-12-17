@@ -1,14 +1,22 @@
 <p align="center">
   <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=hero-zh">
-    <img src="assets/whiteboard/quickSort-zh.jpg" width="100%" alt="算法导航 — 免费开源交互式算法与数据结构图解教程">
+    <img src="assets/hero-zh.jpg" width="100%" alt="算法导航 — 免费开源交互式算法与数据结构可视化全图谱（121 篇图解教程）">
   </a>
 </p>
 
 <h1 align="center">免费开源算法学习手册 · 算法导航</h1>
 
 <p align="center">
-  <b>121 篇零基础也能看懂的算法与数据结构保姆级教程：原创手绘白板图解 + 7 语言实战代码 + Big-O 速查表 + 在线交互式动画工坊。</b><br>
-  100% 免费开源，无登录墙，专为零基础入门、计算机专业学习与大厂算法面试打造。
+  <b>121 篇零基础也能看懂的算法与数据结构保姆级可视化教程：84 个核心算法 + 37 个数据结构 + 原创双语手绘白板图解 + 7 语言实战代码 + Big-O 复杂度速查表 + LeetCode 大厂面试刷题路线。</b><br>
+  100% 免费开源 · 免登录即学 · 支持浏览器在线互动动画与代码沙盒，专为零基础入门、计算机专业学习与校招/社招算法面试打造。
+</p>
+
+<p align="center">
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/在线交互图解-121_篇教程-2563eb?style=flat-square" alt="121 篇交互图解教程"></a>
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-algo-zh"><img src="https://img.shields.io/badge/核心算法-84_个专题-4f46e5?style=flat-square" alt="84 个核心算法"></a>
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-ds-zh"><img src="https://img.shields.io/badge/数据结构-37_个专题-0891b2?style=flat-square" alt="37 个数据结构"></a>
+  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/复杂度速查表-Big--O-059669?style=flat-square" alt="Big-O 复杂度速查表"></a>
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/刷题路线-零基础_%26_秋招-d97706?style=flat-square" alt="学习路线"></a>
 </p>
 
 <p align="center">

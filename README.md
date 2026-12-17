@@ -1,18 +1,20 @@
 <p align="center">
   <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=hero">
-    <img src="assets/whiteboard/quickSort-en.jpg" width="100%" alt="Algorithm Nav — Free Interactive Algorithm & Data Structure Handbook with Hand-Drawn Whiteboard Visuals">
+    <img src="assets/hero-en.jpg" width="100%" alt="Algorithm Nav — 121 Free Interactive Algorithm & Data Structure Visual Guides with Hand-Drawn Whiteboard Diagrams">
   </a>
 </p>
 
 <h1 align="center">Free Algorithm Learning · Algorithm Nav</h1>
 
 <p align="center">
-  <b>121 free, open-source algorithm & data structure tutorials with original hand-drawn whiteboard diagrams, 7-language code, Big-O cheat sheets, and live browser playgrounds.</b><br>
-  Zero paywall. Zero login wall. Built for beginners, CS students, and coding interview prep.
+  <b>121 free, open-source algorithm & data structure tutorials with original hand-drawn whiteboard diagrams, 7-language code (Python / Java / C++ / Go / JS / TS / C), Big-O cheat sheets, LeetCode interview roadmaps, and live browser playgrounds.</b><br>
+  Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Built for beginners, CS students, and coding interview prep.
 </p>
 
 <p align="center">
   <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge"><img src="https://img.shields.io/badge/Live_Visualizers-121_Guides-2563eb?style=flat-square" alt="121 Interactive Guides"></a>
+  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-algo"><img src="https://img.shields.io/badge/Algorithms-84_Topics-4f46e5?style=flat-square" alt="84 Algorithms"></a>
+  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-ds"><img src="https://img.shields.io/badge/Data_Structures-37_Topics-0891b2?style=flat-square" alt="37 Data Structures"></a>
   <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-Cheat_Sheet-059669?style=flat-square" alt="Big-O Cheat Sheet"></a>
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/Roadmaps-Beginner_%26_Interview-d97706?style=flat-square" alt="Study Roadmaps"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC_BY--NC--SA_4.0-111?style=flat-square" alt="License"></a>
