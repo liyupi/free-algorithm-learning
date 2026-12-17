@@ -8,29 +8,38 @@ Tarjan's Algorithm — Track discovery time (dfn) and low-link values in one DFS
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(V + E)` | `O(V)` | `O(V + E)` |
 
-## Intuition First
+## Spotting Single Points of Failure in One Pass
 
-**Tarjan's Algorithm** is a foundational pillar of **Graph Algorithms**. In plain English: Track discovery time (dfn) and low-link values in one DFS to find bridges, articulation points, and SCCs.
+Imagine Yupi auditing a data center network for single points of failure. A **Bridge** (cut edge) is a cable whose failure splits the network in two; an **Articulation Point** (cut vertex) is a router whose crash disconnects remaining machines.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Naively removing each edge and running DFS costs $O(E(V + E))$. **Tarjan's Algorithm** finds every bridge, articulation point, or directed SCC in a **single $O(V + E)$ DFS pass** using just two timestamps per node.
 
-## 3-Step Mental Model
+## Understanding `dfn` and `low`
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+- `dfn[u]` is the discovery timestamp when DFS first enters `u`.
+- `low[u]` is the earliest discovery timestamp reachable from `u`'s subtree via at most one back-edge (without reusing the incoming parent edge).
 
-## Complexity Cheat Sheet
+If child `v`'s entire subtree cannot climb back to `u` or any earlier ancestor, then edge `u - v` is `v`'s only lifeline.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(V + E)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing a 4-Router Network
 
+Suppose routers `A - B - C - A` form a redundant triangle ring, with one extra cable `C - D`. Start DFS at `A`.
 
-## When to Reach for Tarjan's Algorithm
+1. Visit `A` (`dfn = 1, low = 1`), move to `B` (`dfn = 2, low = 2`), move to `C` (`dfn = 3, low = 3`).
+2. From `C`, neighbor `A` is already visited and is not parent `B`, forming a back-edge! Update `low[C] = min(3, dfn[A] = 1) = 1`.
+3. From `C`, visit `D` (`dfn = 4, low = 4`). `D` hits a dead end and returns to `C`.
+4. Back at `C`, test **`low[D] > dfn[C]`**. Since `4 > 3`, `D` has no detour around `C`, marking **`C - D` as a Bridge** and non-root **`C` as an Articulation Point** (`low[D] >= dfn[C]`).
+5. Returning to `B` sets `low[B] = min(2, low[C] = 1) = 1`. Because `low[C] <= dfn[B]`, edges `B - C` and `A - B` are safely backed up and not bridges.
 
-Whenever a problem mentions cues like Tarjan 割点、桥与强连通, Tarjan's Algorithm, tarjan, 关键连接, or your brute-force draft risks Time Limit Exceeded, check whether **Tarjan's Algorithm** eliminates the bottleneck.
+## Three Problems, One Core Engine
+
+- **Bridges** check `low[v] > dfn[u]`.
+- **Articulation Points** check `low[v] >= dfn[u]` for non-roots, and `dfsChildren >= 2` for the DFS root.
+- **Directed SCCs** keep an active stack with an `inStack` flag, update `low[u]` only along edges to nodes currently `inStack`, and pop nodes down to `u` whenever `low[u] === dfn[u]`.
+
+## Pitfalls to Watch Out For
+
+In undirected graphs with parallel (duplicate) edges between two nodes, skipping `v === parent` mistakenly ignores the backup cable; pass `parentEdgeId` instead. In directed Tarjan SCC, never relax `low[u]` across cross-edges pointing to already popped nodes, and always guard that branch with `inStack[v]`.
 
 ## Multi-Language Implementations
 

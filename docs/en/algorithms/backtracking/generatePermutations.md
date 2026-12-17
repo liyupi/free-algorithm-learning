@@ -8,29 +8,41 @@ Permutations — The canonical backtracking tree: pick unused elements, recurse,
 | --- | --- | --- | --- |
 | Backtracking | `O(n · n!)` | `O(n)` | `O(n · n!)` |
 
-## Intuition First
+## Start with a Simple Lineup
 
-**Permutations** is a foundational pillar of **Backtracking**. In plain English: The canonical backtracking tree: pick unused elements, recurse, and undo to enumerate all n! permutations.
+Suppose Yupi has three core course modules (Algorithms, Projects, and Interviews) and wants to list every possible order to publish them. Because order matters, `[1, 2, 3]` and `[1, 3, 2]` count as two distinct plans. For `n` distinct items, there are `n!` total arrangements, known as **permutations**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Hardcoded Loops Fall Short
 
-## 3-Step Mental Model
+With three items, three nested `for` loops get the job done. Once `n` is passed dynamically at runtime, you cannot know how many loops to nest in advance. That is why permutations serve as the gateway lesson to **backtracking**.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Think of Choices as a Decision Tree
 
-## Complexity Cheat Sheet
+Keep two tiny helpers as you fill slots from left to right: a working list `path` for the partial lineup, and a boolean array `used` tracking which indices are already taken. At every recursion level, repeat the exact same three-beat rhythm:
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n · n!)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+1. **Choose**: loop through the array, pick an index where `used[i]` is `false`, push `nums[i]` into `path`, and mark `used[i] = true`.
+2. **Explore**: recurse to fill the next slot.
+3. **Undo**: once the deeper call returns, pop `nums[i]` from `path` and reset `used[i] = false` so the next candidate can take its turn.
 
+Whenever `path.length === n`, save a **copy** of `path` into your answer list and return.
 
-## When to Reach for Permutations
+## Hand Trace on `[1, 2, 3]`
 
-Whenever a problem mentions cues like 全排列, Permutations, generatePermutations, 排列, or your brute-force draft risks Time Limit Exceeded, check whether **Permutations** eliminates the bottleneck.
+1. Start with `path = []`, `used = [F, F, F]`. Pick `1` -> `path = [1]`.
+2. Next level skips `1` and picks `2` -> `path = [1, 2]`.
+3. Next level picks `3` -> `path = [1, 2, 3]`. Full length reached, record `[1, 2, 3]`.
+4. Undo `3` back to `[1, 2]` (no options left), then undo `2` back to `[1]`.
+5. Now pick `3` -> `[1, 3]`, then `2` -> record `[1, 3, 2]`.
+
+Repeating with `2` and `3` at the first slot produces all 6 permutations. Because there are `n!` answers and copying each takes `O(n)`, the total runtime is `O(n * n!)`, with `O(n)` call-stack space.
+
+## When to Reach for It
+
+Use this pattern whenever order matters and `n` is small (typically `n <= 10`), such as testing all orderings of tasks, generating rearrangements, or solving LeetCode 46 and 47.
+
+## Common Coding Pitfalls
+
+The number-one beginner bug is pushing the mutable `path` reference directly into `result` without copying it, leaving every recorded answer empty once backtracking finishes. Also double-check that you reset `used[i] = false` right after popping from `path`. When the input contains duplicate numbers like `[1, 1, 2]`, sort the array first and skip `nums[i] === nums[i - 1]` whenever `!used[i - 1]` to prevent duplicate permutations.
 
 ## Multi-Language Implementations
 

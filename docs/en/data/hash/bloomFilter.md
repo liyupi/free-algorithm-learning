@@ -8,31 +8,34 @@ Bloom Filter — Bit array + k hash functions guaranteeing zero false negatives 
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(k)` | `O(m bits)` | `O(k)` |
 
-## Intuition First
+## A Memory-Pinching Bouncer
 
-**Bloom Filter** is a foundational pillar of **Hashing & Caching**. In plain English: Bit array + k hash functions guaranteeing zero false negatives in tiny RAM — stops Redis cache penetration.
+Late one night, Yupi's monitoring alerts went off because a scraper was hammering user profile endpoints with millions of fake IDs. Every miss bypassed Redis and slammed straight into MySQL.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Loading 100 million valid user IDs into a standard in-memory hash set would burn several gigabytes of RAM. A Bloom Filter solves the same problem in a fraction of that footprint by keeping a compact probabilistic summary instead of the actual keys.
 
-## 3-Step Mental Model
+## Zero False Negatives
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+A Bloom Filter consists of a bit array initialized to all `0`s plus `k` independent hash functions.
 
-## Complexity Cheat Sheet
+To insert an element, run all `k` hash functions and flip those `k` bit positions to `1`. To query an element, inspect those same `k` positions. **If even a single bit is `0`, the item is guaranteed 100% absent.** If all `k` bits are `1`, the item is probably present, though unrelated items might have flipped those same bits by coincidence (a false positive).
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `—` | Read an element by position or key |
-| Search | `O(k)` | Check membership or locate a target |
-| Insert | `O(k)` | Add an item while preserving invariants |
-| Delete | `不支持` | Remove an item and restore structure |
-| Space | `O(m bits)` | Total memory footprint |
+## Hand-Tracing a False Positive
 
-## When to Reach for Bloom Filter
+Start with an 8-bit array `[0, 0, 0, 0, 0, 0, 0, 0]` and 2 hash functions.
 
-Whenever a problem mentions cues like 布隆过滤器, Bloom Filter, bloomFilter, 防缓存穿透, or your brute-force draft risks Time Limit Exceeded, check whether **Bloom Filter** eliminates the bottleneck.
+1. Insert `yupi`, hashing to positions `1` and `5`. Bits become `[0, 1, 0, 0, 0, 1, 0, 0]`.
+2. Insert `java`, hashing to positions `3` and `5`. Bits become `[0, 1, 0, 1, 0, 1, 0, 0]`.
+3. Query `go`, hashing to `2` and `5`. Bit `2` is `0`, so the filter rejects it immediately without touching the database.
+4. Query `rust`, which happens to hash to `1` and `3`. Both bits are `1` thanks to `yupi` and `java`, producing a false positive.
+
+With proper sizing, 100 million items take roughly 120 MB at a 1% false-positive rate, blocking 99% of bogus traffic at the gate.
+
+## Real-World Uses and Pitfalls
+
+Bloom Filters defend Redis caches from cache penetration, check malicious URLs in web browsers, skip unneeded SSTable disk files in RocksDB and HBase, and deduplicate massive web crawls.
+
+Watch out for two limitations. First, **standard Bloom Filters cannot delete items**, because clearing a bit to `0` could corrupt another item sharing that bit; use a Counting Bloom Filter or Cuckoo Filter if deletions are required. Second, size the bit array upfront for your peak item count, since an overfilled filter gradually turns all `1`s and loses accuracy.
 
 ## Multi-Language Implementations
 

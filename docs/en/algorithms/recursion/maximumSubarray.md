@@ -8,29 +8,44 @@ Maximum Subarray (D&C) — Combine left, right, and crossing sums via divide-and
 | --- | --- | --- | --- |
 | Recursion & Divide-Conquer | `O(n log n)` | `O(log n)` | `O(n log n)` |
 
-## Intuition First
+## Start with a Stock Trading Ledger
 
-**Maximum Subarray (D&C)** is a foundational pillar of **Recursion & Divide-Conquer**. In plain English: Combine left, right, and crossing sums via divide-and-conquer — the foundation of segment-tree range max sum.
+Imagine recording daily profit and loss numbers in an array such as `[2, -1, 3, -2]`, where positive values are gains and negative values are losses. You want to find the **contiguous slice** of at least one day that produces the highest total profit. That is the famous **Maximum Subarray** problem (LeetCode 53).
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Learn Divide and Conquer When Kadane Is O(n)
 
-## 3-Step Mental Model
+Kadane's algorithm solves the whole-array query in `O(n)`, yet the divide-and-conquer split is worth mastering because it upgrades directly into **Segment Trees**! When a system needs live updates plus repeated max-subarray queries on arbitrary ranges `[L, R]`, this merge rule answers each query in `O(log n)`.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Three Places the Best Slice Can Live
 
-## Complexity Cheat Sheet
+Cut the current range `[left, right]` at its midpoint `mid` into `[left, mid]` and `[mid + 1, right]`. The winning contiguous subarray must fall into one of exactly three cases:
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(log n)` | Auxiliary buffers or recursion call stack |
+1. Completely inside the **left half** (solved recursively).
+2. Completely inside the **right half** (solved recursively).
+3. **Crossing the midpoint**, meaning it includes both `mid` and `mid + 1`.
 
+Computing the best crossing slice is cleanly linear:
 
-## When to Reach for Maximum Subarray (D&C)
+- Walk **leftward from `mid` down to `left`**, accumulating a running sum and recording the highest sum seen as `leftMax`.
+- Walk **rightward from `mid + 1` up to `right`**, accumulating a running sum and recording the highest sum seen as `rightMax`.
 
-Whenever a problem mentions cues like 最大子数组（分治法）, Maximum Subarray (D&C), maximumSubarray, 跨中点最大和, or your brute-force draft risks Time Limit Exceeded, check whether **Maximum Subarray (D&C)** eliminates the bottleneck.
+Because both walks anchor tightly to the center seam, `leftMax + rightMax` is guaranteed to be the best crossing contiguous slice. Return `Math.max(leftBest, rightBest, leftMax + rightMax)`. Doing `O(n)` crossing work across `O(log n)` recursion levels gives `O(n log n)` time and `O(log n)` stack space.
+
+## Hand Trace on `[2, -1, 3, -2]`
+
+1. Split into `[2, -1]` and `[3, -2]`.
+2. Left half `[2, -1]`: left `2`, right `-1`, cross `1` -> best is `2`.
+3. Right half `[3, -2]`: left `3`, right `-2`, cross `1` -> best is `3`.
+4. Top-level cross at `mid = 1`: walking left from `-1` gives sums `-1, 1` so `leftMax = 1`; walking right from `3` gives sums `3, 1` so `rightMax = 3`. Crossing total = `1 + 3 = 4`.
+5. Overall winner: `max(2, 3, 4) = 4` (subarray `[2, -1, 3]`).
+
+## When to Reach for It
+
+Use this pattern for the LeetCode 53 divide-and-conquer follow-up, range maximum-sum segment trees, and time-series peak-window analysis.
+
+## Common Coding Pitfalls
+
+Never initialize `leftMax` or `rightMax` to `0`; on all-negative inputs like `[-3, -2, -5]`, `0` falsely overrides `-2`. Always initialize both to `-Infinity`, and walk the left crossing loop downward from `mid` to `left` so both halves stay anchored to the center seam.
 
 ## Multi-Language Implementations
 

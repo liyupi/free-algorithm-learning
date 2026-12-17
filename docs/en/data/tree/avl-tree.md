@@ -8,31 +8,37 @@ AVL Tree — Strictly balanced BST (|height diff| ≤ 1) using LL/RR/LR/RL rotat
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Intuition First
+## Keeping Trees From Leaning
 
-**AVL Tree** is a foundational pillar of **Tree Data Structures**. In plain English: Strictly balanced BST (|height diff| ≤ 1) using LL/RR/LR/RL rotations for guaranteed O(log n).
+When Yupi inserts records with monotonically increasing IDs into a plain BST, every new node lands on the right side. The tree collapses into a slanted stick, dragging search speed from `O(log n)` down to `O(n)`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Two Soviet mathematicians, Adelson-Velsky and Landis, solved this with the AVL tree. It refuses to let any subtree grow lopsided and rebalances immediately whenever the tree tilts too far.
 
-## 3-Step Mental Model
+## Balance Factor in Plain Terms
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Every node tracks its height and computes a balance factor equal to `height(left) - height(right)`.
 
-## Complexity Cheat Sheet
+An AVL tree enforces a strict rule everywhere. Every node's balance factor must stay in `{-1, 0, 1}`. The moment an insertion or deletion pushes a node to `+2` or `-2`, the tree performs a local rotation to restore balance.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(log n)` | Read an element by position or key |
-| Search | `O(log n)` | Check membership or locate a target |
-| Insert | `O(log n)` | Add an item while preserving invariants |
-| Delete | `O(log n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+**Because the height is tightly bounded at `O(log n)`, lookups stay predictably fast even on worst-case sorted input.**
 
-## When to Reach for AVL Tree
+## Hand-Tracing a Rotation
 
-Whenever a problem mentions cues like AVL 平衡二叉树, AVL Tree, avl-tree, 平衡二叉树, or your brute-force draft risks Time Limit Exceeded, check whether **AVL Tree** eliminates the bottleneck.
+Suppose we insert `10`, `20`, and `30` in order.
+
+1. `10` becomes the root, and `20` attaches to its right. Still balanced.
+2. `30` attaches to the right of `20`. Now `10` has left height `0` and right height `2`, giving a balance factor of `-2`.
+3. Because the heavy side leans right-right (RR), we perform a single left rotation around `10`. Imagine lifting `20` upward so `10` drops down as `20`'s left child while `30` stays on the right.
+
+In one quick move, `20` becomes the new root with `10` on its left and `30` on its right. Tree height shrinks from `3` back to `2`, and the BST ordering rule remains intact.
+
+Every imbalance falls into four shapes. LL fixes with a right rotation, RR fixes with a left rotation, LR runs left-then-right, and RL runs right-then-left.
+
+## Real-World Uses and Pitfalls
+
+AVL trees shine in read-heavy workloads where lookups far outnumber writes, such as in-memory lookup tables or virtual memory range tracking inside the Windows NT kernel.
+
+The catch is maintenance overhead. Deletion can trigger rotations all the way back to the root, so write-heavy systems usually prefer Red-Black trees for fewer structural tweaks. When coding rotations yourself, always remember to update node heights bottom-up right after moving pointers.
 
 ## Multi-Language Implementations
 

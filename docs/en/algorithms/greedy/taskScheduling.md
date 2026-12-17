@@ -8,29 +8,44 @@ Task Scheduler — Schedule cooldown-constrained tasks by framing idle slots aro
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Start with a Single-Core CPU Queue
 
-**Task Scheduler** is a foundational pillar of **Greedy Algorithms**. In plain English: Schedule cooldown-constrained tasks by framing idle slots around the most frequent task in O(n).
+Imagine a single-core server running one background task per second on a batch like `["A", "A", "A", "B", "B", "B"]`. To protect downstream services, identical tasks must wait through a **cooldown of `n = 2` seconds** between runs. During those cooldown slots, the CPU can either run other distinct tasks or sit idle. What is the shortest total time to finish everything?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Tick-by-Tick Simulation Is Unnecessary
 
-## 3-Step Mental Model
+You could build a max-heap plus a cooldown queue and simulate every single second. While that works, it takes extra code and slows down when `n` is large. A clean greedy framing finds the exact minimum time in one `O(n)` pass with arithmetic alone.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Frame the Schedule Around the Most Frequent Task
 
-## Complexity Cheat Sheet
+The bottleneck is always the task appearing the most times; call its frequency `maxCount`, and let `maxKinds` be how many distinct tasks tie for `maxCount`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+Build a frame of `maxCount - 1` full rounds, each of width `n + 1` (one slot for the top task plus `n` cooldown slots). The final round needs no trailing cooldown: just place all `maxKinds` tied top tasks at the tail. That skeleton spans `(maxCount - 1) * (n + 1) + maxKinds` slots.
 
+Now drop all less frequent tasks into the empty cooldown slots. What if there are so many other tasks that they overflow every idle slot? You simply stretch the rounds wider; since plenty of varied tasks exist, the CPU never idles for a single second, so total time simply equals `tasks.length`.
 
-## When to Reach for Task Scheduler
+Combining both regimes gives the exact answer:
+`Math.max(tasks.length, (maxCount - 1) * (n + 1) + maxKinds)`.
 
-Whenever a problem mentions cues like 任务调度器, Task Scheduler, taskScheduling, CPU冷却调度, or your brute-force draft risks Time Limit Exceeded, check whether **Task Scheduler** eliminates the bottleneck.
+## Hand Trace on `["A", "A", "A", "B", "B", "B"]` with `n = 2`
+
+Both `A` and `B` appear `3` times, so `maxCount = 3` and `maxKinds = 2`.
+
+```text
+Round 1:  A  B  idle
+Round 2:  A  B  idle
+Round 3:  A  B
+```
+
+Formula: `(3 - 1) * (2 + 1) + 2 = 8`. Comparing against `tasks.length = 6` gives `8` seconds. Adding two `C` tasks fills the two idle slots with zero extra time; adding five distinct tasks eliminates all idle time and bumps the answer to `tasks.length = 11`. Runtime is `O(n)` with `O(1)` space (26 letter buckets).
+
+## When to Reach for It
+
+This directly solves LeetCode 621 (Task Scheduler) and helps estimate lower-bound throughput for rate-limited workers and cooldown-aware job queues.
+
+## Common Coding Pitfalls
+
+Never hardcode the tail count to `1` when several tasks tie for `maxCount`, and never drop `Math.max(tasks.length, formula)` or `n = 0` cases will undercount. If you need the actual execution order too, use a max-heap paired with a cooldown queue.
 
 ## Multi-Language Implementations
 

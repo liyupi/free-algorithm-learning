@@ -8,29 +8,41 @@ Longest Common Subsequence — The 2D DP powering Git diff: match diagonal + 1 o
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(mn)` | `O(min(m, n))` | `O(mn)` |
 
-## Intuition First
+## A Relatable Everyday Example
 
-**Longest Common Subsequence** is a foundational pillar of **Dynamic Programming**. In plain English: The 2D DP powering Git diff: match diagonal + 1 on equal chars, else max of top or left.
+Yupi keeps two weekly study playlists. Week one has tracks labeled `ABCE`, and week two has `ACDE`. He wants to know the maximum number of tracks that appear in both playlists in the exact same relative order.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+You are allowed to skip mismatched tracks in between as long as the ordering stays intact. Here `A`, `C`, and `E` show up in that exact order in both lists, giving an answer of 3. This shared ordered pattern is the **Longest Common Subsequence (LCS)**.
 
-## 3-Step Mental Model
+Beginners often mix up a subsequence with a substring. A substring must be strictly contiguous, so `ABCE` and `ACDE` only share single-character substrings of length 1. A subsequence lets you skip elements, unlocking `ACE` of length 3.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Why Brute Force Collapses
 
-## Complexity Cheat Sheet
+Enumerating every subsequence of `s1` and checking it in `s2` takes $2^m$ candidates. Even at length 30, that already exceeds one billion checks.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(mn)` | Core asymptotic runtime |
-| Space | `O(min(m, n))` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing the DP Table
 
+Define `dp[i][j]` as the LCS length between the first `i` characters of `s1` and the first `j` of `s2`. If `s1[i - 1] === s2[j - 1]`, extend the diagonal via `dp[i][j] = dp[i - 1][j - 1] + 1`. Otherwise drop one character and keep `max(dp[i - 1][j], dp[i][j - 1])`.
 
-## When to Reach for Longest Common Subsequence
+Fill the table for `s1 = "ABCE"` and `s2 = "ACDE"`, with zeros along row 0 and column 0.
 
-Whenever a problem mentions cues like 最长公共子序列（LCS）, Longest Common Subsequence, longestCommonSubsequence, LCS, or your brute-force draft risks Time Limit Exceeded, check whether **Longest Common Subsequence** eliminates the bottleneck.
+| `dp` | `""` | `A` | `C` | `D` | `E` |
+| --- | --- | --- | --- | --- | --- |
+| `""` | 0 | 0 | 0 | 0 | 0 |
+| `A` | 0 | 1 | 1 | 1 | 1 |
+| `B` | 0 | 1 | 1 | 1 | 1 |
+| `C` | 0 | 1 | 2 | 2 | 2 |
+| `E` | 0 | 1 | 2 | 2 | 3 |
+
+Diagonal matches fire at `(A, A)`, `(C, C)`, and `(E, E)`, lifting the bottom-right corner to 3 in $O(mn)$ time.
+
+## Where LCS Shows Up
+
+`git diff` runs LCS over file lines to anchor unchanged lines and highlight additions or deletions. Bioinformatics tools rely on the same idea to align DNA strands.
+
+## Common Implementation Pitfalls
+
+Allocate an `(m + 1) × (n + 1)` grid so index 0 models empty prefixes, and read characters at `i - 1` and `j - 1`. You can shrink memory to $O(\min(m, n))$ with a rolling row if you only want the length, or keep the full table to backtrack the actual subsequence.
 
 ## Multi-Language Implementations
 

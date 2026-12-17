@@ -8,29 +8,41 @@ Difference Array — Inverse of Prefix Sum: apply range additions [L, R] += v in
 | --- | --- | --- | --- |
 | Interview Patterns | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## Intuition First
+## An Everyday Budget Scenario
 
-**Difference Array** is a foundational pillar of **Interview Patterns**. In plain English: Inverse of Prefix Sum: apply range additions [L, R] += v in O(1) by marking just two endpoints.
+Imagine Yupi is managing snack budgets for a 5-day coding bootcamp, starting at `[0, 0, 0, 0, 0]` for days `0` through `4`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Three batch updates arrive. Days `0` to `2` each get `+50`, days `1` to `4` each get `+30`, and days `0` to `1` get `-20` after a sponsor covers part of the cost. How do we compute the final daily totals cleanly?
 
-## 3-Step Mental Model
+## Why Naive Range Loops Fall Behind
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Looping through every index from `L` to `R` on each update feels natural, yet `q` updates over an array of size `n` take $O(qn)$ time. With 100,000 bookings across 100,000 stations, brute force times out fast.
 
-## Complexity Cheat Sheet
+## Marking Only Two Endpoints
 
-| Metric | Complexity | Notes |
+A difference array is the exact inverse of a prefix sum. Each slot `diff[i]` stores how much `arr[i]` changes compared to `arr[i - 1]`. Taking a left-to-right running sum of `diff` reconstructs the entire array.
+
+To add `v` to every slot in `[L, R]`, you touch only two indices. Add `v` at `diff[L]` so the running sum rises by `v` starting at `L`, and subtract `v` at `diff[R + 1]` so that extra `v` disappears right after `R`.
+
+**A range update of any length drops from $O(n)$ down to $O(1)$.**
+
+## Step-by-Step Hand Trace
+
+Starting from `diff = [0, 0, 0, 0, 0]`, apply all three updates.
+
+| Range Update | Two Endpoint Edits | Resulting `diff` |
 | --- | --- | --- |
-| Time | `O(1) / O(n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+| `[0, 2] += 50` | `diff[0] += 50`, `diff[3] -= 50` | `[50, 0, 0, -50, 0]` |
+| `[1, 4] += 30` | `diff[1] += 30` (`R + 1 = 5` out of bounds) | `[50, 30, 0, -50, 0]` |
+| `[0, 1] -= 20` | `diff[0] -= 20`, `diff[2] += 20` | `[30, 30, 20, -50, 0]` |
 
+Now take one prefix-sum pass over `[30, 30, 20, -50, 0]` to recover `[30, 60, 80, 30, 30]`. Total time across `q` updates and one final rebuild is $O(q + n)$, with $O(n)$ space.
 
-## When to Reach for Difference Array
+## When to Reach for It and Common Traps
 
-Whenever a problem mentions cues like 差分数组, Difference Array, differenceArray, 区间增减, or your brute-force draft risks Time Limit Exceeded, check whether **Difference Array** eliminates the bottleneck.
+Use a difference array whenever you batch many range additions and read the results afterward, such as carpooling capacity checks, flight bookings, or event traffic timelines.
+
+Watch out for three common mistakes. Guard `R + 1 < n` (or allocate size `n + 1`) so the right marker never overflows. Initialize `diff[i] = arr[i] - arr[i - 1]` if the starting array is non-zero. And if updates and point queries arrive interleaved online, switch to a Fenwick Tree or Segment Tree instead.
 
 ## Multi-Language Implementations
 

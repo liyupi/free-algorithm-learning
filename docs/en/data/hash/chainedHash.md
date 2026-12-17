@@ -8,17 +8,23 @@ Hash Table (Separate Chaining) — Bucket array with linked lists (or red-black 
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(1)` | `O(n)` | `O(1)` |
 
-## Hash Table in Plain English
+## Finding Packages by Shelf Number
 
-A Hash Table maps any key directly to an array bucket via a hash function, delivering **amortized $O(1)$** insert, lookup, and delete.
+A Hash Table works like a parcel locker room: a hash function turns any key straight into an array bucket index, delivering **amortized $O(1)$** lookup, insertion, and deletion.
 
-## Handling Hash Collisions (Separate Chaining)
+## Handling Collisions with Separate Chaining
 
-When two keys hash to the same bucket, Separate Chaining stores them in a linked list inside that bucket. Java 8's `HashMap` upgrades buckets exceeding **8 nodes** (when table capacity ≥ 64) into a **Red-Black Tree**, capping worst-case lookup at $O(\log n)$.
+When two keys land on the same bucket, **Separate Chaining** links them together inside that bucket. Tracing keys `2`, `10`, and `7` on a 5-bucket table using `key % 5`:
 
-## Load Factor & Rehashing
+| Step | Insert `key` | Bucket `key % 5` | Chain in bucket |
+| --- | --- | --- | --- |
+| 1 | `2` | `2` | `bucket 2 -> [2]` |
+| 2 | `10` | `0` | `bucket 0 -> [10]` |
+| 3 | `7` | `2` (collision!) | `bucket 2 -> [2] -> [7]` |
 
-When `size / buckets` exceeds the load factor (typically `0.75`), the table doubles its bucket array and rehashes entries to keep chains short.
+## Treeification & Rehashing
+
+To defend against long chains degrading lookup to $O(n)$, Java 8's `HashMap` converts any bucket with more than **8 nodes** (when capacity ≥ 64) into a **Red-Black Tree** for $O(\log n)$ worst-case lookup. Meanwhile, once the load factor (`size / buckets`) passes `0.75`, the table doubles its bucket array and rehashes entries to keep chains short.
 
 ## Multi-Language Implementations
 

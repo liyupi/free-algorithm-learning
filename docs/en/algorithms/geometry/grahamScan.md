@@ -8,29 +8,40 @@ Graham Scan Convex Hull — Sort points by polar angle and maintain a stack via 
 | --- | --- | --- | --- |
 | Computational Geometry | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Intuition First
+## Wrapping Nails With a Rubber Band
 
-**Graham Scan Convex Hull** is a foundational pillar of **Computational Geometry**. In plain English: Sort points by polar angle and maintain a stack via cross-product turns to wrap the convex hull in O(n log n).
+Picture Yupi hammering nails into a wooden board and stretching a rubber band around all of them. When released, the band snaps tightly onto the outermost nails, forming the **Convex Hull**, the smallest convex polygon enclosing every point.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Brute force tests every pair of points as a candidate edge and checks whether all remaining points lie on one side, taking $O(n^3)$ time.
 
-## 3-Step Mental Model
+## Walking Counter-Clockwise With Only Left Turns
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Graham Scan observes that walking counter-clockwise around a convex polygon never turns right. Any right turn means the previous corner bends inward and belongs inside the hull, not on its boundary.
 
-## Complexity Cheat Sheet
+The algorithm runs in three crisp stages:
+1. Pick the lowest point `P0` (breaking ties by smallest `x`), which is guaranteed to be on the hull.
+2. Sort all remaining points by increasing counter-clockwise polar angle around `P0` (closer points first on ties).
+3. Push points onto a stack one by one. Before pushing a new point `C`, inspect the top two points `A` and `B`. While `A -> B -> C` does not make a left turn, pop `B`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Direction is determined using the 2D cross product $(x_B - x_A)(y_C - y_A) - (y_B - y_A)(x_C - x_A)$: positive means left turn, negative means right turn, and zero means collinear.
 
+**Each point enters and leaves the stack at most once**, so the scan itself is $O(n)$ and sorting dominates at $O(n \log n)$ time and $O(n)$ space.
 
-## When to Reach for Graham Scan Convex Hull
+## Tracing 5 Points
 
-Whenever a problem mentions cues like Graham Scan 凸包算法, Graham Scan Convex Hull, grahamScan, 凸包, or your brute-force draft risks Time Limit Exceeded, check whether **Graham Scan Convex Hull** eliminates the bottleneck.
+Consider `P0(0, 0)`, `P1(3, 0)`, `P2(1, 1)`, `P3(2, 3)`, and `P4(0, 2)`, already sorted by polar angle around `P0(0, 0)`:
+1. Push `(0, 0)`, `(3, 0)`, `(1, 1)`. `P0 -> P1 -> P2` has cross product `3 > 0` (left turn).
+2. Next is `P3(2, 3)`. Check `(3, 0) -> (1, 1) -> (2, 3)`: cross product is $(-2)(3) - (1)(-1) = -5 < 0$ (right turn!). Pop `(1, 1)`.
+3. Recheck `(0, 0) -> (3, 0) -> (2, 3)`: cross product is `9 > 0` (left turn). Push `(2, 3)`.
+4. Next is `P4(0, 2)`. Check `(3, 0) -> (2, 3) -> (0, 2)`: cross product is `7 > 0` (left turn). Push `(0, 2)`.
+
+Final convex hull: `(0, 0) -> (3, 0) -> (2, 3) -> (0, 2)`, with interior point `(1, 1)` cleanly removed.
+
+## Applications and Common Pitfalls
+
+Convex hulls power bounding volumes in game physics, GIS territory fences, and robotics obstacle envelopes.
+
+Watch three pitfalls: compare angles with integer cross products inside the comparator instead of floating-point `atan2`, verify whether collinear boundary points should be kept or dropped (`< 0` vs `<= 0`), and handle edge cases with fewer than 3 points or all-collinear inputs.
 
 ## Multi-Language Implementations
 

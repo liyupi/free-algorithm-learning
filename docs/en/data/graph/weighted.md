@@ -8,31 +8,32 @@ Weighted Graph — Edges carry numeric costs (distance, latency, price) powering
 | --- | --- | --- | --- |
 | Graph Representations | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## Intuition First
+## Fewer Hops Does Not Mean Faster
 
-**Weighted Graph** is a foundational pillar of **Graph Representations**. In plain English: Edges carry numeric costs (distance, latency, price) powering shortest-path and MST algorithms.
+Heading to the airport on a weekend, Yupi sees two routes on his navigation app. Route A goes straight down one avenue (1 hop) yet crawls through gridlock for 55 minutes. Route B takes 2 hops via a subway transfer and arrives in 25 minutes.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+If a graph only records whether two places are connected, it blindly sends you into traffic. A **Weighted Graph** attaches a numeric value, called a **weight**, to every edge.
 
-## 3-Step Mental Model
+## What Weights Represent
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+A weight captures any measurable cost or benefit along an edge: travel minutes, highway tolls, network latency in milliseconds, or shipping fees. Weights can even be negative in financial arbitrage models or energy-recovery mechanics.
 
-## Complexity Cheat Sheet
+Storing weights takes a tiny tweak. In an adjacency list, store `[neighbor, weight]` pairs. In an adjacency matrix, store the numeric weight in `matrix[u][v]` and use `Infinity` for missing edges so they are never confused with a real `0`-cost edge.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(deg)` | Read an element by position or key |
-| Search | `O(V+E)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(deg)` | Remove an item and restore structure |
-| Space | `O(V + E)` | Total memory footprint |
+## Hand-Tracing Shortest Cost
 
-## When to Reach for Weighted Graph
+Consider three locations: `Home`, `Station`, and `Airport`.
 
-Whenever a problem mentions cues like 加权图, Weighted Graph, weighted, 带权图, or your brute-force draft risks Time Limit Exceeded, check whether **Weighted Graph** eliminates the bottleneck.
+- Direct road: `(Home -> Airport, 55)`, 1 edge, total cost `55`.
+- Transfer route: `(Home -> Station, 10)` plus `(Station -> Airport, 15)`, 2 edges, total cost `25`.
+
+In an unweighted graph, the 1-hop road wins. In a weighted graph, shortest path means **minimum sum of edge weights**, so the 2-hop transfer wins effortlessly.
+
+## Real-World Uses and Pitfalls
+
+Weighted graphs drive GPS routing, logistics cost optimization, OSPF internet packet routing, and power grid loss analysis.
+
+Watch out for two classic traps. First, never run standard BFS to find shortest paths on weighted graphs, since BFS only minimizes hop count; switch to Dijkstra's algorithm for non-negative weights. Second, never run Dijkstra when negative edge weights exist, because its greedy assumption breaks; use Bellman-Ford instead, and guard against negative-weight cycles that push path cost toward negative infinity.
 
 ## Multi-Language Implementations
 

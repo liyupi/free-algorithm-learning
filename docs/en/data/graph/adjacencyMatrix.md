@@ -8,31 +8,35 @@ Adjacency Matrix — V×V 2D matrix giving O(1) edge existence checks at O(V²) 
 | --- | --- | --- | --- |
 | Graph Representations | `O(1)` | `O(V²)` | `O(1)` |
 
-## Intuition First
+## Instant Flight Lookups
 
-**Adjacency Matrix** is a foundational pillar of **Graph Representations**. In plain English: V×V 2D matrix giving O(1) edge existence checks at O(V²) space — ideal for small dense graphs.
+Suppose Yupi builds a flight checker covering 40 major airports where almost every pair of cities has a direct route. The single most common query is simple: is there a direct flight from city A to city B, and how long does it take?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Scanning a neighbor list every time feels clunky on such a dense network. An **Adjacency Matrix** trades extra memory for instant `O(1)` edge checks.
 
-## 3-Step Mental Model
+## A Grid for the Whole Graph
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+An adjacency matrix is a `V x V` 2D array where rows mark starting vertices and columns mark destinations. Put `1` (or the edge weight) in `matrix[u][v]` if a direct edge exists, and `0` (or `Infinity` for weighted graphs) if no edge exists.
 
-## Complexity Cheat Sheet
+## Hand-Tracing a 4x4 Matrix
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1)` | Read an element by position or key |
-| Search | `O(1)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(1)` | Remove an item and restore structure |
-| Space | `O(V²)` | Total memory footprint |
+Take 4 nodes `0, 1, 2, 3` with undirected edges `(0, 1)`, `(0, 2)`, and `(1, 3)`.
 
-## When to Reach for Adjacency Matrix
+```text
+    0  1  2  3
+0 [ 0, 1, 1, 0 ]
+1 [ 1, 0, 0, 1 ]
+2 [ 1, 0, 0, 0 ]
+3 [ 0, 1, 0, 0 ]
+```
 
-Whenever a problem mentions cues like 邻接矩阵, Adjacency Matrix, adjacencyMatrix, 二维矩阵存图, or your brute-force draft risks Time Limit Exceeded, check whether **Adjacency Matrix** eliminates the bottleneck.
+Notice that undirected graphs produce a matrix completely symmetric across the main diagonal, since `matrix[u][v] === matrix[v][u]`. Checking or removing edge `(1, 3)` is a single `O(1)` array lookup at `matrix[1][3]`.
+
+## Real-World Uses and Pitfalls
+
+Adjacency matrices shine on small, dense graphs, power the classic Floyd-Warshall all-pairs shortest path algorithm, and feed straight into GPU matrix multiplication for graph neural networks.
+
+Watch out for two major drawbacks. Memory explodes quadratically as `O(V^2)`, so 100,000 vertices would demand 10 billion cells and crash RAM. Also, finding all neighbors of a single vertex always scans an entire row of `V` entries even if that node only has one edge. Once your graph grows large and sparse, switch to an Adjacency List.
 
 ## Multi-Language Implementations
 

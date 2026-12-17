@@ -8,29 +8,36 @@ Euclidean GCD — Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)
 | --- | --- | --- | --- |
 | Number Theory | `O(log min(a,b))` | `O(1)` | `O(log min(a,b))` |
 
-## Intuition First
+## Cutting a Wooden Board With Zero Waste
 
-**Euclidean GCD** is a foundational pillar of **Number Theory**. In plain English: Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps.
+Imagine Yupi has a 48 cm by 18 cm wooden board and wants to cut it into the largest possible identical square coasters with no scraps left over. The side length must divide both `48` and `18`, which is their Greatest Common Divisor (GCD).
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Testing every candidate from `18` down to `1` works for tiny inputs, yet breaks down completely on 10-digit integers.
 
-## 3-Step Mental Model
+## Shrinking the Problem Without Changing the Answer
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Euclid's algorithm rests on a clean geometric fact. From a 48 by 18 board, you can slice off two 18 by 18 squares, leaving an 18 by 12 rectangle. Any square that tiles the original board also tiles the leftover piece, and vice versa.
 
-## Complexity Cheat Sheet
+Algebraically, any common divisor of `a` and `b` also divides the remainder `a % b`. That yields the recurrence $\gcd(a, b) = \gcd(b, a \bmod b)$.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(log min(a,b))` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**Each remainder step shrinks the inputs dramatically until the second number hits `0`, leaving the exact GCD in the first slot.**
 
+Every two iterations cut the value by at least half, so the algorithm runs in $O(\log(\min(a, b)))$ time and $O(1)$ space iteratively. Even 18-digit numbers finish in a few dozen steps.
 
-## When to Reach for Euclidean GCD
+## Hand Trace for gcd(48, 18)
 
-Whenever a problem mentions cues like 欧几里得算法（GCD）, Euclidean GCD, gcd, 辗转相除法, or your brute-force draft risks Time Limit Exceeded, check whether **Euclidean GCD** eliminates the bottleneck.
+1. `48 % 18 = 12` -> reduces to `gcd(18, 12)`.
+2. `18 % 12 = 6` -> reduces to `gcd(12, 6)`.
+3. `12 % 6 = 0` -> reduces to `gcd(6, 0)`.
+4. The second number is `0`, so return `6`.
+
+From GCD you also get the Least Common Multiple immediately via `lcm(a, b) = (a / gcd(a, b)) * b`, giving `48 / 6 * 18 = 144`.
+
+## Where It Applies and Common Pitfalls
+
+Euclidean GCD powers fraction simplification, coprimality checks (`gcd == 1`), schedule synchronization, and RSA cryptography (via Extended GCD solving $ax + by = \gcd(a, b)$).
+
+Watch three common pitfalls. Never compute `a * b / gcd(a, b)` for LCM because `a * b` can overflow before division; always divide first. Take absolute values up front if negative inputs are possible, since negative remainder signs vary across languages. Finally, guard against `gcd(0, 0)` before dividing in LCM.
 
 ## Multi-Language Implementations
 

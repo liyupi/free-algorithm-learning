@@ -8,29 +8,38 @@ Bubble Sort — Repeatedly compare and swap adjacent pairs so the largest unsort
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n²)` | `O(1)` | `O(n²)` |
 
-## Intuition First
+## Lining Up Five Books on a Desk
 
-**Bubble Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Repeatedly compare and swap adjacent pairs so the largest unsorted element bubbles to the end each pass.
+Imagine Yupi has 5 programming books lined up on his desk with thicknesses `[5, 3, 4, 1, 2]` and wants them ordered from thinnest to thickest.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Suppose you may only compare two neighboring books at a time and swap them whenever the left one is thicker. After one full sweep from left to right, the thickest book `5` is guaranteed to reach the far right, just like a big bubble rising to the top.
 
-## 3-Step Mental Model
+## How It Works and Why It Gets Slow
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Each pass locks one more largest item into its final slot at the end, shrinking the unsorted prefix by one. Because every swap happens inside the original array, extra memory stays $O(1)$.
 
-## Complexity Cheat Sheet
+The downside is comparison volume. Pass one checks `n - 1` pairs, pass two checks `n - 2`, and so on, adding up to roughly $n^2 / 2$ comparisons. That gives $O(n^2)$ average and worst-case time, which quickly stalls on large inputs.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n²)` | Best O(n), Worst O(n²) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Stable | Preserves relative order of equal keys |
+## Step-by-Step Hand Trace
 
-## When to Reach for Bubble Sort
+Let's walk through `[5, 3, 4, 1, 2]` pass by pass.
 
-Whenever a problem mentions cues like 冒泡排序, Bubble Sort, bubbleSort, 冒泡, or your brute-force draft risks Time Limit Exceeded, check whether **Bubble Sort** eliminates the bottleneck.
+| Pass | Swaps Performed | Array After Pass | Locked Suffix |
+| --- | --- | --- | --- |
+| Pass 1 | `5` swaps past `3, 4, 1, 2` | `[3, 4, 1, 2, 5]` | `5` |
+| Pass 2 | `4` swaps past `1, 2` | `[3, 1, 2, 4, 5]` | `4, 5` |
+| Pass 3 | `3` swaps past `1, 2` | `[1, 2, 3, 4, 5]` | `3, 4, 5` |
+| Pass 4 | Compare `1 < 2`, zero swaps, stop early | `[1, 2, 3, 4, 5]` | All sorted |
+
+Notice Pass 4. By tracking a `swapped` boolean flag per pass, the loop exits immediately once an entire sweep makes zero swaps.
+
+**With that early-exit flag, already-sorted arrays finish in $O(n)$ best-case time.** Because equal values are never swapped when checking `arr[j] > arr[j + 1]`, Bubble Sort is also stable.
+
+## When to Use It and Common Pitfalls
+
+Production code relies on faster $O(n \log n)$ sorters, yet Bubble Sort remains the cleanest warm-up for learning in-place swaps, loop invariants, and stability.
+
+Avoid three classic bugs. Keep the inner loop bound at `j < n - 1 - i` so `arr[j + 1]` never goes out of range. Use strict `>` instead of `>=` to preserve stability. And include the `swapped` flag so nearly sorted inputs do not waste extra passes.
 
 ## Multi-Language Implementations
 

@@ -8,31 +8,35 @@ Circular Queue (Ring Buffer) — Wrap a fixed array into a ring using modulo ari
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1)` | `O(k)` | `O(1)` |
 
-## Intuition First
+## Why a Plain Array Queue Reports Full Too Early
 
-**Circular Queue (Ring Buffer)** is a foundational pillar of **Linear Data Structures**. In plain English: Wrap a fixed array into a ring using modulo arithmetic to eliminate front-space waste with O(1) enqueue/dequeue.
+Suppose Yupi implements a queue of capacity `4` using a fixed array. Three customers arrive at indices `0, 1, 2`, then the first two leave so `front` advances to `2`. One more customer takes index `3`, pushing `rear` to the right edge. When the next customer arrives, a plain array queue throws a "full" error even though indices `0` and `1` sit wide open.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Shifting every remaining item left after each dequeue fixes the wasted space, yet degrades dequeue from $O(1)$ to $O(n)$.
 
-## 3-Step Mental Model
+## Wrapping the Array Into a Ring
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+A **Circular Queue** (or **Ring Buffer**) connects the end of the array back to index `0` logically using modulo arithmetic: `nextIndex = (index + 1) % cap`.
 
-## Complexity Cheat Sheet
+When `rear` reaches `3` in a capacity-4 array, `(3 + 1) % 4` wraps cleanly around to `0` and reuses the freed front slots. **Both enqueue and dequeue stay strictly $O(1)$ with zero element shifting and zero heap allocations.**
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1) front` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(1)` | Remove an item and restore structure |
-| Space | `O(k)` | Total memory footprint |
+One classic subtlety pops up on a ring: `front == rear` happens both when the queue is completely empty and when it wraps around completely full. The cleanest bug-proof fix is to store an explicit `count` variable (`count == 0` means empty, `count == cap` means full), though sacrificing one unused slot (`(rear + 1) % cap == front`) is another common option.
 
-## When to Reach for Circular Queue (Ring Buffer)
+## Hand Trace With Capacity 4
 
-Whenever a problem mentions cues like 循环队列, Circular Queue (Ring Buffer), circularQueue, 环形队列, or your brute-force draft risks Time Limit Exceeded, check whether **Circular Queue (Ring Buffer)** eliminates the bottleneck.
+Start with `[_, _, _, _]`, `front = 0, rear = 0, count = 0`:
+1. Enqueue `A, B, C` into indices `0, 1, 2` -> `[A, B, C, _]`, `rear = 3, count = 3`.
+2. Dequeue `A` and `B` -> `front` advances to `2`, `count = 1`. Indices `0` and `1` are now free.
+3. Enqueue `D` at index `3` -> `rear = (3 + 1) % 4 = 0`, `count = 2`.
+4. Enqueue `E` at index `0` -> `rear = (0 + 1) % 4 = 1`, `count = 3`.
+
+The physical array holds `[E, _, C, D]`, while the logical queue starting at `front = 2` reads `C -> D -> E` cleanly.
+
+## Production Uses and Pitfalls
+
+Ring buffers power network card packet buffers, audio/video streaming pipelines, keyboard buffers, and high-throughput messaging frameworks like Disruptor.
+
+Watch two classic bugs (especially on LC 622): keep a `count` variable so empty vs. full checks stay trivial, and when reading the tail element behind `rear`, always write `(rear - 1 + cap) % cap` so `rear == 0` never reads index `-1`.
 
 ## Multi-Language Implementations
 

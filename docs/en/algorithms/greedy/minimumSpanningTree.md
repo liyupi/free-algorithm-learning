@@ -8,29 +8,38 @@ Minimum Spanning Tree (Greedy) — Understand the Cut Property behind MSTs and c
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(E log E)` | `O(V + E)` | `O(E log E)` |
 
-## Intuition First
+## Start with Wiring Four Villages
 
-**Minimum Spanning Tree (Greedy)** is a foundational pillar of **Greedy Algorithms**. In plain English: Understand the Cut Property behind MSTs and compare Prim's and Kruskal's greedy implementations side by side.
+Suppose you want to lay fiber-optic cables connecting four mountain villages so every village can reach every other village at the **lowest total construction cost**. Choosing `V - 1` edges that connect all `V` vertices with minimum total weight (and zero cycles) builds a **Minimum Spanning Tree (MST)**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Greedy Never Regrets Choosing the Cheapest Crossing
 
-## 3-Step Mental Model
+Picking cheap edges right away sounds risky: could saving money early force an expensive edge later? Remarkably, no, thanks to one cornerstone rule called the **Cut Property**.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Imagine slicing the vertices into any two non-empty groups, Left and Right. Any edge with one endpoint in Left and the other in Right is a **crossing edge**. The Cut Property guarantees that **the cheapest crossing edge across any cut is always safe to include in an MST**.
 
-## Complexity Cheat Sheet
+Why? Suppose an optimal tree skipped that cheapest crossing edge. Adding it creates a single cycle that must contain some other, pricier crossing edge bridging Left and Right. Swapping the pricier edge out for the cheaper one keeps the entire graph connected at a strictly lower (or equal) total cost, proving our greedy choice can never hurt.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E log E)` | Core asymptotic runtime |
-| Space | `O(V + E)` | Auxiliary buffers or recursion call stack |
+## Two Famous Algorithms, One Shared Theorem
 
+Both flagship MST algorithms simply apply the Cut Property in different orders:
 
-## When to Reach for Minimum Spanning Tree (Greedy)
+- **Kruskal's algorithm (edge-first)**: sort all edges by weight ascending, then inspect each edge using a **Union-Find** structure. If its endpoints sit in different components, add it; otherwise discard it to avoid a cycle. Great for sparse graphs in `O(E log E)` time.
+- **Prim's algorithm (vertex-first)**: grow a connected tree outward from one start vertex. The cut is always "inside the tree" vs "outside the tree". Use a min-heap to repeatedly grab the cheapest edge reaching a new vertex. Great for dense graphs in `O(E log V)` time.
 
-Whenever a problem mentions cues like 最小生成树贪心策略, Minimum Spanning Tree (Greedy), minimumSpanningTree, MST, or your brute-force draft risks Time Limit Exceeded, check whether **Minimum Spanning Tree (Greedy)** eliminates the bottleneck.
+## Hand Trace on Four Villages
+
+Edges: `A-B(1)`, `B-C(2)`, `C-D(3)`, `A-C(4)`, `B-D(5)`.
+
+With Kruskal, we pick `A-B(1)`, `B-C(2)`, and `C-D(3)`. That reaches `V - 1 = 3` edges with total cost `6`, skipping `A-C(4)` and `B-D(5)` because they would create cycles. Prim starting from `A` selects the exact same three safe edges step by step.
+
+## When to Reach for It
+
+MST algorithms power utility grid design, network cabling, clustering, and interview staples like LeetCode 1584 (Min Cost to Connect All Points).
+
+## Common Coding Pitfalls
+
+Never confuse an MST with Shortest Path (Dijkstra): an MST minimizes **total network cost**, not the distance between a specific pair of nodes. Always check at the end that you picked exactly `V - 1` edges in case the input graph is disconnected. For Prim, remember to insert undirected edges in both directions into your adjacency list.
 
 ## Multi-Language Implementations
 

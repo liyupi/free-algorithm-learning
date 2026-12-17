@@ -8,29 +8,42 @@ KMP String Matching — Precompute the Longest Prefix-Suffix (LPS) table so mism
 | --- | --- | --- | --- |
 | String Algorithms | `O(n + m)` | `O(m)` | `O(n + m)` |
 
-## Intuition First
+## Why Naive String Search Stalls
 
-**KMP String Matching** is a foundational pillar of **String Algorithms**. In plain English: Precompute the Longest Prefix-Suffix (LPS) table so mismatches shift smartly in guaranteed O(n + m).
+Suppose Yupi is scanning a massive server log for a specific error signature. Naive matching lines up the pattern at index 0 and compares characters one by one. Whenever a mismatch occurs, the text pointer rewinds back to the start of the attempt plus one and tries all over again.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+On repetitive inputs like searching for `"aaab"` inside `"aaaaaaaab"`, that constant backtracking re-reads the same characters over and over, degrading runtime to $O(n \times m)$.
 
-## 3-Step Mental Model
+## Keeping What You Already Matched
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+KMP (Knuth-Morris-Pratt) refuses to throw away the characters that just matched. Before scanning the text, we precompute an `lps` table (Longest Proper Prefix that is also a Suffix) for the pattern.
 
-## Complexity Cheat Sheet
+For `"abab"`, the proper prefixes are `"a"`, `"ab"`, `"aba"` and the proper suffixes are `"b"`, `"ab"`, `"bab"`. The longest match between them is `"ab"`, giving length `2`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n + m)` | Core asymptotic runtime |
-| Space | `O(m)` | Auxiliary buffers or recursion call stack |
+**Whenever a mismatch happens, the text pointer stays right where it is, and the pattern pointer jumps to the `lps` value of the last matched position.**
 
+Because the text pointer never moves backward, KMP guarantees $O(n + m)$ time in every case using $O(m)$ extra space.
 
-## When to Reach for KMP String Matching
+## Step-by-Step Dry Run
 
-Whenever a problem mentions cues like KMP 字符串匹配, KMP String Matching, kmp, next数组, or your brute-force draft risks Time Limit Exceeded, check whether **KMP String Matching** eliminates the bottleneck.
+Let's search for pattern `P = "ababc"` inside text `T = "abababc"`.
+
+First, compute `lps` for `"ababc"`:
+- `"a"` -> `0`, `"ab"` -> `0`, `"aba"` -> `1`, `"abab"` -> `2`, `"ababc"` -> `0`.
+- So `lps = [0, 0, 1, 2, 0]`.
+
+Now scan `T` with pointer `i = 0` and `P` with `j = 0`:
+1. Indices `0..3` match cleanly (`"abab"` == `"abab"`).
+2. At `i = 4` (`'a'`) and `j = 4` (`'c'`), we hit a mismatch.
+3. Keep `i = 4` frozen and consult `lps[j - 1] = lps[3] = 2`. Jump `j` to `2` because `"ab"` at the end of our matched prefix already aligns with `"ab"` at the start of `P`.
+4. Compare `T[4]` (`'a'`) with `P[2]` (`'a'`): match! Continue with `'b'` and `'c'` at indices `5` and `6`.
+5. `j` reaches `5`, confirming a full match starting at index `2` without ever rewinding `i`.
+
+## Practical Uses and Pitfalls
+
+KMP is ideal whenever worst-case linear matching matters or when checking repeating string periods (such as LC 28 and LC 459).
+
+Watch out for two classic mistakes. First, stick to one `lps` convention instead of mixing 0-based `lps` formulas with `-1`-shifted `next` tables. Second, always fall back using a `while (j > 0 && ...)` loop, not an `if`, because a single jump may still mismatch and require chaining backward.
 
 ## Multi-Language Implementations
 

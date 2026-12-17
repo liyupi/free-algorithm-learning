@@ -8,29 +8,42 @@ Jump Game — Track the farthest reachable index in one linear pass to determine
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Start with a Stepping-Stone Game
 
-**Jump Game** is a foundational pillar of **Greedy Algorithms**. In plain English: Track the farthest reachable index in one linear pass to determine reachability or minimum jumps in O(n).
+Picture a row of numbered tiles such as `[2, 3, 1, 1, 4]`. You start on index `0`, and each number tells you the **maximum** number of steps forward you can jump from that tile (you may jump less if you want). Two classic questions arise: can you reach the final tile at all, and if so, what is the minimum number of jumps required?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why O(n²) DP Overcomplicates It
 
-## 3-Step Mental Model
+A straightforward dynamic programming draft checks every previous tile to see if it can jump into tile `i`, burning `O(n²)` time. When there are tens of thousands of tiles, that nested loop slows down sharply. You do not actually need to remember which specific tile you landed on.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Track Only the Farthest Reachable Boundary
 
-## Complexity Cheat Sheet
+Shift your focus to a single running variable: **`maxReach`**, the farthest index reachable so far.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+Walk through the array from left to right. At each index `i`:
 
+1. If `i > maxReach`, you cannot even step onto tile `i`, meaning the path is broken; return `false`.
+2. Otherwise update `maxReach = Math.max(maxReach, i + nums[i])`.
+3. Once `maxReach >= n - 1`, you can definitely reach the finish; return `true`.
 
-## When to Reach for Jump Game
+To find the **minimum number of jumps** (Jump Game II), keep two boundary markers: `curEnd` (how far your current jump reaches) and `nextReach` (the farthest point discovered while scanning inside `curEnd`). Keep extending `nextReach` as you walk; only when `i === curEnd` are you forced to spend another jump, incrementing `steps` and advancing `curEnd = nextReach`.
 
-Whenever a problem mentions cues like 跳跃游戏, Jump Game, jumpGame, 跳跃游戏II, or your brute-force draft risks Time Limit Exceeded, check whether **Jump Game** eliminates the bottleneck.
+## Hand Trace on Two Boards
+
+On `[2, 3, 1, 1, 4]` (target index `4`):
+
+1. `i = 0` (value `2`): `maxReach = 2`.
+2. `i = 1` (value `3`): `maxReach = max(2, 1 + 3) = 4`, immediately hitting the finish -> `true`.
+
+On `[3, 2, 1, 0, 4]`: indices `0, 1, 2, 3` all cap `maxReach` at `3`. Reaching `i = 4` triggers `4 > 3`, immediately returning `false`. Both versions run in strict `O(n)` time and `O(1)` space.
+
+## When to Reach for It
+
+Beyond LeetCode 55 and 45, this exact greedy frontier solves range-covering problems like LeetCode 1024 (Video Stitching) and LeetCode 1326 (Minimum Taps to Water a Garden).
+
+## Common Coding Pitfalls
+
+In Jump Game II, loop only up to `n - 2` (not `n - 1`), or landing on the final index when `curEnd === n - 1` will erroneously trigger an extra jump. Also verify single-element inputs like `[0]`: you already start at the finish, so reachability is `true` and minimum jumps is `0`.
 
 ## Multi-Language Implementations
 

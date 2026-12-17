@@ -8,29 +8,38 @@ Bellman-Ford Algorithm — Relax all edges V-1 times to handle negative weights,
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(VE)` | `O(V)` | `O(VE)` |
 
-## Intuition First
+## When Negative Edges Break Dijkstra
 
-**Bellman-Ford Algorithm** is a foundational pillar of **Graph Algorithms**. In plain English: Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes.
+Suppose Yupi is playing a space trading game across four planets `A, B, C, D` with directed routes `A -> B (2)`, `A -> C (5)`, `C -> B (-4)`, and `B -> D (3)`, where `-4` represents a fuel subsidy.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Standard Dijkstra fails right here. Starting at `A`, it sees `B = 2` is cheaper than `C = 5`, permanently locks `B = 2`, and sets `D = 5`. When it later discovers `A -> C -> B` costs `5 - 4 = 1`, locked nodes cannot revise their distances, leaving `D` stuck at 5 instead of the true shortest cost 4.
 
-## 3-Step Mental Model
+## Relaxing Every Edge in Rounds
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+**Bellman-Ford** never locks nodes greedily. Instead, it patiently sweeps through **every edge** up to $V - 1$ times, relaxing `u -> v` whenever `dist[u] + w < dist[v]`.
 
-## Complexity Cheat Sheet
+Why $V - 1$ rounds? Any simple path without cycles among $V$ vertices contains at most $V - 1$ edges. Each full pass guarantees shortest paths propagate by at least one additional hop.
 
-| Metric | Complexity | Notes |
+## Hand-Tracing Four Planets
+
+Run Bellman-Ford on edges ordered `B -> D (3)`, `C -> B (-4)`, `A -> C (5)`, `A -> B (2)`, starting from `dist = [0, ∞, ∞, ∞]`.
+
+| Round | Key Relaxations | `dist` (A, B, C, D) |
 | --- | --- | --- |
-| Time | `O(VE)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+| Init | Set source `A = 0` | `0, ∞, ∞, ∞` |
+| Round 1 | `A -> C` sets `C = 5`; `A -> B` sets `B = 2` | `0, 2, 5, ∞` |
+| Round 2 | `B -> D` sets `D = 5`; `C -> B` shrinks `B` to `1` | `0, 1, 5, 5` |
+| Round 3 | `B -> D` propagates `B = 1` to set `D = 4` | `0, 1, 5, 4` |
 
+Now run one extra verification pass (round $V$). If **any** edge can still shrink a distance, a reachable **negative-weight cycle** must exist. Here round 4 changes nothing, confirming valid shortest distances `[0, 1, 5, 4]`. Total cost is $O(VE)$ time and $O(V)$ space.
 
-## When to Reach for Bellman-Ford Algorithm
+## When to Reach for Bellman-Ford
 
-Whenever a problem mentions cues like Bellman-Ford 算法, Bellman-Ford Algorithm, bellmanFord, 负权边最短路, or your brute-force draft risks Time Limit Exceeded, check whether **Bellman-Ford Algorithm** eliminates the bottleneck.
+Choose Bellman-Ford whenever edges can be negative, when you need negative-cycle detection (such as currency arbitrage), or when paths are capped at $K$ stops (just run $K + 1$ rounds).
+
+## Pitfalls to Watch For
+
+Break early whenever a round makes zero updates. Always check `dist[u] !== Infinity` before relaxing so `INF + negativeWeight` cannot corrupt unreachable nodes. And on "at most $K$ stops" problems, read from a frozen copy of the previous round's `dist` array so updates cannot chain multiple hops inside a single round.
 
 ## Multi-Language Implementations
 

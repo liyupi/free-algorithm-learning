@@ -8,29 +8,39 @@ Modular Inverse — Perform division under modulo using Fermat's Little Theorem 
 | --- | --- | --- | --- |
 | Number Theory | `O(log m)` | `O(1)` | `O(log m)` |
 
-## Intuition First
+## Why Division Breaks Under Modulo
 
-**Modular Inverse** is a foundational pillar of **Number Theory**. In plain English: Perform division under modulo using Fermat's Little Theorem or Extended Euclidean Algorithm in O(log m).
+Suppose Yupi needs to compute a binomial coefficient modulo `7`, like $\binom{5}{2} \bmod 7 = \frac{5!}{2! \cdot 3!} \bmod 7$. Addition, subtraction, and multiplication play nicely with modulo at every intermediate step, yet division breaks immediately.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Take `(12 / 3) % 7 = 4`. If you take modulo first, `(12 % 7) / (3 % 7)` becomes `5 / 3`, which is not even an integer. When numerators are huge factorials like $100000!$, you cannot keep the exact numerator before dividing.
 
-## 3-Step Mental Model
+## Turning Division Into Multiplication
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+In ordinary arithmetic, dividing by `3` is identical to multiplying by its reciprocal $\frac{1}{3}$ because $3 \times \frac{1}{3} = 1$.
 
-## Complexity Cheat Sheet
+The **modular inverse** of `a` modulo `m` is an integer `x` satisfying $(a \times x) \bmod m = 1$.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(log m)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**Once you know `x`, dividing by `a` modulo `m` simply becomes multiplying by `x` modulo `m`.**
 
+Two $O(\log m)$ methods find it reliably:
+1. **Fermat's Little Theorem (when `m` is prime and `a % m != 0`)**: $a^{m-1} \equiv 1 \pmod m$, so $x = a^{m-2} \bmod m$, computed cleanly with Fast Power. This handles standard interview moduli like $10^9 + 7$.
+2. **Extended Euclidean Algorithm (any `m` coprime to `a`)**: Solve $ax + my = 1$ directly whenever $\gcd(a, m) = 1$.
 
-## When to Reach for Modular Inverse
+## Hand Trace for (12 / 3) mod 7
 
-Whenever a problem mentions cues like 模逆元, Modular Inverse, modularInverse, 乘法逆元, or your brute-force draft risks Time Limit Exceeded, check whether **Modular Inverse** eliminates the bottleneck.
+Since `m = 7` is prime, the inverse of `a = 3` is $3^{7-2} \bmod 7 = 3^5 \bmod 7$:
+- $3^1 \bmod 7 = 3$
+- $3^2 \bmod 7 = 9 \bmod 7 = 2$
+- $3^4 \bmod 7 = 2^2 \bmod 7 = 4$
+- $3^5 \bmod 7 = (4 \times 3) \bmod 7 = 5$
+
+Check: $3 \times 5 = 15 \equiv 1 \pmod 7$. Now replace `/ 3` with `* 5`: `(12 % 7) * 5 % 7 = 5 * 5 % 7 = 25 % 7 = 4`, matching `12 / 3 = 4`!
+
+## Where It Helps and Pitfalls
+
+Modular inverses show up in combinatorics, modular probability expectations, and RSA decryption keys.
+
+Watch three traps: never apply Fermat's formula when `m` is composite, remember an inverse only exists when $\gcd(a, m) = 1$, and always normalize potentially negative Extended GCD results with `(x % m + m) % m`.
 
 ## Multi-Language Implementations
 

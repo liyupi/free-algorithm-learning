@@ -8,29 +8,35 @@ Line Segment Intersection — Use bounding-box rejection plus cross-product orie
 | --- | --- | --- | --- |
 | Computational Geometry | `O(1)` | `O(1)` | `O(1)` |
 
-## Intuition First
+## Skip Slopes and Division Completely
 
-**Line Segment Intersection** is a foundational pillar of **Computational Geometry**. In plain English: Use bounding-box rejection plus cross-product orientation tests to check segment intersection in O(1).
+Suppose Yupi is building a 2D action game and needs to check whether a sword-slash segment hits an enemy's shield segment. Solving two linear equations for an intersection point looks tempting at first, yet vertical lines have undefined slope (division by zero), collinear overlaps require messy branches, and floating-point division causes precision bugs.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Computational geometry solves segment intersection in $O(1)$ time using pure integer arithmetic through two quick gates.
 
-## 3-Step Mental Model
+## Two Gates That Catch Every Case
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+**Gate 1 is the Bounding-Box Rejection Test.** Project both segments onto the X-axis and Y-axis. If their X intervals or Y intervals do not overlap at all, the segments cannot possibly meet, so return `false` immediately.
 
-## Complexity Cheat Sheet
+**Gate 2 is the Straddle Test using 2D cross products.** Using $\text{cross}(P, Q, R) = (x_Q - x_P)(y_R - y_P) - (y_Q - y_P)(x_R - x_P)$, check whether `C` and `D` lie on opposite sides of line `AB` (or on it), and whether `A` and `B` also lie on opposite sides of line `CD` (or on it).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(1)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**Passing both gates guarantees an intersection in $O(1)$ time and $O(1)$ space without a single division.**
 
+## Hand Trace on Intersecting and Collinear Pairs
 
-## When to Reach for Line Segment Intersection
+Test `A(0, 0), B(4, 4)` against `C(0, 4), D(4, 0)`:
+1. Gate 1: both bounding boxes span `[0, 4]` in X and Y, so they overlap.
+2. Gate 2 against `AB`: `cross(A, B, C) = 16 > 0` and `cross(A, B, D) = -16 < 0` (opposite signs).
+3. Gate 2 against `CD`: `cross(C, D, A) = -16 < 0` and `cross(C, D, B) = 16 > 0` (opposite signs).
+4. Both gates pass, confirming an intersection.
 
-Whenever a problem mentions cues like 线段相交检测, Line Segment Intersection, lineIntersection, 跨立实验, or your brute-force draft risks Time Limit Exceeded, check whether **Line Segment Intersection** eliminates the bottleneck.
+Why is Gate 1 essential? Consider collinear separated segments `(0, 0)-(1, 0)` and `(3, 0)-(4, 0)`. All four cross products equal `0`, which would fool Gate 2 alone; Gate 1 immediately rejects them because `[0, 1]` and `[3, 4]` do not overlap.
+
+## Uses and Pitfalls
+
+This check drives 2D hitboxes, CAD tools, and road-crossing detection.
+
+Watch one sneaky overflow bug: never multiply two raw cross products (`d1 * d2 <= 0`), because coordinates around $10^5$ yield cross products of $10^{10}$ whose product overflows even 64-bit integers. Convert each cross product to its sign (`-1, 0, +1`) first. Also clarify whether touching at an endpoint counts as intersecting (`<= 0` vs `< 0`).
 
 ## Multi-Language Implementations
 

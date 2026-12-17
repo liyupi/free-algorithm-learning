@@ -8,15 +8,28 @@ Stack — Last-In First-Out (LIFO) container with O(1) push/pop — powers call 
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
-## Stack in Plain English
+## A Pile of Cafeteria Trays
 
-A Stack works like a pile of cafeteria trays: **Last-In, First-Out (LIFO)**. Both `push` and `pop` happen strictly at the top in $O(1)$ time.
+A Stack works just like a pile of cafeteria trays: **Last-In, First-Out (LIFO)**. Both `push` and `pop` happen strictly at the top in $O(1)$ time.
+
+## Step-by-Step Bracket Matching Trace (LC 20)
+
+Push every opening bracket `(`, `[`, `{` onto the stack; on every closing bracket, pop the top and check whether it forms a matching pair. Tracing `"{[()]}"`:
+
+| Char | Action | Stack (bottom → top) |
+| --- | --- | --- |
+| `{`, `[`, `(` | Push each opening bracket | `['{', '[', '(']` |
+| `)` | Pop `(`, matches! | `['{', '[']` |
+| `]` | Pop `[`, matches! | `['{']` |
+| `}` | Pop `{`, matches! | `[]` (empty → valid!) |
+
+On `"{[(])}"`, reading `]` pops `(` and fails immediately. Always verify the stack is empty at the end so unclosed inputs like `"(("` return `false`.
 
 ## Where Stacks Power Real Systems
 
-- **Call Stack**: Every function call pushes a stack frame and pops on return.
-- **Undo / Browser Back**: Each action pushes onto the history stack.
-- **Bracket Matching & Parsing**: Push opening brackets, pop and verify on every closing bracket (LC 20).
+- **Call Stack**: Tracks active function frames (`Stack Overflow` happens when recursion overflows it).
+- **Undo & Browser Back**: Each action pushes onto history; undo simply pops.
+- **Expression Parsing & DFS**: Evaluates nested parentheses and simulates recursion iteratively.
 
 ## Multi-Language Implementations
 

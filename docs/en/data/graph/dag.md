@@ -8,31 +8,34 @@ Directed Acyclic Graph (DAG) — Cycle-free directed graphs enabling topological
 | --- | --- | --- | --- |
 | Graph Representations | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## Intuition First
+## Socks Before Shoes
 
-**Directed Acyclic Graph (DAG)** is a foundational pillar of **Graph Representations**. In plain English: Cycle-free directed graphs enabling topological ordering and linear DP — powers Git, Airflow, and Spark.
+Every morning follows an invisible dependency plan. Yupi must put on socks before shoes and wash his face before applying sunscreen, while boiling water and grabbing a jacket can happen in either order.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+If a bizarre rule demanded socks before shoes and shoes before socks, you would freeze in the hallway forever. A graph with strict one-way dependencies and zero circular deadlocks is a **DAG**.
 
-## 3-Step Mental Model
+## Two Mandatory Properties
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+DAG stands for **Directed Acyclic Graph**. First, every edge is directed (`u -> v` means `u` must finish before `v`). Second, the graph contains no cycles, so following arrows never brings you back to your starting node.
 
-## Complexity Cheat Sheet
+That cycle-free guarantee unlocks **topological sorting**, a valid linear execution order where every prerequisite appears before everything depending on it. It also lets dynamic programming run safely over the graph without looping endlessly.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(deg)` | Read an element by position or key |
-| Search | `O(V+E)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(deg)` | Remove an item and restore structure |
-| Space | `O(V + E)` | Total memory footprint |
+## Hand-Tracing a Course Schedule
 
-## When to Reach for Directed Acyclic Graph (DAG)
+Consider 4 courses with prerequisites: `Syntax -> DataStructures`, `Syntax -> Databases`, `DataStructures -> Algorithms`, and `Databases -> Algorithms`.
 
-Whenever a problem mentions cues like 有向无环图（DAG）, Directed Acyclic Graph (DAG), dag, DAG, or your brute-force draft risks Time Limit Exceeded, check whether **Directed Acyclic Graph (DAG)** eliminates the bottleneck.
+1. Count in-degrees (unmet prerequisites): `Syntax = 0`, `DataStructures = 1`, `Databases = 1`, `Algorithms = 2`.
+2. Take `Syntax` (in-degree `0`), then decrement the in-degrees of `DataStructures` and `Databases` to `0`.
+3. Take `DataStructures` and `Databases` in either order, reducing `Algorithms` to `0`.
+4. Finish with `Algorithms`.
+
+If someone adds `Algorithms -> Syntax`, creating a cycle, every course ends up with in-degree at least `1`, the queue stays empty, and the cycle is exposed instantly.
+
+## Real-World Uses and Pitfalls
+
+DAGs power Git commit histories, package managers like npm and Maven, Apache Spark and Airflow workflow pipelines, Webpack module bundling, and compiler instruction scheduling.
+
+Keep two pitfalls in mind. First, topological order is rarely unique because independent tasks can run in any order. Second, when validating a DAG via Kahn's algorithm, always verify at the end that the number of processed nodes equals `V`; if fewer nodes emerged, a hidden cycle blocked the rest.
 
 ## Multi-Language Implementations
 

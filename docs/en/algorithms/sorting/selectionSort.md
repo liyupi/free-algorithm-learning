@@ -8,29 +8,36 @@ Selection Sort — Select the minimum element from the unsorted suffix each pass
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n²)` | `O(1)` | `O(n²)` |
 
-## Intuition First
+## Moving Heavy Files as Few Times as Possible
 
-**Selection Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Select the minimum element from the unsorted suffix each pass and place it at the front.
+Suppose Yupi has 5 huge video files on disk with sizes `[6, 2, 5, 1, 4]` GB and wants them ordered from smallest to largest.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Swapping adjacent files repeatedly like Bubble Sort would thrash the disk. Instead, you scan all 5 files first, remember where the smallest one (`1` GB) sits, and perform **just one swap** to move it to the front. That is Selection Sort.
 
-## 3-Step Mental Model
+## Look Often, Swap Rarely
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Selection Sort separates finding the minimum from moving data. In each pass over the unsorted suffix, you track only the index `minIdx` of the smallest value seen so far. Once the scan ends, you swap `arr[i]` with `arr[minIdx]` at most once.
 
-## Complexity Cheat Sheet
+That keeps total swaps at or below `n - 1` with $O(1)$ extra space. The trade-off is that every pass must inspect every remaining element to be certain nothing smaller lurks ahead, so best, average, and worst-case time are all $O(n^2)$.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n²)` | Best O(n²), Worst O(n²) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Unstable | Preserves relative order of equal keys |
+## Step-by-Step Hand Trace
 
-## When to Reach for Selection Sort
+Let's sort `[6, 2, 5, 1, 4]` with Selection Sort.
 
-Whenever a problem mentions cues like 选择排序, Selection Sort, selectionSort, 选择排序, or your brute-force draft risks Time Limit Exceeded, check whether **Selection Sort** eliminates the bottleneck.
+| Pass | Unsorted Range | Minimum Found | Swap Action | Array After Pass |
+| --- | --- | --- | --- | --- |
+| Pass 1 | `[0..4]` | `1` at index `3` | Swap `0` and `3` | `[1, 2, 5, 6, 4]` |
+| Pass 2 | `[1..4]` | `2` at index `1` | Already in place | `[1, 2, 5, 6, 4]` |
+| Pass 3 | `[2..4]` | `4` at index `4` | Swap `2` and `4` | `[1, 2, 4, 6, 5]` |
+| Pass 4 | `[3..4]` | `5` at index `4` | Swap `3` and `4` | `[1, 2, 4, 5, 6]` |
+
+Only three swaps in total finish the entire array.
+
+## Why It Breaks Stability and Common Pitfalls
+
+Take `[5a, 5b, 1]`. Pass 1 picks `1` and swaps it straight across with `5a`, yielding `[1, 5b, 5a]`. **That long-range swap flips equal keys, making Selection Sort unstable.**
+
+Use it only on tiny datasets where write operations are unusually expensive. When coding it, always reset `minIdx = i` at the start of every outer iteration, avoid skipping the remaining passes if one pass makes zero swaps, and pick a stable sorter whenever tie-breaking order matters.
 
 ## Multi-Language Implementations
 

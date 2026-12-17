@@ -8,29 +8,38 @@ Fibonacci & DP Intro — Go from exponential recursion to memoization and O(1) s
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Climbing Five Stairs One or Two at a Time
 
-**Fibonacci & DP Intro** is a foundational pillar of **Dynamic Programming**. In plain English: Go from exponential recursion to memoization and O(1) space iteration — the cleanest doorway into DP.
+Every evening Yupi climbs a flight of 5 stairs, taking either 1 step or 2 steps at a time. How many distinct ways can he reach the top?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+This classic "Climbing Stairs" puzzle follows the exact same recurrence as the Fibonacci sequence and offers the clearest doorway into **Dynamic Programming (DP)**.
 
-## 3-Step Mental Model
+## Why Naive Recursion Blows Up
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+To land on step `n`, your final move came either from step `n - 1` (1 step) or step `n - 2` (2 steps), giving `f(n) = f(n - 1) + f(n - 2)`.
 
-## Complexity Cheat Sheet
+Translating that straight into plain recursion looks neat, yet computing `f(5)` recomputes `f(3)` twice and `f(2)` three times. Those overlapping subproblems multiply into an exponential $O(2^n)$ explosion that freezes around `n = 45`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+## Three Steps to Master DP
 
+1. **Memoization** caches each computed `f(k)` in a lookup array so no subproblem runs twice, cutting time from $O(2^n)$ down to $O(n)$ with $O(n)$ space.
+2. **Bottom-up tabulation** builds answers iteratively from `1` up to `n`, removing recursion overhead.
+3. **Rolling variables** notice that `dp[i]` only depends on the previous two values. Keeping just `prev2` and `prev1` drops space all the way to **$O(1)$** while keeping **$O(n)$** time.
 
-## When to Reach for Fibonacci & DP Intro
+## Step-by-Step Hand Trace
 
-Whenever a problem mentions cues like 斐波那契与 DP 入门, Fibonacci & DP Intro, fibonacci, 爬楼梯, or your brute-force draft risks Time Limit Exceeded, check whether **Fibonacci & DP Intro** eliminates the bottleneck.
+Trace Climbing Stairs up to `n = 5` starting from `f(1) = 1` and `f(2) = 2` (standard Fibonacci starts at `F(0) = 0, F(1) = 1`, shifted by one index).
+
+| Step `i` | `prev2`, `prev1` | `curr = prev2 + prev1` | Next `(prev2, prev1)` |
+| --- | --- | --- | --- |
+| Base | `1`, `2` | `f(1) = 1`, `f(2) = 2` | `(1, 2)` |
+| `3` | `1`, `2` | `3` | `(2, 3)` |
+| `4` | `2`, `3` | `5` | `(3, 5)` |
+| `5` | `3`, `5` | `8` | `(5, 8)` |
+
+## Common Pitfalls to Avoid
+
+Double-check base cases before coding (`F(0) = 0, F(1) = 1` vs. Climbing Stairs `f(1) = 1, f(2) = 2`). Store `curr` before updating `prev2 = prev1` and `prev1 = curr` so values do not overwrite prematurely. And beware integer overflow, since `F(47)` already exceeds a signed 32-bit integer.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,36 @@ Shell Sort — Generalizes Insertion Sort with shrinking gaps to move distant el
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n^1.3)` | `O(1)` | `O(n²)` |
 
-## Intuition First
+## Breaking the One-Step Bottleneck
 
-**Shell Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Generalizes Insertion Sort with shrinking gaps to move distant elements quickly into place.
+Insertion Sort flies on nearly sorted arrays, yet Yupi hits a wall the moment he feeds it a reversed list. The smallest number sits at the far right and can creep left by only one slot per shift.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+In 1959, Donald Shell asked a clever question. What if we start with big strides so distant elements leap closer to home before running a final clean-up pass?
 
-## 3-Step Mental Model
+## Shrinking Gaps in Action
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Shell Sort generalizes Insertion Sort using a step size called `gap`. You group elements that are `gap` indices apart and run Insertion Sort on each interleaved group.
 
-## Complexity Cheat Sheet
+After one round, shrink `gap` (commonly cutting it in half each round) and repeat until `gap = 1`. When `gap` finally hits `1`, the algorithm performs standard Insertion Sort, except the array is already nearly sorted so that final pass finishes almost immediately.
 
-| Metric | Complexity | Notes |
+## Step-by-Step Hand Trace
+
+Trace `[8, 5, 9, 2, 6, 1]` with `n = 6`, starting at `gap = 3`.
+
+| Gap Size | Interleaved Groups After Sorting | Full Array After Pass |
 | --- | --- | --- |
-| Time | `O(n^1.3)` | Best O(n log n), Worst O(n²) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Unstable | Preserves relative order of equal keys |
+| `gap = 3` | `[8, 2]` becomes `[2, 8]`, `[5, 6]` stays, `[9, 1]` becomes `[1, 9]` | `[2, 5, 1, 8, 6, 9]` |
+| `gap = 1` | Standard insertion moves `1` to front and `6` before `8` | `[1, 2, 5, 6, 8, 9]` |
 
-## When to Reach for Shell Sort
+In one `gap = 3` sweep, small numbers `1` and `2` jump toward the front while `8` and `9` move toward the back.
 
-Whenever a problem mentions cues like 希尔排序, Shell Sort, shellSort, 缩小增量排序, or your brute-force draft risks Time Limit Exceeded, check whether **Shell Sort** eliminates the bottleneck.
+## Complexity, Use Cases, and Pitfalls
+
+**Shell Sort was the first sorting algorithm in history to break the $O(n^2)$ barrier.** Depending on the gap sequence (such as Knuth's `1, 4, 13, 40...`), average runtime lands near $O(n^{1.3})$ with $O(1)$ space, though simple halving still has an $O(n^2)$ worst case.
+
+Because long jumps can swap equal elements past one another, Shell Sort is unstable. It shines in tiny embedded environments where recursion is undesirable and code size must stay minimal.
+
+Three traps to avoid. Ensure your gap sequence always ends at `1`. Avoid allocating separate subarrays by simply replacing step `1` with `gap` inside standard Insertion Sort. And skip Shell Sort whenever equal-key stability is required.
 
 ## Multi-Language Implementations
 

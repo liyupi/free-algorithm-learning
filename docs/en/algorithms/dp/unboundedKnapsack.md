@@ -8,29 +8,39 @@ Unbounded Knapsack — Unlimited copies of each item: flipping the inner capacit
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(nW)` | `O(W)` | `O(nW)` |
 
-## Intuition First
+## Packing Unlimited Camping Supplies
 
-**Unbounded Knapsack** is a foundational pillar of **Dynamic Programming**. In plain English: Unlimited copies of each item: flipping the inner capacity loop forward unlocks Coin Change & Rod Cutting.
+Yupi is packing a backpack with a `5` kg limit. The store has unlimited stock of three snacks.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+- Crackers, weight `2` kg, energy `3`
+- Sports drink, weight `3` kg, energy `4`
+- Beef jerky, weight `4` kg, energy `5`
 
-## 3-Step Mental Model
+What is the maximum energy Yupi can pack without exceeding `5` kg?
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## One Loop Direction Changes Everything
 
-## Complexity Cheat Sheet
+In 0-1 Knapsack (each item used at most once), the 1D `dp[j]` capacity loop runs **backwards** from `W` down to `w` so each item is never reused within the same round.
 
-| Metric | Complexity | Notes |
+In Unbounded Knapsack, unlimited copies are allowed. **Simply flipping that inner capacity loop to run forwards from `w` up to `W` solves it.** When computing `dp[j]`, `dp[j - w]` has already been updated for the current item, naturally capturing 1, 2, or more copies of that item in one clean pass.
+
+## Step-by-Step Hand Trace
+
+Start with `dp = [0, 0, 0, 0, 0, 0]` for capacities `0..5`, updating `dp[j] = max(dp[j], dp[j - w] + v)`.
+
+| Item | Forward Capacity Updates (`j = w..5`) | Resulting `dp[0..5]` |
 | --- | --- | --- |
-| Time | `O(nW)` | Core asymptotic runtime |
-| Space | `O(W)` | Auxiliary buffers or recursion call stack |
+| Crackers (`w=2, v=3`) | `j=2 -> 3`, `j=3 -> 3`, `j=4 -> dp[2]+3 = 6`, `j=5 -> 6` | `[0, 0, 3, 3, 6, 6]` |
+| Drink (`w=3, v=4`) | `j=3 -> 4`, `j=4 -> 6`, `j=5 -> dp[2]+4 = 7` | `[0, 0, 3, 4, 6, 7]` |
+| Jerky (`w=4, v=5`) | `j=4 -> 6`, `j=5 -> 7` | `[0, 0, 3, 4, 6, 7]` |
 
+Notice how `dp[4]` reuses `dp[2]` in row 1 to pack two boxes of crackers. The final answer is `dp[5] = 7`. Total runtime is $O(nW)$ with $O(W)$ space.
 
-## When to Reach for Unbounded Knapsack
+## Common Pitfalls to Avoid
 
-Whenever a problem mentions cues like 完全背包问题, Unbounded Knapsack, unboundedKnapsack, 无限背包, or your brute-force draft risks Time Limit Exceeded, check whether **Unbounded Knapsack** eliminates the bottleneck.
+When counting **ways** instead of maximizing value, loop order changes the meaning. Putting **items outer, capacity inner** counts combinations (`1 + 2` equals `2 + 1`), whereas **capacity outer, items inner** counts permutations (`1 + 2` and `2 + 1` count separately).
+
+Also start the inner loop at `j = w` so `j - w` stays non-negative, and initialize `dp[1..W]` to `-infinity` (or `+infinity` for minimums) whenever exact capacity fill is required.
 
 ## Multi-Language Implementations
 

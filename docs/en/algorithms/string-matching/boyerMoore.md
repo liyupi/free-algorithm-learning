@@ -8,29 +8,37 @@ Boyer-Moore Search — Scan pattern right-to-left using bad-character and good-s
 | --- | --- | --- | --- |
 | String Algorithms | `O(n / m) ~ O(nm)` | `O(k + m)` | `O(n / m) ~ O(nm)` |
 
-## Intuition First
+## Skipping Most of the Text Completely
 
-**Boyer-Moore Search** is a foundational pillar of **String Algorithms**. In plain English: Scan pattern right-to-left using bad-character and good-suffix shifts — blazing sublinear speed in text editors.
+When Yupi hits `Ctrl + F` in a code editor on a huge source file, results pop up almost instantly. Under the hood, tools like editors and `grep` often favor Boyer-Moore over KMP.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Even KMP inspects every single character of the text at least once. Boyer-Moore leaps over whole stretches of impossible alignments, frequently achieving sublinear $O(n / m)$ speed on real-world text.
 
-## 3-Step Mental Model
+## Matching Backward to Jump Forward
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Boyer-Moore pairs two clever ideas. First, it compares the pattern from **right to left**, starting at the last character. If the tail mismatches, you discover it right away without wasting checks on the prefix.
 
-## Complexity Cheat Sheet
+Second, on a mismatch, it computes shifts from two heuristics and takes the larger jump.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n / m) ~ O(nm)` | Core asymptotic runtime |
-| Space | `O(k + m)` | Auxiliary buffers or recursion call stack |
+The **Bad Character Rule** records the last index of each character in the pattern. When a text character mismatches, if that character does not appear anywhere in the pattern, you shift the entire pattern completely past it in one jump. If it does appear, you slide the pattern to align that character.
 
+The **Good Suffix Rule** kicks in whenever a matching suffix already exists at the tail, shifting the pattern to align another occurrence of that suffix. Combining both rules gives dramatic jumps in practice while protecting worst-case linear performance.
 
-## When to Reach for Boyer-Moore Search
+## Hand Trace of the Jumps
 
-Whenever a problem mentions cues like Boyer-Moore 算法, Boyer-Moore Search, boyerMoore, 坏字符规则, or your brute-force draft risks Time Limit Exceeded, check whether **Boyer-Moore Search** eliminates the bottleneck.
+Search for `P = "ABCD"` (length 4) inside `T = "XYABZZABCD"` (length 10). Last-position table for `P`: `A -> 0, B -> 1, C -> 2, D -> 3`, everything else `-1`.
+
+1. Align `P` at index `0` (`"XYAB"`). Check tail `j = 3`: `T[3] = 'B'` mismatches `P[3] = 'D'`. Lookup `'B'` gives `1`, so shift `3 - 1 = 2` spots to index `2`.
+2. Align `P` at index `2` (`"ABZZ"`). Check tail `j = 3`: `T[5] = 'Z'` mismatches `'D'`. `'Z'` is absent (`-1`), so shift `3 - (-1) = 4` full positions to index `6`!
+3. Align `P` at index `6` (`"ABCD"`). Compare right-to-left: `'D'`, `'C'`, `'B'`, `'A'` all match. Found at index `6`.
+
+**Across a 10-character text, Boyer-Moore made just 6 character comparisons**, never even reading `'X'` or `'Y'`.
+
+## Best Uses and Pitfalls
+
+Boyer-Moore excels on large alphabets (natural language, source code) and longer patterns, where longer patterns actually make jumps bigger.
+
+Two pitfalls stand out. If you implement only the bad-character rule, a bad character occurring to the right of `j` produces a negative shift, so clamp with `max(1, j - last[c])` to prevent infinite loops. On tiny alphabets like binary strings or DNA (`ACGT`), bad-character skips shrink, so include the good-suffix rule to prevent $O(n \times m)$ worst-case slowdowns.
 
 ## Multi-Language Implementations
 

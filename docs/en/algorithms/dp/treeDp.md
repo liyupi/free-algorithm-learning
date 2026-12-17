@@ -8,29 +8,43 @@ Tree DP — Combine post-order DFS with child-to-parent state transitions for Ho
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n)` | `O(h)` | `O(n)` |
 
-## Intuition First
+## Picking Guests for a Company Party
 
-**Tree DP** is a foundational pillar of **Dynamic Programming**. In plain English: Combine post-order DFS with child-to-parent state transitions for House Robber III & Max Path Sum.
+Yupi's company is throwing a party, and the org chart forms a tree. To keep the vibe relaxed, **no employee and their direct manager may attend together**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Each person brings an energy score, and we want the highest possible total score. This is textbook **Tree DP**, the exact same model behind LeetCode's House Robber III.
 
-## 3-Step Mental Model
+## Why Alternating Levels Fails
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Many beginners try picking either all odd levels or all even levels and taking whichever sums higher. That heuristic breaks quickly on trees.
 
-## Complexity Cheat Sheet
+Consider a 5-person tree where root `A` (score 6) manages `B` (4) and `C` (7), while `B` manages `D` (3) and `E` (2). Odd levels `A + D + E` total `6 + 3 + 2 = 11`, and even levels `B + C` also total `4 + 7 = 11`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(h)` | Auxiliary buffers or recursion call stack |
+Yet skipping both `A` and `B` lets us invite `C` (level 2) alongside `D` and `E` (level 3) with zero direct conflicts, reaching `7 + 3 + 2 = 12`.
 
+## Bottom-Up Post-Order Transitions
+
+Tree DP relies on **post-order DFS**, computing every child subtree before combining answers at the parent.
+
+For each node `u`, return a pair `[skip, take]`.
+- `dp[u][0]` (skip `u`) leaves every child `v` free to attend or stay home, giving `sum(max(dp[v][0], dp[v][1]))`.
+- `dp[u][1]` (take `u`) forbids every direct child `v`, giving `score[u] + sum(dp[v][0])`.
+
+Let us evaluate the 5-person tree from leaves to root.
+
+1. Leaves report `dp[D] = [0, 3]`, `dp[E] = [0, 2]`, and `dp[C] = [0, 7]`.
+2. Node `B` (4) computes `skip = 3 + 2 = 5` and `take = 4 + 0 + 0 = 4`, so `dp[B] = [5, 4]`.
+3. Root `A` (6) computes `skip = max(5, 4) + max(0, 7) = 12` and `take = 6 + 5 + 0 = 11`, giving `max(12, 11) = 12`.
+
+Every node is visited once, yielding $O(n)$ time and $O(h)$ recursion stack space.
 
 ## When to Reach for Tree DP
 
-Whenever a problem mentions cues like 树形 DP, Tree DP, treeDp, 打家劫舍III, or your brute-force draft risks Time Limit Exceeded, check whether **Tree DP** eliminates the bottleneck.
+Any optimization problem defined on a tree or acyclic network where a parent aggregates child states (Binary Tree Maximum Path Sum, Tree Diameter, Binary Tree Cameras) fits this post-order pattern cleanly.
+
+## Pitfalls to Watch Out For
+
+Skipping a parent does not force you to pick its child, so always use `max(dp[v][0], dp[v][1])` inside `dp[u][0]`. On general trees stored as undirected adjacency lists, pass `parent` into DFS and skip revisiting it so recursion never loops back upward.
 
 ## Multi-Language Implementations
 

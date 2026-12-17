@@ -8,13 +8,24 @@ Queue — First-In First-Out (FIFO) container powering BFS level-order traversal
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
-## Queue in Plain English
+## A Bubble-Tea Checkout Line
 
-A Queue is a checkout line: **First-In, First-Out (FIFO)**. Newcomers join at the rear (`enqueue`) and leave from the front (`dequeue`) in $O(1)$.
+A Queue works like a checkout line: **First-In, First-Out (FIFO)**. Newcomers join at the rear (`enqueue`) and leave from the front (`dequeue`) in $O(1)$.
 
-## Watch Out in JavaScript!
+## Step-by-Step Head-Pointer Trace
 
-Calling `Array.shift()` in JS shifts every remaining item in $O(n)$! In interviews, use a simple `head` index pointer (`const cur = queue[head++]`) or a ring buffer to keep BFS strictly $O(V + E)$.
+Starting with `q = ["Task-1", "Task-2", "Task-3"]` and `head = 0`, push `"Task-4"` and dequeue using `q[head++]`:
+
+| Step | Action | `head` | Output |
+| --- | --- | --- | --- |
+| Enqueue | Append `"Task-4"` | `0` | — |
+| Dequeue 1 | Read `q[0]`, `head++` | `1` | `"Task-1"` |
+| Dequeue 2 | Read `q[1]`, `head++` | `2` | `"Task-2"` |
+| Dequeue 3–4 | Read `q[2]`, `q[3]` | `4` (done) | `"Task-3"`, `"Task-4"` |
+
+## Watch Out for `Array.shift()` in JavaScript
+
+Calling `Array.shift()` in JS (or `list.pop(0)` in Python) shifts every remaining item left in $O(n)$, degrading BFS to $O(V^2)$! Using a `head` cursor, a ring buffer, or Python's `collections.deque` keeps every dequeue strictly $O(1)$.
 
 ## Multi-Language Implementations
 

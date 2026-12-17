@@ -8,29 +8,37 @@ A* Search Algorithm — Augments Dijkstra with a heuristic f(n)=g(n)+h(n) to ste
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(E log V)` | `O(V)` | `O(E log V)` |
 
-## Intuition First
+## Giving Your Game Hero a Compass
 
-**A* Search Algorithm** is a foundational pillar of **Graph Algorithms**. In plain English: Augments Dijkstra with a heuristic f(n)=g(n)+h(n) to steer directly toward the goal — game AI staple.
+Yupi is building a 2D pixel adventure game where the hero needs to walk around a wall to reach a treasure chest. Plain Dijkstra spreads outward like ripples in a pond, wasting huge effort inspecting empty rooms directly behind the hero.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+**A* Search** upgrades Dijkstra with a compass that estimates how close each cell is to the goal, steering exploration straight toward the treasure.
 
-## 3-Step Mental Model
+## Combining Past Cost and Future Estimate
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+For every candidate cell `n`, A* computes `f(n) = g(n) + h(n)` and always pops the cell with the smallest `f(n)` from a min-heap.
 
-## Complexity Cheat Sheet
+- `g(n)` is the exact distance already traveled from the start.
+- `h(n)` is a heuristic estimate of the remaining distance to the goal (such as Manhattan distance `|r1 - r2| + |c1 - c2|` on a 4-way grid).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E log V)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+Setting `h(n) = 0` turns A* back into plain Dijkstra. Setting `g(n) = 0` turns it into Greedy Best-First Search, which rushes fast but can miss the shortest detour. Combining both gives speed plus optimality.
 
+## Hand-Tracing Around a Wall
 
-## When to Reach for A* Search Algorithm
+Use a `3 × 4` grid with start `(1, 1)`, wall `(1, 2)`, and goal `(1, 3)`.
 
-Whenever a problem mentions cues like A* 启发式寻路, A* Search Algorithm, astar, A星算法, or your brute-force draft risks Time Limit Exceeded, check whether **A* Search Algorithm** eliminates the bottleneck.
+1. Pop start `(1, 1)` with `g = 0, h = 2, f = 2`.
+2. Push valid neighbors `(0, 1)`, `(2, 1)`, and `(1, 0)`, each scoring `g = 1, h = 3, f = 4`.
+3. Pop `(0, 1)` (`f = 4`). Stepping right toward the goal to `(0, 2)` scores `g = 2, h = 2, f = 4`, whereas stepping left away from the goal to `(0, 0)` spikes to `g = 2, h = 4, f = 6`.
+4. The min-heap keeps pulling `f = 4` cells straight along `(0, 2) -> (0, 3) -> (1, 3)`, reaching the chest in 4 steps without ever popping `(0, 0)`.
+
+## The Golden Rule of Admissibility
+
+A* guarantees the true shortest path only when `h(n)` is **admissible**, meaning it never overestimates the actual remaining cost. Being optimistic is fine; overestimating can scare A* away from the optimal path.
+
+## Common Bugs to Avoid
+
+Match your heuristic to movement rules. Manhattan distance is safe for 4-way grids, yet overestimates when diagonal 8-way moves are allowed (switch to Chebyshev or Euclidean distance there). Also wait until the goal is **popped** from the priority queue before terminating, rather than stopping the moment you first push it.
 
 ## Multi-Language Implementations
 

@@ -8,31 +8,35 @@ Trie (Prefix Tree) — Share common string prefixes along tree edges for O(L) au
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(L)` | `O(N·Σ)` | `O(L)` |
 
-## Intuition First
+## Instant Search Autocomplete
 
-**Trie (Prefix Tree)** is a foundational pillar of **Tree Data Structures**. In plain English: Share common string prefixes along tree edges for O(L) autocomplete, spell-check, and word search.
+When Yupi built a search bar for a developer portal, typing `py` needed to suggest `python`, `pytorch`, and `pydantic` within milliseconds.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Scanning an array of 100,000 terms on every keystroke wastes CPU, and a standard hash table only answers exact full-word lookups. Hashing `py` tells you nothing about words that merely start with `py`.
 
-## 3-Step Mental Model
+**A Trie (prefix tree) solves this by storing words character by character so shared prefixes merge into a single path.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Sharing Every Prefix
 
-## Complexity Cheat Sheet
+A Trie starts with an empty root node. Each edge beneath it represents one character, and walking from the root down to any node spells out a prefix.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(L)` | Read an element by position or key |
-| Search | `O(L)` | Check membership or locate a target |
-| Insert | `O(L)` | Add an item while preserving invariants |
-| Delete | `O(L)` | Remove an item and restore structure |
-| Space | `O(N·Σ)` | Total memory footprint |
+Every node also carries a boolean flag `isEnd`. If your dictionary contains `apple` but not `app`, walking `a -> p -> p` still reaches a valid node, so `isEnd` lets you distinguish a stored word from a mere prefix.
 
-## When to Reach for Trie (Prefix Tree)
+## Step-by-Step Trace
 
-Whenever a problem mentions cues like 字典树（Trie / 前缀树）, Trie (Prefix Tree), trie, 前缀树, or your brute-force draft risks Time Limit Exceeded, check whether **Trie (Prefix Tree)** eliminates the bottleneck.
+Let us insert `cat`, `car`, and `dog` into an empty Trie.
+
+1. Insert `cat`. Create the chain `root -> c -> a -> t` and mark `t.isEnd = true`.
+2. Insert `car`. Reuse the existing `c` and `a` nodes, branch off a new `r` under `a`, and mark `r.isEnd = true`.
+3. Insert `dog`. Start a fresh branch `root -> d -> o -> g` and mark `g.isEnd = true`.
+
+When a user types `ca`, you take just two hops (`c`, then `a`) and gather the words in that subtree to return `cat` and `car`. Lookup takes `O(L)` time for a word of length `L`, completely independent of whether the dictionary holds 100 words or 10 million.
+
+## Real-World Uses and Pitfalls
+
+Tries power search autocomplete, spell checkers, profanity filters (often extended into Aho-Corasick), and IP longest-prefix routing tables.
+
+The biggest engineering pitfall is memory bloat. Allocating a fixed array of 26 slots per node works for lowercase ASCII, yet blows up immediately if you support Unicode or Chinese characters. In production, store children in a hash map or compress single-child chains into a Radix Tree.
 
 ## Multi-Language Implementations
 

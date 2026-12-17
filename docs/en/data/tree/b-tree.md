@@ -8,31 +8,36 @@ B-Tree — Multi-way balanced search tree sized to disk pages, storing keys and 
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Intuition First
+## Why Disks Hate Tall Trees
 
-**B-Tree** is a foundational pillar of **Tree Data Structures**. In plain English: Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O.
+When Yupi looked into how databases fetch one record out of tens of millions in just a few milliseconds, a natural question popped up. Why not simply store a Red-Black tree on disk?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+A binary tree holding 10 million rows stands roughly 24 levels tall. Following 24 pointers in RAM is instant, while jumping to 24 random disk locations triggers 24 slow I/O reads and stalls the database.
 
-## 3-Step Mental Model
+**Disks reward wide, shallow trees that read big blocks at once. That exact hardware reality gave birth to the B-Tree.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Packing One Node Per Disk Page
 
-## Complexity Cheat Sheet
+Instead of holding one key and two children per node, a B-Tree packs hundreds of sorted keys and hundreds of child pointers into a single node, sized precisely to match one disk page (such as 4 KB or 16 KB).
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(log n)` | Read an element by position or key |
-| Search | `O(log n)` | Check membership or locate a target |
-| Insert | `O(log n)` | Add an item while preserving invariants |
-| Delete | `O(log n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+One disk fetch brings hundreds of keys into RAM together, where binary search picks the right child branch in nanoseconds. With a branching factor of 1,000, a tree only 3 levels deep can index a billion records in at most 3 disk reads.
 
-## When to Reach for B-Tree
+## Hand-Tracing a Split
 
-Whenever a problem mentions cues like B 树, B-Tree, b-tree, 多路平衡树, or your brute-force draft risks Time Limit Exceeded, check whether **B-Tree** eliminates the bottleneck.
+Take a tiny B-Tree where each node holds at most 2 keys and up to 3 children. Let us insert `10, 20, 30, 40, 50`.
+
+1. Insert `10` and `20` into the root node as `[10, 20]`.
+2. Insert `30`, overflowing the root to `[10, 20, 30]`. Split immediately by promoting the middle key `20` to become a new root, leaving `[10]` on the left and `[30]` on the right.
+3. Insert `40` into the right leaf, forming `[30, 40]`.
+4. Insert `50`, overflowing that leaf to `[30, 40, 50]`. Promote `40` up into the root so the root becomes `[20, 40]` with three leaves `[10]`, `[30]`, and `[50]`.
+
+Because the tree grows upward only when the root splits, every leaf stays on the exact same level automatically.
+
+## Real-World Uses and Pitfalls
+
+B-Trees power MongoDB indexes and filesystems like NTFS and ext4. Their famous sibling, the B+ Tree, drives MySQL InnoDB and PostgreSQL.
+
+A common interview mix-up is confusing B-Trees with B+ Trees. Standard B-Trees store payload records inside internal nodes too, while B+ Trees push all payloads to linked leaf nodes. That keeps internal nodes smaller for higher fan-out and turns range scans into a fast sequential walk across the leaf list.
 
 ## Multi-Language Implementations
 

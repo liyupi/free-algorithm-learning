@@ -8,31 +8,29 @@ String — Character sequence fundamentals: immutability, StringBuilder amortize
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## Intuition First
+## Why One Innocent Concatenation Loop Freezes
 
-**String** is a foundational pillar of **Linear Data Structures**. In plain English: Character sequence fundamentals: immutability, StringBuilder amortized appends, and UTF-8 pitfalls.
+Yupi once helped debug a simple log-export script that appended 100,000 lines in a loop using `s = s + line`. It took over ten seconds and chewed through huge amounts of memory just to assemble plain text. Understanding how strings actually live in memory explains why.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Three Core Truths About Strings
 
-## 3-Step Mental Model
+First, a string is a contiguous sequence of character units, so indexing into a known offset takes $O(1)$.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Second, in Java, Python, JavaScript, and Go, strings are **immutable**. Writing `s = s + "a"` cannot modify the existing buffer in place. Instead, the runtime allocates a brand-new buffer, copies every character from the old string, and writes `"a"` at the end. Repeating that `n` times copies $1 + 2 + \dots + n = O(n^2)$ characters.
 
-## Complexity Cheat Sheet
+**For loop concatenation, always use a mutable buffer such as Java's `StringBuilder`, Go's `strings.Builder`, or Python's list plus `"".join()`, bringing total work back to $O(n)$ with amortized $O(1)$ appends.**
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1)` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(n)` | Add an item while preserving invariants |
-| Delete | `O(n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+Third, characters and bytes are not the same thing. Under UTF-8, ASCII letters take 1 byte, common Chinese characters take 3 bytes, and emojis take 4 bytes. Slicing raw bytes blindly can split a multi-byte character in half and corrupt the text.
 
-## When to Reach for String
+## Counting Copies and Bytes
 
-Whenever a problem mentions cues like 字符串, String, string, 字符数组, or your brute-force draft risks Time Limit Exceeded, check whether **String** eliminates the bottleneck.
+Appending `"a"`, `"b"`, `"c"`, `"d"` onto an immutable string performs `1 + 2 + 3 + 4 = 10` character writes (and around 50 million writes for 10,000 appends). A doubling buffer like `StringBuilder` writes straight into spare slots at amortized $O(1)$ per character.
+
+Now inspect `"Hi鱼皮"` under UTF-8: it has `4` visible characters, yet occupies `1 + 1 + 3 + 3 = 8` bytes.
+
+## Practical Pitfalls to Avoid
+
+Strings appear everywhere alongside two pointers, sliding windows, and hash maps. Watch four frequent bugs: avoid `+` concatenation inside loops, use `.equals()` instead of `==` for content checks in Java, iterate over Unicode code points (`[]rune` in Go, `.chars()` in Rust) before slicing non-ASCII text, and remember that JavaScript's `.length` counts UTF-16 code units (so `"😀".length === 2`; use `Array.from(str)` when splitting emojis).
 
 ## Multi-Language Implementations
 

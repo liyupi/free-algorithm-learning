@@ -8,29 +8,37 @@ Binary Exponentiation — Square and multiply along the exponent's binary bits t
 | --- | --- | --- | --- |
 | Number Theory | `O(log n)` | `O(1)` | `O(log n)` |
 
-## Intuition First
+## Why Multiplying One Step at a Time Fails
 
-**Binary Exponentiation** is a foundational pillar of **Number Theory**. In plain English: Square and multiply along the exponent's binary bits to compute a^n mod m in O(log n).
+Suppose Yupi needs to compute $2^{10^9} \bmod (10^9 + 7)$. Multiplying by `2` in a loop works for small exponents, yet running one billion iterations stalls any service or timed coding problem.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Breaking the Exponent Into Binary Powers
 
-## 3-Step Mental Model
+You do not need 7 multiplications to compute $2^8$. Squaring `2` gives `4`, squaring `4` gives `16`, and squaring `16` gives `256` in only 3 steps.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Binary Exponentiation (Fast Power) applies that squaring trick to any integer exponent by reading it in binary. Take `13`, whose binary representation is `1101`, meaning $13 = 8 + 4 + 1$ and therefore $2^{13} = 2^8 \times 2^4 \times 2^1$.
 
-## Complexity Cheat Sheet
+Start with `ans = 1` and `base = 2`. In each iteration:
+1. If `exp` is odd (lowest bit is `1`), multiply `ans` by `base`.
+2. Square `base` (`base = base * base`) and halve `exp` (`exp = exp >> 1`).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(log n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**Because `exp` halves every round, a billion-step loop collapses to about 30 iterations**, giving $O(\log n)$ time and $O(1)$ space.
 
+## Tracing 2 to the Power of 13
 
-## When to Reach for Binary Exponentiation
+Start with `ans = 1, base = 2, exp = 13`:
+1. `exp = 13` (odd): `ans = 1 * 2 = 2`, `base = 4`, `exp = 6`.
+2. `exp = 6` (even): `ans` stays `2`, `base = 16`, `exp = 3`.
+3. `exp = 3` (odd): `ans = 2 * 16 = 32`, `base = 256`, `exp = 1`.
+4. `exp = 1` (odd): `ans = 32 * 256 = 8192`, `base = 65536`, `exp = 0`.
 
-Whenever a problem mentions cues like 快速幂（二进制幂）, Binary Exponentiation, fastPower, pow(x,n), or your brute-force draft risks Time Limit Exceeded, check whether **Binary Exponentiation** eliminates the bottleneck.
+The loop terminates and returns `8192`, matching $2^{13}$ in just 4 rounds.
+
+## Extensions and Common Pitfalls
+
+Modular fast power is the engine behind RSA encryption and Fermat modular inverses. Even better, it generalizes to any associative operation, such as Matrix Exponentiation to compute the billionth Fibonacci number in $O(\log n)$ time.
+
+Watch three bugs when implementing it. Always apply `% mod` to both `ans * base` and `base * base`. Use 64-bit integers (`long long`, `long`, or `BigInt`) because squaring numbers near $10^9$ overflows 32-bit integers. Finally, for negative exponents like `LC 50`, cast `n` to 64-bit before negating so `-2147483648` does not overflow.
 
 ## Multi-Language Implementations
 

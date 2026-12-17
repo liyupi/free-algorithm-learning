@@ -8,29 +8,36 @@ Heap Sort — Build an in-place max-heap and repeatedly extract the root for gua
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n log n)` | `O(1)` | `O(n log n)` |
 
-## Intuition First
+## Guaranteed Speed Without Extra Memory
 
-**Heap Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Build an in-place max-heap and repeatedly extract the root for guaranteed O(n log n) time and O(1) space.
+Suppose Yupi is sorting sensor values `[4, 10, 3, 5, 1]` on a memory-tight embedded device. Merge Sort needs $O(n)$ extra RAM, while Quick Sort risks $O(n^2)$ worst-case time. Heap Sort solves both constraints at once, locking in $O(n \log n)$ worst-case time with $O(1)$ extra space.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Treating an Array as a Complete Binary Tree
 
-## 3-Step Mental Model
+Selection Sort wastes time scanning the whole unsorted zone just to find the next maximum. Heap Sort views the array itself as a complete binary tree using index math. Node `i` has left child `2i + 1` and right child `2i + 2`.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+In a **max-heap**, every parent is greater than or equal to its children, so the global maximum always sits at `arr[0]`.
 
-## Complexity Cheat Sheet
+Heap Sort runs in two phases. First, build a max-heap bottom-up from the last non-leaf index `floor(n / 2) - 1` down to `0` in $O(n)$ time. Second, repeatedly swap the root `arr[0]` with the last unsorted element, shrink the heap size by `1`, and sift the new root down in $O(\log n)$ time.
 
-| Metric | Complexity | Notes |
+## Step-by-Step Hand Trace
+
+Trace `[4, 10, 3, 5, 1]` (`n = 5`). Each extract locks one more maximum into the sorted tail.
+
+| Step | Sift-Down Action | Array State |
 | --- | --- | --- |
-| Time | `O(n log n)` | Best O(n log n), Worst O(n log n) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Unstable | Preserves relative order of equal keys |
+| Build `i = 1` | `10` beats `5` and `1`, unchanged | `[4, 10, 3, 5, 1]` |
+| Build `i = 0` | `4` swaps with `10`, then with `5` | `[10, 5, 3, 4, 1]` |
+| Extract 1 | Swap `10` and `1`, sift `1` in size `4` | Heap `[5, 4, 3, 1]`, sorted `[10]` |
+| Extract 2 | Swap `5` and `1`, sift `1` in size `3` | Heap `[4, 1, 3]`, sorted `[5, 10]` |
+| Extract 3 | Swap `4` and `3`, `3` stays in size `2` | Heap `[3, 1]`, sorted `[4, 5, 10]` |
+| Extract 4 | Swap `3` and `1`, done | `[1, 3, 4, 5, 10]` |
 
-## When to Reach for Heap Sort
+## Why Libraries Use It as a Safety Net
 
-Whenever a problem mentions cues like 堆排序, Heap Sort, heapSort, 堆排, or your brute-force draft risks Time Limit Exceeded, check whether **Heap Sort** eliminates the bottleneck.
+Heap Sort's jumping `2i + 1` access pattern is less CPU-cache-friendly than Quick Sort's sequential scan, so libraries like C++'s Introsort start with Quick Sort and switch to Heap Sort only if recursion goes too deep.
+
+Keep three pitfalls in mind. Build a **max-heap** for ascending order (not a min-heap). Pass the shrinking `heapSize` into every sift-down call so locked tail elements stay untouched. And remember Heap Sort is unstable.
 
 ## Multi-Language Implementations
 

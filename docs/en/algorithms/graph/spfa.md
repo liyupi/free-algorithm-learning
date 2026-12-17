@@ -8,29 +8,36 @@ SPFA Algorithm — Queue-optimized Bellman-Ford that only re-relaxes nodes whose
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(kE) / O(VE)` | `O(V)` | `O(kE) / O(VE)` |
 
-## Intuition First
+## Stopping Wasteful Full-Graph Scans
 
-**SPFA Algorithm** is a foundational pillar of **Graph Algorithms**. In plain English: Queue-optimized Bellman-Ford that only re-relaxes nodes whose distance improved — fast on sparse graphs.
+Right after writing Bellman-Ford, Yupi noticed something annoying. In round 3, only node `B` had improved its distance, yet Bellman-Ford blindly re-checked every outgoing edge of `A` and `C` anyway.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+The fix is simple. **Only a node whose distance just shrank can possibly shorten its neighbors.** Push updated nodes into a FIFO queue, pop them one by one, and relax only their outgoing edges. That queue-driven optimization is **SPFA** (Shortest Path Faster Algorithm).
 
-## 3-Step Mental Model
+## Hand-Tracing Queue Propagation
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Reuse the 4-node graph `A -> B (2)`, `A -> C (5)`, `C -> B (-4)`, and `B -> D (3)`. Alongside `dist` and queue `q`, keep a boolean array `inQueue` so the same node is never queued twice at once. Start with `dist[A] = 0` and `q = [A]`.
 
-## Complexity Cheat Sheet
+1. Pop `A (0)`. Relax `B = 2` and `C = 5`, pushing both. Queue is `[B, C]`.
+2. Pop `B (2)`. Relax `D = 5`, pushing `D`. Queue is `[C, D]`.
+3. Pop `C (5)`. Edge `C -> B (-4)` shrinks `B` from 2 to 1. Since `B` is not currently queued, push `B` back in. Queue is `[D, B]`.
+4. Pop `D (5)`. No outgoing edges. Queue is `[B]`.
+5. Pop `B (1)`. Edge `B -> D (3)` shrinks `D` from 5 to 4, pushing `D`.
+6. Pop `D (4)`. Queue empties, finishing with `A = 0, B = 1, C = 5, D = 4`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(kE) / O(VE)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+Neither `A` nor `C` was ever re-scanned unnecessarily.
 
+## Catching Negative Cycles in SPFA
 
-## When to Reach for SPFA Algorithm
+If a negative cycle exists, nodes keep re-entering the queue forever. Track `cnt[v]`, how many times node `v` has entered the queue. As soon as any `cnt[v] >= V`, a negative cycle is guaranteed and you can abort immediately.
 
-Whenever a problem mentions cues like SPFA 最短路算法, SPFA Algorithm, spfa, 队列优化Bellman-Ford, or your brute-force draft risks Time Limit Exceeded, check whether **SPFA Algorithm** eliminates the bottleneck.
+## Speed vs Worst-Case Reality
+
+On random sparse graphs, SPFA averages roughly $O(kE)$ for a small constant $k$. However, its worst-case runtime remains $O(VE)$, and adversarial grid or chain graphs can force it to time out. Always use Dijkstra when all edge weights are non-negative; reserve SPFA for sparse graphs with negative edges or min-cost max-flow routines.
+
+## Bugs to Watch Out For
+
+The number-one mistake is forgetting to set `inQueue[u] = false` the moment `u` is popped. Without resetting that flag, a node like `B` cannot re-enter the queue after a negative edge improves it later, silently leaving downstream distances stale.
 
 ## Multi-Language Implementations
 

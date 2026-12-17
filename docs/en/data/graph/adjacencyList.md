@@ -8,31 +8,30 @@ Adjacency List — Store each vertex's neighbor list in O(V + E) space — the d
 | --- | --- | --- | --- |
 | Graph Representations | `O(deg)` | `O(V + E)` | `O(deg)` |
 
-## Intuition First
+## Storing Graphs Like a Contacts App
 
-**Adjacency List** is a foundational pillar of **Graph Representations**. In plain English: Store each vertex's neighbor list in O(V + E) space — the default choice for 95% of sparse graph problems.
+Suppose Yupi is building a social network with 1 million users, where each person follows around 50 accounts on average.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+If you allocate a 1-million by 1-million 2D grid to record every relationship, even 1 byte per cell eats 1 TB of RAM, and 99.99% of those cells sit completely empty.
 
-## 3-Step Mental Model
+Your phone does not list every human on Earth with a yes/no checkbox; it only lists the people you actually know. **An Adjacency List applies that exact idea to graphs by giving each vertex a compact list of its direct neighbors.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Hand-Tracing a Small Graph
 
-## Complexity Cheat Sheet
+Take 4 cities numbered `0, 1, 2, 3` connected by three two-way roads `(0, 1)`, `(0, 2)`, and `(1, 3)`.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(deg)` | Read an element by position or key |
-| Search | `O(deg)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(deg)` | Remove an item and restore structure |
-| Space | `O(V + E)` | Total memory footprint |
+1. `0 -> [1, 2]`
+2. `1 -> [0, 3]`
+3. `2 -> [0]`
+4. `3 -> [1]`
 
-## When to Reach for Adjacency List
+For weighted roads, simply store `[neighbor, weight]` pairs in each list. Total memory scales linearly with vertices plus edges, `O(V + E)`, shrinking that 1 TB social graph down to a few hundred megabytes. Iterating over all neighbors of city `0` touches only `1` and `2` without wasting time on disconnected cities.
 
-Whenever a problem mentions cues like 邻接表, Adjacency List, adjacencyList, 存图方式, or your brute-force draft risks Time Limit Exceeded, check whether **Adjacency List** eliminates the bottleneck.
+## Real-World Uses and Pitfalls
+
+Most real-world networks are sparse, so Adjacency Lists are the default representation for social graphs, road navigation maps, microservice dependency graphs, and textbook algorithms like BFS, DFS, and Dijkstra.
+
+Keep two trade-offs in mind. First, checking whether a specific edge `(u, v)` exists takes `O(degree(u))` time as you scan `u`'s list (swap the list for a HashSet if you need `O(1)` edge checks). Second, when building an undirected graph, never forget to append both `v` to `u` and `u` to `v`, or you will accidentally turn two-way roads into one-way streets.
 
 ## Multi-Language Implementations
 

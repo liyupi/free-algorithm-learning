@@ -8,29 +8,38 @@ Subsets (Power Set) — Collect every node in the backtracking tree to enumerate
 | --- | --- | --- | --- |
 | Backtracking | `O(n · 2ⁿ)` | `O(n)` | `O(n · 2ⁿ)` |
 
-## Intuition First
+## Start with Milk Tea Toppings
 
-**Subsets (Power Set)** is a foundational pillar of **Backtracking**. In plain English: Collect every node in the backtracking tree to enumerate all 2^n subsets, with level-dedup for duplicates.
+Imagine ordering milk tea with three optional toppings: boba, jelly, and pudding. For each topping you either include it or skip it, and drinking plain tea with zero toppings (`[]`) counts too. Listing all `2³ = 8` possible combinations is the **Subsets** (or Power Set) problem.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Looping Over Every Length Is Wasteful
 
-## 3-Step Mental Model
+After learning Combinations, many beginners solve Subsets by writing an outer loop that asks for combinations of size `0`, then size `1`, then `2`, and so on. That works, but it retraces the same search tree over and over. Subsets and Combinations share the exact same backtracking tree; the only difference is where you collect answers.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Collect at Every Node, Not Just Leaves
 
-## Complexity Cheat Sheet
+In Combinations, you save `path` only when it reaches length `k`. In Subsets, **every single node in the tree is already a valid subset**. The moment you enter the recursive function, push a copy of `path` into `result`, then loop from `startIndex` to extend it further.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n · 2ⁿ)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+When the input has duplicates such as `[1, 2, 2]`, you need **level deduplication**:
 
+1. Sort the input array first so equal values sit side by side.
+2. Inside the `for` loop, if `i > startIndex` and `nums[i] === nums[i - 1]`, skip it.
 
-## When to Reach for Subsets (Power Set)
+Why `i > startIndex`? Moving **down** a branch passes a fresh `startIndex = i + 1`, so the second `2` is allowed right below the first `2` to build `[2, 2]`. Moving **across** the same tree level has `i > startIndex`, which blocks starting a second identical branch `[2]`.
 
-Whenever a problem mentions cues like 子集与去重子集, Subsets (Power Set), subsets, 幂集, or your brute-force draft risks Time Limit Exceeded, check whether **Subsets (Power Set)** eliminates the bottleneck.
+## Hand Trace on `[1, 2, 3]` and `[1, 2, 2]`
+
+On `[1, 2, 3]`, the visit order records `[]`, `[1]`, `[1, 2]`, `[1, 2, 3]`, then backtracks to `[1, 3]`, then `[2]`, `[2, 3]`, and finally `[3]`, producing all 8 subsets cleanly in `O(n * 2ⁿ)` time.
+
+On sorted `[1, 2, 2]`, picking index `1` (`2`) explores `[2]` and `[2, 2]`. Once recursion returns to the root (`startIndex = 0`), index `2` triggers `i > startIndex && nums[2] === nums[1]` and skips, preventing a duplicate `[2]`.
+
+## When to Reach for It
+
+Use this pattern for product option matrices, feature-flag combinations, and LeetCode 78 / 90 whenever `n` is small (around 20 or less).
+
+## Common Coding Pitfalls
+
+Never write `i > 0` instead of `i > startIndex` when deduplicating, or you will accidentally delete valid multi-copy subsets like `[2, 2]`. Always sort the input before deduplicating, and always copy `path` when saving each subset.
 
 ## Multi-Language Implementations
 

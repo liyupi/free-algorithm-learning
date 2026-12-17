@@ -8,29 +8,35 @@ Bidirectional BFS — Expand from start and goal simultaneously, cutting search 
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(b^(d/2))` | `O(b^(d/2))` | `O(b^(d/2))` |
 
-## Intuition First
+## Meeting Halfway at a Crowded Expo
 
-**Bidirectional BFS** is a foundational pillar of **Graph Algorithms**. In plain English: Expand from start and goal simultaneously, cutting search states from b^d down to 2·b^(d/2).
+Imagine Yupi and a friend trying to meet inside a massive expo hall. If the friend stands still while Yupi searches outward ring by ring, the search area balloons rapidly with every extra step.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+If both walk outward toward each other at the same time, their two smaller circles collide right in the middle after covering only a fraction of the hall. That meet-in-the-middle idea is **Bidirectional BFS**.
 
-## 3-Step Mental Model
+## How Huge Is the Speedup
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Do the quick math for a graph with branching factor 10 and a shortest path of length 6.
 
-## Complexity Cheat Sheet
+Standard one-way BFS explores roughly $10^6 = 1,000,000$ states before reaching the goal. Bidirectional BFS expands 3 levels from the start and 3 levels from the target, inspecting roughly $10^3 + 10^3 = 2,000$ states. That is a **500x reduction**, shrinking both time and memory from $O(b^d)$ down to $O(b^{d/2})$.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(b^(d/2))` | Core asymptotic runtime |
-| Space | `O(b^(d/2))` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing a Tiny Word Ladder
 
+Transform `cat` into `dog` changing one letter at a time using dictionary `["bat", "cot", "dot", "bog", "cog", "dog", "mat"]`. Keep two frontier sets `front = {cat}`, `back = {dog}`, and `step = 0`, always expanding the smaller frontier one full layer at a time.
 
-## When to Reach for Bidirectional BFS
+1. Step 1 expands `front` (`cat`) into `{bat, cot, mat}`. No overlap with `back`, so `step = 1`.
+2. Step 2 compares sizes. `back` has 1 word while `front` has 3, so we expand the smaller `back` (`dog`) into `{dot, cog, bog}`. Still no overlap, `step = 2`.
+3. Step 3 expands `front`. Mutating `cot` yields `dot`, which already sits inside `back`. The frontiers meet immediately, returning `step + 1 = 3` along `cat -> cot -> dot -> dog`.
 
-Whenever a problem mentions cues like 双向 BFS, Bidirectional BFS, bidirectionalBfs, 双向广搜, or your brute-force draft risks Time Limit Exceeded, check whether **Bidirectional BFS** eliminates the bottleneck.
+Always expanding the smaller set keeps both frontiers balanced and prevents one side from blowing up unnecessarily.
+
+## When to Use Bidirectional BFS
+
+It shines on explicit state-transition shortest paths like Word Ladder, Open the Lock, sliding puzzles, and social network degrees of separation. The strict requirement is knowing the exact goal state up front. If you are searching for the nearest node matching a predicate without a fixed destination, stick to standard BFS.
+
+## Common Bugs to Watch Out For
+
+Always expand one complete layer of the chosen frontier before checking the next step count, so the first intersection truly reflects the shortest path. On directed graphs, remember that the backward frontier must traverse **reversed edges**, not forward edges.
 
 ## Multi-Language Implementations
 

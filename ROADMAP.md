@@ -6,7 +6,7 @@
 
 Brand new to DSA? Follow these 12 visual, hands-on chapters in exact order to build rock-solid fundamentals in one weekend. — *~4-6 Hours · Beginners / Career Switchers / CS 101*
 
-### Stage 1: Core Data Containers (第一关：先认识最常用的 4 种装数据的盒子)
+### Stage 1: Core Data Containers (先认识最常用的 4 种装数据的盒子)
 > Understand how arrays, linked lists, stacks, queues, and hash tables organize memory
 
 - [ ] **Array** (数组) — `O(1) / O(n)` · [Read EN](docs/en/data/linear/array.md) · [中文](docs/zh/data/linear/array.md) · [Interactive Lab](https://algo.codefather.cn/en/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -15,7 +15,7 @@ Brand new to DSA? Follow these 12 visual, hands-on chapters in exact order to bu
 - [ ] **Queue** (队列) — `O(1)` · [Read EN](docs/en/data/linear/queue.md) · [中文](docs/zh/data/linear/queue.md) · [Interactive Lab](https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **Hash Table (Separate Chaining)** (哈希表（链地址法）) — `O(1)` · [Read EN](docs/en/data/hash/chainedHash.md) · [中文](docs/zh/data/hash/chainedHash.md) · [Interactive Lab](https://algo.codefather.cn/en/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-### Stage 2: Sorting, Binary Search & Core Patterns (第二关：掌握最核心的排序、查找与双指针套路)
+### Stage 2: Sorting, Binary Search & Core Patterns (掌握最核心的排序、查找与双指针套路)
 > Feel why O(n log n) sorting and O(log n) search beat brute force visually
 
 - [ ] **Bubble Sort** (冒泡排序) — `O(n²)` · [Read EN](docs/en/algorithms/sorting/bubbleSort.md) · [中文](docs/zh/algorithms/sorting/bubbleSort.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/sorting/bubbleSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -24,18 +24,18 @@ Brand new to DSA? Follow these 12 visual, hands-on chapters in exact order to bu
 - [ ] **Two Pointers** (双指针技巧) — `O(n)` · [Read EN](docs/en/algorithms/patterns/twoPointers.md) · [中文](docs/zh/algorithms/patterns/twoPointers.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **Sliding Window** (滑动窗口) — `O(n)` · [Read EN](docs/en/algorithms/patterns/slidingWindow.md) · [中文](docs/zh/algorithms/patterns/slidingWindow.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-### Stage 3: Trees, Graphs & Dynamic Programming (第三关：进入树、图与动态规划的大门)
+### Stage 3: Trees, Graphs & Dynamic Programming (进入树、图与动态规划的大门)
 > Cross the three classic hurdles: Binary Trees, BFS/DFS, and Dynamic Programming
 
 - [ ] **Binary Tree** (二叉树) — `O(n)` · [Read EN](docs/en/data/tree/binary-tree.md) · [中文](docs/zh/data/tree/binary-tree.md) · [Interactive Lab](https://algo.codefather.cn/en/data/tree/binary-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **Breadth-First Search (BFS)** (广度优先搜索（BFS）) — `O(V + E)` · [Read EN](docs/en/algorithms/graph/bfs.md) · [中文](docs/zh/algorithms/graph/bfs.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **0-1 Knapsack** (0-1 背包问题) — `O(nW)` · [Read EN](docs/en/algorithms/dp/knapsack.md) · [中文](docs/zh/algorithms/dp/knapsack.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-## 30-Topic Coding Interview Sprint (秋招 / 大厂高频 30 讲突击路线)
+## 30-Topic Coding Interview Sprint (校招与社招大厂高频 30 讲突击路线)
 
 Targeted at top tech interviews (FAANG & Tier-1): master the exact 30 patterns and structures tested over and over again. — *14-30 Days · New Grads & SWE Interview Prep*
 
-### Module 1: 8 High-ROI Interview Patterns (模块一：面试提分最快 8 大通用模式)
+### Module 1: 8 High-ROI Interview Patterns (面试提分最快的 8 大通用模式)
 > Unlock half of all medium coding interview questions immediately
 
 - [ ] **Two Pointers** (双指针技巧) — `O(n)` · [Read EN](docs/en/algorithms/patterns/twoPointers.md) · [中文](docs/zh/algorithms/patterns/twoPointers.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -47,7 +47,7 @@ Targeted at top tech interviews (FAANG & Tier-1): master the exact 30 patterns a
 - [ ] **Binary Search** (二分查找) — `O(log n)` · [Read EN](docs/en/algorithms/search/binarySearch.md) · [中文](docs/zh/algorithms/search/binarySearch.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **Binary Search on Answer** (二分答案模板) — `O(n log U)` · [Read EN](docs/en/algorithms/patterns/binarySearchAnswer.md) · [中文](docs/zh/algorithms/patterns/binarySearchAnswer.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/patterns/binarySearchAnswer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-### Module 2: Must-Code Structures & Sorting (模块二：大厂手撕高频数据结构与排序)
+### Module 2: Must-Code Structures & Sorting (大厂手撕高频数据结构与排序)
 > Write LRU, QuickSort, MergeSort, Heap, Union-Find, and Trie cleanly under pressure
 
 - [ ] **Quick Sort** (快速排序) — `O(n log n)` · [Read EN](docs/en/algorithms/sorting/quickSort.md) · [中文](docs/zh/algorithms/sorting/quickSort.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -59,7 +59,7 @@ Targeted at top tech interviews (FAANG & Tier-1): master the exact 30 patterns a
 - [ ] **Trie (Prefix Tree)** (字典树（Trie / 前缀树）) — `O(L)` · [Read EN](docs/en/data/tree/trie.md) · [中文](docs/zh/data/tree/trie.md) · [Interactive Lab](https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **Union-Find (Disjoint Set)** (并查集（DSU）) — `O(α(n))` · [Read EN](docs/en/data/advance/unionFind.md) · [中文](docs/zh/data/advance/unionFind.md) · [Interactive Lab](https://algo.codefather.cn/en/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-### Module 3: Trees & Graph Classics (模块三：二叉树、图论与拓扑最短路)
+### Module 3: Trees & Graph Classics (二叉树、图论与拓扑最短路)
 > Master Tree Traversal, LCA, BFS/DFS, Topological Sort, and Dijkstra
 
 - [ ] **Binary Tree Traversals** (二叉树遍历专题) — `O(n)` · [Read EN](docs/en/data/tree/binaryTreeTraversal.md) · [中文](docs/zh/data/tree/binaryTreeTraversal.md) · [Interactive Lab](https://algo.codefather.cn/en/data/tree/binaryTreeTraversal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -70,7 +70,7 @@ Targeted at top tech interviews (FAANG & Tier-1): master the exact 30 patterns a
 - [ ] **Dijkstra's Algorithm** (Dijkstra 最短路径) — `O((V+E) log V)` · [Read EN](docs/en/algorithms/graph/dijkstra.md) · [中文](docs/zh/algorithms/graph/dijkstra.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **B+ Tree (Database Index)** (B+ 树（MySQL 索引）) — `O(log n)` · [Read EN](docs/en/data/tree/b-plus-tree.md) · [中文](docs/zh/data/tree/b-plus-tree.md) · [Interactive Lab](https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-### Module 4: Backtracking, Greedy & DP Finisher (模块四：回溯、贪心与动态规划压轴)
+### Module 4: Backtracking, Greedy & DP Finisher (回溯、贪心与动态规划压轴)
 > Conquer senior-level Backtracking, Greedy, and DP rounds
 
 - [ ] **Permutations** (全排列) — `O(n · n!)` · [Read EN](docs/en/algorithms/backtracking/generatePermutations.md) · [中文](docs/zh/algorithms/backtracking/generatePermutations.md) · [Interactive Lab](https://algo.codefather.cn/en/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)

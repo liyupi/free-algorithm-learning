@@ -8,31 +8,40 @@ Lowest Common Ancestor (LCA) — Find the lowest shared ancestor of two nodes vi
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(n)` | `O(h)` | `O(n)` |
 
-## Intuition First
+## Finding the Shared Branch Point Like Git
 
-**Lowest Common Ancestor (LCA)** is a foundational pillar of **Tree Data Structures**. In plain English: Find the lowest shared ancestor of two nodes via crisp post-order recursion (or O(log n) binary lifting).
+When Yupi merges two Git branches, Git first walks backward to locate the exact commit where the two histories split. In a binary tree, given two nodes `p` and `q`, finding the deepest node that is an ancestor of both (a node may be its own ancestor) is the **Lowest Common Ancestor (LCA)** problem.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Recording the full root-to-`p` and root-to-`q` paths into two arrays and scanning for the last common node works, yet a bottom-up post-order recursion solves it cleanly in under 10 lines.
 
-## 3-Step Mental Model
+## Letting Left and Right Subtrees Report Back
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Give `findLCA(root, p, q)` one clear contract: return `p`, `q`, or their LCA if present in this subtree, otherwise return `null`.
 
-## Complexity Cheat Sheet
+1. If `root` is `null`, `p`, or `q`, return `root` immediately.
+2. Query both sides: `left = findLCA(root.left, p, q)` and `right = findLCA(root.right, p, q)`.
+3. **If both `left` and `right` are non-null, `p` and `q` split across both sides, so `root` itself is their LCA.** Otherwise propagate whichever side is non-null upward.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(n)` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `—` | Add an item while preserving invariants |
-| Delete | `—` | Remove an item and restore structure |
-| Space | `O(h)` | Total memory footprint |
+Every node is visited at most once, running in $O(n)$ time and $O(h)$ stack space.
 
-## When to Reach for Lowest Common Ancestor (LCA)
+## Tracing a 6-Node Tree
 
-Whenever a problem mentions cues like 最近公共祖先（LCA）, Lowest Common Ancestor (LCA), lca, 最近公共祖先, or your brute-force draft risks Time Limit Exceeded, check whether **Lowest Common Ancestor (LCA)** eliminates the bottleneck.
+```text
+      3
+     / \
+    5   1
+   / \   \
+  6   2   8
+```
+
+- **Find `LCA(6, 2)`**: `6` returns `6`, `2` returns `2`. At node `5`, both `left = 6` and `right = 2` are non-null, so `5` identifies itself as the LCA and bubbles `5` upward. Right subtree `1` returns `null`, and root `3` propagates `5` as the final answer.
+- **Find `LCA(5, 6)`**: node `5` matches `p` and returns `5` right away; right subtree `1` returns `null`, so root `3` still returns `5`.
+
+## Speedups and Common Pitfalls
+
+On a Binary Search Tree (LC 235), compare values directly to walk left or right in $O(h)$ time. For hundreds of thousands of online queries on a static tree, **Binary Lifting** precomputes $2^k$-th ancestors to answer each query in $O(\log n)$.
+
+Watch one crucial caveat on LC 236: the early-return template assumes both `p` and `q` definitely exist in the tree. If either node might be missing, traverse the full tree and verify both were found before returning an answer.
 
 ## Multi-Language Implementations
 

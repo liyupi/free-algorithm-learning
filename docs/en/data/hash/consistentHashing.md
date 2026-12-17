@@ -8,31 +8,35 @@ Consistent Hashing — Map servers and keys onto a hash ring with virtual nodes 
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(log N)` | `O(N·V)` | `O(log N)` |
 
-## Intuition First
+## The Scaling Avalanche
 
-**Consistent Hashing** is a foundational pillar of **Hashing & Caching**. In plain English: Map servers and keys onto a hash ring with virtual nodes so scaling only remaps 1/N keys.
+Yupi ran 3 Redis cache servers and routed keys using `hash(key) % 3`. Everything worked fine until peak traffic hit and the team added a 4th server, changing the rule to `hash(key) % 4`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Disaster struck immediately. Because the divisor changed from 3 to 4, over 75% of all keys mapped to a different server at once, triggering a massive cache stampede straight into MySQL.
 
-## 3-Step Mental Model
+**Consistent Hashing fixes this so adding or removing a server moves only a small slice of keys instead of reshuffling the entire cluster.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Bending Hash Space Into a Ring
 
-## Complexity Cheat Sheet
+Instead of taking a modulo by the server count, Consistent Hashing bends the full hash space (such as `0` to `2^32 - 1`) into a closed circle called a hash ring.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(log N)` | Read an element by position or key |
-| Search | `O(log N)` | Check membership or locate a target |
-| Insert | `O(log N)` | Add an item while preserving invariants |
-| Delete | `O(log N)` | Remove an item and restore structure |
-| Space | `O(N·V)` | Total memory footprint |
+Both servers and data keys are hashed onto points around this exact same ring. To locate a key's owner, start at the key's position and **walk clockwise until you hit the very first server**.
 
-## When to Reach for Consistent Hashing
+## Hand-Tracing a Tiny Ring
 
-Whenever a problem mentions cues like 一致性哈希, Consistent Hashing, consistentHashing, 哈希环, or your brute-force draft risks Time Limit Exceeded, check whether **Consistent Hashing** eliminates the bottleneck.
+Imagine a small ring numbered `0` through `99` with three servers at `A = 10`, `B = 45`, and `C = 80`.
+
+1. Key `k1` hashes to `20`, walks clockwise, and lands on `B (45)`.
+2. Key `k2` hashes to `60`, walks clockwise, and lands on `C (80)`.
+3. Key `k3` hashes to `90`, wraps past `0`, and lands on `A (10)`.
+
+Now suppose server `B` crashes. Keys `k2` and `k3` do not budge at all; only `k1` (which belonged to `B`) slides clockwise to `C`. Adding a new server `D` at `65` likewise steals only the segment between `45` and `65`.
+
+## Virtual Nodes and Real-World Uses
+
+Consistent Hashing powers Memcached clients, Nginx upstream routing, CDN edge caching, Amazon DynamoDB, and Apache Cassandra.
+
+One critical pitfall awaits in production. With only a few physical servers, random hashes can cluster together on one side of the ring, overloading a single unlucky node. Real systems fix this skew with **virtual nodes**, assigning each physical server 50 to 200 hashed replicas spread evenly around the ring so load balances smoothly.
 
 ## Multi-Language Implementations
 

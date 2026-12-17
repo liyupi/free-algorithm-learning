@@ -8,20 +8,32 @@ Singly Linked List — Pointer-chained nodes enabling O(1) splice with zero shif
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## Singly Linked List in Plain English
+## A Memory Treasure Hunt
 
-If an Array is a row of adjacent lockers, a Linked List is a **treasure hunt**: each node sits anywhere in memory holding a value `val` and a pointer `next` to the following node.
+If an Array is a row of adjacent lockers, a Singly Linked List is a **treasure hunt**: each node sits anywhere in memory holding a value `val` and a pointer `next` to the following node.
+
+## Step-by-Step Trace of In-Place Reversal (LC 206)
+
+To reverse `1 -> 2 -> 3` without losing the rest of the chain, track `prev`, `cur`, and `next`: always save `next = cur.next` before flipping `cur.next = prev`.
+
+| Step | `cur` | Save `next` & flip pointer | Reversed prefix |
+| --- | --- | --- | --- |
+| Start | `1` | `prev = null` | `null` |
+| 1 | `1` | `next = 2`, `1 -> null` | `1 -> null` |
+| 2 | `2` | `next = 3`, `2 -> 1` | `2 -> 1 -> null` |
+| 3 | `3` | `next = null`, `3 -> 2` | `3 -> 2 -> 1 -> null` |
+
+When `cur` reaches `null`, `prev` points to the new head `3` in $O(n)$ time and $O(1)$ space.
 
 ## Array vs. Linked List
 
-- **Linked List wins**: Given a predecessor pointer, inserting or deleting a node rewires two references in $O(1)$ with zero element shifting.
-- **Array wins**: Linked lists have no $O(1)$ random access (reaching index `k` takes $O(n)$ hops) and poorer CPU cache locality.
+Given a predecessor pointer, a linked list inserts or deletes in $O(1)$ with zero shifting. However, it lacks $O(1)$ random access (reaching index `k` takes $O(n)$ hops) and has weaker CPU cache locality.
 
-## 3 Must-Know Linked List Tricks
+## 3 Practical Linked List Habits
 
-1. **Dummy Head sentinel**: Create `dummy = new Node(0, head)` whenever the head itself might change — eliminates special-case bugs.
-2. **Iterative Reversal (LC 206)**: Always save `next = cur.next` before flipping `cur.next = prev`.
-3. **Fast & Slow Pointers**: Find the midpoint, detect cycles, or locate the Kth node from the end in a single pass.
+1. Create a **Dummy Head** `dummy = new Node(0, head)` whenever the head itself might change.
+2. Sketch 3 nodes on paper before rewiring pointers.
+3. Use **Fast & Slow Pointers** to find midpoints, detect cycles, or locate the Kth node from the end in one pass.
 
 ## Multi-Language Implementations
 

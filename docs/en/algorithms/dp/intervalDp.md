@@ -8,29 +8,38 @@ Interval DP — Grow solutions by subinterval length to solve Burst Balloons, St
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n³)` | `O(n²)` | `O(n³)` |
 
-## Intuition First
+## Merging Four Stacks of Files
 
-**Interval DP** is a foundational pillar of **Dynamic Programming**. In plain English: Grow solutions by subinterval length to solve Burst Balloons, Stone Game, and Longest Palindromic Subsequence.
+Yupi has four stacks of old files lined up on his desk with page counts `[4, 2, 3, 4]`. On each move, he may only merge two **adjacent** stacks into one, paying an effort cost equal to the combined pages of the new stack.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+What merge order minimizes total effort until all four stacks become a single pile?
 
-## 3-Step Mental Model
+## Why Greedy Falls Into a Trap
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Merging the smallest adjacent pair first merges `(2, 3)` for 5, then `(4, 5)` for 9, then `(9, 4)` for 13, totaling `27`.
 
-## Complexity Cheat Sheet
+Merging the two ends first instead combines `(4, 2)` for 6 and `(3, 4)` for 7, then `(6, 7)` for 13, dropping total effort to `26`. Local savings missed the global optimum, which is why we need **Interval DP**.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n³)` | Core asymptotic runtime |
-| Space | `O(n²)` | Auxiliary buffers or recursion call stack |
+## Growing Solutions by Length
 
+Let `dp[i][j]` be the minimum cost to merge stacks `i` through `j`. The final merge unites left half `[i, k]` with right half `[k + 1, j]`, giving `dp[i][j] = min(dp[i][k] + dp[k + 1][j] + sum(i, j))`. Grow the outer loop by **interval length `len` from 2 to `n`** so shorter subintervals are ready first.
 
-## When to Reach for Interval DP
+Let us trace `[4, 2, 3, 4]` (indices 0 to 3).
 
-Whenever a problem mentions cues like 区间 DP, Interval DP, intervalDp, 戳气球, or your brute-force draft risks Time Limit Exceeded, check whether **Interval DP** eliminates the bottleneck.
+1. Length 1 takes zero effort, so every `dp[i][i] = 0`.
+2. Length 2 adds adjacent pairs, yielding `dp[0][1] = 6`, `dp[1][2] = 5`, and `dp[2][3] = 7`.
+3. Length 3 computes `dp[0][2] = min(0 + 5, 6 + 0) + 9 = 14` and `dp[1][3] = min(0 + 7, 5 + 0) + 9 = 14`.
+4. Length 4 tests all three splits for `dp[0][3]` (sum 13), getting `0 + 14 + 13 = 27` at `k = 0`, `6 + 7 + 13 = 26` at `k = 1`, and `14 + 0 + 13 = 27` at `k = 2`.
+
+The optimal cost is 26 at split `k = 1`, running in $O(n^3)$ time and $O(n^2)$ space.
+
+## When Interval DP Fits
+
+Use it for merging, popping, parenthesizing, or shrinking ranges (Stone Merge, Burst Balloons, Longest Palindromic Subsequence) when $n$ is a few hundred.
+
+## Common Bugs to Dodge
+
+Never loop `i` and `j` in plain ascending order, or `dp[k + 1][j]` stays uncomputed. Precompute prefix sums to avoid $O(n^4)$ runtime, and initialize `dp[i][j] = Infinity` for `i < j` when taking minimums.
 
 ## Multi-Language Implementations
 

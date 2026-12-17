@@ -8,31 +8,36 @@ Priority Queue — Always dequeues the highest-priority element in O(log n), typ
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Intuition First
+## Why an Emergency Room Refuses First-Come First-Served
 
-**Priority Queue** is a foundational pillar of **Linear Data Structures**. In plain English: Always dequeues the highest-priority element in O(log n), typically backed by a Binary Heap.
+A regular queue treats everyone equally by arrival time. An emergency room cannot work that way: a critical patient arriving right now must jump ahead of someone waiting for a mild cold.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+A **Priority Queue** models that exact rule, always extracting the highest-priority item regardless of arrival order. Sorting an array on every insert costs $O(n \log n)$, and inserting into a sorted array still shifts elements in $O(n)$.
 
-## 3-Step Mental Model
+## Building a Binary Heap Inside a Plain Array
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Most priority queues are powered by a **Binary Heap**, a complete binary tree stored compactly inside an ordinary array with zero pointer overhead:
+- Left child of `i` sits at `2 * i + 1`
+- Right child of `i` sits at `2 * i + 2`
+- Parent of `i` sits at `(i - 1) // 2`
 
-## Complexity Cheat Sheet
+A **Min-Heap** enforces one simple rule: every parent is less than or equal to its children, pinning the global minimum at index `0`.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1) peek` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(log n)` | Add an item while preserving invariants |
-| Delete | `O(log n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+When pushing a new value, append it to the end and repeatedly swap it upward with its parent whenever it is smaller (**Sift Up**). When popping the minimum at index `0`, move the last element to index `0` and repeatedly swap it downward with its smaller child (**Sift Down**).
 
-## When to Reach for Priority Queue
+**Because tree height is only $\log_2 n$, both push and pop run in $O(\log n)$ while peeking the top costs $O(1)$.**
 
-Whenever a problem mentions cues like 优先队列, Priority Queue, priorityQueue, 堆队列, or your brute-force draft risks Time Limit Exceeded, check whether **Priority Queue** eliminates the bottleneck.
+## Tracing Push and Pop on a Min-Heap
+
+Start with min-heap `[3, 5, 8, 9]`:
+1. `push(2)`: append at index `4` -> `[3, 5, 8, 9, 2]`. Parent at index `1` (`5`) is larger -> swap to `[3, 2, 8, 9, 5]`. Parent at index `0` (`3`) is larger -> swap to `[2, 3, 8, 9, 5]`.
+2. `pop()`: remove `2`, move tail `5` to index `0` -> `[5, 3, 8, 9]`. Smaller child of `5` is `3` at index `1` -> swap to `[3, 5, 8, 9]`. At index `1`, child `9` is already larger than `5`, so stop!
+
+## Where It Shines and Pitfalls
+
+Priority queues power Top-K selection, merging `k` sorted lists, Dijkstra's shortest path, and OS task schedulers.
+
+Watch three classic traps: default ordering differs by language (Python `heapq` and Java `PriorityQueue` are min-heaps, while C++ `std::priority_queue` is a max-heap); the internal array is not globally sorted; and deleting an arbitrary middle element is not natively $O(\log n)$ without lazy deletion or an index map.
 
 ## Multi-Language Implementations
 

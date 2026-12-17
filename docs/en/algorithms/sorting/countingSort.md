@@ -8,29 +8,40 @@ Counting Sort — Non-comparison sort counting integer frequencies for O(n + k) 
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n + k)` | `O(n + k)` | `O(n + k)` |
 
-## Intuition First
+## Grading Quiz Papers Without Comparisons
 
-**Counting Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Non-comparison sort counting integer frequencies for O(n + k) linear-time performance on small ranges.
+Suppose Yupi grades 6 short quizzes scored on a 0-to-5 integer scale, yielding `[4, 2, 2, 5, 0, 2]`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Instead of comparing papers pairwise, just set out 6 trays labeled `0` through `5`, tally how many quizzes match each score, and read the trays back in order.
 
-## 3-Step Mental Model
+## Breaking the Comparison Speed Limit
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Any comparison-based sort needs at least $O(n \log n)$ operations in the worst case. Counting Sort sidesteps comparisons entirely by using integer values directly as array indices. When the value span `k = max - min + 1` is small, it finishes in $O(n + k)$ linear time.
 
-## Complexity Cheat Sheet
+## Step-by-Step Stable Hand Trace
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n + k)` | Best O(n + k), Worst O(n + k) |
-| Space | `O(n + k)` | Auxiliary buffers or recursion call stack |
-| Stability | Stable | Preserves relative order of equal keys |
+To preserve the original order of tied scores (for example, keeping student names intact), use the prefix-sum version on `[4, 2, 2, 5, 0, 2]`.
 
-## When to Reach for Counting Sort
+1. Count frequencies for `0..5` to get `count = [1, 0, 3, 0, 1, 1]`.
+2. Turn `count` into prefix sums so each entry stores the ending position of that value, giving `[1, 1, 4, 4, 5, 6]`.
+3. Scan the input **right to left**, placing each `val` at `count[val] - 1` and decrementing `count[val]`.
 
-Whenever a problem mentions cues like 计数排序, Counting Sort, countingSort, 非比较排序, or your brute-force draft risks Time Limit Exceeded, check whether **Counting Sort** eliminates the bottleneck.
+| Reverse Scan Value | `count[val]` Used | Placed At Index | `output` Array |
+| --- | --- | --- | --- |
+| `2` (idx `5`) | `4` -> `3` | `3` | `[_, _, _, 2, _, _]` |
+| `0` (idx `4`) | `1` -> `0` | `0` | `[0, _, _, 2, _, _]` |
+| `5` (idx `3`) | `6` -> `5` | `5` | `[0, _, _, 2, _, 5]` |
+| `2` (idx `2`) | `3` -> `2` | `2` | `[0, _, 2, 2, _, 5]` |
+| `2` (idx `1`) | `2` -> `1` | `1` | `[0, 2, 2, 2, _, 5]` |
+| `4` (idx `0`) | `5` -> `4` | `4` | `[0, 2, 2, 2, 4, 5]` |
+
+Total runtime and extra space are both $O(n + k)$, and the result is completely stable.
+
+## When to Use It and Common Pitfalls
+
+Use Counting Sort for bounded integers like exam scores, ages, or status codes, and as the inner subroutine of Radix Sort.
+
+Watch three pitfalls. Never apply it when `k` is huge (like `[1, 2, 100000000]`) or memory will explode. Subtract `minVal` as an offset to support negative numbers or shifted ranges like years `2020..2026`. And always walk the input backward during placement so equal elements keep their original order.
 
 ## Multi-Language Implementations
 

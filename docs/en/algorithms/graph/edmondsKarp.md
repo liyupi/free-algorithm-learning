@@ -8,29 +8,35 @@ Edmonds-Karp Max Flow — Uses BFS to always choose the shortest augmenting path
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(VE²)` | `O(V + E)` | `O(VE²)` |
 
-## Intuition First
+## A Classic Timeout Trap
 
-**Edmonds-Karp Max Flow** is a foundational pillar of **Graph Algorithms**. In plain English: Uses BFS to always choose the shortest augmenting path, guaranteeing polynomial O(VE²) max-flow.
+Suppose you implement Ford-Fulkerson with plain Depth-First Search (DFS) and run it on a four-node network where `S -> A`, `S -> B`, `A -> T`, and `B -> T` each hold capacity `1,000,000`, while a single tiny pipe `A -> B` in the middle has capacity `1`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Because DFS dives blindly down the first edge it sees, pass 1 can pick the detour `S -> A -> B -> T` and push only `1` unit. Pass 2 can cross the reverse edge `B -> A` along `S -> B -> A -> T` and push `1` more unit. Ping-ponging across that tiny middle pipe takes **two million iterations** just to move water down two straight lanes.
 
-## 3-Step Mental Model
+## One Simple Upgrade Fixes Everything
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+**Edmonds-Karp** keeps the exact same residual-graph mechanics as Ford-Fulkerson, with one decisive rule: **always find the augmenting path using Breadth-First Search (BFS)** so you pick a path with the **fewest edges**.
 
-## Complexity Cheat Sheet
+Because BFS expands layer by layer from `S`, the first path reaching `T` is guaranteed to be shortest in hop count. That single change breaks the algorithm's dependence on edge capacities completely.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(VE²)` | Core asymptotic runtime |
-| Space | `O(V + E)` | Auxiliary buffers or recursion call stack |
+## Tracing the Same Trap Graph
 
+Run Edmonds-Karp on that exact `1,000,000` capacity graph:
 
-## When to Reach for Edmonds-Karp Max Flow
+1. BFS Pass 1 visits `A` and `B` at distance 1, then immediately reaches `T` at distance 2 via `S -> A -> T`. It pushes `1,000,000` units in one shot and ignores the tiny middle pipe.
+2. BFS Pass 2 finds the other 2-hop route `S -> B -> T` and pushes another `1,000,000` units.
+3. BFS Pass 3 sees no residual path to `T` and stops with total flow `2,000,000`. Two passes instead of two million!
 
-Whenever a problem mentions cues like Edmonds-Karp 最大流, Edmonds-Karp Max Flow, edmondsKarp, 最短增广路, or your brute-force draft risks Time Limit Exceeded, check whether **Edmonds-Karp Max Flow** eliminates the bottleneck.
+Formally, shortest-path augmentation ensures each edge becomes a bottleneck at most `V / 2` times, capping total augmentations at `O(VE)`. Since each BFS takes `O(E)`, Edmonds-Karp guarantees strongly polynomial `O(VE²)` runtime regardless of capacity size.
+
+## When to Reach for It
+
+Edmonds-Karp is the cleanest, safest max-flow implementation to write from memory in coding interviews and medium-sized network problems (up to a few hundred vertices). For massive graphs with thousands of nodes, Dinic's algorithm builds on this exact BFS layering idea to push multiple paths per phase.
+
+## Common Coding Pitfalls
+
+Store a `parent` pointer (or incoming edge index) during BFS to walk backward from `T` to `S` twice: once to find the bottleneck, once to update both forward and reverse edges. Mark nodes visited upon enqueueing to avoid queue duplicates, and use an adjacency list with paired edge indices (`i` and `i ^ 1`) when parallel edges can occur.
 
 ## Multi-Language Implementations
 

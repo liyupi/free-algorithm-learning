@@ -8,29 +8,39 @@ Combinations & Combination Sum — Advance a startIndex pointer to avoid duplica
 | --- | --- | --- | --- |
 | Backtracking | `O(C(n,k) · k)` | `O(k)` | `O(C(n,k) · k)` |
 
-## Intuition First
+## Start with a Gift Box Example
 
-**Combinations & Combination Sum** is a foundational pillar of **Backtracking**. In plain English: Advance a startIndex pointer to avoid duplicate sets and prune sorted branches early.
+Suppose Yupi has four merch items numbered `1, 2, 3, 4` and wants to pack any `2` of them into a giveaway box. Unlike permutations, order does not matter here: packing `[1, 2]` gives the exact same box as `[2, 1]`. Counting or listing unordered selections is the **Combinations** problem. Attach prices and ask which selections add up to a target budget, and you get **Combination Sum**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why the Permutation Template Creates Duplicates
 
-## 3-Step Mental Model
+If you reuse a `used` array from permutations, the search happily generates both `[1, 2]` and `[2, 1]`. Filtering duplicates afterward with a hash set wastes time exploring redundant branches that should never have existed.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## One Pointer Prevents Looking Back
 
-## Complexity Cheat Sheet
+The cure is a single integer parameter: `startIndex`. Once your current level picks index `i`, the next recursive level is only allowed to inspect indices at or after `i`, never to the left.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(C(n,k) · k)` | Core asymptotic runtime |
-| Space | `O(k)` | Auxiliary buffers or recursion call stack |
+- If each item can be picked **once**, recurse with `i + 1`.
+- If the same item can be reused **multiple times** (as in Combination Sum I), recurse with `i`.
 
+You can also **prune** hopeless branches early. When picking `k` items out of `n`, stop the loop once fewer than `k - path.length` elements remain. For Combination Sum, sort the candidates ascending first; as soon as `candidates[i] > remainingTarget`, `break` immediately because every later candidate is even larger.
 
-## When to Reach for Combinations & Combination Sum
+## Hand Trace on `[1, 2, 3, 4]` with `k = 2`
 
-Whenever a problem mentions cues like 组合与组合总和, Combinations & Combination Sum, combinations, 组合总和, or your brute-force draft risks Time Limit Exceeded, check whether **Combinations & Combination Sum** eliminates the bottleneck.
+1. Start at `startIndex = 0`, pick `1`. Recurse from `2` to record `[1, 2]`, `[1, 3]`, and `[1, 4]`.
+2. Backtrack and pick `2`. Recurse from `3` (never revisiting `1`) to record `[2, 3]` and `[2, 4]`.
+3. Backtrack and pick `3`. Recurse from `4` to record `[3, 4]`.
+4. At `4`, not enough items remain to reach length `2`, so pruning stops the loop cleanly.
+
+All 6 combinations emerge with zero duplicates.
+
+## When to Reach for It
+
+This exact skeleton powers LeetCode 77 (Combinations), 39 (Combination Sum), and 40 (Combination Sum II), as well as real-world coupon bundling, team selection, and subset-budget matching.
+
+## Common Coding Pitfalls
+
+Double-check whether the problem allows reusing the same element (`i` vs `i + 1`). Verify your pruning upper bound on a tiny case like `n = 4, k = 2` so an off-by-one mistake never drops the last valid combo. Finally, when input candidates contain duplicates, sort first and skip `i > startIndex && candidates[i] === candidates[i - 1]` to deduplicate choices on the same tree level.
 
 ## Multi-Language Implementations
 

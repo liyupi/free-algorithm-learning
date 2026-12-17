@@ -8,16 +8,30 @@ Union-Find (Disjoint Set) — Path compression + union by rank deliver near-O(1)
 | --- | --- | --- | --- |
 | Advanced Structures | `O(α(n))` | `O(n)` | `O(α(n))` |
 
-## Union-Find (DSU) in Plain English
+## Tracking Dynamic Friend Circles
 
-Union-Find tracks dynamic connected components with two operations: `union(a, b)` merges two groups, and `find(x)` returns group `x`'s representative root.
+Union-Find (Disjoint Set Union) answers dynamic connectivity queries—such as "are `0` and `2` in the same group?" or "how many separate groups exist?"—far faster than re-running DFS every time.
+
+Each group elects a root leader via a `parent` array. `find(x)` climbs upward to locate `x`'s leader, and `union(a, b)` connects one leader under the other.
+
+## Step-by-Step Trace on 5 People
+
+Start with `parent = [0, 1, 2, 3, 4]` and `components = 5`:
+
+| Operation | Roots found | Merge action | Updated `parent` | Groups left |
+| --- | --- | --- | --- | --- |
+| `union(0, 1)` | `0` & `1` | `parent[1] = 0` | `[0, 0, 2, 3, 4]` | `4` |
+| `union(1, 2)` | `0` & `2` | `parent[2] = 0` | `[0, 0, 0, 3, 4]` | `3` |
+| `union(3, 4)` | `3` & `4` | `parent[4] = 3` | `[0, 0, 0, 3, 3]` | `2` |
+
+Now `find(0) === find(2)` returns `true` immediately, with `2` total groups remaining.
 
 ## Two 3-Line Optimizations for Near-$O(1)$ Speed
 
-1. **Path Compression**: Inside `find(x)`, point every visited node directly to the root.
-2. **Union by Rank / Size**: Always attach the smaller tree underneath the larger tree's root.
+1. **Path Compression**: During `find(x)`, point every visited node directly to the root.
+2. **Union by Size / Rank**: Always attach the smaller tree underneath the larger tree's root.
 
-Together they achieve amortized $O(\alpha(n))$ per operation — effectively constant time for any input size on Earth.
+Together they achieve amortized $O(\alpha(n)) \le 4$ per operation—effectively constant time for any real-world input.
 
 ## Multi-Language Implementations
 

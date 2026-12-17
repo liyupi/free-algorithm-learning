@@ -8,31 +8,34 @@ Directed Graph — Graphs with one-way directed edges modeling follows, hyperlin
 | --- | --- | --- | --- |
 | Graph Representations | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## Intuition First
+## One-Way Relationships
 
-**Directed Graph** is a foundational pillar of **Graph Representations**. In plain English: Graphs with one-way directed edges modeling follows, hyperlinks, and dependencies via in/out-degree.
+When Yupi follows a famous creator online, posts flow into Yupi's feed, yet the creator does not automatically follow back. One-way streets work the same way: driving east is legal, while driving west earns a ticket.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+A **Directed Graph (Digraph)** models these asymmetric connections where every edge carries an arrow pointing from one vertex to another.
 
-## 3-Step Mental Model
+## Arrows, In-Degree, and Out-Degree
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+An edge `u -> v` means you can travel from `u` to `v`, with no guarantee of a return path. Because edges have direction, every vertex splits its connections into two counts.
 
-## Complexity Cheat Sheet
+1. **In-degree** is the number of arrows pointing into a vertex (like your follower count).
+2. **Out-degree** is the number of arrows leaving a vertex (like how many accounts you follow).
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(deg)` | Read an element by position or key |
-| Search | `O(V+E)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(deg)` | Remove an item and restore structure |
-| Space | `O(V + E)` | Total memory footprint |
+Because every arrow leaves one vertex and enters another, **the sum of all in-degrees always equals the sum of all out-degrees, which equals the total number of edges `E`**.
 
-## When to Reach for Directed Graph
+## Hand-Tracing Web Links
 
-Whenever a problem mentions cues like 有向图, Directed Graph, directed, 入度出度, or your brute-force draft risks Time Limit Exceeded, check whether **Directed Graph** eliminates the bottleneck.
+Take four web pages `A, B, C, D` with hyperlinks `A -> B`, `A -> C`, `B -> C`, `C -> D`, and `D -> B`.
+
+- Page `A` has in-degree `0` and out-degree `2`.
+- Page `C` has in-degree `2` (from `A` and `B`) and out-degree `1` (to `D`).
+- Notice `B -> C -> D -> B` forms a directed cycle. You can travel from `A` to `D`, yet once you leave `A`, no arrow ever leads back to `A`.
+
+## Real-World Uses and Pitfalls
+
+Directed graphs model web hyperlinks (Google's PageRank), follower feeds, function call graphs, and financial money-transfer trails for fraud detection.
+
+The biggest coding trap is cycle detection during DFS. A single `visited` boolean fails on diamond shapes like `A -> B -> C` and `A -> C`, because revisiting `C` on a separate branch is not a cycle. Track three states instead: unvisited, currently on the active recursion stack, and fully explored. A true directed cycle exists only when you hit a node currently on the active stack.
 
 ## Multi-Language Implementations
 

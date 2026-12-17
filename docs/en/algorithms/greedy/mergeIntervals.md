@@ -8,29 +8,43 @@ Merge Intervals — Sort by start time and sweep once to merge overlapping inter
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Intuition First
+## Start with Messy Meeting Bookings
 
-**Merge Intervals** is a foundational pillar of **Greedy Algorithms**. In plain English: Sort by start time and sweep once to merge overlapping intervals — an interview warm-up staple.
+Imagine exporting a list of conference room bookings in random order: `[1, 3]`, `[8, 10]`, `[2, 6]`, and `[15, 18]`. Several teams accidentally booked overlapping slots, and you want a clean summary showing every continuous busy block. Combining overlapping spans into disjoint ranges is **Merge Intervals**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Unsorted Pairwise Checking Gets Ugly
 
-## 3-Step Mental Model
+If you compare intervals without sorting first, merging two ranges can stretch an endpoint so that it now collides with an earlier interval you already skipped. Repeatedly restarting comparisons turns both the code messy and the runtime `O(n²)`.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Sort by Start Time, Then Sweep Once
 
-## Complexity Cheat Sheet
+One preprocessing step simplifies everything: **sort all intervals by their start time ascending**. Once sorted, any intervals that overlap are guaranteed to appear next to each other.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Initialize `merged` with a copy of the first interval, then sweep once through the remaining intervals. For each incoming interval `cur`, compare it solely against the last interval `last` inside `merged`:
 
+- If `cur[0] <= last[1]`, they overlap (or touch). Stretch the current block by setting `last[1] = Math.max(last[1], cur[1])`.
+- If `cur[0] > last[1]`, there is a clean gap. Append a copy of `cur` as a brand-new block in `merged`.
 
-## When to Reach for Merge Intervals
+## Hand Trace on Four Bookings
 
-Whenever a problem mentions cues like 合并区间, Merge Intervals, mergeIntervals, 区间合并, or your brute-force draft risks Time Limit Exceeded, check whether **Merge Intervals** eliminates the bottleneck.
+Start with `[[1, 3], [8, 10], [2, 6], [15, 18]]`.
+
+Sort by start time to obtain `[[1, 3], [2, 6], [8, 10], [15, 18]]`.
+
+1. Seed `merged = [[1, 3]]`.
+2. Next is `[2, 6]`: since `2 <= 3`, merge into `[1, max(3, 6)] = [1, 6]`.
+3. Next is `[8, 10]`: since `8 > 6`, append -> `[[1, 6], [8, 10]]`.
+4. Next is `[15, 18]`: since `15 > 10`, append -> `[[1, 6], [8, 10], [15, 18]]`.
+
+Sorting takes `O(n log n)` and the linear pass takes `O(n)`, giving `O(n log n)` total time.
+
+## When to Reach for It
+
+Merge Intervals is a staple interview warm-up (LeetCode 56 and 57) and shows up constantly in calendar availability engines, alert window aggregation, and coalescing adjacent free memory or disk blocks.
+
+## Common Coding Pitfalls
+
+The classic bug is writing `last[1] = cur[1]` without `Math.max`. When a long interval completely swallows a shorter one, such as `[1, 10]` followed by `[2, 5]`, blind assignment shrinks `10` down to `5`. Also guard against an empty input array before reading index `0`, and copy interval pairs if you want to avoid mutating the caller's input.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,39 @@ Bit Manipulation — Leverage XOR cancellation, lowbit, n & (n - 1), and bitmask
 | --- | --- | --- | --- |
 | Interview Patterns | `O(1) / O(n)` | `O(1)` | `O(1) / O(n)` |
 
-## Intuition First
+## Packing Four Switches Into One Number
 
-**Bit Manipulation** is a foundational pillar of **Interview Patterns**. In plain English: Leverage XOR cancellation, lowbit, n & (n - 1), and bitmasks for blazing-fast O(1) space solutions.
+Suppose Yupi is building permission flags for an online study platform with four toggles, viewing solutions, posting notes, downloading offline packs, and using AI tutoring.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Storing four separate booleans adds columns fast. Since computers already speak in `0`s and `1`s, packing those four flags into one 4-bit integer like `1011` lets the CPU inspect or toggle permissions in a single $O(1)$ instruction.
 
-## 3-Step Mental Model
+## Three Core Bitwise Patterns
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Consider a classic puzzle. Every number in `[4, 1, 2, 1, 2]` appears twice except one single number. Counting with a hash map works in $O(n)$ time yet consumes $O(n)$ extra memory. Bit manipulation solves it in $O(1)$ space.
 
-## Complexity Cheat Sheet
+1. **XOR cancellation (`^`)** relies on two laws. `a ^ a = 0` and `a ^ 0 = a`, regardless of order. XORing every number cancels all pairs to zero, leaving the lone survivor.
+2. **Clearing the lowest set bit with `n & (n - 1)`** strips the rightmost `1` bit in one shot. Count how many rounds reach zero to find the Hamming weight, or test `n > 0 && (n & (n - 1)) == 0` to check powers of two.
+3. **Bitmasks** use `1 << k` to address bit `k`. Turn a flag on with `|`, test it with `&`, and clear it with `& ~mask`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(1) / O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+## Step-by-Step Hand Trace
 
+Here is XOR scanning `[4, 1, 2, 1, 2]` starting at `ans = 0`.
 
-## When to Reach for Bit Manipulation
+| Step | Current Number | Binary XOR | Updated `ans` |
+| --- | --- | --- | --- |
+| 1 | `4` (`100`) | `000 ^ 100` | `4` (`100`) |
+| 2 | `1` (`001`) | `100 ^ 001` | `5` (`101`) |
+| 3 | `2` (`010`) | `101 ^ 010` | `7` (`111`) |
+| 4 | `1` (`001`) | `111 ^ 001` | `6` (`110`) |
+| 5 | `2` (`010`) | `110 ^ 010` | `4` (`100`) |
 
-Whenever a problem mentions cues like 位运算技巧, Bit Manipulation, bitManipulation, 异或, or your brute-force draft risks Time Limit Exceeded, check whether **Bit Manipulation** eliminates the bottleneck.
+For `n = 12` (`1100`), `1100 & 1011 = 1000` and `1000 & 0111 = 0000`. Two steps hit zero, confirming two `1` bits. Single bit operations take $O(1)$ time, and linear scans finish in $O(n)$ time and $O(1)$ space.
+
+## When to Use It and Common Pitfalls
+
+Reach for bitwise techniques in permission systems, subset bitmask DP, parity checks, power-of-two tests, and single-number puzzles.
+
+Watch three classic traps. First, bitwise operators have lower precedence than `==` and `!=`, so always parenthesize expressions like `(n & 1) == 0`. Second, guard `n > 0` before testing powers of two since `0` also passes `n & (n - 1) == 0`. Third, beware signed overflow when shifting `1 << 31` in 32-bit integers.
 
 ## Multi-Language Implementations
 

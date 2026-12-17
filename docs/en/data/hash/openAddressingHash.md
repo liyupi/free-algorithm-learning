@@ -8,31 +8,35 @@ Hash Table (Open Addressing) — Resolve collisions in-place via linear or quadr
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(1)` | `O(n)` | `O(1)` |
 
-## Intuition First
+## The Parking Lot Strategy
 
-**Hash Table (Open Addressing)** is a foundational pillar of **Hashing & Caching**. In plain English: Resolve collisions in-place via linear or quadratic probing for superior cache locality (Python dict).
+When people learn hash tables, they usually learn chaining first, where colliding keys hang off a linked list. Yet linked list nodes scatter across memory, forcing the CPU to chase pointers and miss its cache constantly.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Open addressing throws away linked lists entirely. Every single key-value pair lives right inside one contiguous array.
 
-## 3-Step Mental Model
+## Probing for an Open Spot
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Picture a one-way parking lot. Your hash function hands you a preferred parking spot. If someone is already parked there, you do not stack your car on top of theirs; you simply drive forward along a deterministic probe sequence until you find an empty slot.
 
-## Complexity Cheat Sheet
+Three probe strategies are standard. Linear probing checks the next slot one by one (`+1, +2, +3`). Quadratic probing jumps by squares (`+1, +4, +9`) to spread cars out. Double hashing uses a second hash function to assign each key its own step size.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1)` | Read an element by position or key |
-| Search | `O(1)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(1)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+## Hand-Tracing Insert and Delete
 
-## When to Reach for Hash Table (Open Addressing)
+Create an array of size `5` (indices 0 to 4) using `key % 5` and linear probing. Let us insert `6`, `11`, and `16`.
 
-Whenever a problem mentions cues like 哈希表（开放寻址法）, Hash Table (Open Addressing), openAddressingHash, 线性探测, or your brute-force draft risks Time Limit Exceeded, check whether **Hash Table (Open Addressing)** eliminates the bottleneck.
+1. `6 % 5 = 1`, so `6` parks at index `1`.
+2. `11 % 5 = 1`, taken by `6`, so `11` probes forward and parks at index `2`.
+3. `16 % 5 = 1`, taken at `1` and `2`, so `16` probes forward and parks at index `3`.
+
+Now suppose Yupi deletes `11` from index `2`. **Never wipe index `2` back to a plain empty slot!** If you did, a future lookup for `16` would start at index `1`, hit the empty gap at index `2`, and wrongly quit before reaching index `3`.
+
+Instead, place a special **tombstone** marker at index `2`. Lookups keep probing right past tombstones, while future insertions can safely reuse that slot.
+
+## Real-World Uses and Pitfalls
+
+Because flat arrays maximize CPU cache locality, open addressing powers Python's `dict`, Rust's `HashMap`, and Google's `SwissTable`.
+
+Keep two caveats in mind. Linear probing suffers from primary clustering as occupied runs snowball together. Even more importantly, resize and rehash once the load factor crosses roughly `0.7`, because probe chains explode as the table nears full capacity.
 
 ## Multi-Language Implementations
 

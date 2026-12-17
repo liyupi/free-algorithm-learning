@@ -8,29 +8,48 @@ State-Machine DP — Model holding, cooldown, and transaction limits as a clean 
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Modeling Daily Decisions as States
 
-**State-Machine DP** is a foundational pillar of **Dynamic Programming**. In plain English: Model holding, cooldown, and transaction limits as a clean finite-state machine to sweep all Stock & Robber DP problems.
+Imagine Yupi tracking daily prices of a stock to maximize profit. When you can only buy and sell once, a single scan for the lowest prior price solves it.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Once rules add constraints like a one-day cooldown after selling or a cap of two transactions, manually juggling every buy-and-sell combo gets messy fast. **State-Machine DP** simplifies this by listing the handful of legal end-of-day states and drawing arrows for every valid transition.
 
-## 3-Step Mental Model
+## Why Brute Force Breaks Down
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Testing buy, sell, or wait every day explodes to $3^n$ decision trees. Yet tomorrow's choices never depend on your full trading history. They only depend on which state you end today in and the maximum cash you hold in that state.
 
-## Complexity Cheat Sheet
+## Hand-Tracing Stock with Cooldown
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+Consider stock prices `[1, 5, 3, 2, 7]` with a mandatory one-day cooldown after every sale. At the close of each day, Yupi is in one of three states.
 
+- `hold` means currently owning one share.
+- `sold` means having just sold today (locked out from buying tomorrow).
+- `rest` means holding no share and free to buy tomorrow.
 
-## When to Reach for State-Machine DP
+Each day updates from yesterday via three crisp rules.
+1. `newHold = max(hold, rest - price)` (keep holding, or buy from `rest`, never from `sold`).
+2. `newSold = hold + price` (sell the share held yesterday).
+3. `newRest = max(rest, sold)` (stay idle, or finish yesterday's cooldown).
 
-Whenever a problem mentions cues like 股票 / 状态机 DP, State-Machine DP, stateMachineDp, 买卖股票的最佳时机, or your brute-force draft risks Time Limit Exceeded, check whether **State-Machine DP** eliminates the bottleneck.
+On day 0 with price 1, initialize `hold = -1`, `sold = 0`, and `rest = 0`.
+
+| Day | Price | `hold` | `sold` | `rest` |
+| --- | --- | --- | --- | --- |
+| 0 | 1 | -1 | 0 | 0 |
+| 1 | 5 | -1 | 4 | 0 |
+| 2 | 3 | -1 | 2 | 4 |
+| 3 | 2 | 2 | 1 | 4 |
+| 4 | 7 | 2 | 9 | 4 |
+
+Look at days 2 and 3. After selling at 5 on day 1, day 2 cools down and unlocks profit 4 into `rest`. On day 3, Yupi buys at 2 (`hold = 4 - 2 = 2`), then sells at 7 on day 4 for `max(9, 4) = 9`, beating buy-and-hold (`6`) in $O(n)$ time and $O(1)$ space.
+
+## Where This Pattern Applies
+
+This finite-state blueprint solves all six LeetCode stock problems, House Robber variants, fee models, and shift scheduling.
+
+## Pitfalls to Avoid
+
+Compute `newHold`, `newSold`, and `newRest` into temporary variables before updating so you never buy and sell on the same day. Initialize `hold = -prices[0]` (never 0), and return the max across non-holding states.
 
 ## Multi-Language Implementations
 

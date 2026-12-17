@@ -16,7 +16,7 @@
 
 要稳稳拿下 O(log n)，我们必须把「查找区间两端」拆成两次独立的边界二分查找。第一次查找称为下界查找（lowerBound），目标是在数组里寻找第一个满足 nums[i] >= target 的下标 first。找到 first 之后，我们先做一个简单的存在性验证：如果 first 已经越界等于数组长度，或者 nums[first] 根本不等于 target，那就说明数组中压根没有目标值，我们可以直接返回 [-1, -1]。
 
-一旦确认目标值存在，我们再调用第二次边界查找——上界查找（upperBound），它的任务是寻找第一个严格大于 target 的下标。既然数组中所有等于 target 的元素都紧挨在一起排布，那么第一个严格大于 target 的位置往前退一步，也就是 upperBound(nums, target) - 1，必然精准指向 target 最后一次出现的下标。
+一旦确认目标值存在，我们再调用第二次边界查找，也就是上界查找（upperBound），它的任务是寻找第一个严格大于 target 的下标。既然数组中所有等于 target 的元素都紧挨在一起排布，那么第一个严格大于 target 的位置往前退一步，也就是 upperBound(nums, target) - 1，必然精准指向 target 最后一次出现的下标。
 
 采用左闭右开区间 [left, right) 来实现这两个辅助函数会非常清爽，初始令 left = 0、right = nums.length，循环条件是 left < right。在寻找下界时，只要 nums[mid] < target 就让 left = mid + 1，否则让 right = mid；在寻找上界时，只要 nums[mid] <= target 就让 left = mid + 1，否则让 right = mid。两个函数几乎只有小于号和小于等于号一字之差，既不需要处理 target + 1 可能引发的整数溢出，也不会陷入死循环。
 

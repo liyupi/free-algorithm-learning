@@ -8,29 +8,50 @@ N-Queens — Place queens row-by-row with O(1) column and diagonal conflict sets
 | --- | --- | --- | --- |
 | Backtracking | `O(n!)` | `O(n)` | `O(n!)` |
 
-## Intuition First
+## Start with a Chessboard Challenge
 
-**N-Queens** is a foundational pillar of **Backtracking**. In plain English: Place queens row-by-row with O(1) column and diagonal conflict sets — the iconic backtracking puzzle.
+In chess, a queen attacks every square in her row, column, and both diagonals. The **N-Queens** puzzle asks you to place `N` queens on an `N x N` board so that no two queens can attack each other, and list every valid layout.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Brute Force Collapses Immediately
 
-## 3-Step Mental Model
+For a standard `8 x 8` chessboard, choosing any 8 out of 64 squares gives over **4.4 billion** combinations. Checking them blindly is hopeless. Backtracking with instant conflict pruning cuts that search space down to a tiny fraction.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Place Row by Row with Three O(1) Checks
 
-## Complexity Cheat Sheet
+Because two queens can never share a row, every single row must hold **exactly one queen**. Placing queens one row at a time from row `0` to `N - 1` automatically eliminates row conflicts.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n!)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Instead of rescanning the entire board to check attacks, maintain three hash sets (or boolean arrays) for instant `O(1)` validation:
 
+1. `cols`: tracks occupied columns (`col`).
+2. `diag1`: tracks main diagonals (top-left to bottom-right), where every cell shares the exact same difference `row - col`.
+3. `diag2`: tracks anti-diagonals (top-right to bottom-left), where every cell shares the exact same sum `row + col`.
 
-## When to Reach for N-Queens
+At row `row`, try each column `col`. If any of the three sets already contains the key, prune immediately. Otherwise place the queen, insert all three keys, recurse to `row + 1`, and remove both the queen and all three keys on backtrack.
 
-Whenever a problem mentions cues like N 皇后问题, N-Queens, solveNQueens, 八皇后, or your brute-force draft risks Time Limit Exceeded, check whether **N-Queens** eliminates the bottleneck.
+## Hand Trace on a `4 x 4` Board
+
+1. Trying `(0, 0)` in row 0 forces row 1 into `(1, 2)` (row 2 has zero safe squares) or `(1, 3)` -> `(2, 1)` (row 3 has zero safe squares). Both die early, so backtrack out of `(0, 0)`.
+2. Try `(0, 1)` in row 0.
+3. Row 1 has only one safe spot: `(1, 3)`.
+4. Row 2 has only one safe spot: `(2, 0)`.
+5. Row 3 lands cleanly on `(3, 2)`. All four queens are placed safely!
+
+```text
+.  Q  .  .
+.  .  .  Q
+Q  .  .  .
+.  .  Q  .
+```
+
+Because each row eliminates at least one column, worst-case time stays bounded by `O(N!)` with `O(N)` extra space.
+
+## When to Reach for It
+
+N-Queens (LeetCode 51 and 52) is the flagship benchmark for constraint-satisfaction backtracking, and the same multi-axis conflict checking applies to exam scheduling and anti-affinity server placement.
+
+## Common Coding Pitfalls
+
+When replacing hash sets with boolean arrays, remember `row - col` can be negative, so shift it to `row - col + N - 1`. Always clear all three constraint sets symmetrically on backtrack, and snapshot each row into a string when recording a solution.
 
 ## Multi-Language Implementations
 

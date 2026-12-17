@@ -8,29 +8,34 @@ Matrix Chain Multiplication — The textbook Interval DP: choose optimal parenth
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n³)` | `O(n²)` | `O(n³)` |
 
-## Intuition First
+## Parentheses Can Change Speed by Five Times
 
-**Matrix Chain Multiplication** is a foundational pillar of **Dynamic Programming**. In plain English: The textbook Interval DP: choose optimal parenthesization to minimize scalar multiplications.
+Yupi is multiplying three matrices $M_1 \times M_2 \times M_3$ of shapes `2 × 10`, `10 × 3`, and `3 × 20`. Both $(M_1 M_2) M_3$ and $M_1 (M_2 M_3)$ return the exact same matrix, yet multiplying `a × b` by `b × c` costs $a \times b \times c$ scalar multiplications.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Grouping as $(M_1 M_2) M_3$ costs `60 + 120 = 180` operations, whereas $M_1 (M_2 M_3)$ costs `600 + 400 = 1000` operations. **Matrix Chain Multiplication** picks the cheapest parenthesization up front.
 
-## 3-Step Mental Model
+## Why Brute Force Is Out of the Question
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Ways to parenthesize $n$ matrices grow as Catalan numbers (roughly $4^n$), hitting billions by $n = 20$. Splitting at `k` divides `[i, j]` into two smaller chains `[i, k]` and `[k + 1, j]`, forming classic Interval DP.
 
-## Complexity Cheat Sheet
+## Hand-Tracing Four Matrices
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n³)` | Core asymptotic runtime |
-| Space | `O(n²)` | Auxiliary buffers or recursion call stack |
+Add a fourth matrix $M_4$ of shape `20 × 4`, represented by the dimension array `p = [2, 10, 3, 20, 4]` where matrix $M_i$ has shape `p[i - 1] × p[i]`. Define `dp[i][j]` as the minimum scalar multiplications for $M_i \dots M_j$, with split cost `p[i - 1] * p[k] * p[j]`.
 
+1. Chain length 1 costs 0 for every `dp[i][i]`.
+2. Chain length 2 gives `dp[1][2] = 60`, `dp[2][3] = 600`, and `dp[3][4] = 240`.
+3. Chain length 3 gives `dp[1][3] = min(0 + 600 + 400, 60 + 0 + 120) = 180` and `dp[2][4] = min(0 + 240 + 120, 600 + 0 + 800) = 360`.
+4. Chain length 4 tests three splits for `dp[1][4]`, giving `440` at `k = 1`, `60 + 240 + 2 × 3 × 4 = 324` at `k = 2`, and `340` at `k = 3`.
 
-## When to Reach for Matrix Chain Multiplication
+The optimal grouping $(M_1 M_2)(M_3 M_4)$ needs just 324 multiplications in $O(n^3)$ time and $O(n^2)$ space.
 
-Whenever a problem mentions cues like 矩阵链乘法, Matrix Chain Multiplication, matrixChainMultiplication, 矩阵连乘, or your brute-force draft risks Time Limit Exceeded, check whether **Matrix Chain Multiplication** eliminates the bottleneck.
+## Where It Shows Up in Industry
+
+SQL query planners choose multi-table join orders this way, and ML compilers like XLA schedule tensor contractions with the same DP.
+
+## Implementation Gotchas
+
+For $n$ matrices, `p` has $n + 1$ entries, and splitting `[i, j]` at `k` costs `p[i - 1] * p[k] * p[j]`. Loop chain length from 2 to $n$, and store each winning `k` in `split[i][j]` to reconstruct parentheses.
 
 ## Multi-Language Implementations
 

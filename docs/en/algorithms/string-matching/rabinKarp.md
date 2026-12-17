@@ -8,29 +8,38 @@ Rabin-Karp Rolling Hash — Treat substrings as rolling polynomial hashes for O(
 | --- | --- | --- | --- |
 | String Algorithms | `O(n + m)` | `O(1)` | `O(n + m)` |
 
-## Intuition First
+## Turning Substrings Into Integer Fingerprints
 
-**Rabin-Karp Rolling Hash** is a foundational pillar of **String Algorithms**. In plain English: Treat substrings as rolling polynomial hashes for O(1) window transitions and multi-pattern search.
+Suppose Yupi is building a plagiarism checker that scans an essay against dozens of template phrases at once. Comparing characters one by one for every template gets tedious fast.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Checking whether two integers are equal takes a single CPU instruction. So why not convert every fixed-length substring into a numeric fingerprint (a hash), skip every window whose fingerprint mismatches, and only verify exact characters when the numbers match?
 
-## 3-Step Mental Model
+## Rolling the Hash in O(1)
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Recomputing the hash from scratch at every window would still cost $O(n \times m)$. Rabin-Karp avoids that by treating a substring as a base-$B$ polynomial number and updating it incrementally as the window slides.
 
-## Complexity Cheat Sheet
+Think of sliding from `123` to `234` in base 10:
+1. Subtract the outgoing leftmost digit times its weight (`123 - 100 = 23`).
+2. Multiply by the base to shift left (`23 * 10 = 230`).
+3. Add the incoming rightmost digit (`230 + 4 = 234`).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n + m)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**Each slide costs just one subtraction, one multiplication, and one addition**, giving $O(n + m)$ average time and $O(1)$ space. In real code, pick a prime base like `131` and take modulo a large prime such as $10^9 + 7$ to keep values bounded.
 
+## Hand Trace With Base 10
 
-## When to Reach for Rabin-Karp Rolling Hash
+Map `'a' = 1, 'b' = 2, 'c' = 3, 'd' = 4` with base `10`. Search for `"cbd"` (`m = 3`, highest weight `100`) inside `"abcbd"`.
 
-Whenever a problem mentions cues like Rabin-Karp 滚动哈希, Rabin-Karp Rolling Hash, rabinKarp, 滚动哈希, or your brute-force draft risks Time Limit Exceeded, check whether **Rabin-Karp Rolling Hash** eliminates the bottleneck.
+- Pattern `"cbd"` hash: $3 \times 100 + 2 \times 10 + 4 = 324$.
+- Window 0 (`"abc"`): $1 \times 100 + 2 \times 10 + 3 = 123 \ne 324$.
+- Slide to Window 1 (`"bcb"`): drop `'a'` (`100`), add `'b'` (`2`) -> $(123 - 100) \times 10 + 2 = 232 \ne 324$.
+- Slide to Window 2 (`"cbd"`): drop `'b'` (`200`), add `'d'` (`4`) -> $(232 - 200) \times 10 + 4 = 324$!
+- Fingerprints match, character check confirms `"cbd"`, match found at index `2`.
+
+## Best Uses and Common Pitfalls
+
+Rabin-Karp shines at multi-pattern matching (store all pattern hashes in a hash set and scan the text once), duplicate detection, and binary-searching the longest duplicate substring (LC 1044).
+
+Watch out for three bugs. Always verify characters on a hash hit (or use double hashing with two independent moduli) to defend against collisions. In C++, Java, and JavaScript, subtracting before modulo can produce negative numbers, so normalize with `((h - left) % M + M) % M`. Finally, avoid power-of-2 moduli that are easy for adversarial inputs to collide.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,36 @@ Floyd-Warshall — A crisp 5-line 3D DP computing shortest distances between eve
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(V³)` | `O(V²)` | `O(V³)` |
 
-## Intuition First
+## Five Lines for Every Pair of Cities
 
-**Floyd-Warshall** is a foundational pillar of **Graph Algorithms**. In plain English: A crisp 5-line 3D DP computing shortest distances between every pair of vertices simultaneously.
+Suppose Yupi is building a transit distance table connecting four company offices (numbered 0 to 3). Dijkstra and Bellman-Ford only compute shortest paths from one single source at a time.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+When queries constantly ask for arbitrary pairs like "office 2 to office 1" or "office 0 to office 3", **Floyd-Warshall** computes the entire all-pairs shortest-path matrix in one crisp triple loop, allowing $O(1)$ lookups afterward.
 
-## 3-Step Mental Model
+## Unlocking One Relay Station at a Time
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Initially, only direct routes are allowed, so `dist[i][j]` holds the direct edge weight (`0` on the diagonal and `∞` where no direct edge exists).
 
-## Complexity Cheat Sheet
+Then we unlock intermediate relay vertices `k = 0, 1, ..., V - 1` one by one. For each `k`, check whether detouring through `k` improves any pair via `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`. After unlocking every possible relay, all multi-hop routes have been considered.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(V³)` | Core asymptotic runtime |
-| Space | `O(V²)` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing Four Offices
 
+Start with five directed edges, `0 -> 1 (3)`, `0 -> 3 (10)`, `1 -> 2 (2)`, `2 -> 3 (1)`, and `3 -> 0 (4)`.
 
-## When to Reach for Floyd-Warshall
+1. Unlock `k = 0`. Route `3 -> 0 -> 1` sets `dist[3][1] = 4 + 3 = 7`.
+2. Unlock `k = 1`. Route `0 -> 1 -> 2` sets `dist[0][2] = 5`, and `3 -> 1 -> 2` extends the previous result to `dist[3][2] = 7 + 2 = 9`.
+3. Unlock `k = 2`. Route `0 -> 2 -> 3` totals `5 + 1 = 6`, beating the pricey direct edge `10` so `dist[0][3] = 6`, while `1 -> 2 -> 3` sets `dist[1][3] = 3`.
+4. Unlock `k = 3`. Routes through 3 set `dist[1][0] = 7`, `dist[2][0] = 5`, and `dist[2][1] = 8`.
 
-Whenever a problem mentions cues like Floyd-Warshall 全源最短路, Floyd-Warshall, floydWarshall, 多源最短路, or your brute-force draft risks Time Limit Exceeded, check whether **Floyd-Warshall** eliminates the bottleneck.
+Every pair now holds its true shortest distance.
+
+## When Floyd-Warshall Shines
+
+Running in $O(V^3)$ time and $O(V^2)$ space, Floyd-Warshall is unbeatable when $V \le 400$. It handles negative edge weights gracefully, flags negative cycles whenever any diagonal `dist[i][i] < 0`, and adapts into transitive closure (reachability) by swapping `min/+` for `OR/AND`. For graphs with thousands of vertices, run Dijkstra from each source instead.
+
+## Critical Pitfalls to Dodge
+
+Always place the relay loop `k` on the **outermost** layer (`for k, for i, for j`). Putting `k` inside fails to chain multi-hop detours like `0 -> 1 -> 2 -> 3` in a single pass. Also guard against `INF + INF` integer overflow by checking reachability first or picking a safe finite sentinel.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,37 @@ Hash Search — Map keys directly to bucket slots via a hash function for amorti
 | --- | --- | --- | --- |
 | Searching Algorithms | `O(1)` | `O(n)` | `O(n)` |
 
-## Intuition First
+## Walking Straight to Your Locker
 
-**Hash Search** is a foundational pillar of **Searching Algorithms**. In plain English: Map keys directly to bucket slots via a hash function for amortized O(1) instant lookups.
+At the gym, Yupi never opens lockers 1 through 100 looking for his bag. His wristband tells him the exact locker number so he walks straight there.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Hash Search applies the same principle to data. A **hash function** converts a key directly into an array bucket index, trading $O(n)$ extra memory for $O(1)$ average lookups.
 
-## 3-Step Mental Model
+## Handling Collisions Cleanly
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+When two distinct keys map to the same slot, a **hash collision** occurs. Two classic strategies resolve it. **Separate chaining** stores a small linked list (or dynamic list) inside each bucket, while **open addressing** probes forward to the next empty slot.
 
-## Complexity Cheat Sheet
+## Step-by-Step Hand Trace
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(1)` | Best O(1), Worst O(n) |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Take a hash table of size `7` with `h(x) = x % 7` and separate chaining, then insert `[15, 19, 22, 30]`.
 
+| Operation | Bucket `x % 7` | Outcome | Affected Bucket |
+| --- | --- | --- | --- |
+| Insert `15` | `1` | Placed in bucket `1` | Bucket 1 `[15]` |
+| Insert `19` | `5` | Placed in bucket `5` | Bucket 5 `[19]` |
+| Insert `22` | `1` | Collides with `15`, appended | Bucket 1 `[15, 22]` |
+| Insert `30` | `2` | Placed in bucket `2` | Bucket 2 `[30]` |
+| Search `19` | `5` | Instant hit in 1 check | Found |
+| Search `22` | `1` | Checks `15`, then hits `22` | Found |
+| Search `16` | `2` | Sees only `30`, stops | Not found |
 
-## When to Reach for Hash Search
+With a well-distributed hash function and controlled load factor, average lookup runs in $O(1)$ time, while the pathological all-collision worst case degrades to $O(n)$.
 
-Whenever a problem mentions cues like 哈希查找, Hash Search, hashSearch, 散列查找, or your brute-force draft risks Time Limit Exceeded, check whether **Hash Search** eliminates the bottleneck.
+## When to Use It and Common Pitfalls
+
+Reach for Hash Search for exact-match lookups, deduplication, caching, frequency counting, and Two Sum. Because hashing scrambles key order, switch to Binary Search or balanced trees whenever you need range queries or sorted iteration.
+
+Avoid three classic bugs. Resize and rehash once the load factor climbs too high (around `0.75`). Keep custom key equality and hash functions consistent. And never mutate a key's hash-relevant fields after inserting it into a hash map.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,37 @@ Bitmask DP — Encode visited subsets (n ≤ 20) as bitmasks to solve Traveling 
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n² · 2ⁿ)` | `O(n · 2ⁿ)` | `O(n² · 2ⁿ)` |
 
-## Intuition First
+## Planning Four Weekend Errands
 
-**Bitmask DP** is a foundational pillar of **Dynamic Programming**. In plain English: Encode visited subsets (n ≤ 20) as bitmasks to solve Traveling Salesman (TSP) and assignment problems.
+Yupi needs to leave home (node 0) and visit three spots, a supermarket (1), a parcel locker (2), and a barbershop (3), minimizing total travel distance.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Suppose distances are `0-1 = 2`, `0-2 = 3`, `1-2 = 2`, `1-3 = 1`, while `0-3 = 10` and `2-3 = 10`. Always picking the closest unvisited spot greedily goes `0 -> 1 (2) -> 3 (1) -> 2 (10) = 13`. Yet visiting the parcel locker first via `0 -> 2 (3) -> 1 (2) -> 3 (1)` costs only **6**.
 
-## 3-Step Mental Model
+## Packing a Set Into One Integer
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Checking every permutation takes $O(n!)$, which already explodes past $6 \times 10^{15}$ at $n = 18$.
 
-## Complexity Cheat Sheet
+**Bitmask DP** encodes any subset of visited places as a single integer `mask`, where bit `i` is `1` if spot `i` has been visited and `0` otherwise. Visiting `{0, 2}` becomes binary `0101` (5), and visiting all four becomes `1111` (15).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n² · 2ⁿ)` | Core asymptotic runtime |
-| Space | `O(n · 2ⁿ)` | Auxiliary buffers or recursion call stack |
+Three tiny bit tricks drive the entire implementation. Check bit `i` with `(mask >> i) & 1`, turn it on with `mask | (1 << i)`, and toggle it off with `mask ^ (1 << i)`.
 
+## Hand-Tracing the Four-Stop Route
+
+Define `dp[mask][u]` as the shortest distance after visiting subset `mask` and standing at `u`. Initialize `dp[0001][0] = 0` and all other states to infinity.
+
+1. Two places visited gives `dp[0011][1] = 2`, `dp[0101][2] = 3`, and `dp[1001][3] = 10`.
+2. Three places visited gives `dp[0111][1] = dp[0101][2] + 2 = 5`, `dp[0111][2] = dp[0011][1] + 2 = 4`, and `dp[1011][3] = dp[0011][1] + 1 = 3`.
+3. All four visited (`mask = 1111`) checks ending at 3 via `min(dp[0111][1] + 1, dp[0111][2] + 10) = min(6, 14) = 6`, beating ending at 2 (13) or 1 (14).
+
+The shortest tour costs 6 along `0 -> 2 -> 1 -> 3`. Complexity drops from $O(n!)$ to $O(n^2 \cdot 2^n)$, easily handling $n \le 20$.
 
 ## When to Reach for Bitmask DP
 
-Whenever a problem mentions cues like 状态压缩 DP, Bitmask DP, bitmaskDp, 状压DP, or your brute-force draft risks Time Limit Exceeded, check whether **Bitmask DP** eliminates the bottleneck.
+Whenever a problem specifies a small set size ($n \le 20$) and tracks visited subsets or assignments (Traveling Salesperson, job assignment, grid tiling), bitmask DP is your prime suspect.
+
+## Common Bugs to Avoid
+
+Avoid bitmask DP when $n > 22$ because $2^n$ quickly exhausts RAM. Wrap bit operations in parentheses like `(mask & (1 << i)) === 0` since `==` binds tighter than `&`. Looping `mask` from `0` up to `(1 << n) - 1` naturally computes smaller subsets before supersets.
 
 ## Multi-Language Implementations
 

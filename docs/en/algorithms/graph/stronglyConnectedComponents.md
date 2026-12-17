@@ -8,29 +8,33 @@ Strongly Connected Components — Find maximal mutually reachable subgraphs in a
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(V + E)` | `O(V)` | `O(V + E)` |
 
-## Intuition First
+## Isolating Cycles in a One-Way Network
 
-**Strongly Connected Components** is a foundational pillar of **Graph Algorithms**. In plain English: Find maximal mutually reachable subgraphs in a directed graph in linear O(V + E) time via two DFS passes.
+Suppose Yupi is auditing microservice dependencies. Unlike undirected roads, directed calls are one-way streets. A maximal group of nodes where **every node can reach every other node** in both directions is called a **Strongly Connected Component (SCC)**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why a Single DFS Gets Confused
 
-## 3-Step Mental Model
+Picture five services with two cycles, `A -> B -> C -> A` and `D -> E -> D`, joined by a one-way bridge `B -> D`.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Running plain DFS from `A` leaks straight across `B -> D` into `{D, E}`, even though `D` can never return to `A`. Now imagine **reversing every edge** to build the transpose graph $G^T$. Both internal cycles stay intact (just spinning backwards), while the bridge flips to `D -> B`. Starting from `A` on $G^T$ can no longer escape into `{D, E}`!
 
-## Complexity Cheat Sheet
+## Hand-Tracing Kosaraju's Two Passes
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(V + E)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+**Kosaraju's Algorithm** knows which SCC to visit first by recording **post-order finish times** during a first DFS on the original graph.
 
+1. **Pass 1 (Original graph DFS)**. Start at `A`, walk `A -> B -> C` (finish `C`), backtrack to `B`, walk `B -> D -> E` (finish `E`, then `D`, `B`, `A`). The finish stack from bottom to top is `[C, E, D, B, A]`.
+2. **Reverse all edges** into $G^T$ (`A -> C -> B -> A`, `D -> B`, `D <-> E`) and reset `visited`.
+3. **Pass 2 (Pop from stack, run DFS on $G^T$)**. Pop `A` and traverse `A -> C -> B`; the flipped edge `D -> B` blocks escape, isolating SCC #1 `{A, C, B}`. Skip visited `B`. Pop `D` and traverse `D -> E` (`B` is already visited), isolating SCC #2 `{D, E}`.
 
-## When to Reach for Strongly Connected Components
+Both passes run in linear $O(V + E)$ time and $O(V + E)$ space.
 
-Whenever a problem mentions cues like 强连通分量（Kosaraju）, Strongly Connected Components, stronglyConnectedComponents, SCC, or your brute-force draft risks Time Limit Exceeded, check whether **Strongly Connected Components** eliminates the bottleneck.
+## Why Engineers Care
+
+Condensing each SCC into a single super-node turns any tangled directed graph into a clean DAG ready for topological sorting or DP. Package managers use it to flag circular imports, and solvers rely on it for 2-SAT problems.
+
+## Common Bugs to Avoid
+
+Always push `u` onto the stack **after** exploring all its neighbors (post-order), never on entry. Wrap Pass 1 in a loop over all vertices in case some nodes are unreachable from node 0, and remember to clear the `visited` array between Pass 1 and Pass 2.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,41 @@ Coin Change — Find the fewest coins to make an amount — learn why Greedy fai
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n · amount)` | `O(amount)` | `O(n · amount)` |
 
-## Intuition First
+## Buying a 6-Yuan Coffee With the Fewest Coins
 
-**Coin Change** is a foundational pillar of **Dynamic Programming**. In plain English: Find the fewest coins to make an amount — learn why Greedy fails and how DP solves it cleanly.
+Suppose Yupi wants to pay exactly `6` yuan at a vending machine using an unlimited supply of coins valued `[1, 3, 4]`. What is the **minimum number of coins** needed?
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Greedy Fails Here
 
-## 3-Step Mental Model
+The natural greedy urge is to always pick the largest coin that fits. Starting with `4` leaves `2`, forcing two `1`s (`4 + 1 + 1`) for **3 coins**.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Yet two `3`s (`3 + 3`) hit `6` in just **2 coins**. Real-world currencies are carefully designed for greedy change-making, whereas arbitrary coin sets require Dynamic Programming.
 
-## Complexity Cheat Sheet
+## Solving It as Minimum Unbounded Knapsack
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n · amount)` | Core asymptotic runtime |
-| Space | `O(amount)` | Auxiliary buffers or recursion call stack |
+Define `dp[a]` as the fewest coins required to sum to `a`. Trying every coin `c <= a` as the last coin added gives one clean recurrence.
 
+$$dp[a] = \min_{c \in coins,\ c \le a} (dp[a - c] + 1)$$
 
-## When to Reach for Coin Change
+## Step-by-Step Hand Trace
 
-Whenever a problem mentions cues like 零钱兑换, Coin Change, coinChange, 硬币找零, or your brute-force draft risks Time Limit Exceeded, check whether **Coin Change** eliminates the bottleneck.
+Initialize `dp[0] = 0` and every other slot to `amount + 1 = 7` (a safe sentinel acting as infinity) for `coins = [1, 3, 4]` and `amount = 6`.
+
+| Amount `a` | Candidates `dp[a - c] + 1` | Chosen `dp[a]` | Example Coins |
+| --- | --- | --- | --- |
+| `0` | Base case | `0` | `[]` |
+| `1` | Coin `1`: `1` | `1` | `[1]` |
+| `2` | Coin `1`: `2` | `2` | `[1, 1]` |
+| `3` | Coin `1`: `3`, Coin `3`: `1` | `1` | `[3]` |
+| `4` | Coin `1`: `2`, Coin `3`: `2`, Coin `4`: `1` | `1` | `[4]` |
+| `5` | Coin `1`: `2`, Coin `3`: `3`, Coin `4`: `2` | `2` | `[4, 1]` |
+| `6` | Coin `1`: `3`, Coin `3`: `2`, Coin `4`: `3` | `2` | `[3, 3]` |
+
+Reading `dp[6]` gives `2`. Total time is $O(n \cdot \text{amount})$ and space is $O(\text{amount})$.
+
+## Common Pitfalls to Avoid
+
+Never initialize `dp` to `0` when taking minimums, or `min` will stick at `0`. Use `amount + 1` rather than `INT_MAX` so `dp[a - c] + 1` can never overflow. Finally, check `dp[amount] > amount` at the end and return `-1` when the target cannot be formed.
 
 ## Multi-Language Implementations
 

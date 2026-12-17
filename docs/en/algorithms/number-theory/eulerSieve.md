@@ -8,29 +8,38 @@ Euler Linear Sieve — Ensure every composite number is crossed out exactly once
 | --- | --- | --- | --- |
 | Number Theory | `O(n)` | `O(n)` | `O(n)` |
 
-## Intuition First
+## The Small Waste Left Inside Eratosthenes
 
-**Euler Linear Sieve** is a foundational pillar of **Number Theory**. In plain English: Ensure every composite number is crossed out exactly once by its smallest prime factor for strict O(n).
+If you watched the Sieve of Eratosthenes carefully, you noticed duplicate work: `12` gets crossed out by `2` and again by `3`, while `30` gets hit by `2`, `3`, and `5`. At tens of millions, those repeated writes keep Eratosthenes at $O(n \log \log n)$.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Every Composite Hit Once by Its Smallest Prime Factor
 
-## 3-Step Mental Model
+Euler's Linear Sieve fixes that redundancy with one strict invariant: **every composite number is marked exactly once, using its smallest prime factor.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Alongside `isComposite`, maintain a growing list `primes` of discovered primes. Loop `i` from `2` to `n`:
+1. If `i` is unmarked, append `i` to `primes`.
+2. Regardless of whether `i` is prime or composite, iterate over each `p` in `primes` while `p <= n / i`, mark `i * p` as composite, and then immediately check `if (i % p == 0) break`.
 
-## Complexity Cheat Sheet
+Why stop at `i % p == 0`? Because `i` already contains factor `p` (`i = p * k`). Continuing to the next larger prime `q` would mark `i * q = p * (k * q)` using `q`, even though its true smallest prime factor is `p`. Breaking early guarantees that `p * (k * q)` waits until the outer loop reaches `k * q`, where `p` marks it cleanly.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Every composite is touched once, delivering strict $O(n)$ time and $O(n)$ space.
 
+## Zero-Duplicate Trace Up to n = 12
 
-## When to Reach for Euler Linear Sieve
+1. `i = 2` (prime): `primes = [2]`. Mark `4`. `2 % 2 == 0`, break.
+2. `i = 3` (prime): `primes = [2, 3]`. Mark `6`, mark `9`. `3 % 3 == 0`, break.
+3. `i = 4` (composite): mark `4 * 2 = 8`. `4 % 2 == 0`, break! Notice `4 * 3 = 12` is intentionally skipped.
+4. `i = 5` (prime): `primes = [2, 3, 5]`. Mark `10`. Next `5 * 3 > 12`, stop.
+5. `i = 6` (composite): mark `6 * 2 = 12` right here by its smallest prime factor `2`! `6 % 2 == 0`, break.
+6. `i = 7` and `i = 11` join `primes`; no multiples remain within `12`.
 
-Whenever a problem mentions cues like 欧拉线性筛, Euler Linear Sieve, eulerSieve, 线性筛, or your brute-force draft risks Time Limit Exceeded, check whether **Euler Linear Sieve** eliminates the bottleneck.
+All six composites (`4, 6, 8, 9, 10, 12`) were marked once and never duplicated.
+
+## Best Uses and Pitfalls
+
+Euler's Sieve shines in competitive programming and whenever you want to compute multiplicative functions (such as smallest prime factor or Euler's totient $\varphi(n)$) during the same $O(n)$ pass.
+
+Avoid three classic bugs: always mark `i * p` *before* checking `if (i % p == 0) break`, never skip the inner loop when `i` is composite, and check `p <= n / i` to avoid integer overflow.
 
 ## Multi-Language Implementations
 

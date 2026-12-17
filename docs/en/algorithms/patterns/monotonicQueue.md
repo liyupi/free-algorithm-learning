@@ -8,29 +8,44 @@ Monotonic Queue — Use a deque storing decreasing candidates to answer Sliding 
 | --- | --- | --- | --- |
 | Interview Patterns | `O(n)` | `O(k)` | `O(n)` |
 
-## Intuition First
+## A Real-World Traffic Scenario
 
-**Monotonic Queue** is a foundational pillar of **Interview Patterns**. In plain English: Use a deque storing decreasing candidates to answer Sliding Window Maximum queries in O(n) total time.
+Suppose Yupi is watching live traffic on a site where active users (in thousands) over 6 minutes are `[3, 1, 5, 2, 4, 2]`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Each minute, the dashboard needs the peak count across the most recent 3 minutes. That means sliding a window of size `k = 3` across the array and reporting each window's maximum.
 
-## 3-Step Mental Model
+## Why Brute Force Stalls
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Re-scanning all `k` entries after every step works when `k = 3`, yet tracking a 10,000-minute peak across 100,000 logs blows up to $O(nk)$ time. Most comparisons repeat work already done in the previous window.
 
-## Complexity Cheat Sheet
+## How a Monotonic Queue Helps
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(k)` | Auxiliary buffers or recursion call stack |
+A monotonic queue applies one sharp rule.
 
+**Whenever a newer number is larger than or equal to an older number, that older number can never win any future window, so discard it right away.**
 
-## When to Reach for Monotonic Queue
+Store **indices** in a double-ended queue (deque) whose corresponding values stay strictly decreasing from front to back. Stronger newcomers pop weaker elements from the back, expired indices leave from the front, and the front always holds the current window maximum.
 
-Whenever a problem mentions cues like 单调队列, Monotonic Queue, monotonicQueue, 滑动窗口最大值, or your brute-force draft risks Time Limit Exceeded, check whether **Monotonic Queue** eliminates the bottleneck.
+## Step-by-Step Hand Trace
+
+Trace `[3, 1, 5, 2, 4, 2]` with `k = 3`. Each entry displays `index(value)`.
+
+| Index & Value | Front Expired? | Back Action | Deque State | Window Max |
+| --- | --- | --- | --- | --- |
+| `0` (`3`) | No | Push `0` | `[0(3)]` | Not full |
+| `1` (`1`) | No | `3 > 1`, push `1` | `[0(3), 1(1)]` | Not full |
+| `2` (`5`) | No | Pop `1`, `0`; push `2` | `[2(5)]` | `5` |
+| `3` (`2`) | `2 >= 1` OK | `5 > 2`, push `3` | `[2(5), 3(2)]` | `5` |
+| `4` (`4`) | `2 >= 2` OK | Pop `3`, push `4` | `[2(5), 4(4)]` | `5` |
+| `5` (`2`) | `2 < 3` pop front | `4 > 2`, push `5` | `[4(4), 5(2)]` | `4` |
+
+Every index enters and leaves the deque at most once, guaranteeing $O(n)$ total time and $O(k)$ space.
+
+## When to Use It and Pitfalls
+
+Use a monotonic queue for sliding-window extremes and monotonic-queue DP optimizations.
+
+Always store indices (never raw values) so you can evict expired fronts via `deque[0] <= i - k`. Use a `while` loop (not `if`) when popping weaker elements from the back, and start emitting answers once `i >= k - 1`.
 
 ## Multi-Language Implementations
 

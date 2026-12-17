@@ -8,29 +8,42 @@ Edit Distance — Minimum insert, delete, or replace edits between two strings �
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(mn)` | `O(min(m, n))` | `O(mn)` |
 
-## Intuition First
+## How Search Engines Catch Typos
 
-**Edit Distance** is a foundational pillar of **Dynamic Programming**. In plain English: Minimum insert, delete, or replace edits between two strings — classic Levenshtein 2D DP.
+Suppose Yupi intends to search for `cute` but accidentally types `cat`, and the search box immediately asks if he meant `cute`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Behind the scenes, the spell checker measures the **Edit Distance** (Levenshtein Distance) between the two words. Allowed three atomic operations, inserting one character, deleting one character, or replacing one character, it computes the minimum number of edits needed to turn `cat` into `cute`.
 
-## 3-Step Mental Model
+## Why Naive Recursion Explodes
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Trying every possible insertion, deletion, and replacement recursively branches exponentially at every step.
 
-## Complexity Cheat Sheet
+Even for two 15-character words, different edit sequences land on the exact same prefix pairs millions of times. Dynamic programming stores the best edit count for every prefix pair in a table so each subproblem is solved exactly once.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(mn)` | Core asymptotic runtime |
-| Space | `O(min(m, n))` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing `cat` to `cute`
 
+Let `dp[i][j]` hold the minimum edits to convert the first `i` characters of `s1` into the first `j` characters of `s2`.
 
-## When to Reach for Edit Distance
+Start with the empty-string boundaries. Turning an empty string into `j` characters requires `j` insertions (`dp[0][j] = j`), and turning `i` characters into an empty string requires `i` deletions (`dp[i][0] = i`).
 
-Whenever a problem mentions cues like 编辑距离, Edit Distance, editDistance, 莱文斯坦距离, or your brute-force draft risks Time Limit Exceeded, check whether **Edit Distance** eliminates the bottleneck.
+For each inner cell, if `s1[i - 1] === s2[j - 1]`, no edit is needed, so copy `dp[i - 1][j - 1]`. Otherwise take `1` plus the minimum of three neighbors, where `dp[i - 1][j]` deletes `s1[i - 1]`, `dp[i][j - 1]` inserts `s2[j - 1]`, and `dp[i - 1][j - 1]` replaces one with the other.
+
+| `dp` | `""` | `c` | `u` | `t` | `e` |
+| --- | --- | --- | --- | --- | --- |
+| `""` | 0 | 1 | 2 | 3 | 4 |
+| `c` | 1 | 0 | 1 | 2 | 3 |
+| `a` | 2 | 1 | 1 | 2 | 3 |
+| `t` | 3 | 2 | 2 | 1 | 2 |
+
+Check the key transitions. `ca` to `cu` replaces `a` with `u` for cost 1. `cat` to `cut` matches `t` directly and inherits 1 from the diagonal. Finally `cat` to `cute` inserts `e` from the left cell, reaching a minimum distance of 2 in $O(mn)$ time.
+
+## Real-World Applications
+
+Beyond typo suggestions, Edit Distance powers fuzzy database lookup, plagiarism scoring, DNA mutation alignment, and Word Error Rate (WER) evaluation in speech recognition systems.
+
+## Common Pitfalls to Watch For
+
+Never leave row 0 and column 0 initialized to zero, or every edit count will be underestimated. When compressing space to a single 1D row of $O(\min(m, n))$, always cache the previous diagonal value `prevDiag` before overwriting `dp[j]`, because the replacement transition still depends on the old upper-left cell.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,36 @@ Insertion Sort — Build the sorted prefix one card at a time — remarkably fas
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n²)` | `O(1)` | `O(n²)` |
 
-## Intuition First
+## Sorting Cards in Your Left Hand
 
-**Insertion Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Build the sorted prefix one card at a time — remarkably fast on tiny or nearly sorted arrays.
+Picture Yupi playing cards with friends. Every time he draws a new card, the cards already in his left hand are sorted. He scans from right to left, slides larger cards one spot right to make room, and drops the new card into the gap as soon as he hits a smaller or equal card.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+That exact motion is Insertion Sort.
 
-## 3-Step Mental Model
+## Why Production Libraries Still Use It
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Even though Bubble, Selection, and Insertion Sort all share $O(n^2)$ average time and $O(1)$ space, Insertion Sort beats the other two handily in practice.
 
-## Complexity Cheat Sheet
+First, on nearly sorted data it stops scanning almost immediately, reaching $O(n)$ best-case time. Second, shifting elements right with one assignment per step costs roughly a third of the writes required by repeated swaps.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n²)` | Best O(n), Worst O(n²) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Stable | Preserves relative order of equal keys |
+**In fact, Python and Java's TimSort and C++'s `std::sort` all fall back to Insertion Sort on small subarrays (typically under 16 to 32 items) because its tiny loop and cache-friendly memory access outrun recursive $O(n \log n)$ algorithms at small scale.**
 
-## When to Reach for Insertion Sort
+## Step-by-Step Hand Trace
 
-Whenever a problem mentions cues like 插入排序, Insertion Sort, insertionSort, 插排, or your brute-force draft risks Time Limit Exceeded, check whether **Insertion Sort** eliminates the bottleneck.
+Start with `[5, 2, 4, 6, 1]`, treating `[5]` as the initial sorted hand.
+
+| Step | Drawn `key` | Shift Action | Array State |
+| --- | --- | --- | --- |
+| 1 | `2` (index `1`) | Shift `5` right, drop `2` at index `0` | `[2, 5, 4, 6, 1]` |
+| 2 | `4` (index `2`) | Shift `5` right, stop at `2`, drop at `1` | `[2, 4, 5, 6, 1]` |
+| 3 | `6` (index `3`) | `5 <= 6`, stop right away | `[2, 4, 5, 6, 1]` |
+| 4 | `1` (index `4`) | Shift `6, 5, 4, 2` right, drop at `0` | `[1, 2, 4, 5, 6]` |
+
+Stopping when `arr[j] <= key` keeps equal elements in their original order, so Insertion Sort is stable.
+
+## Common Pitfalls to Avoid
+
+Always copy `arr[i]` into a temporary variable `key` before shifting, or the first shift overwrites it. Keep the comparison strictly `arr[j] > key` to stay stable. And check `j >= 0` before indexing `arr[j]` so your loop exits safely at the front of the array.
 
 ## Multi-Language Implementations
 

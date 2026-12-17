@@ -8,29 +8,32 @@ Prim's MST — Grow an MST from one vertex by always adding the cheapest edge cr
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(E log V)` | `O(V)` | `O(E log V)` |
 
-## Intuition First
+## Growing a Spanning Tree Like a Snowball
 
-**Prim's MST** is a foundational pillar of **Graph Algorithms**. In plain English: Grow an MST from one vertex by always adding the cheapest edge crossing the cut — great for dense graphs.
+Return to the four mountain villages `A, B, C, D` needing fiber internet. While Kruskal grabs cheap edges scattered anywhere across the map, **Prim's Algorithm** starts at one headquarters village `A` and grows a single connected tree outward.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+At each round, it looks at every cable crossing from the "connected" camp to the "unconnected" camp and adds the single cheapest edge to pull one new village in.
 
-## 3-Step Mental Model
+## Hand-Tracing Prim Step by Step
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Take five edges, `A - B (4)`, `A - C (2)`, `B - C (1)`, `B - D (5)`, and `C - D (3)`. Begin with `inMST = {A}` and total cost 0.
 
-## Complexity Cheat Sheet
+1. Round 1 inspects edges leaving `{A}`, namely `A - B (4)` and `A - C (2)`. Pick `A - C (2)`, expanding to `{A, C}` with cost 2.
+2. Adding `C` introduces `C - B (1)` (much cheaper than `A - B (4)`) and unlocks `C - D (3)`.
+3. Round 2 compares all crossing edges to `{B, D}` and picks `C - B (1)`. Now `inMST = {A, C, B}` with cost `2 + 1 = 3`.
+4. Round 3 compares `C - D (3)` and `B - D (5)`, picking `C - D (3)` to finish at total cost `3 + 3 = 6`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E log V)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+## Prim vs Dijkstra in One Sentence
 
+Their min-heap code looks nearly identical, yet one line separates them completely. Dijkstra pushes the **cumulative distance from start** (`dist[u] + w`), whereas Prim pushes only the **single connecting edge weight** (`w`) needed to attach a vertex to the growing tree. For `D` via `C`, Dijkstra scores `2 + 3 = 5`, while Prim only cares that cable `C - D` costs `3`.
 
-## When to Reach for Prim's MST
+## Choosing Between Prim and Kruskal
 
-Whenever a problem mentions cues like Prim 最小生成树, Prim's MST, prim, 普里姆, or your brute-force draft risks Time Limit Exceeded, check whether **Prim's MST** eliminates the bottleneck.
+On dense graphs where $E$ approaches $V^2$, array-based Prim runs in $O(V^2)$ without sorting $V^2$ edges and outperforms Kruskal. On sparse graphs, binary-heap Prim runs in $O(E \log V)$, roughly matching Kruskal.
+
+## Pitfalls to Watch Out For
+
+Lazy min-heap implementations push multiple candidate edges for the same vertex (like `B` with 4 and later with 1). Always check `if (inMST[u]) continue` immediately after popping `u` so stale edges never get double-counted, and confirm `visitedCount === V` at the end to detect disconnected graphs.
 
 ## Multi-Language Implementations
 

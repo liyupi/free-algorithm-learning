@@ -8,29 +8,42 @@ Kadane's Algorithm — One recurrence `cur = max(x, cur + x)` — restart whenev
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Six Days at a Milk Tea Shop
 
-**Kadane's Algorithm** is a foundational pillar of **Dynamic Programming**. In plain English: One recurrence `cur = max(x, cur + x)` — restart whenever the running prefix hurts you.
+Suppose Yupi runs a tiny milk tea shop and logs daily net profit over six days as `[-2, 3, -1, 4, -8, 5]`, where negative numbers represent losses.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+He wants to find the **contiguous** stretch of days with the highest total profit. Skipping a bad day in the middle is not allowed.
 
-## 3-Step Mental Model
+## Why Nested Loops Waste Time
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+A brute-force scan tries every starting day `i` and ending day `j`, summing each range to track the best total. Even when accumulating sums on the fly, two nested loops take $O(n^2)$ time, which becomes sluggish on large streams of transactions.
 
-## Complexity Cheat Sheet
+## One Line That Solves Everything
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+Kadane's Algorithm sweeps through the array once while tracking `cur`, the largest subarray sum that **must end at today**.
 
+When you read today's value `x`, the decision is crystal clear. If yesterday's running total `cur` is negative, carrying it forward can only drag today down, so discard the past and restart at `x`. Otherwise extend the streak by adding `x`.
 
-## When to Reach for Kadane's Algorithm
+That collapses into one recurrence `cur = max(x, cur + x)`, alongside a global record `best = max(best, cur)`. Let us trace `[-2, 3, -1, 4, -8, 5]` step by step.
 
-Whenever a problem mentions cues like Kadane 最大子数组和, Kadane's Algorithm, kadane, 最大子序和, or your brute-force draft risks Time Limit Exceeded, check whether **Kadane's Algorithm** eliminates the bottleneck.
+| Day | Value `x` | Decision | `cur` | `best` |
+| --- | --- | --- | --- | --- |
+| 1 | -2 | Initialize at first element | -2 | -2 |
+| 2 | 3 | Previous -2 hurts, restart at 3 | 3 | 3 |
+| 3 | -1 | Carrying 3 still leaves +2, keep going | 2 | 3 |
+| 4 | 4 | Extend +2 to hit peak +6 | 6 | 6 |
+| 5 | -8 | Streak drops to -2 | -2 | 6 |
+| 6 | 5 | Previous -2 hurts, restart at 5 | 5 | 6 |
+
+Notice day 3. Carrying `+3` buffers the `-1` dip to `+2`, letting day 4 reach the peak of `6` for `[3, -1, 4]`. Runtime is $O(n)$ with $O(1)$ space.
+
+## Where Kadane Shines
+
+Use Kadane for maximum contiguous subarray sums, 2D maximum submatrix compression, or signal energy peaks.
+
+## Classic Mistakes to Avoid
+
+Never initialize `best = 0`, or an all-negative input like `[-5, -2, -8]` returns `0` instead of `-2`. Always start both `cur` and `best` at `nums[0]`, return `best` (not `cur`), and track both running max and min for the Maximum Product Subarray variant.
 
 ## Multi-Language Implementations
 

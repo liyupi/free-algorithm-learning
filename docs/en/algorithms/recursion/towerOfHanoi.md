@@ -8,29 +8,43 @@ Tower of Hanoi — Move n-1 disks aside, move the largest disk, and move n-1 bac
 | --- | --- | --- | --- |
 | Recursion & Divide-Conquer | `O(2ⁿ)` | `O(n)` | `O(2ⁿ)` |
 
-## Intuition First
+## Start with the Classic Disk Puzzle
 
-**Tower of Hanoi** is a foundational pillar of **Recursion & Divide-Conquer**. In plain English: Move n-1 disks aside, move the largest disk, and move n-1 back — the classic recursion demonstration.
+Three pegs labeled `A`, `B`, and `C` sit on a table. Peg `A` holds `n` disks stacked from largest on the bottom to smallest on top. Your goal is to move the entire tower to peg `C` following two strict rules: move only one top disk at a time, and never place a larger disk on top of a smaller disk.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Manual Planning Breaks Down Quickly
 
-## 3-Step Mental Model
+With 2 or 3 disks you can juggle them into place by intuition. Jump to 6 or 8 disks, and you rapidly lose track of which peg should hold the next disk. Yet viewed through recursion, the entire strategy for any number of disks boils down to just three lines.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Treat the Top `n - 1` Disks as One Unit
 
-## Complexity Cheat Sheet
+Stop tracking individual tiny disks. To move `n` disks from `from` to `to` using `aux` as a spare peg, issue three high-level commands:
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(2ⁿ)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+1. Move the top `n - 1` disks as a block from `from` to `aux` (using `to` as the spare).
+2. Move the single largest disk directly from `from` to `to`.
+3. Move those `n - 1` disks from `aux` onto `to` (using `from` as the spare).
 
+Whenever `n === 1`, simply move that one disk directly and return. How many moves does this take? Each level doubles the smaller work plus one move: `T(n) = 2 * T(n - 1) + 1 = 2ⁿ - 1`. That is strict `O(2ⁿ)` exponential time (with `O(n)` call-stack space): 3 disks take 7 moves, while 64 disks would take nearly 580 billion years at one move per second!
 
-## When to Reach for Tower of Hanoi
+## Hand Trace for 3 Disks (`A` to `C` via `B`)
 
-Whenever a problem mentions cues like 汉诺塔问题, Tower of Hanoi, towerOfHanoi, 河内塔, or your brute-force draft risks Time Limit Exceeded, check whether **Tower of Hanoi** eliminates the bottleneck.
+Disk `1` is smallest, `3` is largest:
+
+1. Disk `1`: `A -> C`
+2. Disk `2`: `A -> B`
+3. Disk `1`: `C -> B` (Phase 1 done: top 2 disks parked on `B`)
+4. Disk `3`: `A -> C` (Phase 2 done: largest disk locked on `C`)
+5. Disk `1`: `B -> A`
+6. Disk `2`: `B -> C`
+7. Disk `1`: `A -> C` (Phase 3 done: top 2 disks stacked onto `C`)
+
+## When to Reach for It
+
+Tower of Hanoi is the premier mental model for trusting recursive abstraction and understanding exponential growth, and appears directly in classic coding interview exercises.
+
+## Common Coding Pitfalls
+
+Avoid scrambling the `(from, aux, to)` parameter order: think in **roles** (Step 1 swaps `aux` and `to`, Step 3 swaps `from` and `aux`). Always include the `n === 1` base case, and when manipulating real stack arrays, always `pop` and `push` at the top end.
 
 ## Multi-Language Implementations
 

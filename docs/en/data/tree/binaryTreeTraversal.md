@@ -8,31 +8,41 @@ Binary Tree Traversals — Master Preorder, Inorder, Postorder (recursive, itera
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(n)` | `O(h)` | `O(n)` |
 
-## Intuition First
+## Four Systematic Ways to Visit Every Node
 
-**Binary Tree Traversals** is a foundational pillar of **Tree Data Structures**. In plain English: Master Preorder, Inorder, Postorder (recursive, iterative stack, Morris O(1)) and BFS Level-Order.
+An array has one obvious direction from index `0` to `n - 1`. A binary tree forks at every node, so visiting every node exactly once requires a clear rule. All four standard traversals run in $O(n)$ time and up to $O(n)$ space.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## DFS Trio Versus Level-Order BFS
 
-## 3-Step Mental Model
+**Depth-First Search (DFS)** dives all the way down one branch before backtracking, differing only in when you process the current node:
+1. **Pre-order (Root -> Left -> Right)**: process the node on arrival; great for cloning trees or printing directory outlines.
+2. **In-order (Left -> Root -> Right)**: visit left first, then root, then right; on a Binary Search Tree this outputs keys in sorted ascending order.
+3. **Post-order (Left -> Right -> Root)**: process children before the parent; ideal for computing height, summing subtrees, or freeing tree memory safely.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+**Breadth-First Search (BFS / Level-Order)** uses a queue to sweep layer by layer from top to bottom, left to right. Reach for it whenever a problem asks for minimum depth, level averages, or zigzag row printing.
 
-## Complexity Cheat Sheet
+## Comparing All Four on One 5-Node Tree
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(n)` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(n)` | Add an item while preserving invariants |
-| Delete | `O(n)` | Remove an item and restore structure |
-| Space | `O(h)` | Total memory footprint |
+```text
+    1
+   / \
+  2   3
+ / \
+4   5
+```
 
-## When to Reach for Binary Tree Traversals
+- **Pre-order**: `[1, 2, 4, 5, 3]`
+- **In-order**: `[4, 2, 5, 1, 3]`
+- **Post-order**: `[4, 5, 2, 3, 1]`
+- **Level-order**: `[[1], [2, 3], [4, 5]]` (queue starts `[1]`, expands to `[2, 3]`, then `[4, 5]`).
 
-Whenever a problem mentions cues like 二叉树遍历专题, Binary Tree Traversals, binaryTreeTraversal, 前序遍历, or your brute-force draft risks Time Limit Exceeded, check whether **Binary Tree Traversals** eliminates the bottleneck.
+## Three Classic Coding Pitfalls
+
+First, when grouping BFS by level, always snapshot `size = queue.length` *before* the inner loop; reading `queue.length` live mixes next-level children into the current layer.
+
+Second, in an iterative stack-based pre-order traversal, push the **right** child before the **left** child so LIFO pops left first.
+
+Third, uniquely reconstructing a general binary tree requires **In-order** paired with either Pre-order or Post-order; Pre-order plus Post-order alone cannot tell a lone left child apart from a lone right child.
 
 ## Multi-Language Implementations
 

@@ -10,25 +10,34 @@ LRU Cache — The #1 coding interview design problem: HashMap + Doubly Linked Li
 
 ![LRU Cache Whiteboard Diagram](../../../../assets/whiteboard/lruCache-en.jpg)
 
-## LRU Cache in Plain English
+## When Your Desk Only Fits Two Books
 
-Think of your desk as a tiny cache that holds only 3 books. Whenever you open a book, you place it right on top (most recently used).
+Picture a tiny desk that holds only 2 reference books. Whenever you read a book, you place it right on top to mark it as most recently used.
 
-When a 4th book arrives and space runs out, you put away the book buried at the very bottom — the **Least Recently Used** one.
+When a 3rd book arrives and space runs out, you shelve the book buried at the bottom—the **Least Recently Used (LRU)** one.
 
-## Why It Must Be HashMap + Doubly Linked List
+## Why It Pairs a HashMap with a Doubly Linked List
 
-Coding interviews (LC 146) require both `get(key)` and `put(key, val)` to run in strict **$O(1)$**:
+Coding interviews (LC 146) require both `get(key)` and `put(key, val)` to run in strict **$O(1)$**.
 
-1. **List alone?** Lookup takes $O(n)$.
-2. **HashMap alone?** No ordering — you cannot find the oldest key in $O(1)$.
-3. **HashMap + Singly Linked List?** Still fails! Removing a node from the middle requires its `prev` pointer, which a singly linked list lacks.
+1. **List alone?** Finding a key scans in $O(n)$.
+2. **HashMap alone?** Lookup is $O(1)$, but a hash map cannot track recency order.
+3. **HashMap + Singly Linked List?** Still fails! Moving a middle node to the head requires its `prev` pointer, which a singly linked list lacks.
 
-Combine both: **`Map<key, Node>`** jumps directly to any node in $O(1)$, while a **Doubly Linked List** detaches, promotes to head, and evicts the tail in $O(1)$.
+Combine both: **`Map<key, Node>`** jumps to any node in $O(1)$, while a **Doubly Linked List** detaches, promotes to head, and evicts the tail in $O(1)$.
 
-## Zero-Bug Trick: Dummy Head & Dummy Tail
+## Step-by-Step Trace (Capacity = 2)
 
-Initialize two sentinel nodes `head <-> tail`. Every insert and delete happens strictly between two real pointers — completely eliminating empty-list and boundary null checks.
+| Operation | What happens | List order (hot → cold) |
+| --- | --- | --- |
+| `put("A", 1)` | Insert `A` at head | `[A:1]` |
+| `put("B", 2)` | Insert `B` at head | `[B:2, A:1]` |
+| `get("A")` | Hit `A`, promote to head | `[A:1, B:2]` |
+| `put("C", 3)` | Full! Evict tail `B`, insert `C` | `[C:3, A:1]` |
+
+## Add Two Dummy Sentinel Nodes
+
+Initialize empty sentinel nodes `head <-> tail`. Every insert and removal happens strictly between two real nodes, completely eliminating empty-list and boundary null checks. Production systems like Redis `allkeys-lru`, OS page replacement, and MySQL InnoDB's Buffer Pool all build on this design.
 
 ## Multi-Language Implementations
 

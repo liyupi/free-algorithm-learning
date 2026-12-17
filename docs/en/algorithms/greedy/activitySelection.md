@@ -8,29 +8,41 @@ Activity Selection — Sort intervals by end time and always pick the earliest f
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n log n)` | `O(1)` | `O(n log n)` |
 
-## Intuition First
+## Start with a Conference Schedule
 
-**Activity Selection** is a foundational pillar of **Greedy Algorithms**. In plain English: Sort intervals by end time and always pick the earliest finishing activity to maximize non-overlapping count.
+Suppose a tech conference runs five talks in a single main hall, and several sessions overlap. You want to attend as many full talks as possible without being in two places at once. Picking the maximum number of non-overlapping intervals is the classic **Activity Selection** problem.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Two Tempting Greedy Rules That Fail
 
-## 3-Step Mental Model
+Beginners usually guess two intuitive strategies, and both break easily.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Picking the **earliest start time** fails when an early talk stretches all day from 9 AM to 6 PM, wiping out five shorter talks. Picking the **shortest duration** fails when one tiny session sits right across the boundary between two medium talks, blocking both of them so you attend one talk instead of two.
 
-## Complexity Cheat Sheet
+## Why Earliest Finish Time Always Wins
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+The optimal greedy rule is wonderfully clean: **sort all activities by their end time ascending, then iterate once and pick every activity whose start time is at least the previous chosen end time**.
 
+Why is this guaranteed to be optimal? Finishing as early as possible leaves the maximum remaining timeline for future talks. Suppose some optimal schedule picked a different first activity with a later finish time; swapping it for our earliest-finishing activity finishes no later, causes zero new conflicts, and keeps the total count identical. This proof technique is known as an **exchange argument**.
 
-## When to Reach for Activity Selection
+## Hand Trace on Five Talks
 
-Whenever a problem mentions cues like 活动选择与区间调度, Activity Selection, activitySelection, 无重叠区间, or your brute-force draft risks Time Limit Exceeded, check whether **Activity Selection** eliminates the bottleneck.
+Take intervals `[1, 4]`, `[3, 5]`, `[0, 6]`, `[5, 7]`, and `[8, 9]` (already sorted by end times `4, 5, 6, 7, 9`).
+
+1. Pick `[1, 4]`. Set `lastEnd = 4`, count = `1`.
+2. Inspect `[3, 5]`: `3 < 4` overlaps, skip.
+3. Inspect `[0, 6]`: `0 < 4` overlaps, skip.
+4. Inspect `[5, 7]`: `5 >= 4` fits cleanly! Pick it, set `lastEnd = 7`, count = `2`.
+5. Inspect `[8, 9]`: `8 >= 7` fits cleanly! Pick it, set `lastEnd = 9`, count = `3`.
+
+Sorting dominates the cost at `O(n log n)` time with `O(1)` auxiliary space.
+
+## When to Reach for It
+
+This exact pattern solves LeetCode 435 (Non-overlapping Intervals, where removals equal total minus max kept) and LeetCode 452 (Minimum Arrows to Burst Balloons), as well as room booking and single-machine scheduling.
+
+## Common Coding Pitfalls
+
+Do not confuse sorting keys: **Merge Intervals** sorts by start time, while **Activity Selection** sorts by end time. Also check whether touching endpoints like `[1, 4]` and `[4, 7]` count as overlapping in your specific problem statement. Finally, if activities carry different profit weights and you want maximum total value, greedy fails and you must switch to dynamic programming.
 
 ## Multi-Language Implementations
 

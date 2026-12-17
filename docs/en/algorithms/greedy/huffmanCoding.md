@@ -8,29 +8,39 @@ Huffman Coding — Greedily merge the two lowest-frequency nodes via a min-heap 
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Intuition First
+## Start with a Compression Idea
 
-**Huffman Coding** is a foundational pillar of **Greedy Algorithms**. In plain English: Greedily merge the two lowest-frequency nodes via a min-heap to build an optimal prefix-free compression tree.
+Suppose a document uses only four letters: `A` appears 45 times, `B` 13 times, `C` 12 times, and `D` 5 times. With fixed-length 2-bit codes (`00, 01, 10, 11`), storing all 75 characters costs `75 * 2 = 150` bits. Giving the super-frequent `A` a 1-bit code and reserving longer codes for rare letters `C` and `D` should shrink the file dramatically.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Naive Variable-Length Codes Break Decoding
 
-## 3-Step Mental Model
+Shortening codes carelessly creates ambiguity. If you assign `A = 0`, `B = 1`, and `C = 01`, then reading `01` from a bitstream could mean either `AB` or `C`. To guarantee unambiguous decoding, every code must satisfy the **prefix-free property**: no character's bit string can be the prefix of another character's bit string.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Build the Optimal Tree Bottom-Up
 
-## Complexity Cheat Sheet
+**Huffman Coding** guarantees the shortest possible prefix-free encoding using a min-heap (priority queue):
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+1. Insert every character and its frequency into a min-heap.
+2. Repeatedly pop the **two lowest-frequency nodes**, join them under a new internal parent whose weight equals their sum, and push that parent back into the heap.
+3. Stop when one root node remains.
 
+Label every left edge `0` and right edge `1`. Reading the path from root to each leaf yields each character's code. Because characters live exclusively at leaves, no path passes through another character, guaranteeing zero ambiguity. Meanwhile, rare characters merge earliest and sink deepest (longest codes), while frequent characters merge last and stay near the root (shortest codes).
 
-## When to Reach for Huffman Coding
+## Hand Trace on `A(45), B(13), C(12), D(5)`
 
-Whenever a problem mentions cues like 哈夫曼编码, Huffman Coding, huffmanCoding, 赫夫曼树, or your brute-force draft risks Time Limit Exceeded, check whether **Huffman Coding** eliminates the bottleneck.
+1. Pop `D(5)` and `C(12)` -> merge into `N1(17)`. Heap: `B(13), N1(17), A(45)`.
+2. Pop `B(13)` and `N1(17)` -> merge into `N2(30)`. Heap: `N2(30), A(45)`.
+3. Pop `N2(30)` and `A(45)` -> merge into `Root(75)`.
+
+Reading left = `0`, right = `1` gives `A = 1`, `B = 00`, `D = 010`, `C = 011`. Total bits drop to `45*1 + 13*2 + 12*3 + 5*3 = 122` bits, saving nearly 20% with zero data loss, built in `O(n log n)` time.
+
+## When to Reach for It
+
+Huffman coding sits inside ZIP, GZIP (DEFLATE), JPEG, PNG, and MP3 compression pipelines. The same min-heap merging trick also solves interview problems like Minimum Cost to Connect Sticks (LeetCode 1167).
+
+## Common Coding Pitfalls
+
+Always handle the single-unique-character edge case (like `"aaaa"`): without a special check, the root has no edges and produces an empty code `""`; assign it `"0"` explicitly. Use a min-heap instead of re-sorting an array every round, and note that swapping left and right children yields different bit strings with the exact same optimal total length.
 
 ## Multi-Language Implementations
 

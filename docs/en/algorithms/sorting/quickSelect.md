@@ -8,29 +8,38 @@ Quickselect (Top-K) — Reuse Quick Sort's partition to recurse on only one side
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n)` | `O(1)` | `O(n²)` |
 
-## Intuition First
+## Picking One Winner Without Ranking Everyone
 
-**Quickselect (Top-K)** is a foundational pillar of **Sorting Algorithms**. In plain English: Reuse Quick Sort's partition to recurse on only one side, finding the Kth largest element in O(n) avg time.
+Suppose 6 learners in Yupi's coding challenge score `[32, 15, 48, 20, 55, 28]`, and you only need the **2nd highest score** to award the silver prize.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Sorting the entire array first works on 6 entries, yet with 1 million players spending $O(n \log n)$ time to rank player #500,000 against player #500,001 is wasted effort when you only care about rank 2.
 
-## 3-Step Mental Model
+## Reusing Quick Sort's Partition on One Side Only
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Quickselect borrows Quick Sort's partition step. Pick a `pivot`, move values `<= pivot` to its left and values `> pivot` to its right, locking the pivot at its final sorted index `p`.
 
-## Complexity Cheat Sheet
+Convert "Kth largest" into the 0-based ascending target index `target = n - k`, then compare `p` against `target`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Best O(n), Worst O(n²) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
-| Stability | Unstable | Preserves relative order of equal keys |
+- If `p == target`, return `arr[p]` immediately.
+- If `p < target`, discard the entire left half and search `[p + 1, right]`.
+- If `p > target`, discard the entire right half and search `[left, p - 1]`.
 
-## When to Reach for Quickselect (Top-K)
+Because you follow only one branch instead of both, the total work forms a shrinking series $n + n/2 + n/4 + \dots \approx 2n$, giving **$O(n)$ average time** and $O(1)$ space with an iterative loop.
 
-Whenever a problem mentions cues like 快速选择（Top-K）, Quickselect (Top-K), quickSelect, 第K大元素, or your brute-force draft risks Time Limit Exceeded, check whether **Quickselect (Top-K)** eliminates the bottleneck.
+## Step-by-Step Hand Trace
+
+Find the 2nd largest score in `[32, 15, 48, 20, 55, 28]` (`n = 6`, so `target = 6 - 2 = 4`).
+
+| Round | Active Range | Pivot | Array After Partition | Pivot Index `p` | Next Step |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `[0..5]` | `28` | `[15, 20, 28, 32, 55, 48]` | `2` | `2 < 4`, search `[3..5]` |
+| 2 | `[3..5]` | `48` | `[15, 20, 28, 32, 48, 55]` | `4` | `4 == 4`, return `48` |
+
+## When to Use It and Common Traps
+
+Reach for Quickselect for in-memory Top-K, Kth largest, or median queries. If data arrives as an unbounded stream that does not fit in memory, use a size-`k` min-heap instead.
+
+Always double-check `n - k` (Kth largest) versus `k - 1` (Kth smallest). Always randomize the pivot before partitioning so sorted inputs cannot trigger the $O(n^2)$ worst case. And consider 3-way partitioning when inputs contain heavy duplicates.
 
 ## Multi-Language Implementations
 

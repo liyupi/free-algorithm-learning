@@ -10,17 +10,30 @@ B+ Tree (Database Index) — MySQL InnoDB's index engine: key-only internal page
 
 ![B+ Tree (Database Index) Whiteboard Diagram](../../../../assets/whiteboard/b-plus-tree-en.jpg)
 
-## The #1 Database Interview Question: Why B+ Tree Over Red-Black Tree or B-Tree?
+## Why Querying Millions of Rows Is Slow
 
-Disk I/O is roughly **100,000× slower** than RAM. A database index isn't optimizing CPU comparisons — it is minimizing **disk page reads**.
+Disk I/O is roughly **100,000× slower** than RAM. A database index focuses first and foremost on minimizing **disk page reads**, not CPU comparisons.
 
-1. **Why not Red-Black / AVL Trees?**
-   Binary trees split only 2 ways. Storing 20 million rows produces a tree ~25 levels tall — up to 25 random disk reads per query.
-2. **Why not a plain B-Tree?**
-   B-Trees store full row payloads inside internal nodes. Inside a fixed 16KB InnoDB page, big row payloads slash fanout (keys per page), increasing tree height. Range queries (`BETWEEN 100 AND 500`) also force costly up-and-down tree traversal.
-3. **B+ Tree's Two Killer Design Choices**
-   - **Key-only internal nodes**: A single 16KB internal page packs ~1,000+ keys. A **3-level B+ Tree easily indexes 20+ million rows**, capping lookups at 1–3 disk I/Os.
-   - **Doubly linked leaves**: All row payloads live in leaves chained together. Range scans locate the start leaf once and glide sequentially across adjacent leaf pages.
+## Why Not Red-Black Trees or Plain B-Trees
+
+Red-Black and AVL trees branch only 2 ways. Storing 20 million rows creates a tree ~25 levels tall, potentially triggering 25 random disk reads per query.
+
+Plain B-Trees store full row payloads inside internal nodes. Inside a fixed 16KB InnoDB page, bulky row payloads shrink keys per page and keep the tree taller, while range queries (`BETWEEN 100 AND 500`) bounce up and down internal levels.
+
+## Two Core Design Choices of a B+ Tree
+
+1. **Key-only internal nodes**: A single 16KB internal page packs ~1,170 key+pointer entries, letting a **3-level B+ Tree index 20+ million rows** in at most 1–3 disk I/Os.
+2. **Doubly linked leaves**: All full rows live in the leaf level, chained side by side so range scans glide sequentially across leaves.
+
+## Step-by-Step Range Scan Trace
+
+Given four linked leaves `[3, 5] <-> [8, 10] <-> [15, 20] <-> [25, 30]`, querying `BETWEEN 8 AND 25` locates the starting leaf once and walks right:
+
+| Step | Current leaf | Action | Collected keys |
+| --- | --- | --- | --- |
+| 1 | `[8, 10]` | Take `8, 10`, follow `next` | `[8, 10]` |
+| 2 | `[15, 20]` | Take `15, 20`, follow `next` | `[8, 10, 15, 20]` |
+| 3 | `[25, 30]` | Take `25`, stop at `30 > 25` | `[8, 10, 15, 20, 25]` |
 
 ## Multi-Language Implementations
 

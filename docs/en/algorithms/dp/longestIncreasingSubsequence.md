@@ -8,29 +8,34 @@ Longest Increasing Subsequence — Master both the O(n²) DP and the O(n log n) 
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Intuition First
+## Finding the Longest Upward Trend
 
-**Longest Increasing Subsequence** is a foundational pillar of **Dynamic Programming**. In plain English: Master both the O(n²) DP and the O(n log n) tails-array + Binary Search optimization.
+Suppose Yupi reviews 6 months of video view counts (in ten-thousands), `[10, 9, 2, 5, 3, 7]`, and wants to pick the longest **strictly increasing subsequence**. Unlike a contiguous subarray, a subsequence may skip months as long as the remaining entries stay in chronological order, such as `[2, 3, 7]` of length `3`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Classic $O(n^2)$ Dynamic Programming
 
-## 3-Step Mental Model
+Define `dp[i]` as the length of the longest strictly increasing subsequence **ending exactly at index `i`**, initialized to `1` everywhere. For each `i`, check every earlier `j < i`; whenever `nums[j] < nums[i]`, update `dp[i] = max(dp[i], dp[j] + 1)`.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+| Index `i` & Value | Smaller Earlier Values | `dp[i]` | Sample Ending Subsequence |
+| --- | --- | --- | --- |
+| `0` (`10`) | None | `1` | `[10]` |
+| `1` (`9`) | None | `1` | `[9]` |
+| `2` (`2`) | None | `1` | `[2]` |
+| `3` (`5`) | `2` | `2` | `[2, 5]` |
+| `4` (`3`) | `2` | `2` | `[2, 3]` |
+| `5` (`7`) | `2, 5, 3` | `3` | `[2, 3, 7]` |
 
-## Complexity Cheat Sheet
+The overall answer is `max(dp) = 3`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+## Interview Upgrade to $O(n \log n)$ With Binary Search
 
+For `n = 100,000`, $O(n^2)$ times out. Instead, maintain a sorted array `tails` where `tails[k]` stores the **smallest possible tail value** of any increasing subsequence of length `k + 1`. Smaller tails leave more room for future elements.
 
-## When to Reach for Longest Increasing Subsequence
+For each `x`, if `x` exceeds the back of `tails`, append it; otherwise binary-search the first entry `>= x` and replace it with `x`. On `[10, 9, 2, 5, 3, 7]`, `tails` evolves as `[10]` -> `[9]` -> `[2]` -> `[2, 5]` -> `[2, 3]` -> `[2, 3, 7]`, giving length `3` in **$O(n \log n)$** time and $O(n)$ space.
 
-Whenever a problem mentions cues like 最长递增子序列（LIS）, Longest Increasing Subsequence, longestIncreasingSubsequence, LIS, or your brute-force draft risks Time Limit Exceeded, check whether **Longest Increasing Subsequence** eliminates the bottleneck.
+## Common Pitfalls to Avoid
+
+In the $O(n^2)$ DP, return `max(dp)` rather than `dp[n - 1]` (consider `[1, 2, 3, 0]`). In the Binary Search method, `tails.length` always equals the LIS length, yet `tails` itself may not be a valid subsequence (e.g., `[2, 5, 1]` ends with `[1, 5]`). Finally, use lower-bound (`>= x`) for strictly increasing sequences and upper-bound (`> x`) when equal values are allowed.
 
 ## Multi-Language Implementations
 

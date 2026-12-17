@@ -8,29 +8,37 @@ Manacher's Algorithm — Mirror previously computed palindrome radii around the 
 | --- | --- | --- | --- |
 | String Algorithms | `O(n)` | `O(n)` | `O(n)` |
 
-## Intuition First
+## Why Expanding Around Centers Hits a Wall
 
-**Manacher's Algorithm** is a foundational pillar of **String Algorithms**. In plain English: Mirror previously computed palindrome radii around the rightmost center to find the longest palindrome in O(n).
+Suppose Yupi needs to find the longest palindromic substring inside a long text. Expanding outward from every possible center is intuitive, yet on inputs like `"aaaaaaaaaa"` every center expands all the way to the boundary, dragging runtime down to $O(n^2)$. Handling odd-length palindromes (`"aba"`) separately from even-length ones (`"abba"`) also adds tedious branching.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Two Ideas That Unlock O(n) Time
 
-## 3-Step Mental Model
+Manacher's algorithm fixes both issues cleanly.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+First, insert a separator `#` between every character and at both ends. `"abba"` becomes `"#a#b#b#a#"` and `"aba"` becomes `"#a#b#a#"`. Every palindrome is now strictly odd-length, and its radius `p[i]` in the transformed string equals the exact palindrome length in the original string.
 
-## Complexity Cheat Sheet
+Second, track the rightmost palindrome boundary `R` seen so far and its center `C`. When visiting a new index `i < R`, reflect it across `C` to find `mirror = 2 * C - i`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+**Because everything inside `C`'s palindrome is symmetric, `p[i]` can immediately inherit `min(p[mirror], R - i)` without re-comparing a single character inside `R`.**
 
+Only characters strictly beyond `R` are ever compared one by one, and each match pushes `R` forward. Since `R` moves at most `n` steps total, the entire algorithm runs in guaranteed $O(n)$ time and $O(n)$ space.
 
-## When to Reach for Manacher's Algorithm
+## Tracing Mirror Reuse on "ababa"
 
-Whenever a problem mentions cues like Manacher 最长回文子串, Manacher's Algorithm, manacher, 马拉车, or your brute-force draft risks Time Limit Exceeded, check whether **Manacher's Algorithm** eliminates the bottleneck.
+Transform `"ababa"` into `T = "#a#b#a#b#a#"` (indices `0..10`):
+1. `i = 1` (`'a'`): expands to `"#a#"`, so `p[1] = 1`, `C = 1, R = 2`.
+2. `i = 3` (`'b'`): expands to `"#a#b#a#"`, so `p[3] = 3`, updating `C = 3, R = 6`.
+3. `i = 5` (`'a'`): since `5 < 6`, mirror is `2 * 3 - 5 = 1`. Start directly at `min(p[1], 6 - 5) = 1`, then expand past `R = 6` all the way to the ends to get `p[5] = 5`, updating `C = 5, R = 10`.
+4. `i = 7` (`'b'`): mirror across `C = 5` is `3`. Immediately copy `min(p[3], 10 - 7) = 3` with zero wasted comparisons!
+
+The maximum radius is `p[5] = 5`, mapping back to start `(5 - 5) / 2 = 0` with length `5`, which is `"ababa"`.
+
+## Practical Uses and Pitfalls
+
+Use Manacher whenever string lengths hit $10^5$ for longest palindromic substring (LC 5) or counting all palindromic substrings (LC 647).
+
+Watch three details: always clamp the mirrored value by `R - i`, add distinct sentinel characters like `^` and `$` at both ends (or guard array bounds), and account for any leading sentinel when mapping `(center - p[center]) / 2` back to the original string.
 
 ## Multi-Language Implementations
 

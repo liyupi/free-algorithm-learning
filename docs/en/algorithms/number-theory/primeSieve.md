@@ -8,29 +8,36 @@ Sieve of Eratosthenes — Mark multiples starting from p² for each prime to fin
 | --- | --- | --- | --- |
 | Number Theory | `O(n log log n)` | `O(n)` | `O(n log log n)` |
 
-## Intuition First
+## Why Trial Division Slows Down
 
-**Sieve of Eratosthenes** is a foundational pillar of **Number Theory**. In plain English: Mark multiples starting from p² for each prime to find all primes up to n in O(n log log n).
+Suppose Yupi wants to count all prime numbers up to `1,000,000`. Checking each number `x` by dividing up to $\sqrt{x}$ works for small bounds, yet reaches $O(n \sqrt{n})$ work at a million and becomes noticeably sluggish.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Crossing Out Composites in Bulk
 
-## 3-Step Mental Model
+The Sieve of Eratosthenes flips the question around. Instead of proving each number is prime individually, create a boolean table `isPrime` for `2..n` and systematically cross out all composite multiples. Whatever remains unmarked at the end is guaranteed prime.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Walk `p` from `2` upward. Whenever `isPrime[p]` is still true, `p` is prime, so cross out its multiples. Two tiny observations make it dramatically faster:
 
-## Complexity Cheat Sheet
+1. Start crossing out at `p * p` rather than `2 * p`. Any smaller multiple like `2 * p` or `3 * p` already has a smaller factor and was eliminated earlier.
+2. Stop the outer loop once `p * p > n`, since larger primes have no multiples left inside `n`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+**This cuts total runtime down to $O(n \log \log n)$ (practically linear) using $O(n)$ space.**
 
+## Tracing Up to n = 20
 
-## When to Reach for Sieve of Eratosthenes
+Start with `2..20` unmarked:
+1. `p = 2` is prime. Cross out from `4` in steps of `2`: `4, 6, 8, 10, 12, 14, 16, 18, 20`.
+2. `p = 3` is prime. Cross out from `9` in steps of `3`: `9, 12, 15, 18` (notice `12` and `18` are crossed out twice).
+3. `p = 4` is already crossed out, so skip.
+4. `p = 5`: since $5^2 = 25 > 20$, the outer loop finishes.
 
-Whenever a problem mentions cues like 埃拉托斯特尼筛法, Sieve of Eratosthenes, primeSieve, 埃氏筛, or your brute-force draft risks Time Limit Exceeded, check whether **Sieve of Eratosthenes** eliminates the bottleneck.
+Unmarked survivors: `2, 3, 5, 7, 11, 13, 17, 19` (8 primes total).
+
+## Practical Uses and Pitfalls
+
+The Sieve of Eratosthenes is the go-to choice for batch primality queries (like LC 204) and building prime tables, offering tiny code and great CPU cache locality.
+
+Watch three common mistakes. Explicitly mark `0` and `1` as non-prime. Guard against 32-bit overflow in `p * p` once `p > 46340` by checking `p <= n / p` or using 64-bit integers. If you must find primes in a narrow high range `[L, R]` where `R` is huge, switch to a Segmented Sieve so you do not allocate an array of size `R`.
 
 ## Multi-Language Implementations
 

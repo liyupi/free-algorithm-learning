@@ -8,29 +8,36 @@ Kruskal's MST — Sort edges by weight and greedily connect components via Union
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(E log E)` | `O(V)` | `O(E log E)` |
 
-## Intuition First
+## Wiring Four Villages on a Budget
 
-**Kruskal's MST** is a foundational pillar of **Graph Algorithms**. In plain English: Sort edges by weight and greedily connect components via Union-Find — clean and ideal for sparse graphs.
+Four mountain villages `A, B, C, D` near Yupi's hometown want fiber-optic internet linking every village together at minimum total cost, with zero redundant loops.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Connecting $V$ vertices with $V - 1$ cycle-free edges of minimum total weight produces a **Minimum Spanning Tree (MST)**.
 
-## 3-Step Mental Model
+**Kruskal's Algorithm** is wonderfully direct. Sort all candidate cables from cheapest to most expensive, then inspect them one by one. If an edge links two villages that are not yet connected, build it; if they are already connected indirectly, adding it would form a wasteful cycle, so skip it.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Checking Cycles in Nearly Constant Time
 
-## Complexity Cheat Sheet
+Running DFS on every candidate edge to test connectivity would cost $O(EV)$. Instead, Kruskal pairs with **Union-Find** (Disjoint Set Union), which tests whether two endpoints share the same group and merges them in nearly $O(1)$ amortized time.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E log E)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing Five Candidate Cables
 
+Sort the five edges between `A, B, C, D` by cost, `A - B (1)`, `B - C (2)`, `A - C (3)`, `C - D (4)`, `B - D (5)`. Start with four isolated sets `{A}, {B}, {C}, {D}`.
 
-## When to Reach for Kruskal's MST
+1. `A - B (1)` links different sets, so **pick it**. Groups become `{A, B}`, cost 1.
+2. `B - C (2)` links different sets, so **pick it**. Groups become `{A, B, C}`, cost 3.
+3. `A - C (3)` connects two villages already inside `{A, B, C}`, which would create triangle `A - B - C - A`, so **skip it**.
+4. `C - D (4)` links `{A, B, C}` and `{D}`, so **pick it**. Groups merge into `{A, B, C, D}`, cost 7.
 
-Whenever a problem mentions cues like Kruskal 最小生成树, Kruskal's MST, kruskal, 克鲁斯卡尔, or your brute-force draft risks Time Limit Exceeded, check whether **Kruskal's MST** eliminates the bottleneck.
+We now hold $V - 1 = 3$ edges and stop immediately without touching `B - D (5)`. Sorting dominates runtime at $O(E \log E)$ time and $O(V)$ space.
+
+## When Kruskal Is Your Best Pick
+
+Kruskal works cleanly on sparse graphs and edge-list inputs, handles negative edge weights effortlessly, and is one of the fastest MST algorithms to code under interview time pressure.
+
+## Pitfalls to Remember
+
+Always verify `edgesPicked === V - 1` at the end. If the input graph is disconnected, fewer than $V - 1$ edges will be selected and no spanning tree exists. Include path compression inside Union-Find's `find` so merges stay nearly $O(1)$.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,46 @@ Grid Path DP — Unique paths and minimum path sum across 2D grids — the clean
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(mn)` | `O(n)` | `O(mn)` |
 
-## Intuition First
+## A Delivery Rider's Grid Problem
 
-**Grid Path DP** is a foundational pillar of **Dynamic Programming**. In plain English: Unique paths and minimum path sum across 2D grids — the cleanest bridge from 1D to 2D DP.
+Yupi orders lunch, and the delivery rider starts at the top-left restaurant heading to Yupi's apartment in the bottom-right corner. To avoid backtracking, the rider only moves right or down at each intersection.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Every cell holds the traffic delay in minutes, and we want the minimum total travel time to reach the destination. This is **Grid Path DP**, the cleanest bridge from 1D to 2D dynamic programming.
 
-## 3-Step Mental Model
+## Why Greedy and Brute Force Fail
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Picking the cheaper immediate neighbor at every step feels tempting, yet a cheap first turn can funnel you straight into heavy traffic later.
 
-## Complexity Cheat Sheet
+Exhaustive search fares no better. On an $m \times n$ grid, there are $\binom{m + n - 2}{m - 1}$ valid paths. Even a `20 × 20` grid contains over 35 billion paths.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(mn)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+## Hand-Tracing a 3×3 Minimum Path Sum
 
+No matter how the rider enters cell `(i, j)`, the final move came either from above `(i - 1, j)` or from the left `(i, j - 1)`. Thus `dp[i][j] = grid[i][j] + min(dp[i - 1][j], dp[i][j - 1])`.
 
-## When to Reach for Grid Path DP
+Take this `3 × 3` delay grid.
 
-Whenever a problem mentions cues like 网格路径 DP, Grid Path DP, gridDp, 不同路径, or your brute-force draft risks Time Limit Exceeded, check whether **Grid Path DP** eliminates the bottleneck.
+| `grid` | Col 0 | Col 1 | Col 2 |
+| --- | --- | --- | --- |
+| Row 0 | 1 | 3 | 1 |
+| Row 1 | 1 | 5 | 1 |
+| Row 2 | 4 | 2 | 1 |
+
+Initialize `dp[0][0] = 1`. Row 0 accumulates left-to-right as `[1, 4, 5]`, and column 0 accumulates top-to-bottom as `[1, 2, 6]`. Then fill the interior cells row by row.
+
+1. `dp[1][1] = 5 + min(4, 2) = 7`
+2. `dp[1][2] = 1 + min(5, 7) = 6`
+3. `dp[2][1] = 2 + min(7, 6) = 8`
+4. `dp[2][2] = 1 + min(6, 8) = 7`
+
+The winning route `1 -> 3 -> 1 -> 1 -> 1` takes 7 minutes, whereas a greedy rider going down at `(1, 0)` gets trapped behind `5` and `4` for 9 minutes. Swap `min` for `+` to count unique paths too.
+
+## Compressing Space to One Row
+
+Each row only reads its left neighbor and the previous row above it, so a single 1D array of length $n$ cuts memory to $O(n)$ in $O(mn)$ time.
+
+## Pitfalls to Watch Out For
+
+One obstacle on row 0 or column 0 blocks every cell behind it along that border. Also, grid DP requires acyclic moves (right and down); once 4-way movement is allowed, switch to BFS or Dijkstra.
 
 ## Multi-Language Implementations
 

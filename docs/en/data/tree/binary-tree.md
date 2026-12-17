@@ -8,31 +8,39 @@ Binary Tree — Hierarchical nodes with at most two children — the doorway to 
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(n)` | `O(n)` | `O(n)` |
 
-## Intuition First
+## When Linear Structures Cannot Capture Hierarchy
 
-**Binary Tree** is a foundational pillar of **Tree Data Structures**. In plain English: Hierarchical nodes with at most two children — the doorway to recursive tree thinking.
+Arrays, linked lists, stacks, and queues arrange items in a single straight line. Real-world hierarchies like company org charts, nested folders, or tournament brackets branch outward instead.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+A **Binary Tree** is the foundational branching data structure. Its sole structural rule is simple: **every node has at most two children**, strictly ordered as a **left child** and a **right child**.
 
-## 3-Step Mental Model
+## Core Vocabulary Worth Knowing First
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+The topmost node with no parent is the **root**, and nodes with no children are **leaves**. **Depth** measures how far a node sits below the root, while **height** measures the longest downward path from that node to a leaf.
 
-## Complexity Cheat Sheet
+Two tidy shapes show up everywhere:
+- A **Full (Perfect) Binary Tree** has every level completely packed with nodes.
+- A **Complete Binary Tree** fills every level except possibly the last, where all nodes pack tightly from left to right with no gaps. That gap-free layout is why binary heaps map straight into arrays.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(n)` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+## Thinking Recursively About Trees
 
-## When to Reach for Binary Tree
+Beginners often get overwhelmed trying to mentally trace every branch at once. **The trick to binary trees is self-similarity: the left child and right child of any node are themselves smaller binary trees.**
 
-Whenever a problem mentions cues like 二叉树, Binary Tree, binary-tree, 二叉树基础, or your brute-force draft risks Time Limit Exceeded, check whether **Binary Tree** eliminates the bottleneck.
+To write clean recursive tree code, define just two things: the base case for a `null` node, and how to combine the answers returned by the left and right subtrees.
+
+## Tracing Height on a 5-Node Tree
+
+Suppose root `1` has left child `2` and right child `3`, while `2` has leaves `4` and `5`. Define `height(node)` as `0` if `node == null`, else `1 + max(height(left), height(right))`:
+1. Leaf `4` returns `1 + max(0, 0) = 1`, and leaf `5` returns `1`.
+2. Node `2` combines them to return `1 + max(1, 1) = 2`.
+3. Leaf `3` returns `1`.
+4. Root `1` returns `1 + max(2, 1) = 3`.
+
+## Where It Leads and Common Pitfalls
+
+Binary trees are the gateway to Binary Search Trees, Red-Black Trees, Huffman Trees, and Segment Trees.
+
+Watch three beginner pitfalls: always guard `node == null` first, check whether a problem counts height by nodes or by edges, and remember that a completely skewed tree degrades from $O(\log n)$ height to $O(n)$, risking slow lookups and recursion stack overflow.
 
 ## Multi-Language Implementations
 

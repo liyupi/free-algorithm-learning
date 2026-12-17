@@ -8,31 +8,31 @@ Undirected Graph — Symmetric two-way edges modeling friendships and road netwo
 | --- | --- | --- | --- |
 | Graph Representations | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## Intuition First
+## Two-Way Connections
 
-**Undirected Graph** is a foundational pillar of **Graph Representations**. In plain English: Symmetric two-way edges modeling friendships and road networks — ideal for components and MSTs.
+When Yupi accepts a colleague's friend request on a chat app, both people immediately appear in each other's contact lists. A physical Ethernet cable linking a router and laptop works the same way, carrying traffic equally in both directions.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+An **Undirected Graph** models symmetric relationships where edges have no arrows at all.
 
-## 3-Step Mental Model
+## Degree and the Handshaking Lemma
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+An edge `(u, v)` is identical to `(v, u)`. Because there is no arrow direction, each vertex simply has one count called its **degree**, the number of edges touching it.
 
-## Complexity Cheat Sheet
+Every edge has two endpoints and adds `1` to the degree of both vertices. That gives the classic Handshaking Lemma: **the sum of degrees across all vertices is always exactly twice the number of edges (`2 * E`)**.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(deg)` | Read an element by position or key |
-| Search | `O(V+E)` | Check membership or locate a target |
-| Insert | `O(1)` | Add an item while preserving invariants |
-| Delete | `O(deg)` | Remove an item and restore structure |
-| Space | `O(V + E)` | Total memory footprint |
+## Hand-Tracing Connected Components
 
-## When to Reach for Undirected Graph
+Imagine five classmates `0, 1, 2, 3, 4` with four friendships: `(0, 1)`, `(1, 2)`, `(0, 2)`, and `(3, 4)`.
 
-Whenever a problem mentions cues like 无向图, Undirected Graph, undirected, 双向图, or your brute-force draft risks Time Limit Exceeded, check whether **Undirected Graph** eliminates the bottleneck.
+In an adjacency list, each friendship is recorded on both sides: `0 -> [1, 2]`, `1 -> [0, 2]`, `2 -> [0, 1]`, `3 -> [4]`, and `4 -> [3]`. Summing all degrees gives `2 + 2 + 2 + 1 + 1 = 8`, precisely `2 * 4`.
+
+Notice that `{0, 1, 2}` forms one tight friend group while `{3, 4}` forms a separate group with no link between them. Each isolated cluster is called a **connected component**, so this graph has `2` connected components.
+
+## Real-World Uses and Pitfalls
+
+Undirected graphs model mutual social networks, power grids, road networks without one-way limits, molecular bonds, and Union-Find connectivity problems.
+
+Watch for two classic coding mistakes. First, when running DFS to detect cycles, passing through `0 -> 1` immediately sees `0` again in `1`'s neighbor list; always pass a `parent` parameter so you ignore the edge you just arrived from. Second, summing all adjacency list lengths gives `2 * E`, so remember to divide by `2` when counting edges.
 
 ## Multi-Language Implementations
 

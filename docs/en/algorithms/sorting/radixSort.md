@@ -8,29 +8,35 @@ Radix Sort — Sort numbers digit-by-digit from least to most significant using 
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(d(n + k))` | `O(n + k)` | `O(d(n + k))` |
 
-## Intuition First
+## Sorting Multi-Digit IDs One Digit at a Time
 
-**Radix Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Sort numbers digit-by-digit from least to most significant using a stable pass for O(d(n + k)) time.
+Suppose Yupi needs to sort 5 ticket numbers `[170, 45, 75, 90, 2]`. Creating a Counting Sort table up to the maximum ID wastes huge memory when real IDs have 8 or 11 digits.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Radix Sort breaks each integer into individual digits (ones, tens, hundreds) and sorts one digit position per pass using only 10 buckets (`0` through `9`).
 
-## 3-Step Mental Model
+## Why Least Significant Digit First Works
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Starting from the **rightmost digit (LSD)** feels backwards at first glance, yet stability makes it click.
 
-## Complexity Cheat Sheet
+After pass 1 sorts by the ones digit, pass 2 runs a **stable** sort on the tens digit. Whenever two numbers share the same tens digit, stability preserves their already-sorted ones-digit order. By the time the most significant digit finishes, every tie at every higher place value has already been resolved cleanly.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(d(n + k))` | Best O(d(n + k)), Worst O(d(n + k)) |
-| Space | `O(n + k)` | Auxiliary buffers or recursion call stack |
-| Stability | Stable | Preserves relative order of equal keys |
+## Step-by-Step Hand Trace
 
-## When to Reach for Radix Sort
+Think of `[170, 45, 75, 90, 2]` as `170, 045, 075, 090, 002` and run 3 stable passes.
 
-Whenever a problem mentions cues like 基数排序, Radix Sort, radixSort, 按位排序, or your brute-force draft risks Time Limit Exceeded, check whether **Radix Sort** eliminates the bottleneck.
+| Pass | Digit Used | Non-Empty Buckets (In Order) | Collected Array |
+| --- | --- | --- | --- |
+| Pass 1 | Ones | `0: [170, 90]`, `2: [2]`, `5: [45, 75]` | `[170, 90, 2, 45, 75]` |
+| Pass 2 | Tens | `0: [2]`, `4: [45]`, `7: [170, 75]`, `9: [90]` | `[2, 45, 170, 75, 90]` |
+| Pass 3 | Hundreds | `0: [2, 45, 75, 90]`, `1: [170]` | `[2, 45, 75, 90, 170]` |
+
+With `d` digits and base `k` (typically `10` or `256` for byte-wise passes), Radix Sort runs in $O(d(n + k))$ time and $O(n + k)$ space, and stays completely stable.
+
+## When to Use It and Common Pitfalls
+
+Radix Sort shines on fixed-width keys such as phone numbers, timestamps, IPv4 addresses, and dense integer arrays.
+
+Watch three pitfalls. **Every per-digit pass must be stable**, or earlier passes get scrambled. Negative integers break simple `num % 10` indexing, so either offset all values to be non-negative or split negatives and positives before sorting. And if keys vary wildly in length with huge `d`, standard comparison sorts perform better.
 
 ## Multi-Language Implementations
 

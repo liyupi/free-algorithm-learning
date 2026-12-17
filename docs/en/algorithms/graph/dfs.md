@@ -8,29 +8,36 @@ Depth-First Search (DFS) — Dive along each branch before backtracking — foun
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(V + E)` | `O(V)` | `O(V + E)` |
 
-## Intuition First
+## Exploring Alleys with a Piece of Chalk
 
-**Depth-First Search (DFS)** is a foundational pillar of **Graph Algorithms**. In plain English: Dive along each branch before backtracking — foundational for islands, cycles, and topological sort.
+Suppose Yupi wanders into a maze of winding old alleys carrying only a piece of chalk. At every intersection, he marks the wall as visited, picks an unexplored alley, and walks as deep as it goes.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Whenever he hits a dead end or sees a chalk mark, he steps back to the previous intersection and tries the next unvisited branch until every reachable alley is explored. That dive-deep-then-backtrack strategy is **Depth-First Search (DFS)**.
 
-## 3-Step Mental Model
+## Why Tracking Visited Nodes Matters
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+On a tree, walking forward never loops back. Once a graph contains cycles, skipping a `visited` set causes DFS to spin around a loop forever until it triggers a stack overflow.
 
-## Complexity Cheat Sheet
+## Tracing a 5-Node Graph by Hand
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(V + E)` | Core asymptotic runtime |
-| Space | `O(V)` | Auxiliary buffers or recursion call stack |
+Consider an undirected graph with adjacency lists sorted alphabetically, where `A` connects to `[B, C]`, `B` to `[A, D, E]`, `C` to `[A, E]`, `D` to `[B]`, and `E` to `[B, C]`. Start DFS at `A`.
 
+1. Visit `A`, mark `{A}`, dive into `B`.
+2. Visit `B`, mark `{A, B}`, skip `A`, dive into `D`.
+3. Visit `D`, mark `{A, B, D}`. Only neighbor `B` is visited, so backtrack to `B`.
+4. From `B`, dive into `E`, mark `{A, B, D, E}`.
+5. From `E`, skip `B`, dive into `C`, mark `{A, B, D, E, C}`. Both `A` and `E` are visited, so backtrack through `E` and `B` back to `A`.
+6. Back at `A`, neighbor `C` is already marked, completing the traversal.
 
-## When to Reach for Depth-First Search (DFS)
+The visit order is `A -> B -> D -> E -> C`. Each vertex is visited once and each edge is inspected at most twice, yielding $O(V + E)$ time and $O(V)$ space.
 
-Whenever a problem mentions cues like 深度优先搜索（DFS）, Depth-First Search (DFS), dfs, 深搜, or your brute-force draft risks Time Limit Exceeded, check whether **Depth-First Search (DFS)** eliminates the bottleneck.
+## DFS vs BFS in Practice
+
+DFS excels at connectivity checks, cycle detection, topological sorting, island counting, and exhaustive backtracking. However, never trust plain DFS for shortest paths in unweighted graphs. Notice DFS reached `C` via `A -> B -> E -> C` (3 hops) even though `A -> C` is 1 hop away. Use BFS whenever minimum step count matters.
+
+## Pitfalls to Watch For
+
+If a graph has disconnected components, wrap DFS inside an outer loop over every unvisited vertex so isolated islands are not missed. On massive graphs where a chain can reach $10^5$ nodes deep, replace recursion with an explicit stack to prevent stack overflow errors.
 
 ## Multi-Language Implementations
 

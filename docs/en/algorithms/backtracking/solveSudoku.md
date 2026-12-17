@@ -8,29 +8,44 @@ Sudoku Solver — Solve 9×9 Sudoku boards in milliseconds using row, column, an
 | --- | --- | --- | --- |
 | Backtracking | `O(9^m)` | `O(1)` | `O(9^m)` |
 
-## Intuition First
+## Start with a Classic Brain Teaser
 
-**Sudoku Solver** is a foundational pillar of **Backtracking**. In plain English: Solve 9×9 Sudoku boards in milliseconds using row, column, and 3×3 box constraint tracking.
+Every `9 x 9` Sudoku grid asks you to fill empty cells with digits `1` through `9` so that no digit repeats in the same row, column, or `3 x 3` sub-box. Humans deduce cells step by step, yet a difficult puzzle can easily stall you for half an hour. With backtracking and constraint tables, a computer cracks even expert boards in milliseconds.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Plain Brute Force Is Impossible
 
-## 3-Step Mental Model
+A hard puzzle may have 50 empty cells. Blindly testing all `9^50` assignments would outlive the solar system. Fortunately, Sudoku's tight constraints invalidate almost every bad digit immediately, allowing backtracking to prune massive subtrees on the spot.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Three Lookup Tables Plus Backtracking
 
-## Complexity Cheat Sheet
+Pre-build three boolean tables for `O(1)` conflict checks: `rowUsed[r][d]`, `colUsed[c][d]`, and `boxUsed[b][d]`, where `b = Math.floor(r / 3) * 3 + Math.floor(c / 3)`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(9^m)` | Core asymptotic runtime |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+Scan the initial board once to record all given clues in those tables and collect every empty coordinate into `empties`. Then define `backtrack(idx)` to fill `empties[idx]`. If `idx === empties.length`, return `true`. Otherwise try digits `1` to `9`: when all three tables allow `d`, place it, set the three flags, and recurse on `idx + 1`. If recursion returns `true`, propagate `true` upward immediately; otherwise erase the cell, clear the flags, and try the next digit.
 
+## Quick Trace on a `4 x 4` Board
 
-## When to Reach for Sudoku Solver
+Each row, column, and `2 x 2` box needs `1..4`:
 
-Whenever a problem mentions cues like 数独求解器, Sudoku Solver, solveSudoku, 解数独, or your brute-force draft risks Time Limit Exceeded, check whether **Sudoku Solver** eliminates the bottleneck.
+```text
+1  _  3  4
+3  _  _  2
+2  1  4  3
+4  3  2  1
+```
+
+1. Cell `(0, 1)` sees `1, 3, 4` in its row -> only `2` fits.
+2. Cell `(1, 1)` sees `2, 3` in its row and `1, 2, 3` in its column -> only `4` fits.
+3. Cell `(1, 2)` accepts `1`, solving the board and returning `true`.
+
+On harder boards, dead ends automatically undo tentative guesses and rewind to the previous branch.
+
+## When to Reach for It
+
+Beyond LeetCode 37 and puzzle apps, this constraint-satisfaction pattern drives course timetabling, shift rostering, and resource assignment.
+
+## Common Coding Pitfalls
+
+Always return `true` immediately once a solution is found, or backtracking cleanup will wipe out your solved board. Use integer division for the box index (`Math.floor(r / 3) * 3 + Math.floor(c / 3)`). For expert puzzles, choosing the empty cell with the fewest remaining valid candidates next (MRV heuristic) cuts search time dramatically.
 
 ## Multi-Language Implementations
 

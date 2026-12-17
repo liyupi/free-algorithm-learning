@@ -8,29 +8,34 @@ Linear Search — Scan sequentially from index 0 to n-1 — works on any unsorte
 | --- | --- | --- | --- |
 | Searching Algorithms | `O(n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Checking Sticky Notes One by One
 
-**Linear Search** is a foundational pillar of **Searching Algorithms**. In plain English: Scan sequentially from index 0 to n-1 — works on any unsorted collection with O(1) space.
+Suppose Yupi has 5 unsorted parcel pickup codes scattered across his desk, `[308, 114, 520, 209, 416]`, and needs to locate `209`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+With no sorting and no index, checking them one by one from left to right until you spot `209` or run out of notes is the only sound move. That is Linear Search.
 
-## 3-Step Mental Model
+## Why Linear Search Still Matters in Practice
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+After learning Binary Search and Hash Tables, beginners often dismiss $O(n)$ search as naive. Yet Linear Search remains indispensable for two practical reasons.
 
-## Complexity Cheat Sheet
+First, it requires **zero preprocessing** and works on unsorted arrays, linked lists, or streams alike. Second, it uses **$O(1)$ extra space** and reads contiguous memory sequentially, making it remarkably fast on tiny collections (say, under 30 items) or one-off lookups where building a hash map or sorting first would cost more than just scanning once.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Best O(1), Worst O(n) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+## Step-by-Step Hand Trace
 
+Search for `209` inside `[308, 114, 520, 209, 416]`.
 
-## When to Reach for Linear Search
+| Index `i` | `arr[i]` | Matches `209`? | Action |
+| --- | --- | --- | --- |
+| `0` | `308` | No | Move to `1` |
+| `1` | `114` | No | Move to `2` |
+| `2` | `520` | No | Move to `3` |
+| `3` | `209` | Yes | Return index `3` |
 
-Whenever a problem mentions cues like 线性查找, Linear Search, linearSearch, 顺序查找, or your brute-force draft risks Time Limit Exceeded, check whether **Linear Search** eliminates the bottleneck.
+If the target is absent (such as `999`), the loop finishes all `n` elements and returns `-1`. Best-case time is $O(1)$, average and worst-case time are $O(n)$, and space is $O(1)$.
+
+## Common Pitfalls to Avoid
+
+Never return `0` to signal "not found", because `0` is a valid index; use `-1` or a language-native option type instead. When duplicates can occur, confirm whether callers expect the first match, the last match, or all matching indices. And once lookups happen repeatedly on large datasets, upgrade to Binary Search or a Hash Table.
 
 ## Multi-Language Implementations
 

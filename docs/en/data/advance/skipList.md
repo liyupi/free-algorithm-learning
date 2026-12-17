@@ -8,31 +8,33 @@ Skip List — Layer probabilistic express lanes atop a sorted linked list for ro
 | --- | --- | --- | --- |
 | Advanced Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Intuition First
+## Express Lanes for Linked Lists
 
-**Skip List** is a foundational pillar of **Advanced Structures**. In plain English: Layer probabilistic express lanes atop a sorted linked list for rotation-free O(log n) — Redis ZSet engine.
+Sorted arrays allow fast binary search yet crawl during middle insertions. Sorted linked lists insert cleanly yet cannot jump to the middle, dragging lookups to `O(n)`. Red-Black trees fix both, yet their rotations and locking logic are tricky to write.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+**A Skip List keeps the simplicity of linked lists while adding express lanes above them to achieve `O(log n)` speed.**
 
-## 3-Step Mental Model
+## Express Trains and Local Stops
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Picture a subway corridor. Level 1 is the local train stopping at every single sorted node. Level 2 skips ahead across roughly half the stations, and Level 3 runs express between major hubs.
 
-## Complexity Cheat Sheet
+To search for a target, ride the highest express line as far as you can without overshooting, then step down one level whenever the next stop goes too far, repeating until you land right on your destination.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(log n)` | Read an element by position or key |
-| Search | `O(log n)` | Check membership or locate a target |
-| Insert | `O(log n)` | Add an item while preserving invariants |
-| Delete | `O(log n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+## Hand-Tracing a Lookup
 
-## When to Reach for Skip List
+Suppose Level 1 holds `3 -> 7 -> 11 -> 19 -> 25 -> 30`, Level 2 holds `3 -> 11 -> 25`, and Level 3 holds `3 -> 25`. Let us search for `19`.
 
-Whenever a problem mentions cues like 跳表, Skip List, skipList, Redis ZSet, or your brute-force draft risks Time Limit Exceeded, check whether **Skip List** eliminates the bottleneck.
+1. Start at Level 3 node `3`. Next stop is `25 > 19`, so drop down to Level 2 node `3`.
+2. On Level 2, next stop `11 < 19`, so jump ahead to `11`. Peek ahead to `25 > 19`, so drop down to Level 1 node `11`.
+3. On Level 1, step forward once and hit `19` immediately.
+
+When inserting a new key, Skip Lists skip complex tree rotations entirely and **flip a coin**. Every heads promotes the node up one more express level; the first tails stops. Over many insertions, levels stay naturally balanced in `O(log n)` expected height.
+
+## Why Redis Chose Skip Lists
+
+Skip Lists power Redis Sorted Sets (`ZSET`), LevelDB and RocksDB MemTables, and Java's `ConcurrentSkipListMap`.
+
+Why did Redis pick Skip Lists over Red-Black trees? Range queries (such as fetching leaderboard ranks 10 through 30) simply locate rank 10 and walk forward along Level 1, the implementation is dramatically simpler, and lock-free or fine-grained concurrency is much easier without tree-wide rotations. The small trade-off is extra pointer memory across levels, which production implementations tune using a `0.25` promotion probability and a cap like 32 max levels.
 
 ## Multi-Language Implementations
 

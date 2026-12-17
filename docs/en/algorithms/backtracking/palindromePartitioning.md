@@ -8,29 +8,39 @@ Palindrome Partitioning — Model string cut positions as backtracking branches 
 | --- | --- | --- | --- |
 | Backtracking | `O(n · 2ⁿ)` | `O(n²)` | `O(n · 2ⁿ)` |
 
-## Intuition First
+## Start with a Paper Strip
 
-**Palindrome Partitioning** is a foundational pillar of **Backtracking**. In plain English: Model string cut positions as backtracking branches with precomputed palindrome checks.
+Suppose you hold a paper strip printed with `"aab"` and a pair of scissors. Your goal is to cut it into one or more pieces so that **every piece is a palindrome** (reads the same forward and backward, like `"a"` or `"aa"`). Finding every valid way to make those cuts is **Palindrome Partitioning**.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Cutting Mirrors Combinations
 
-## 3-Step Mental Model
+Beginners often treat string partitioning as a totally new category, yet it shares the exact same tree as Combinations. Instead of picking array elements, you pick **cut boundaries**.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Starting at index `start`, pick an ending index `end` and slice off the substring `s[start..end]`. That slice is your choice for the current level, and the remaining tail starting at `end + 1` becomes a smaller copy of the exact same problem.
 
-## Complexity Cheat Sheet
+## Prune Non-Palindromes Immediately
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n · 2ⁿ)` | Core asymptotic runtime |
-| Space | `O(n²)` | Auxiliary buffers or recursion call stack |
+Before recursing deeper, check whether `s[start..end]` is actually a palindrome. If it is not, no future cuts can rescue this branch, so skip it right away. If it is valid, push it onto `path` and recurse with `end + 1`. Whenever `start === s.length`, every character has been cleanly partitioned, so save a copy of `path`.
 
+To avoid checking the same substring over and over across different branches, you can precompute an `O(n²)` boolean DP table `isPal[l][r]` (true when `s[l] === s[r]` and either `r - l <= 2` or `isPal[l + 1][r - 1]` is true), turning every palindrome check during backtracking into `O(1)`.
 
-## When to Reach for Palindrome Partitioning
+## Hand Trace on `"aab"`
 
-Whenever a problem mentions cues like 分割回文串, Palindrome Partitioning, palindromePartitioning, 回文分割, or your brute-force draft risks Time Limit Exceeded, check whether **Palindrome Partitioning** eliminates the bottleneck.
+1. At `start = 0`, cut `"a"` (palindrome) -> `path = ["a"]`. Recurse on `"ab"`.
+2. At `start = 1`, cut `"a"` (palindrome) -> `["a", "a"]`, then cut `"b"` (palindrome) -> hit end, save `["a", "a", "b"]`.
+3. Backtrack to `start = 1` and try `"ab"` -> not a palindrome, pruned.
+4. Backtrack to `start = 0`, cut `"aa"` (palindrome) -> `["aa"]`, then `"b"` -> hit end, save `["aa", "b"]`.
+5. Backtrack to `start = 0`, try `"aab"` -> not a palindrome, pruned.
+
+Total output: `["a", "a", "b"]` and `["aa", "b"]`. In the worst case (like `"aaaa"`), every gap can be cut or kept, taking `O(n * 2ⁿ)` time.
+
+## When to Reach for It
+
+Use cut-point backtracking whenever you must split a string into valid segments, including LeetCode 131 (Palindrome Partitioning), LeetCode 93 (Restore IP Addresses), and Word Break II.
+
+## Common Coding Pitfalls
+
+Watch off-by-one slice bounds: inclusive `[start, end]` requires `s.slice(start, end + 1)`. Always prune invalid prefixes before recursing rather than validating only at the leaf. If you precompute the DP table `isPal[l][r]`, iterate `l` downward (or iterate by substring length) so `isPal[l + 1][r - 1]` is already computed when needed.
 
 ## Multi-Language Implementations
 

@@ -8,29 +8,35 @@ Ford-Fulkerson Max Flow — Repeatedly augment flow along residual paths with re
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(E · |f*|)` | `O(V + E)` | `O(E · |f*|)` |
 
-## Intuition First
+## Start with a Water Pipe Puzzle
 
-**Ford-Fulkerson Max Flow** is a foundational pillar of **Graph Algorithms**. In plain English: Repeatedly augment flow along residual paths with reverse edges until no path remains from source to sink.
+Imagine routing water from a reservoir (**source `S`**) to an orchard (**sink `T`**) through pipes with fixed maximum **capacities**. Your goal is to maximize total flow reaching `T` per second.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Naive Greedy Pushing Fails
 
-## 3-Step Mental Model
+Repeatedly picking any open path and saturating it can fail badly: one unlucky zigzag choice can block two clean lanes and leave you far short of the true maximum.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Giving Water an Undo Button
 
-## Complexity Cheat Sheet
+**Ford-Fulkerson** fixes this using **reverse edges** in a **residual graph**. Whenever you push `f` units along `A -> B`, subtract `f` from forward capacity `A -> B` and add `f` to a virtual reverse edge `B -> A`.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E · |f*|)` | Core asymptotic runtime |
-| Space | `O(V + E)` | Auxiliary buffers or recursion call stack |
+As long as any **augmenting path** with positive residual capacity links `S` to `T`, push flow equal to its tightest bottleneck. Crossing a reverse edge `B -> A` does not pump water backward; it cancels earlier flow on `A -> B` so that supply can reroute along a better branch. When no augmenting path remains, total flow is maximal.
 
+## Hand Trace on Four Nodes
 
-## When to Reach for Ford-Fulkerson Max Flow
+Take five unit-capacity pipes: `S -> A`, `S -> B`, `A -> B`, `A -> T`, and `B -> T` (true max flow is `2`).
 
-Whenever a problem mentions cues like Ford-Fulkerson 最大流, Ford-Fulkerson Max Flow, fordFulkerson, 最大流, or your brute-force draft risks Time Limit Exceeded, check whether **Ford-Fulkerson Max Flow** eliminates the bottleneck.
+1. Pass 1 unluckily takes `S -> A -> B -> T`, pushing `1` unit. Those forward edges hit `0`, while reverse edge `B -> A` gains capacity `1`.
+2. Pass 2 finds `S -> B -> A -> T` via reverse edge `B -> A` and pushes `1` more unit (total = `2`). Opposing flows on `A -> B` cancel out, cleanly splitting flow across `S -> A -> T` and `S -> B -> T`.
+3. Pass 3 finds no path to `T` and stops with `2`.
+
+## When to Reach for It
+
+Max flow solves bipartite matching (pairing riders with orders or candidates with roles) by wiring a super-source and super-sink, plus bandwidth and logistics bottleneck analysis.
+
+## Common Coding Pitfalls
+
+Pair every forward edge with a capacity-`0` reverse edge and update both on every push. Clear your `visited` set before each search pass. Because plain DFS runs in `O(E * |f*|)` time, huge capacities can stall it, motivating Edmonds-Karp.
 
 ## Multi-Language Implementations
 

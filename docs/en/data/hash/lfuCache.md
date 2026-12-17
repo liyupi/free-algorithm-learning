@@ -8,16 +8,28 @@ LFU Cache — Evict the least frequently used key (LRU on ties) in O(1) via keyM
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(1)` | `O(cap)` | `O(1)` |
 
-## LFU Cache in Plain English
+## Keeping Your Most-Played Songs Cached
 
-While LRU evicts the oldest-touched key, a one-off scan can flush hot keys out of an LRU cache. **LFU (Least Frequently Used)** evicts the key with the lowest access frequency, breaking ties by LRU.
+Imagine a tiny offline music cache holding only `2` songs. Under plain LRU, casually sampling two random tracks flushes out a favorite song you have played 100 times! **LFU (Least Frequently Used)** prevents one-off scans from polluting hot caches by evicting the key with the lowest access frequency, breaking ties via LRU.
 
 ## Achieving Strict $O(1)$
 
-Maintain two hash maps plus a `minFreq` tracker:
-- `keyMap`: maps each key to its `{ val, freq }`.
-- `freqMap`: maps each frequency `f` to an ordered bucket of keys with that frequency.
-- On every access, promote the key from bucket `f` to `f + 1`, bumping `minFreq` if bucket `minFreq` becomes empty. On eviction, drop the oldest key from `freqMap[minFreq]` in $O(1)$.
+Combine two hash maps with a `minFreq` tracker:
+
+- `keyMap` maps each key to `{ val, freq }`.
+- `freqMap` maps each frequency `f` to an ordered bucket of keys (doubly linked list or JS `Set` / Python `OrderedDict`).
+- On every access, promote the key from bucket `f` to `f + 1`, incrementing `minFreq` whenever bucket `minFreq` empties. On eviction, drop the oldest key in `freqMap[minFreq]` in $O(1)$.
+
+## Step-by-Step Trace (Capacity = 2)
+
+| Operation | What happens | Frequency buckets | `minFreq` |
+| --- | --- | --- | --- |
+| `put(1, 10)` | Insert key `1` (`freq = 1`) | `1 -> [1]` | `1` |
+| `put(2, 20)` | Insert key `2` (`freq = 1`) | `1 -> [1, 2]` | `1` |
+| `get(1)` | Promote key `1` to `freq = 2` | `1 -> [2]`, `2 -> [1]` | `1` |
+| `put(3, 30)` | Evict key `2` from `minFreq = 1`, add `3` | `1 -> [3]`, `2 -> [1]` | `1` |
+
+Whenever a brand-new key is inserted, always reset `minFreq = 1`.
 
 ## Multi-Language Implementations
 

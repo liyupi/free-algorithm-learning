@@ -8,29 +8,36 @@ Jump Search — Jump ahead in √n steps on a sorted array to find the target bl
 | --- | --- | --- | --- |
 | Searching Algorithms | `O(√n)` | `O(1)` | `O(√n)` |
 
-## Intuition First
+## Skipping Ahead Through a Sorted Manual
 
-**Jump Search** is a foundational pillar of **Searching Algorithms**. In plain English: Jump ahead in √n steps on a sorted array to find the target block, then scan linearly in O(√n).
+Suppose Yupi is looking up error code `68` inside a sorted list of 9 codes, `[10, 18, 25, 34, 42, 56, 68, 79, 91]`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Checking every page linearly feels slow, yet jumping back and forth like Binary Search can be costly on sequential media where stepping backwards is expensive. Jump Search compromises cleanly by leaping forward in fixed blocks until it passes the target, then stepping back once to scan that single block linearly.
 
-## 3-Step Mental Model
+## Why $\sqrt{n}$ Is the Sweet Spot
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+With array length `n` and jump size `m`, you take at most `n / m` big jumps plus at most `m - 1` linear checks inside the final block.
 
-## Complexity Cheat Sheet
+**Minimizing $n / m + m$ sets $m = \sqrt{n}$, yielding $O(\sqrt{n})$ average and worst-case time with $O(1)$ extra space.**
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(√n)` | Best O(1), Worst O(√n) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+## Step-by-Step Hand Trace
 
+Search for `68` in `[10, 18, 25, 34, 42, 56, 68, 79, 91]` (`n = 9`, `step = 3`).
 
-## When to Reach for Jump Search
+| Phase | Index & Value Checked | Comparison vs `68` | Action |
+| --- | --- | --- | --- |
+| Jump 1 | Index `2` (`25`) | `25 < 68` | Jump forward |
+| Jump 2 | Index `5` (`56`) | `56 < 68` | Jump forward |
+| Jump 3 | Index `8` (`91`) | `91 >= 68` | Target lies in `[6..8]`, scan block |
+| Linear scan | Index `6` (`68`) | `68 == 68` | Found, return index `6` |
 
-Whenever a problem mentions cues like 跳跃查找, Jump Search, jumpSearch, 分块查找, or your brute-force draft risks Time Limit Exceeded, check whether **Jump Search** eliminates the bottleneck.
+Only 4 comparisons locate `68`, compared to 7 with Linear Search.
+
+## When to Use It and Common Pitfalls
+
+Binary Search ($O(\log n)$) is faster in RAM, yet Jump Search only ever jumps backward once, making it handy for forward-biased storage and a great stepping stone to Skip Lists.
+
+Watch three edge cases. Always clamp the block end with `min(curr, n) - 1` so the final partial block never overflows. Exit the linear scan early returning `-1` as soon as `arr[i] > target`. And ensure the input array is sorted first.
 
 ## Multi-Language Implementations
 

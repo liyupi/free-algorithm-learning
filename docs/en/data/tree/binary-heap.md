@@ -8,31 +8,32 @@ Binary Heap — Array-packed complete binary tree with arithmetic child indexing
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Intuition First
+## The Emergency Room Queue
 
-**Binary Heap** is a foundational pillar of **Tree Data Structures**. In plain English: Array-packed complete binary tree with arithmetic child indexing for O(1) peek and O(log n) push/pop.
+At a coffee shop, everyone waits strictly first-come, first-served. At a hospital emergency room, however, triage nurses ignore arrival order and pull in the most critical patient next.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Re-sorting the whole list every time a patient arrives or leaves would waste `O(n log n)` work. Triage never needs the full list sorted; it only needs instant access to the single most urgent case.
 
-## 3-Step Mental Model
+**A Binary Heap is built specifically to track and pop the current minimum or maximum in `O(log n)` time.**
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## A Tree Packed Into an Array
 
-## Complexity Cheat Sheet
+Logically, a binary heap is a complete binary tree where every level is filled left to right. In a min-heap, every parent is smaller than or equal to its children, placing the global minimum right at the root. A max-heap flips the sign to keep the maximum on top.
 
-| Operation | Time Complexity | Notes |
-| --- | --- | --- |
-| Access | `O(1) peek` | Read an element by position or key |
-| Search | `O(n)` | Check membership or locate a target |
-| Insert | `O(log n)` | Add an item while preserving invariants |
-| Delete | `O(log n)` | Remove an item and restore structure |
-| Space | `O(n)` | Total memory footprint |
+Because a complete tree has zero gaps, you do not need node objects or pointers at all. Store everything in a flat 0-indexed array. For index `i`, its left child lives at `2 * i + 1`, its right child at `2 * i + 2`, and its parent at `Math.floor((i - 1) / 2)`.
 
-## When to Reach for Binary Heap
+## Hand-Tracing Sift-Up and Sift-Down
 
-Whenever a problem mentions cues like 二叉堆, Binary Heap, binary-heap, 大根堆, or your brute-force draft risks Time Limit Exceeded, check whether **Binary Heap** eliminates the bottleneck.
+Start with a min-heap array `[3, 8, 5, 10]`.
+
+1. **Insert `2`**: Append `2` at index `4` to get `[3, 8, 5, 10, 2]`. Compare with its parent at index `1` (`8`). Since `2 < 8`, swap them to get `[3, 2, 5, 10, 8]`. Compare with parent index `0` (`3`), swap again, and finish with `[2, 3, 5, 10, 8]`.
+2. **Pop minimum**: Remove `2`, move the last element `8` into index `0` giving `[8, 3, 5, 10]`, then sift `8` down. Between its children `3` and `5`, pick the smaller child `3` and swap, landing cleanly on `[3, 8, 5, 10]`.
+
+## Real-World Uses and Pitfalls
+
+Binary heaps back priority queues such as Java `PriorityQueue` and Python `heapq`, power Dijkstra's shortest path algorithm, run OS timer schedulers, and solve streaming Top-K queries cleanly.
+
+Watch out for two frequent misunderstandings. A heap is only partially ordered, so searching for an arbitrary key still takes `O(n)`. Also, turning an existing array into a heap via bottom-up heapify runs in `O(n)` time, which is noticeably faster than inserting `n` items one by one in `O(n log n)`.
 
 ## Multi-Language Implementations
 

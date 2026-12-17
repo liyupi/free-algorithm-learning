@@ -8,29 +8,47 @@ Word Search (Grid Backtracking) — Run 4-directional DFS across a 2D character 
 | --- | --- | --- | --- |
 | Backtracking | `O(mn · 3^L)` | `O(L)` | `O(mn · 3^L)` |
 
-## Intuition First
+## Start with a Letter-Grid Puzzle
 
-**Word Search (Grid Backtracking)** is a foundational pillar of **Backtracking**. In plain English: Run 4-directional DFS across a 2D character board with in-place visited marking and clean backtracking.
+Picture a classic newspaper word-hunt board filled with letters, where your goal is to trace out `"CAT"`. You may start from any cell and step up, down, left, or right to an adjacent cell, but you cannot reuse the same cell twice within one path.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why 2D Grids Trip Up Beginners
 
-## 3-Step Mental Model
+Unlike 1D arrays where you only walk forward, a 2D grid lets you move in four directions. Without marking visited cells, your search can bounce endlessly between two neighbors like `(0, 1)` and `(0, 0)`. Also, the first letter of the word may appear in several places across the grid, so any matching cell could be the true starting point.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## In-Place Marking Plus 4-Way Backtracking
 
-## Complexity Cheat Sheet
+Split the work into two clean layers. An outer double loop scans every coordinate `(r, c)`; whenever `board[r][c] === word[0]`, it launches a DFS backtracking search.
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(mn · 3^L)` | Core asymptotic runtime |
-| Space | `O(L)` | Auxiliary buffers or recursion call stack |
+The recursive helper `dfs(r, c, k)` tries to match `word[k]` at `(r, c)`:
 
+1. If `(r, c)` is out of bounds or `board[r][c] !== word[k]`, return `false`.
+2. If `k === word.length - 1`, every letter has matched, so return `true`.
+3. Save the original character, overwrite `board[r][c] = '#'` to mark it occupied, and try all four neighbors for `k + 1`.
+4. **Restore `board[r][c]` back to its original letter** before returning the result, so other branches or starting points see an intact grid.
 
-## When to Reach for Word Search (Grid Backtracking)
+## Hand Trace on a `2 x 3` Grid
 
-Whenever a problem mentions cues like 网格单词搜索, Word Search (Grid Backtracking), wordSearch, 二维矩阵搜索, or your brute-force draft risks Time Limit Exceeded, check whether **Word Search (Grid Backtracking)** eliminates the bottleneck.
+Search for `"CAT"` in:
+
+```text
+A  C  E
+B  A  T
+```
+
+1. Outer scan skips `(0, 0)` and triggers DFS at `(0, 1)` (`'C'`), marking it `'#'`.
+2. Stepping left hits `(0, 0)` (`'A'`, matching `k = 1`), marked `'#'`. None of its neighbors is `'T'`, so it restores `(0, 0)` to `'A'` and backtracks.
+3. Back at `(0, 1)`, stepping down hits `(1, 1)` (`'A'`), then stepping right hits `(1, 2)` (`'T'`, `k = 2`). Match complete! Every frame restores its cell and returns `true`.
+
+After the first step, each move has at most 3 unvisited directions, giving `O(m * n * 3^L)` worst-case time and `O(L)` stack space for word length `L`.
+
+## When to Reach for It
+
+This exact template solves LeetCode 79 (Word Search) and generalizes to path finding and maze search. When searching for hundreds of words simultaneously (LeetCode 212), pair this same grid DFS with a Trie to prune dead prefixes instantly.
+
+## Common Coding Pitfalls
+
+Never return early before restoring `board[r][c]`; store the boolean OR of the four recursive calls in a variable `found`, restore the cell first, then return `found`. Always check bounds before indexing `board[r][c]`.
 
 ## Multi-Language Implementations
 

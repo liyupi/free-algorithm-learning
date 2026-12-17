@@ -8,29 +8,34 @@ Interpolation Search — Estimate the probe index proportionally like flipping a
 | --- | --- | --- | --- |
 | Searching Algorithms | `O(log log n)` | `O(1)` | `O(n)` |
 
-## Intuition First
+## Flipping a Dictionary Like a Human
 
-**Interpolation Search** is a foundational pillar of **Searching Algorithms**. In plain English: Estimate the probe index proportionally like flipping a dictionary — O(log log n) on uniform data.
+When Yupi opens a paper dictionary to look up a word starting with "Z", he never starts in the middle like Binary Search. He flips straight toward the back pages because "Z" sits near the end of the alphabet.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Interpolation Search turns that exact intuition into an index formula.
 
-## 3-Step Mental Model
+## Proportional Guessing Beats Halving on Uniform Data
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Binary Search always probes the midpoint at ratio `0.5`. Interpolation Search estimates the probe slot proportionally based on how close `target` sits between `arr[low]` and `arr[high]`.
 
-## Complexity Cheat Sheet
+$$pos = low + \left\lfloor \frac{target - arr[low]}{arr[high] - arr[low]} \times (high - low) \right\rfloor$$
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(log log n)` | Best O(1), Worst O(n) |
-| Space | `O(1)` | Auxiliary buffers or recursion call stack |
+**On large, sorted, uniformly distributed arrays, that proportional guess converges in $O(\log \log n)$ average time with $O(1)$ space.** For one billion uniform records, Binary Search takes around 30 probes while Interpolation Search averages only 4 or 5.
 
+## Step-by-Step Hand Trace
 
-## When to Reach for Interpolation Search
+Search for `20` in `[10, 12, 20, 35, 50, 60]` (`n = 6`).
 
-Whenever a problem mentions cues like 插值查找, Interpolation Search, interpolationSearch, 按比例查找, or your brute-force draft risks Time Limit Exceeded, check whether **Interpolation Search** eliminates the bottleneck.
+| Round | Bounds `[low, high]` | Estimated `pos` | Value Check & Update |
+| --- | --- | --- | --- |
+| 1 | `[0, 5]` (`10` to `60`) | `0 + floor(10 / 50 × 5) = 1` | `arr[1] = 12 < 20`, set `low = 2` |
+| 2 | `[2, 5]` (`20` to `60`) | `2 + floor(0 / 40 × 3) = 2` | `arr[2] = 20 == 20`, return `2` |
+
+## When to Use It and Common Pitfalls
+
+Use Interpolation Search on uniform sorted numerical datasets like evenly spaced timestamps or dense sequential IDs. Avoid it on heavily skewed or exponential distributions such as `[1, 2, 3, 4, 1000000]`, where probes crawl forward one index at a time and degrade to $O(n)$ worst-case time.
+
+Guard three bugs carefully. Always keep `target >= arr[low] && target <= arr[high]` in your loop condition so `pos` never leaves `[low, high]`. Handle `arr[low] == arr[high]` separately before dividing to avoid division by zero. And watch for 32-bit integer overflow when multiplying `(target - arr[low])` by `(high - low)`.
 
 ## Multi-Language Implementations
 

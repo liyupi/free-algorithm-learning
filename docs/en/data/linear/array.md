@@ -8,22 +8,27 @@ Array — Contiguous memory block delivering O(1) indexed access and superior CP
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## Arrays in Plain English
+## A Row of Side-by-Side Lockers
 
 An Array is a contiguous row of identical lockers numbered from `0`. Because every slot has the same byte width and sits side-by-side, the CPU computes any element's memory address with one multiplication:
 
 $$\text{address}(i) = \text{base} + i \times \text{slotSize}$$
 
-That gives guaranteed **$O(1)$ random access** whether the array has 10 items or 10 million.
+That gives guaranteed **$O(1)$ random access** whether the array holds 10 items or 10 million, along with top-tier CPU cache locality.
 
-## Strengths & Trade-offs
+## Step-by-Step Operation Trace
 
-- **Blazing fast**: $O(1)$ indexed read/write, amortized $O(1)$ tail append, and unmatched CPU L1/L2 cache locality.
-- **Costly**: Inserting or deleting at the front or middle shifts every trailing element in $O(n)$.
+Watch what happens to `[10, 20, 30, 40, 50]` across three basic operations:
+
+| Operation | What moves in memory | Resulting array | Cost |
+| --- | --- | --- | --- |
+| Read `arr[2]` | Jump straight to `30` | `[10, 20, 30, 40, 50]` | $O(1)$ |
+| Tail `push(60)` | Write into trailing slot | `[10, 20, 30, 40, 50, 60]` | Amortized $O(1)$ |
+| Insert `15` at index `1` | Shift `20..60` right by 1 | `[10, 15, 20, 30, 40, 50, 60]` | $O(n)$ |
 
 ## Why Dynamic Array Resizing Is Amortized $O(1)$
 
-`ArrayList`, `std::vector`, and Go slices grow geometrically (1.5×–2×) when full. Even though one resize copies $n$ items, it pays for the next $n$ appends, keeping amortized append cost at $O(1)$.
+`ArrayList`, `std::vector`, and Go slices grow geometrically (1.5×–2×) when full. Although one resize copies $n$ items, it funds the next $n$ tail appends in $O(1)$, keeping the amortized append cost at $O(1)$.
 
 ## Multi-Language Implementations
 

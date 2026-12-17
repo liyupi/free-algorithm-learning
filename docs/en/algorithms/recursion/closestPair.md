@@ -8,29 +8,33 @@ Closest Pair of Points — Split points by X and inspect at most 7 strip neighbo
 | --- | --- | --- | --- |
 | Recursion & Divide-Conquer | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Intuition First
+## Starting From a Map Problem
 
-**Closest Pair of Points** is a foundational pillar of **Recursion & Divide-Conquer**. In plain English: Split points by X and inspect at most 7 strip neighbors per point to beat O(n²) down to O(n log n).
+Imagine Yupi is placing thousands of study-room pins on a city map and needs the two closest spots so branches do not overlap. Comparing every pair works for 50 points, yet 100,000 points trigger roughly 5 billion distance checks and hit an $O(n^2)$ wall.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Cutting Out Needless Comparisons
 
-## 3-Step Mental Model
+Points on opposite sides of town never need to be compared. Divide and conquer turns that observation into an exact algorithm.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Sort all points by `x` and draw a vertical midline splitting them into left and right halves. Recursively compute the closest left distance `dL` and right distance `dR`, then set `d = min(dL, dR)`. Only one candidate remains: a cross-midline pair closer than `d`.
 
-## Complexity Cheat Sheet
+## Why Only 7 Strip Neighbors Matter
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n log n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Drop every point farther than `d` horizontally from the midline, leaving a strip of width $2d$ inspected in ascending `y` order. For each strip point, only test later points with a `y` gap below `d`. Because points inside each half stay at least `d` apart, geometry guarantees at most 7 neighbors fit inside that $2d \times d$ box.
 
+**Testing at most 7 neighbors per point keeps merging strictly linear**, cutting total runtime to $O(n \log n)$ with $O(n)$ space.
 
-## When to Reach for Closest Pair of Points
+## Tracing a 6-Point Example
 
-Whenever a problem mentions cues like 平面最近点对, Closest Pair of Points, closestPair, 最近点对, or your brute-force draft risks Time Limit Exceeded, check whether **Closest Pair of Points** eliminates the bottleneck.
+Take 6 `x`-sorted points: `(0, 0)`, `(2, 4)`, `(3, 1)`, `(4, 2)`, `(7, 0)`, `(9, 5)`, split at `x = 3.5`:
+1. Left half gives $d_L = \sqrt{10} \approx 3.16$; right half gives $d_R = \sqrt{13} \approx 3.61$, so `d = 3.16`.
+2. Points within `|x - 3.5| < 3.16`, sorted by `y`, are `(3, 1)`, `(4, 2)`, `(2, 4)`.
+3. `(3, 1)` to `(4, 2)` has distance $\sqrt{2} \approx 1.41$, tightening `d` to `1.41`.
+4. All remaining pairs have a `y` gap above `1.41`, so checking stops immediately.
+
+## Uses and Pitfalls
+
+Closest-pair divide and conquer appears in GIS proximity queries and collision pre-filtering. Avoid re-sorting the strip inside every recursive call (which degrades to $O(n \log^2 n)$; maintain `y` order via merge sort instead), and use 64-bit math when squaring large coordinates.
 
 ## Multi-Language Implementations
 

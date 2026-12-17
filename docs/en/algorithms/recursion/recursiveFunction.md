@@ -8,29 +8,48 @@ Recursion & Call Stack — Master base cases, recurrence relations, and stack fr
 | --- | --- | --- | --- |
 | Recursion & Divide-Conquer | `O(n)` | `O(n)` | `O(n)` |
 
-## Intuition First
+## Start in a Dark Movie Theater
 
-**Recursion & Call Stack** is a foundational pillar of **Recursion & Divide-Conquer**. In plain English: Master base cases, recurrence relations, and stack frames so recursion feels natural instead of magical.
+Imagine sitting in a pitch-black movie theater and losing track of your row number. Instead of walking down the aisle to count, you tap the person in front of you and ask their row. They do not know either, so they tap the person ahead of them. The question ripples forward until it hits Row 1, where the front viewer simply replies `1`. Each person then adds `1` and passes the answer backward until it reaches you as `4`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+That exact pattern of shrinking a problem into a smaller copy of itself, solving the simplest base case directly, and combining results on the way back is **recursion**.
 
-## 3-Step Mental Model
+## Why Beginners Get Tangled Up
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+Most newcomers try to trace every single nested call in their head down to level 8 and back up. Human working memory quickly overflows. The real shortcut is **leap-of-faith abstraction**: assume the inner recursive call is a reliable black-box helper that already solves the smaller input, and focus solely on what the current layer needs to do.
 
-## Complexity Cheat Sheet
+## Three Core Ingredients and the Call Stack
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(n)` | Core asymptotic runtime |
-| Space | `O(n)` | Auxiliary buffers or recursion call stack |
+Before typing a recursive function, lock down three things:
 
+1. **Contract**: define what input the function takes and what answer it promises to return.
+2. **Base case**: specify the smallest input that returns immediately without recursing further.
+3. **Recurrence step**: combine the black-box answer from a strictly smaller input to build the current answer.
 
-## When to Reach for Recursion & Call Stack
+Under the hood, the runtime remembers paused calls using the **Call Stack**, a Last-In-First-Out stack of **stack frames**. Every recursive call pushes a fresh frame holding its local variables and return address; hitting the base case pops frames one by one, passing return values upward.
 
-Whenever a problem mentions cues like 递归思维与调用栈, Recursion & Call Stack, recursiveFunction, 递归三要素, or your brute-force draft risks Time Limit Exceeded, check whether **Recursion & Call Stack** eliminates the bottleneck.
+## Hand Trace of `fact(3)`
+
+```text
+Push downward:
+  fact(3) pauses for 3 * fact(2)
+    fact(2) pauses for 2 * fact(1)
+      fact(1) hits base case -> returns 1
+
+Pop upward:
+    fact(2) computes 2 * 1 = 2 -> pops
+  fact(3) computes 3 * 2 = 6 -> pops
+```
+
+Notice that `n` nested calls consume `O(n)` call-stack memory even without creating a single array.
+
+## When to Reach for It
+
+Recursion shines on naturally self-similar structures: nested directories, trees, graph traversals, backtracking search, and divide-and-conquer algorithms.
+
+## Common Coding Pitfalls
+
+Missing a base case or moving away from it (such as calling `fact(n + 1)`) triggers an immediate `Stack Overflow`. Even valid recursion can blow the stack if depth reaches tens of thousands, in which case convert it to an explicit loop and stack. Finally, if recursive branches compute the exact same subproblem repeatedly (like naive Fibonacci), add memoization or switch to dynamic programming.
 
 ## Multi-Language Implementations
 

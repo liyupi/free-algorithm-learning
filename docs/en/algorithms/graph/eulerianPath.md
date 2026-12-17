@@ -8,29 +8,37 @@ Eulerian Path (Hierholzer) — Traverse every edge exactly once in O(E) time wit
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(E log E)` | `O(V + E)` | `O(E log E)` |
 
-## Intuition First
+## Start with an Everyday Puzzle
 
-**Eulerian Path (Hierholzer)** is a foundational pillar of **Graph Algorithms**. In plain English: Traverse every edge exactly once in O(E) time with Hierholzer's post-order stack algorithm.
+Imagine laying one unbroken strip of LED tape across four checkpoints so every walkway is covered once with zero overlaps. That classic one-stroke drawing puzzle is an **Eulerian Path** (or an **Eulerian Circuit** if you end back at the start).
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+## Why Trial and Error Fails
 
-## 3-Step Mental Model
+With four paths you can doodle a solution quickly, yet on dozens of intersections brute-force backtracking times out, and some graphs are mathematically impossible to draw in one stroke.
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+## Two Clean Steps to Solve It
 
-## Complexity Cheat Sheet
+Check existence first by counting each vertex's **degree**. Passing through any middle vertex in an undirected graph uses two edges (in and out), so middle vertices need even degree. All even degrees means any start works; exactly two odd vertices must be start and end; more than two odd vertices means no path exists. Directed graphs follow the same balance with **out-degree** and **in-degree**: either `out = in` everywhere, or one vertex has `out - in = 1` (start) and one has `in - out = 1` (end).
 
-| Metric | Complexity | Notes |
-| --- | --- | --- |
-| Time | `O(E log E)` | Core asymptotic runtime |
-| Space | `O(V + E)` | Auxiliary buffers or recursion call stack |
+Next, run **Hierholzer's algorithm**. Walk greedily from the start, deleting every edge as you cross it. At any dead end, push the vertex onto a stack and backtrack to the last vertex with unused edges. Once all edges are gone, reverse the stack.
 
+## Hand Trace on Four Nodes
 
-## When to Reach for Eulerian Path (Hierholzer)
+Take directed edges `A -> B`, `B -> C`, `C -> B`, and `B -> D`. `A` is the start (`out - in = 1`) and `D` is the end (`in - out = 1`).
 
-Whenever a problem mentions cues like 欧拉路径（一笔画）, Eulerian Path (Hierholzer), eulerianPath, 一笔画, or your brute-force draft risks Time Limit Exceeded, check whether **Eulerian Path (Hierholzer)** eliminates the bottleneck.
+1. Cross `A -> B` (delete it), then suppose we take `B -> D` (delete it).
+2. Stuck at `D`, push `D` onto the stack (`[D]`) and backtrack to `B`.
+3. `B` still has `B -> C -> B`; traverse and delete both edges.
+4. Unwinding pushes `B, C, B, A`, yielding `[D, B, C, B, A]`.
+5. Reverse to get `A -> B -> C -> B -> D`, crossing all four edges once.
+
+## When to Reach for It
+
+Classic applications include LeetCode 332 (Reconstruct Itinerary), DNA fragment assembly, and robotic sweeping routes.
+
+## Common Coding Pitfalls
+
+Verify that all edges sit inside one connected component, since isolated edges break the tour even with valid degrees. Pop edges from adjacency lists in `O(1)` as you walk to prevent loops and keep runtime linear, and never forget to reverse the post-order stack before returning.
 
 ## Multi-Language Implementations
 

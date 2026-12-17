@@ -8,29 +8,35 @@ Bucket Sort — Distribute values into ranged buckets, sort each bucket, and con
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n + k)` | `O(n + k)` | `O(n²)` |
 
-## Intuition First
+## Sorting Decimals That Counting Sort Cannot Touch
 
-**Bucket Sort** is a foundational pillar of **Sorting Algorithms**. In plain English: Distribute values into ranged buckets, sort each bucket, and concatenate for near-O(n) average speed.
+Suppose Yupi collects 6 product satisfaction ratings between `0` and `1`, namely `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94]`.
 
-Skip rote memorization at the start. Step through the interactive workshop above first to see how the state evolves — once the visual clicks, writing clean code becomes effortless.
+Counting Sort breaks down here because decimals cannot index an array directly. Bucket Sort solves that by splitting `[0, 1)` into evenly spaced range buckets, dropping each value into its matching bucket, sorting each small bucket individually, and concatenating the buckets in order.
 
-## 3-Step Mental Model
+## Why Uniform Data Runs Near Linear Time
 
-1. **Lock down the invariant**: Identify the exact pointers, containers, or structural rules that must hold after every single step.
-2. **Execute the core step cleanly**: Handle empty inputs, single elements, and boundary conditions explicitly so off-by-one bugs cannot sneak in.
-3. **Verify & optimize**: Dry-run a tiny 4-element trace by hand, then check whether extra memory can be trimmed in-place.
+When inputs are spread fairly evenly across their range, each bucket ends up holding only a handful of numbers. Sorting tiny buckets with Insertion Sort takes nearly constant work per bucket, giving $O(n + k)$ average time and $O(n + k)$ space. If the per-bucket sorter is stable, the full Bucket Sort stays stable too.
 
-## Complexity Cheat Sheet
+## Step-by-Step Hand Trace
 
-| Metric | Complexity | Notes |
+Divide `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94]` across 5 buckets using `bucketIndex = floor(val * 5)`.
+
+| Bucket & Range | Items Dropped In | Sorted Bucket |
 | --- | --- | --- |
-| Time | `O(n + k)` | Best O(n + k), Worst O(n²) |
-| Space | `O(n + k)` | Auxiliary buffers or recursion call stack |
-| Stability | Stable | Preserves relative order of equal keys |
+| Bucket 0 `[0.0, 0.2)` | `[0.17]` | `[0.17]` |
+| Bucket 1 `[0.2, 0.4)` | `[0.39, 0.26]` | `[0.26, 0.39]` |
+| Bucket 2 `[0.4, 0.6)` | `[]` | `[]` |
+| Bucket 3 `[0.6, 0.8)` | `[0.78, 0.72]` | `[0.72, 0.78]` |
+| Bucket 4 `[0.8, 1.0)` | `[0.94]` | `[0.94]` |
 
-## When to Reach for Bucket Sort
+Reading buckets `0` through `4` yields `[0.17, 0.26, 0.39, 0.72, 0.78, 0.94]`.
 
-Whenever a problem mentions cues like 桶排序, Bucket Sort, bucketSort, 分桶排序, or your brute-force draft risks Time Limit Exceeded, check whether **Bucket Sort** eliminates the bottleneck.
+## When to Use It and Common Pitfalls
+
+Bucket Sort excels on uniformly distributed floating-point values, frequency-bucket problems like Top K Frequent Elements, and external sorting where huge files on disk are partitioned into smaller range chunks.
+
+Keep three hazards in mind. **Heavily skewed data piles into one bucket and degrades runtime to $O(n^2)$.** For general ranges `[min, max]`, clamp the computed index with `min(idx, bucketCount - 1)` so the maximum element never overflows. And exit early when `max == min` to prevent division by zero.
 
 ## Multi-Language Implementations
 
