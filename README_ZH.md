@@ -7,7 +7,7 @@
 <h1 align="center">免费开源算法学习手册 · 算法导航</h1>
 
 <p align="center">
-  <b>121 篇核心算法与数据结构可视化教程 + 100 篇 Hot 100 原创面试热题精讲 + 6 份大厂高频题单 + 6 大语言面试模板 + 24 篇必考对比专题。</b><br>
+  <b>121 篇核心算法与数据结构可视化教程 + 100 篇 Hot 100 原创面试热题精讲 + 6 份大厂高频题单 + 8 大语言面试模板 + 24 篇必考对比专题。</b><br>
   100% 免费开源 · 免登录即学 · 全部代码经真实编译器校验 · 支持博客一键嵌入交互动画。
 </p>
 
@@ -15,7 +15,7 @@
   <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/核心图解教程-121_篇-2563eb?style=flat-square" alt="核心教程"></a>
   <a href="https://algo.codefather.cn/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Hot_100_热题精讲-100_题-7c3aed?style=flat-square" alt="热题 100"></a>
   <a href="LISTS.md"><img src="https://img.shields.io/badge/大厂高频题单-6_份-0891b2?style=flat-square" alt="大厂题单"></a>
-  <a href="https://algo.codefather.cn/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/语言面试模板-6_门语言-059669?style=flat-square" alt="语言模板"></a>
+  <a href="https://algo.codefather.cn/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/语言面试模板-8_门语言-059669?style=flat-square" alt="语言模板"></a>
   <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-十万级实测表-d97706?style=flat-square" alt="复杂度表"></a>
 </p>
 
@@ -34,7 +34,7 @@
 - **121 篇核心算法与数据结构精讲**：原创白板图 + 在线互动实验台 + 7 语言实战代码
 - **100 篇 LeetCode Hot 100 原创精讲**：十七大核心套路分组 + 通俗大白话思路推演 + 6 语言已编译 AC 代码
 - **6 份大厂与岗位定向题单**：Hot 100、字节跳动高频、腾讯/阿里/美团、FAANG Blind 75、前端必刷、DP 与图论突击
-- **6 大编程语言面试模板**：[Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md)
+- **8 大编程语言面试与竞赛模板**：[Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md) · [Rust](docs/templates/rust.md) · [C](docs/templates/c.md)
 - **24 篇高频算法 VS 对比** 与 **十万级数据真实耗时实测**
 
 ## 🎨 原创手绘白板图解精选

@@ -576,15 +576,23 @@ Boyer-Moore Search operates in O(n / m) ~ O(nm) time and O(k + m) space.
 
 **Q: What is the fastest way for beginners to master Boyer-Moore Search?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
 
 **Q: When should I choose Boyer-Moore Search over alternatives?**
 
-Scan pattern right-to-left using bad-character and good-suffix shifts — blazing sublinear speed in text editors. Reach for it whenever you encounter Boyer-Moore 算法, Boyer-Moore Search, boyerMoore requirements.
+Scan pattern right-to-left using bad-character and good-suffix shifts — blazing sublinear speed in text editors. Inside String Algorithms workflows, reach for Boyer-Moore Search whenever you see Boyer-Moore 算法, Boyer-Moore Search, boyerMoore requirements or when a brute-force solution hits latency or timeout limits.
 
-**Q: What is the #1 interview pitfall with Boyer-Moore Search?**
+**Q: What are the most common interview pitfalls with Boyer-Moore Search?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+
+**Q: Where is Boyer-Moore Search actually used in real-world software engineering?**
+
+As a core building block of String Algorithms, Boyer-Moore Search powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
+
+**Q: What should I learn right after mastering Boyer-Moore Search?**
+
+Explore the related topic cards at the bottom of this page to contrast closely related techniques inside String Algorithms, then test your selection intuition in our Comparisons and Hot 100 sections.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

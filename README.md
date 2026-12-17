@@ -7,7 +7,7 @@
 <h1 align="center">Free Algorithm Learning · Algorithm Nav</h1>
 
 <p align="center">
-  <b>121 interactive algorithm & data structure tutorials + 100 original Hot 100 coding interview guides + 6 company lists + 6 language template bibles + 24 side-by-side comparisons.</b><br>
+  <b>121 interactive algorithm & data structure tutorials + 100 original Hot 100 coding interview guides + 6 company lists + 8 language template bibles + 24 side-by-side comparisons.</b><br>
   Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Verified 6-language code · Embeddable visualizers.
 </p>
 
@@ -15,7 +15,7 @@
   <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge"><img src="https://img.shields.io/badge/Core_Visual_Guides-121_Topics-2563eb?style=flat-square" alt="Core Guides"></a>
   <a href="https://algo.codefather.cn/en/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-hot100"><img src="https://img.shields.io/badge/Hot_100_Guides-100_Problems-7c3aed?style=flat-square" alt="Hot 100"></a>
   <a href="LISTS.md"><img src="https://img.shields.io/badge/Company_Lists-6_Tracks-0891b2?style=flat-square" alt="Company Lists"></a>
-  <a href="https://algo.codefather.cn/en/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Templates-6_Languages-059669?style=flat-square" alt="6 Language Templates"></a>
+  <a href="https://algo.codefather.cn/en/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Templates-8_Languages-059669?style=flat-square" alt="8 Language Templates"></a>
   <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-Benchmarks_%26_Table-d97706?style=flat-square" alt="Big-O Cheat Sheet"></a>
 </p>
 
@@ -34,7 +34,7 @@
 - **121 Core Algorithm & Data Structure Guides** with hand-drawn whiteboard diagrams, browser visualizers, and verified multi-language code
 - **100 Original Hot 100 Coding Interview Guides** grouped into 17 patterns with fresh dry-run traces and compiler-verified Python / JS / TS / Java / C++ / Go solutions
 - **6 Curated Company & Role Lists** (Hot 100, ByteDance, Tencent/Alibaba/Meituan, FAANG Blind 75, Frontend, DP & Graph Sprint)
-- **6 Language Template Bibles** ([Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md))
+- **8 Language Template Bibles** ([Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md) · [Rust](docs/templates/rust.md) · [C](docs/templates/c.md))
 - **24 Side-by-Side Comparisons** & **Embeddable Blog Visualizers** (`https://algo.codefather.cn/embed/<topicId>`)
 
 ## 🎨 Hand-Drawn Whiteboard Visual Showcase

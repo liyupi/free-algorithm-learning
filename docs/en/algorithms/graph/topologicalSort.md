@@ -8,17 +8,28 @@ Topological Sort — Order vertices of a DAG so every dependency comes first —
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(V + E)` | `O(V)` | `O(V + E)` |
 
-## Topological Sort in Plain English
+## Starting from Coordinating a Multi-Course Dinner
 
-Before taking "Algorithms", you must finish "Data Structures", which requires "Intro to Programming". Topological Sort produces a valid linear execution order for any Directed Acyclic Graph (DAG).
+Imagine cooking a 4-step banquet (`0, 1, 2, 3`): step `0` (simmer stock) must finish before both `1` (braise stew) and `2` (boil noodles), and both `1` and `2` must finish before `3` (plate everything). Turning dependency rules into a conflict-free linear execution schedule is exactly what **Topological Sort** does for any **Directed Acyclic Graph (DAG)**.
 
-## Kahn's Algorithm (BFS Indegree) in 3 Steps
+## The Aha Moment: Indegree Counts Remaining Blockers
 
-1. Count each node's **indegree** (number of unmet prerequisites).
-2. Enqueue every node with `indegree == 0`.
-3. Pop a node into the output order, decrement each outgoing neighbor's indegree, and enqueue any neighbor whose indegree hits `0`.
+Kahn's Algorithm tracks each node's **indegree**—simply the number of unfinished prerequisites still blocking it. Enqueue every node starting with `indegree == 0`. Repeatedly pop a ready node `u` into the output order, decrement `indegree[v]` for each dependent neighbor `v`, and enqueue `v` the instant its indegree drops to `0`. Every vertex enters the queue at most once and every edge is relaxed once, running in crisp $O(V + E)$ time.
 
-**Free Cycle Detection**: If fewer than `n` nodes enter the output, a dependency cycle exists and no valid topological order is possible.
+## Slow-Motion Trace on 4 Courses (`0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3`)
+
+Initial indegrees are `[0, 1, 1, 2]`, so queue begins with `[0]`:
+
+| Step | Pop `u` | Neighbor updates | Indegrees `[0..3]` | Queue | Output `order` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `0` | `indeg[1] -> 0` (push), `indeg[2] -> 0` (push) | `[0, 0, 0, 2]` | `[1, 2]` | `[0]` |
+| 2 | `1` | `indeg[3] -> 1` (still blocked) | `[0, 0, 0, 1]` | `[2]` | `[0, 1]` |
+| 3 | `2` | `indeg[3] -> 0` (unblocked, push `3`!) | `[0, 0, 0, 0]` | `[3]` | `[0, 1, 2]` |
+| 4 | `3` | No outgoing edges | `[0, 0, 0, 0]` | Empty | `[0, 1, 2, 3]` |
+
+## Three Crucial Details
+
+First, Kahn's algorithm gives **cycle detection for free**: nodes inside a dependency cycle never reach `indegree == 0`, so `order.length < n` proves a cycle exists. Second, watch edge direction carefully—`[course, pre]` means edge `pre -> course` with `indeg[course]++`. Third, topological order is generally not unique (`[0, 2, 1, 3]` is equally valid); swap the FIFO queue for a **Min-Heap** whenever a problem asks for the lexicographically smallest order.
 
 ## Multi-Language Implementations
 
@@ -218,21 +229,29 @@ int topoSort(int n, int adj[][16], int deg[], int indeg[], int order[]) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Topological Sort?**
+**Q: Why does checking order.length < n at the end of Kahn's algorithm reliably detect cycles?**
 
-Topological Sort operates in O(V + E) time and O(V) space.
+Every vertex inside a directed cycle has at least one incoming edge from within the cycle, so none of them can ever drop to indegree 0 and enter the queue (nor can any nodes downstream of the cycle). Thus order.length < n holds if and only if a cycle exists.
 
-**Q: What is the fastest way for beginners to master Topological Sort?**
+**Q: Is a DAG's topological order unique? How do I compute the lexicographically smallest topological order?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Usually not—whenever multiple nodes have indegree 0 simultaneously, any ordering among them is valid (uniqueness requires the queue size never to exceed 1). For the lexicographically smallest order, replace the FIFO queue with a Min-Heap in O((V + E) log V) time.
 
-**Q: When should I choose Topological Sort over alternatives?**
+**Q: How does Kahn's BFS algorithm compare to DFS three-color post-order topological sort?**
 
-Order vertices of a DAG so every dependency comes first — powers course schedules and build systems. Reach for it whenever you encounter 拓扑排序, Topological Sort, topologicalSort requirements.
+Kahn's BFS peels zero-indegree nodes iteratively—avoiding recursion stack overflow and directly supporting parallel semester scheduling or Min-Heap lexicographic order. DFS uses 3-color cycle detection (unvisited/visiting/visited) and reverses post-order output. Both run in O(V + E); Kahn's is generally cleaner in interviews.
 
-**Q: What is the #1 interview pitfall with Topological Sort?**
+**Q: Why do candidates frequently flip the edge direction in Course Schedule (LC 207/210), and how can I avoid it?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Input [a, b] means 'finish b before taking a'. Always orient directed edges in execution/unlock order (prerequisite -> dependent) and increment indegree on the blocked node: b -> a with indeg[a]++.
+
+**Q: Can an undirected graph have a topological sort?**
+
+No. Topological ordering expresses asymmetric precedence ('A must come before B'). An undirected edge is symmetric (equivalent to a 2-cycle A <-> B), so topological sort is strictly defined only for Directed Acyclic Graphs (DAGs).
+
+**Q: Where is Topological Sort used in real-world software engineering?**
+
+Package managers (npm, Cargo, Maven), build systems (Bazel, Make, Webpack, Turborepo), workflow schedulers (Apache Airflow, Spark DAGs), and spreadsheet formula recalculation engines all rely directly on topological sort and cycle detection.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

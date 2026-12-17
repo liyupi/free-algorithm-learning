@@ -124,19 +124,27 @@ function findKthLargest(nums, k) {
 
 **Q: What are the time and space complexities of Quickselect (Top-K)?**
 
-Quickselect (Top-K) operates in O(n) time and O(1) space. Worst-case time can reach O(n²).
+Quickselect (Top-K) operates in O(n) time and O(1) space. Worst-case time can reach O(n²), so guard against adversarial inputs in production.
 
 **Q: What is the fastest way for beginners to master Quickselect (Top-K)?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
 
 **Q: When should I choose Quickselect (Top-K) over alternatives?**
 
-Reuse Quick Sort's partition to recurse on only one side, finding the Kth largest element in O(n) avg time. Reach for it whenever you encounter 快速选择（Top-K）, Quickselect (Top-K), quickSelect requirements.
+Reuse Quick Sort's partition to recurse on only one side, finding the Kth largest element in O(n) avg time. Inside Sorting Algorithms workflows, reach for Quickselect (Top-K) whenever you see 快速选择（Top-K）, Quickselect (Top-K), quickSelect requirements or when a brute-force solution hits latency or timeout limits.
 
-**Q: What is the #1 interview pitfall with Quickselect (Top-K)?**
+**Q: What are the most common interview pitfalls with Quickselect (Top-K)?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+
+**Q: Where is Quickselect (Top-K) actually used in real-world software engineering?**
+
+As a core building block of Sorting Algorithms, Quickselect (Top-K) powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
+
+**Q: What should I learn right after mastering Quickselect (Top-K)?**
+
+Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Sorting Algorithms, then test your selection intuition in our Comparisons and Hot 100 sections.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

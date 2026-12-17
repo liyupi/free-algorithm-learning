@@ -10,45 +10,40 @@ Quick Sort — Pick a pivot, partition smaller items left and larger items right
 
 ![Quick Sort Whiteboard Diagram](../../../../assets/whiteboard/quickSort-en.jpg)
 
-## Quick Sort in Plain English
+## Starting from a Parcel Sorting Table
 
-Imagine a coach lining up students by height. The coach picks one student as the "pivot" and calls out: "Everyone shorter goes left, everyone taller goes right!"
+Imagine working at a busy parcel hub where a row of packages sits in random order: `[5, 2, 8, 1, 9, 3]`. A naive sorting strategy like Selection Sort or Bubble Sort scans all remaining parcels over and over just to place one single item per pass, burning $O(n^2)$ comparisons on large batches.
 
-After that single pass, the pivot stands in its exact final spot and never moves again. Repeat the same rule on the left group and the right group, and the whole line falls into order.
+Quick Sort takes a much sharper approach. You pick one parcel as a divider—called the **Pivot**—and split the table into two zones: everything less than or equal to the pivot slides to the left side, everything greater slides to the right side, and the pivot drops right between them. After that single pass, the pivot sits in its permanent final spot and never moves again. Hand the left pile and right pile to two teammates to repeat the exact same rule, and the whole line falls cleanly into order.
 
-That is the entire soul of Quick Sort: **Pick a Pivot → Partition into two sides → Recurse**.
+## Why Production Libraries Love Quick Sort
 
-## Why Engineers Love Quick Sort
+Even though Merge Sort guarantees $O(n \log n)$ in every case, core library sorters such as C++ `std::sort` and Go's `slices.Sort` are built around Quick Sort. Two hardware-friendly reasons explain why.
 
-Even though Merge Sort guarantees $O(n \log n)$ in the worst case, real-world libraries like C++ `std::sort` and Go's `pdqsort` are built around Quick Sort:
+First, Quick Sort rearranges elements directly inside the original array, avoiding Merge Sort's $O(n)$ auxiliary buffer and consuming only $O(\log n)$ average recursion stack space. Second, its partition loop scans contiguous memory sequentially from left to right, scoring very high CPU L1/L2 cache hit rates. In practice, that low constant factor makes Quick Sort two to three times faster than in-place Heap Sort.
 
-1. **In-place memory footprint**: Unlike Merge Sort's $O(n)$ helper array, Quick Sort rearranges elements directly inside the array using only $O(\log n)$ call stack space.
-2. **CPU cache locality**: Sequential pointer scans hit L1/L2 CPU cache lines almost every step, making it 2–3× faster in practice than Heap Sort.
+## Slow-Motion Trace of One Partition Pass
 
-## Trace One Partition Pass by Hand
+Let's walk through `[5, 2, 8, 1, 9, 3]` using the last element `3` as our pivot. Maintain a boundary index `i = 0` marking the next slot for values `<= 3`, and move scanner `j` from `0` to `4`:
 
-Start with `[5, 2, 8, 1, 9, 3]` and choose the last element `3` as our pivot:
+| Step | Scanner `j` & value | `arr[j] <= 3`? | Action | Array state | Updated `i` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `j = 0` (`5`) | No | Skip | `[5, 2, 8, 1, 9, 3]` | `0` |
+| 2 | `j = 1` (`2`) | Yes | Swap `arr[0]` and `arr[1]` | `[2, 5, 8, 1, 9, 3]` | `1` |
+| 3 | `j = 2` (`8`) | No | Skip | `[2, 5, 8, 1, 9, 3]` | `1` |
+| 4 | `j = 3` (`1`) | Yes | Swap `arr[1]` and `arr[3]` | `[2, 1, 8, 5, 9, 3]` | `2` |
+| 5 | `j = 4` (`9`) | No | Skip | `[2, 1, 8, 5, 9, 3]` | `2` |
+| Finish | Loop ends | Place pivot | Swap `arr[2]` and `arr[5]` | `[2, 1, 3, 5, 9, 8]` | Pivot locked at `2` |
 
-- Keep a boundary index `i = 0` marking where the next smaller value belongs.
-- Scan `j` from left to right:
-  - `5 > 3`: skip.
-  - `2 < 3`: swap into `i = 0` → `[2, 5, 8, 1, 9, 3]`, increment `i = 1`.
-  - `8 > 3`: skip.
-  - `1 < 3`: swap into `i = 1` → `[2, 1, 8, 5, 9, 3]`, increment `i = 2`.
-  - `9 > 3`: skip.
-- Finally swap pivot `3` with `arr[i]`: `[2, 1, 3, 5, 9, 8]`.
+Look at `[2, 1, 3, 5, 9, 8]`: every value left of index `2` (`[2, 1]`) is smaller than `3`, and every value right (`[5, 9, 8]`) is larger. Now recurse independently on `[0, 1]` and `[3, 5]`. Whenever pivots split near the middle, the recursion tree stays $\log_2 n$ levels deep with $O(n)$ work per level, giving $O(n \log n)$ average time.
 
-Notice `[2, 1]` are all smaller and `[5, 9, 8]` are all larger. Pivot `3` is locked in forever.
+## Three Classic Traps to Avoid
 
-## Two Classic Interview Traps
+The first trap is **already-sorted input**. Always picking the first or last index as pivot causes `[1, 2, 3, 4, 5]` to peel off only one element per pass, collapsing performance to $O(n^2)$ time and $O(n)$ stack depth. Swapping a random index from `[left, right]` into the pivot slot before partitioning (**Randomized Quick Sort**) practically eliminates this degradation.
 
-### 1. Already-Sorted Input
-Always picking the first or last element as pivot makes `[1, 2, 3, 4, 5]` shrink by only 1 item per pass, degrading to $O(n^2)$.
+The second trap is **heavy duplicate keys** such as `[2, 2, 2, 2, 2]`. Standard two-way Lomuto partitioning still creates lopsided splits here. Production implementations switch to **3-way partitioning (Dutch National Flag)** to separate `< pivot`, `== pivot`, and `> pivot`, skipping the equal block entirely and running in $O(n)$ on all-equal inputs.
 
-**Fix**: Swap a random index into the pivot slot before partitioning. Randomized pivot selection makes worst-case behavior practically impossible.
-
-### 2. Many Duplicate Keys
-On arrays like `[2, 2, 2, 2, 2]`, basic 2-way Lomuto partitioning still degrades to $O(n^2)$. Use **3-way Partitioning (Dutch National Flag)** to group `< pivot`, `== pivot`, and `> pivot` so duplicates are skipped in one pass.
+The third trap is **stability**. Long-distance swaps during partitioning can flip the relative order of equal keys. Whenever tie-breaking order matters, choose Merge Sort or TimSort instead.
 
 ## Multi-Language Implementations
 
@@ -277,21 +272,29 @@ void quickSort(int arr[], int left, int right) {
 
 ## Frequently Asked Questions
 
-**Q: What is the main difference between Quick Sort and Merge Sort?**
+**Q: What is the main difference between Quick Sort and Merge Sort, and how should I choose?**
 
-Quick Sort partitions first in-place (O(log n) stack) and is unstable with an O(n²) worst case. Merge Sort splits first and merges stably in guaranteed O(n log n), costing O(n) extra array memory.
+Quick Sort partitions in-place using O(log n) average stack space and runs fast in practice, but is unstable and has an O(n²) worst case. Merge Sort guarantees O(n log n) and preserves stability, at the cost of O(n) extra array memory. Pick Quick Sort for in-memory arrays where stability isn't needed, and Merge Sort for linked lists or multi-key stable sorting.
 
-**Q: Is Quick Sort stable? Why or why not?**
+**Q: Is Quick Sort stable? Why does it break relative order?**
 
-No. Long-distance swaps during partitioning can move an equal element past another equal element, breaking original relative order.
+No. During partitioning, long-distance swaps can move an element past another element with the exact same key, reversing their original relative order.
 
 **Q: Why is Quick Sort usually faster than Heap Sort in practice?**
 
-Quick Sort scans contiguous memory sequentially with high CPU cache hit rates, whereas Heap Sort jumps between indices i and 2i+1, causing far more cache misses.
+Quick Sort scans contiguous memory sequentially with very high CPU cache hit rates, whereas Heap Sort jumps between indices i and 2i + 1 during sift-down, causing far more cache misses and higher constant overhead.
 
-**Q: How does Quick Sort help find the Kth largest element in O(n) time?**
+**Q: How does Quick Sort's partition step find the Kth largest element in O(n) average time?**
 
-Quickselect runs the same partition step but recurses only into the side containing index n - k, reducing total work to n + n/2 + n/4 + ... = O(n).
+That is Quickselect. After partitioning locks the pivot at index p, compare p with target index n - k and recurse only into the side containing the target. Expected work forms a geometric series n + n/2 + n/4 + ... = 2n, yielding O(n) average time.
+
+**Q: How do C++ std::sort and Go's pdqsort eliminate Quick Sort's O(n²) worst case?**
+
+Production libraries use hybrid algorithms. C++ Introsort runs Quick Sort while tracking recursion depth; if depth exceeds 2 log n it automatically falls back to Heap Sort to guarantee O(n log n) worst-case time, and finishes small partitions (size <= 16) with Insertion Sort.
+
+**Q: If Quick Sort is in-place, why is its space complexity O(log n) rather than O(1)?**
+
+Partitioning uses O(1) extra array memory, but recursive calls allocate stack frames. Balanced splits create O(log n) stack depth (up to O(n) if unbalanced). Recursing on the smaller partition first and looping on the larger one caps even worst-case stack space at O(log n).
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

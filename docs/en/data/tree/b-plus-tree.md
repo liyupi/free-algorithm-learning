@@ -228,11 +228,27 @@ typedef struct BPlusLeaf {
 
 **Q: How can a 3-level B+ Tree hold 20+ million rows?**
 
-Each 16KB internal page holds ~1,170 key+pointer entries (14 bytes each). Two internal levels point to 1,170² leaf pages; at 16 rows per 16KB leaf page, a 3-level tree stores ~21.9 million rows.
+Each 16KB internal page holds ~1,170 key+pointer entries (14 bytes each). Two internal levels point to 1,170² leaf pages; at 16 rows per 16KB leaf page, a 3-level tree stores ~21.9 million rows in at most 3 disk I/Os.
 
 **Q: What is the difference between a Clustered Index and a Secondary Index?**
 
-A clustered (primary) index stores complete rows in its leaves. Secondary index leaves store only the primary key, requiring a second lookup ('back-to-table') unless a covering index satisfies the query.
+A clustered (primary) index stores complete rows in its leaves. Secondary index leaves store only the primary key, requiring a second lookup ('back-to-table') unless a covering index satisfies the query directly.
+
+**Q: Why does MySQL use B+ Trees instead of Red-Black Trees or B-Trees?**
+
+Red-Black Trees are binary and grow 20+ levels deep on disk, while B-Trees store payloads in internal nodes and lack leaf links. B+ Trees maximize fan-out per 16KB disk page and link all leaves sequentially for fast range scans.
+
+**Q: Why are auto-increment integer primary keys faster than random UUIDs in B+ Trees?**
+
+Sequential auto-increment keys always append to the rightmost leaf page cleanly. Random UUIDs insert into the middle of full pages, causing frequent expensive page splits, random disk writes, and lower page fill factors.
+
+**Q: Why does the leftmost prefix rule apply to composite B+ Tree indexes?**
+
+Composite index keys `(a, b, c)` are sorted first by `a`, then by `b` within equal `a` values. Skipping `a` leaves `b` unsorted globally, preventing top-down binary navigation through the B+ Tree.
+
+**Q: When does a B+ Tree index become ineffective or slower than a full table scan?**
+
+Applying functions to indexed columns, leading wildcards (`LIKE '%abc'`), implicit type casts, or low selectivity (matching a large fraction of rows with heavy random back-to-table lookups) cause the optimizer to skip the index.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

@@ -10,29 +10,76 @@ Sliding Window — Maintain a dynamic [L, R] window over arrays or strings to re
 
 ![Sliding Window Whiteboard Diagram](../../../../assets/whiteboard/slidingWindow-en.jpg)
 
-## Sliding Window in Plain English
+## Starting from a Night-Market Food Street
 
-Picture a resizable picture frame sliding across a row of items from left to right.
+Imagine strolling down a straight night-market street lined with snack stalls, each serving one signature flavor. Representing each flavor by a letter, suppose the street reads `"abcbda"` from left to right. Your goal is to walk past the longest unbroken stretch of stalls without tasting the same flavor twice.
 
-The right edge `R` expands forward to pull new elements in. Whenever the window breaks a rule (like a duplicate character) or satisfies a target (like reaching sum ≥ S), the left edge `L` shrinks forward until the rule is restored.
+To track the segment you are currently considering, picture holding an adjustable rectangular viewfinder frame in front of your eyes. Sliding the right edge forward pulls the next stall into view, while sliding the left edge rightward drops stalls you have already passed. In code, that sliding frame is a **Sliding Window**, tracked by just two indices `left` and `right` marking the active contiguous interval `[left, right]`.
 
-Because both `L` and `R` **only move forward and never backtrack**, each element enters and leaves the window at most once — turning $O(n^2)$ brute force into crisp $O(n)$.
+## First, Why Does Naive Brute Force Waste So Much Work?
 
-## 3 Signals That Scream "Sliding Window"
+Before jumping to the optimal pattern, look at what happens when you solve `"abcbda"` with the most natural beginner strategy: trying every starting index one by one.
 
-1. The problem asks about a **contiguous subarray** or **substring** (not a non-contiguous subsequence).
-2. You need the **longest**, **shortest**, or **count** of valid windows.
-3. The window condition is **monotonic**: expanding `R` moves the metric one way and shrinking `L` moves it back (e.g. non-negative numbers, character frequencies).
+Starting at index `0` (`'a'`), you check `"a"`, `"ab"`, and `"abc"`, then hit index `3` (`'b'`), which duplicates index `1`. You record length `3`. Next, brute force throws away everything it just learned, rewinds back to index `1` (`'b'`), checks `"b"` and `"bc"` from scratch, and collides with that exact same `'b'` at index `3`, getting length `2`.
 
-## The Universal 4-Step Skeleton
+Pause and look at that wasted effort. During the first scan we already proved `"abc"` had no repeats, which automatically meant its suffix `"bc"` had no repeats either. Rewinding and re-checking every starting point turns a linear scan into $O(n^2)$ work—tens of billions of checks on a 100,000-character string.
 
-1. **Expand**: Add `s[right]` into your window state (sum or frequency map).
-2. **Shrink**: While the window is invalid (longest-window problems) or already valid (shortest-window problems), remove `s[left]` and increment `left`.
-3. **Record**: Update `best` at the right moment (after shrinking for longest; inside the shrink loop for shortest).
+## The Aha Moment: Why `right` Never Needs to Move Backward
 
-## Critical Edge Case: Negative Numbers
+Sliding Window refuses to redo verified work. Look back at the exact moment our frame spans `[0, 2]` (`"abc"`) and `right` encounters the duplicate `'b'` at index `3`.
 
-If an array contains negative numbers, expanding the window no longer guarantees the sum increases. For "Subarray Sum Equals K" with negatives (LC 560), switch to **Prefix Sum + Hash Map** instead.
+Instead of rewinding `right`, we keep `right` right where it is and nudge `left` forward! Because `[0, 2]` was already duplicate-free, dropping `'a'` leaves `[1, 2]` (`"bc"`), which is still guaranteed duplicate-free. The only blocker is the old `'b'` at index `1`. Nudging `left` one more step drops that old `'b'`, leaving `[2, 2]` (`"c"`), so the new `'b'` at index `3` enters cleanly to form `[2, 3]` (`"cb"`).
+
+Notice the lifetime motion of both pointers: `right` marches strictly from `0` to `n - 1`, and `left` also moves strictly rightward without ever backtracking. Every element enters the frame at most once and leaves at most once, capping total pointer moves at $2n$. That is why a `for` loop containing an inner `while` loop still runs in crisp $O(n)$ time.
+
+## Slow-Motion Trace on `"abcbda"`
+
+Track active characters inside a set `seen`, starting with `left = 0` and `best = 0`, and watch every single step as `right` advances from `0` to `5`:
+
+| Step | `right` & char | Conflict & left shrink | New `left` | Valid window | Length & `best` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `0` (`'a'`) | None; add `'a'` | `0` | `"a"` (`[0..0]`) | `1`, `best = 1` |
+| 2 | `1` (`'b'`) | None; add `'b'` | `0` | `"ab"` (`[0..1]`) | `2`, `best = 2` |
+| 3 | `2` (`'c'`) | None; add `'c'` | `0` | `"abc"` (`[0..2]`) | `3`, `best = 3` |
+| 4 | `3` (`'b'`) | Duplicate! Evict `'a'`, evict old `'b'`, add new `'b'` | `2` | `"cb"` (`[2..3]`) | `2`, `best = 3` |
+| 5 | `4` (`'d'`) | None; add `'d'` | `2` | `"cbd"` (`[2..4]`) | `3`, `best = 3` |
+| 6 | `5` (`'a'`) | None; add `'a'` | `2` | `"cbda"` (`[2..5]`) | `4`, `best = 4` |
+
+Look closely at Step 4: the inner `while` loop evicted two characters (`'a'` and the old `'b'`) before admitting the new `'b'`. Then Steps 5 and 6 expanded smoothly to `"cbda"`, lifting the final answer to `4`.
+
+## The Two Main Flavors (and Exactly Where to Update `best`)
+
+Almost every sliding-window problem falls into either a **fixed-size window** or a **variable-size window**. Return to the food street, this time looking at each stall's price tag: `[2, 3, 1, 2, 4, 3]`.
+
+### Flavor 1: Fixed-Size Window (One In, One Out)
+
+Suppose you want the maximum total cost of any `3` consecutive stalls in `[2, 3, 1, 2, 4, 3]`. Start with `[2, 3, 1]` (sum `6`). Sliding one step right to `[3, 1, 2]` keeps `3` and `1` untouched—just add the entering `2` and subtract the exiting `2` to get `6` in $O(1)$ time. Continuing yields `[1, 2, 4]` (sum `7`) and `[2, 4, 3]` (sum `9`). No inner `while` loop is needed at all.
+
+### Flavor 2: Variable-Size Window (Longest Valid vs Shortest Valid)
+
+Beginners often wonder whether to update `best` **outside** or **inside** the `while` loop. The rule is effortless once you check *when the window is valid*.
+
+For **longest valid window** problems (like `"abcbda"`), we only shrink `left` when the window becomes *invalid*. The `while` loop repairs a broken window, so the window is valid right **after** the loop finishes—update `best = Math.max(best, right - left + 1)` outside the loop.
+
+For **shortest valid window** problems, the condition flips. Suppose you need consecutive stalls in `[2, 3, 1, 2, 4, 3]` whose sum is at least `7`, using as few stalls as possible (LeetCode 209). Now the `while (sum >= 7)` loop runs *while the window is already valid*, greedily dropping `nums[left]` to see if a shorter stretch still reaches `7`. Because the window stops being valid the moment the loop exits, you must record `best = Math.min(best, right - left + 1)` **inside** the `while` loop before removing `nums[left]`:
+
+- `[2, 3, 1, 2]` reaches sum `8 >= 7` → record `4`, drop `2` → `[3, 1, 2]` (sum `6`).
+- `[3, 1, 2, 4]` reaches sum `10 >= 7` → record `4`, drop `3` → `[1, 2, 4]` (sum `7`, still valid!) → record `3`, drop `1` → `[2, 4]` (sum `6`).
+- `[2, 4, 3]` reaches sum `9 >= 7` → record `3`, drop `2` → `[4, 3]` (sum `7`, still valid!) → record `2`, drop `4` → `[3]` (sum `3`).
+
+| Window Flavor | When `left` Shrinks | Where `best` Updates | Classic Problems |
+| --- | --- | --- | --- |
+| Fixed length | Once width exceeds `k` (slide by `1`) | Whenever width equals `k` | Max Vowels in Substring (LC 1456) |
+| Variable · Longest valid | `while` window violates the rule | Outside `while`, once valid again | Longest Substring Without Repeats (LC 3) |
+| Variable · Shortest valid | `while` window satisfies the target | Inside `while`, before dropping `left` | Min Size Subarray Sum (LC 209), LC 76 |
+
+## When Sliding Window Breaks Down Completely
+
+Sliding Window depends on **monotonicity**: expanding `right` must move your metric consistently in one direction, and shrinking `left` must move it back. If an array contains **negative numbers**, monotonicity breaks.
+
+Take `[1, 2, -5, 4]` with target "shortest contiguous subarray with sum `>= 4`". Scanning left to right gives window sums `1`, `3`, `-2`, and `2`. The sum never hits `4`, so a standard sliding window falsely reports no solution—completely missing `[4]` at the end because `-5` dragged the running total down!
+
+Whenever negative numbers appear in subarray-sum problems, switch tools immediately: use **Prefix Sum + Hash Map** for exact sum `k` (LeetCode 560), or **Prefix Sum + Monotonic Deque** for shortest subarray with sum `>= k` (LeetCode 862). Also verify that the prompt asks for a *contiguous* subarray or substring; non-contiguous subsequences belong to DP or greedy instead.
 
 ## Multi-Language Implementations
 
@@ -199,21 +246,29 @@ int lengthOfLongestSubstring(const char *s) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Sliding Window?**
+**Q: Why is Sliding Window O(n) instead of O(n²) when there is a while loop inside a for loop?**
 
-Sliding Window operates in O(n) time and O(k) space.
+Count total pointer moves rather than loop nesting depth. Both right and left only advance forward from 0 to n - 1 and never backtrack, so every element enters and leaves the window at most once. Total operations are bounded by 2n, giving strict O(n) time.
 
-**Q: What is the fastest way for beginners to master Sliding Window?**
+**Q: Why does Sliding Window fail on arrays with negative numbers, and what should I use instead?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Negative values break monotonicity because expanding can decrease the sum and shrinking can increase it (for example, [1, 2, -5, 4] misses [4] for target >= 4). Use Prefix Sum + Hash Map for exact sum k (LC 560), or Prefix Sum + Monotonic Deque for shortest subarray with sum >= k (LC 862).
 
-**Q: When should I choose Sliding Window over alternatives?**
+**Q: In variable-size Sliding Window problems, should I update the answer inside or outside the while loop?**
 
-Maintain a dynamic [L, R] window over arrays or strings to reduce O(n²) brute-force scans to O(n). Reach for it whenever you encounter 滑动窗口, Sliding Window, slidingWindow requirements.
+Check when the window is valid. For longest-valid problems, the while loop repairs an invalid window, so update max outside the loop once validity is restored. For shortest-valid problems, the while loop runs while the window already satisfies the goal, so record min inside the loop before shrinking left.
 
-**Q: What is the #1 interview pitfall with Sliding Window?**
+**Q: What is the difference between Sliding Window and general Two Pointers?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Sliding Window is a specialized same-direction Two Pointers pattern that maintains an aggregate state (sum, frequency map, distinct count) over the entire contiguous interval [left, right]. General Two Pointers also covers opposite-end converging pointers (Two Sum, Container With Most Water) and fast/slow pointers for in-place filtering or linked-list cycles.
+
+**Q: Can storing each character's last seen index in a map optimize Longest Substring Without Repeating Characters?**
+
+Yes. Storing the last seen index lets left jump directly to lastIndex + 1 instead of stepping one by one. Just make sure to write left = Math.max(left, lastIndex + 1) so stale indices to the left of the current window never pull left backward.
+
+**Q: Where is Sliding Window used in real-world engineering systems?**
+
+Two flagship engineering uses are TCP flow/congestion control and API gateway rate limiters (for example, allowing at most 100 requests in any rolling 60-second window). Real-time stream processing engines like Apache Flink also rely heavily on sliding time windows for rolling averages and anomaly alerts.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

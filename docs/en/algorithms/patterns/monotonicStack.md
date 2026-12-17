@@ -10,20 +10,33 @@ Monotonic Stack — Keep stack elements sorted to find the Next Greater/Smaller 
 
 ![Monotonic Stack Whiteboard Diagram](../../../../assets/whiteboard/monotonicStack-en.jpg)
 
-## Monotonic Stack in Plain English
+## Starting from a Row of Seaside Watchtowers
 
-Imagine a row of people of different heights, and everyone wants to know: "Who is the first person to my right who is taller than me?"
+Imagine seven watchtowers lined up along a coast—or seven days of temperatures `[73, 74, 75, 71, 69, 72, 76]`. Each day asks one simple question: **how many days must I wait until the first strictly warmer day to my right?** (LeetCode 739, Daily Temperatures).
 
-Instead of scanning forward for each person ($O(n^2)$), keep unresolved people waiting in a stack. Whenever a taller newcomer arrives, everyone at the top of the stack who is shorter has just found their answer! Pop them, record the newcomer, and push the newcomer onto the stack.
+Scanning forward from every index takes $O(n^2)$ time whenever temperatures steadily drop.
 
-## Why Is a Nested `while` Still $O(n)$?
+## The Aha Moment: Let Future Arrivals Settle Waiting Elements
 
-Even with a `while` loop inside a `for` loop, **every element is pushed once and popped at most once**. Total stack operations never exceed $2n$, giving strict $O(n)$ time.
+Instead of looking forward from every index, keep unresolved days waiting inside a stack. Whenever a new day `i` arrives, peek at the top of the stack: if today is warmer than the day on top, that waiting day has finally found its answer! Pop it, record `i - prev`, and keep popping until the stack is empty or the top is at least as warm as today. Then push `i` onto the stack.
 
-## Two Golden Rules
+Because every warmer arrival sweeps away shorter elements on top, the stack stays **monotonically decreasing** from bottom to top. Even though there is a `while` loop inside the `for` loop, every index is pushed once and popped at most once, bounding total operations by $2n$ for strict $O(n)$ time.
 
-1. **Store indices, not raw values**: An index gives you both the value (`nums[idx]`) and the span/distance (`i - idx`) needed for Daily Temperatures and Largest Rectangle in Histogram.
-2. **Decreasing stack for Next Greater, Increasing stack for Next Smaller**: Because a larger element pops smaller elements on top, the stack stays monotonically decreasing from bottom to top.
+## Slow-Motion Trace on `[73, 74, 75, 71, 69, 72, 76]`
+
+| Day `i` | Temp | Pops & settled answers | Stack after push (`idx:temp`) | `ans` array |
+| --- | --- | --- | --- | --- |
+| `0` | `73` | Stack empty | `[0:73]` | `[0, 0, 0, 0, 0, 0, 0]` |
+| `1` | `74` | Pop `0` (`ans[0]=1`) | `[1:74]` | `[1, 0, 0, 0, 0, 0, 0]` |
+| `2` | `75` | Pop `1` (`ans[1]=1`) | `[2:75]` | `[1, 1, 0, 0, 0, 0, 0]` |
+| `3` | `71` | `71 <= 75`, no pop | `[2:75, 3:71]` | `[1, 1, 0, 0, 0, 0, 0]` |
+| `4` | `69` | `69 <= 71`, no pop | `[2:75, 3:71, 4:69]` | `[1, 1, 0, 0, 0, 0, 0]` |
+| `5` | `72` | Pop `4` (`ans[4]=1`), pop `3` (`ans[3]=2`) | `[2:75, 5:72]` | `[1, 1, 0, 2, 1, 0, 0]` |
+| `6` | `76` | Pop `5` (`ans[5]=1`), pop `2` (`ans[2]=4`) | `[6:76]` | `[1, 1, 4, 2, 1, 1, 0]` |
+
+## Three Practical Rules
+
+First, always **store indices rather than values** so you get both `nums[idx]` and spans like `i - idx` (crucial for LC 739, LC 84, and LC 42). Second, derive stack direction naturally: searching for the next greater element pops smaller tops (leaving a decreasing stack), while searching for the next smaller element pops larger tops (leaving an increasing stack). Third, watch strict `>` vs `>=` on duplicates, and remember the clean sentinel trick of appending `0` in Largest Rectangle in Histogram (LC 84) to flush remaining bars automatically.
 
 ## Multi-Language Implementations
 
@@ -187,21 +200,29 @@ void dailyTemperatures(const int temps[], int n, int ans[]) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Monotonic Stack?**
+**Q: Why is Monotonic Stack O(n) instead of O(n²) even with a while loop inside a for loop?**
 
-Monotonic Stack operates in O(n) time and O(n) space.
+Each index is pushed onto the stack exactly once and popped at most once. Summing all push and pop operations across the entire run never exceeds 2n, guaranteeing strict O(n) total time.
 
-**Q: What is the fastest way for beginners to master Monotonic Stack?**
+**Q: How can I instantly tell whether to use an increasing stack or decreasing stack?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Ask what kind of newcomer resolves the waiting top: to find the Next Greater Element, a larger newcomer pops smaller tops, leaving a decreasing stack; to find the Next Smaller Element, a smaller newcomer pops larger tops, leaving an increasing stack.
 
-**Q: When should I choose Monotonic Stack over alternatives?**
+**Q: Why do Monotonic Stack templates almost always store indices instead of values?**
 
-Keep stack elements sorted to find the Next Greater/Smaller Element and Largest Rectangle in O(n). Reach for it whenever you encounter 单调栈, Monotonic Stack, monotonicStack requirements.
+An index gives you both the value via nums[idx] and positional spans like i - idx needed for days waited (LC 739), histogram width (LC 84), and trapped water width (LC 42).
 
-**Q: What is the #1 interview pitfall with Monotonic Stack?**
+**Q: When duplicate elements exist, should the pop condition use strict > or >=?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Match the problem semantics. Strict 'next warmer day' (LC 739) requires strict >. When counting subarrays per minimum element (LC 907), use strict < on one boundary and <= on the other so duplicate minimums aren't double-counted.
+
+**Q: Why do solutions to Largest Rectangle in Histogram (LC 84) pad 0 sentinels at the ends?**
+
+Appending 0 at the end flushes every remaining bar out of the stack cleanly at the finish; prepending 0 ensures the stack never becomes empty, eliminating special-case empty-stack width checks.
+
+**Q: What is the difference between a Monotonic Stack and a Monotonic Queue?**
+
+A Monotonic Stack operates only at one end to find nearest greater/smaller boundaries (LC 739, LC 84, LC 42). A Monotonic Queue uses a deque to pop stale values from the back AND expire out-of-window indices from the front, solving Sliding Window Maximum (LC 239) and negative-sum shortest subarray (LC 862) in O(n).
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

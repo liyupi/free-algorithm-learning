@@ -10,23 +10,34 @@ Dijkstra's Algorithm — The greedy min-heap algorithm behind map routing — co
 
 ![Dijkstra's Algorithm Whiteboard Diagram](../../../../assets/whiteboard/dijkstra-en.jpg)
 
-## Dijkstra's Algorithm in Plain English
+## Starting from a Courier Dispatch Whiteboard
 
-How does Google Maps find the fastest driving route when every road has a different travel time? Since edges have weights, plain BFS won't work — you need **Dijkstra's Algorithm**.
+Imagine dispatching an urgent parcel from hub `A` (`0`) to town `D` (`3`). Roads have different travel times: direct `A -> C` takes `5` minutes due to traffic, while routing `A -> B -> C` takes `2 + 1 = 3` minutes.
 
-Its greedy strategy is remarkably clean:
+Plain BFS breaks here because counting hops falsely prefers the 1-edge `5`-minute road over the 2-edge `3`-minute detour. Whenever edges carry varying **non-negative weights**, **Dijkstra's Algorithm** is the gold standard.
 
-1. Set `dist[start] = 0` and every other node to `∞`.
-2. Repeatedly pop the unfinalized node `u` with the **smallest known distance** from a Min-Heap — its shortest path is now permanently locked in.
-3. For each neighbor `v` with edge weight `w`, if `dist[u] + w < dist[v]`, update `dist[v]` and push `(dist[v], v)` into the heap (called **Edge Relaxation**).
+## The Aha Moment: Greedy Lock-in + Edge Relaxation
 
-## Why Negative Edge Weights Break Dijkstra
+Maintain a table `dist` initialized to `0` at the start node and `∞` everywhere else. Repeatedly pop the unfinalized node `u` with the **smallest known distance** from a Min-Heap—since all remaining edges are non-negative, no detour through a farther node can ever beat `dist[u]`, so `u` is permanently locked in! Then inspect every outgoing edge `(u -> v, w)`: whenever `dist[u] + w < dist[v]`, update `dist[v]` and push `(dist[v], v)` into the heap (known as **Edge Relaxation**).
 
-Locking in the smallest node `u` assumes no future path can decrease an already longer distance. A negative edge invalidates that assumption. Whenever negative edges exist, switch to **Bellman-Ford**.
+## Slow-Motion Trace on the 4-Node Graph
 
-## Production Tip: Real Min-Heap + Lazy Deletion
+Using `A(0) -> [B:2, C:5]`, `B(1) -> [C:1, D:6]`, `C(2) -> [D:2]`:
 
-Avoid naive `Array.sort()` inside the loop. Using a genuine binary Min-Heap plus the lazy-skip check `if (d > dist[u]) continue` achieves strict $O((V + E) \log V)$ time with clean, minimal code.
+| Step | Popped from Heap | Action | `dist [A,B,C,D]` | Heap after step |
+| --- | --- | --- | --- | --- |
+| 1 | `(0, A)` | Lock `A=0`; relax `B=2`, `C=5` | `[0, 2, 5, ∞]` | `(2,B), (5,C)` |
+| 2 | `(2, B)` | Lock `B=2`; relax `C=3`, `D=8` | `[0, 2, 3, 8]` | `(3,C), (5,C), (8,D)` |
+| 3 | `(3, C)` | Lock `C=3`; relax `D=5` | `[0, 2, 3, 5]` | `(5,C), (5,D), (8,D)` |
+| 4 | `(5, C)` | `5 > dist[C](3)` → stale, skip! | `[0, 2, 3, 5]` | `(5,D), (8,D)` |
+| 5 | `(5, D)` | Lock `D=5` | `[0, 2, 3, 5]` | `(8,D)` |
+| 6 | `(8, D)` | `8 > dist[D](5)` → stale, skip! | `[0, 2, 3, 5]` | Empty |
+
+Notice how lazy deletion (`if (d > dist[u]) continue`) avoids complex decrease-key heap surgery while preserving crisp $O((V + E) \log V)$ performance.
+
+## Two Production Boundaries
+
+First, **negative edge weights shatter Dijkstra**: on `A->B (2)`, `A->C (5)`, `C->B (-10)`, popping `B` first locks `dist[B] = 2` before ever discovering `A->C->B = -5`. Switch to **Bellman-Ford** whenever negative weights exist. Second, always back Dijkstra with a genuine binary Min-Heap instead of naive `Array.sort()` inside the loop.
 
 ## Multi-Language Implementations
 
@@ -300,21 +311,29 @@ void dijkstraMatrix(int n, int w[][64], int start, int dist[]) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Dijkstra's Algorithm?**
+**Q: Why does Dijkstra fail with negative edge weights? What is a minimal counterexample?**
 
-Dijkstra's Algorithm operates in O((V+E) log V) time and O(V) space.
+Locking the minimum popped node assumes longer paths can never decrease later. On A->B (2), A->C (5), C->B (-10), Dijkstra locks B at 2 immediately and misses A->C->B = -5. Use Bellman-Ford or SPFA when negative weights exist.
 
-**Q: What is the fastest way for beginners to master Dijkstra's Algorithm?**
+**Q: Why is if (d > dist[u]) continue required right after popping from the priority queue?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Because standard binary heaps lack fast decrease-key, relaxing a node pushes a fresher pair while leaving older larger pairs inside the heap. Checking if (d > dist[u]) continue discards stale entries in O(1), preventing redundant edge scans.
 
-**Q: When should I choose Dijkstra's Algorithm over alternatives?**
+**Q: When should I choose heap-based O((V+E) log V) Dijkstra vs array-based O(V²) Dijkstra?**
 
-The greedy min-heap algorithm behind map routing — computes non-negative shortest paths in O((V+E) log V). Reach for it whenever you encounter Dijkstra 最短路径, Dijkstra's Algorithm, dijkstra requirements.
+Sparse graphs (E << V², like road networks and most LeetCode problems) strongly favor heap-based O((V + E) log V). Dense graphs where E ≈ V² run faster with the simple O(V²) linear-scan version because it avoids the extra log V heap factor.
 
-**Q: What is the #1 interview pitfall with Dijkstra's Algorithm?**
+**Q: How do I reconstruct the actual shortest path nodes in Dijkstra, not just the distance?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Maintain a parent array initialized to -1. Whenever relaxing edge u -> v improves dist[v], set parent[v] = u. After Dijkstra finishes, walk backward from target via parent pointers until start and reverse the list.
+
+**Q: How do BFS, Dijkstra, Bellman-Ford, Floyd-Warshall, and A* Search compare?**
+
+Unweighted single-source: BFS. Non-negative weighted single-source: Dijkstra. Negative weights / negative-cycle detection: Bellman-Ford. All-pairs shortest paths (small V): Floyd-Warshall. Single-target with admissible heuristic (maps/games): A*.
+
+**Q: Why does Dijkstra still work for non-additive metrics like Minimum Effort (LC 1631) or Maximum Probability (LC 1514)?**
+
+Dijkstra generalizes to any monotonic path metric where extending a path can never improve its cost. Max-edge-difference (LC 1631) only stays equal or increases, and multiplying probabilities in [0, 1] (LC 1514, using a Max-Heap) only stays equal or decreases.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

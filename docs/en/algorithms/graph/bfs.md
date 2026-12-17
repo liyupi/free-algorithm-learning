@@ -10,21 +10,33 @@ Breadth-First Search (BFS) — Ripple outward level-by-level using a queue — g
 
 ![Breadth-First Search (BFS) Whiteboard Diagram](../../../../assets/whiteboard/bfs-en.jpg)
 
-## BFS in Plain English
+## Starting from Finding a Friend in a Theme Park
 
-Drop a pebble into a still pond: ripples spread outward in concentric rings — distance 1 first, then distance 2, then distance 3.
+Suppose you get separated from a friend inside a large theme park and want the route from plaza `A` to plaza `F` passing through the **fewest intersections**. Diving blindly down one long corridor like DFS can wander across half the park even when `F` sits two intersections away.
 
-Breadth-First Search uses a **FIFO Queue** to visit nodes in that exact ring-by-ring order.
+Breadth-First Search (BFS) expands outward in concentric rings—like ripples from a pebble dropped in a pond. It explores every node at distance `1` before touching distance `2`, then distance `3`. Whenever every edge has equal cost, **the very first time BFS reaches the target is guaranteed to be a shortest path**.
 
-## Why BFS Guarantees Shortest Paths on Unweighted Graphs
+## The Aha Moment: FIFO Queue Preserves Distance Order
 
-Because every node at distance `d` is explored before any node at distance `d + 1`, **the very first time BFS touches the goal, you are guaranteed it took the fewest possible steps**.
+A First-In-First-Out queue ensures nodes discovered earlier (closer to the start) always expand before nodes discovered later. Capturing `levelSize` at the start of each layer lets you drain one exact distance ring before incrementing `steps`.
 
-## The #1 BFS Bug That Causes TLE
+## Slow-Motion Trace from `A` to `F`
 
-Never mark `visited` when *dequeuing* a node — multiple neighbors in the same layer will push the same child into the queue repeatedly!
+Consider the directed graph `A -> [B, C]`, `B -> [D, E]`, `C -> [F]`, `E -> [F]`:
 
-**Golden Rule**: Always mark `visited.add(next)` **right before enqueuing**, guaranteeing every node enters the queue at most once in $O(V + E)$ total time.
+| Layer `steps` | Dequeued nodes | Neighbor checks & enqueues | Queue after layer | `visited` set |
+| --- | --- | --- | --- | --- |
+| `0` | `A` | Mark & enqueue `B, C` | `[B, C]` | `{A, B, C}` |
+| `1` | `B`, then `C` | `B` marks/enqueues `D, E`; `C` marks/enqueues `F` | `[D, E, F]` | `{A, B, C, D, E, F}` |
+| `2` | `D`, `E`, `F` | `D` has none; `E` skips `F` (already visited!); `F` matches target! | Return `2` | `{A, B, C, D, E, F}` |
+
+## Three Hidden Pitfalls That Cause TLE
+
+First, **always mark `visited` right before enqueuing**, never upon dequeuing—otherwise shared neighbors in a grid enter the queue multiple times per layer and blow up exponentially instead of staying $O(V + E)$.
+
+Second, avoid `array.shift()` in JavaScript and `list.pop(0)` in Python: each call shifts the whole array in $O(n)$, degrading BFS to $O(V^2)$. Use a moving `head` pointer in JS or `collections.deque` in Python.
+
+Third, BFS only finds shortest paths when every edge has equal weight; for varying non-negative weights, switch to **Dijkstra's Algorithm**.
 
 ## Multi-Language Implementations
 
@@ -236,21 +248,29 @@ int bfsGridSteps(int n, int adj[][16], int deg[], int start, int target) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Breadth-First Search (BFS)?**
+**Q: Why does BFS guarantee shortest paths in unweighted graphs while DFS does not?**
 
-Breadth-First Search (BFS) operates in O(V + E) time and O(V) space.
+BFS explores strictly in order of increasing hop distance via a FIFO queue, so the first visit to the target is guaranteed optimal and can exit early. DFS plunges deep along one branch and must exhaustively compare paths to guarantee optimality.
 
-**Q: What is the fastest way for beginners to master Breadth-First Search (BFS)?**
+**Q: Why must we mark nodes as visited before enqueuing rather than when dequeuing?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+Delaying visited marking until dequeue lets multiple nodes in the same layer enqueue the exact same shared neighbor over and over, causing exponential queue blowup on grids. Marking before enqueuing strictly caps queue insertions to once per node.
 
-**Q: When should I choose Breadth-First Search (BFS) over alternatives?**
+**Q: Why do array.shift() in JavaScript and list.pop(0) in Python hurt BFS performance?**
 
-Ripple outward level-by-level using a queue — guarantees shortest path in unweighted graphs and grids. Reach for it whenever you encounter 广度优先搜索（BFS）, Breadth-First Search (BFS), bfs requirements.
+Removing index 0 from a contiguous array shifts every remaining element left in O(k) time, degrading BFS toward O(V²). Use an incrementing head pointer in JS or collections.deque.popleft() in Python for true O(1) dequeues.
 
-**Q: What is the #1 interview pitfall with Breadth-First Search (BFS)?**
+**Q: What is Multi-Source BFS (such as LC 994 Rotting Oranges) and how does it work?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Multi-Source BFS handles simultaneous expansion from multiple starting points (like multiple rotten oranges or water cells). Simply enqueue and mark ALL starting nodes together at step 0 before running the standard BFS loop—still O(V + E) total.
+
+**Q: Why is Bidirectional BFS dramatically faster on problems like Word Ladder (LC 127)?**
+
+With branching factor b and depth d, one-way BFS explores ~b^d states. Bidirectional BFS expands from both start and target (always expanding the smaller frontier), meeting around depth d/2 for only ~2 × b^(d/2) states—turning 1,000,000 states into ~2,000.
+
+**Q: If a graph only has edge weights of 0 and 1, do I need Dijkstra's priority queue?**
+
+No—use 0-1 BFS with a double-ended queue (deque)! Push neighbors reached via weight-0 edges to the front of the deque and weight-1 neighbors to the back, achieving linear O(V + E) shortest paths without priority-queue log overhead.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

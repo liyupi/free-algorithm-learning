@@ -18,7 +18,7 @@ Use this skill when a user wants to learn, visualize, compare, or implement a cl
 
 - **Hot 100 Interview Problem Guides (100 original bilingual guides + 6-lang code)**: `https://algo.codefather.cn/problems/<slug>` (EN: `/en/problems/<slug>`)
 - **Curated Company & Role Lists (Hot 100, ByteDance, Tencent/Alibaba, FAANG Blind 75, Frontend, DP & Graph)**: `https://algo.codefather.cn/lists/<slug>` (EN: `/en/lists/<slug>`)
-- **6-Language Interview Template Bibles (Python, JavaScript, TypeScript, Java, C++, Go)**: `https://algo.codefather.cn/templates/<lang>` (EN: `/en/templates/<lang>`)
+- **8-Language Interview & ACM Template Bibles (Python, JS, TS, Java, C++, Go, Rust, C)**: `https://algo.codefather.cn/templates/<lang>` (EN: `/en/templates/<lang>`)
 - **Core Algorithms & Interview Patterns (84 guides)**: `https://algo.codefather.cn/algorithms/<category>/<id>` (EN: `/en/algorithms/<category>/<id>`)
 - **Data Structures (37 guides)**: `https://algo.codefather.cn/data/<category>/<id>` (EN: `/en/data/<category>/<id>`)
 - **24 High-Intent Algorithm Comparisons**: `https://algo.codefather.cn/compare/<slug>` (EN: `/en/compare/<slug>`)

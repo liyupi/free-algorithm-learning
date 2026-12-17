@@ -355,21 +355,29 @@ static void attachFront(DNode *head, DNode *n) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of LRU Cache?**
+**Q: Why does LRU Cache require a Doubly Linked List instead of a Singly Linked List?**
 
-LRU Cache operates in O(1) time and O(cap) space.
+Promoting an accessed node to the front requires updating its predecessor's `next` pointer. A singly linked list lacks a `prev` pointer, forcing an O(n) traversal to find the predecessor and breaking strict O(1) guarantees.
 
-**Q: What is the fastest way for beginners to master LRU Cache?**
+**Q: Why must each linked-list node store both `key` and `val`?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+When evicting the tail node upon reaching capacity, you must also delete its entry from the HashMap in O(1) — which requires reading `node.key` directly from the evicted tail node.
 
-**Q: When should I choose LRU Cache over alternatives?**
+**Q: Can I use Java's `LinkedHashMap` or Python's `OrderedDict` in an interview?**
 
-The #1 coding interview design problem: HashMap + Doubly Linked List delivering strict O(1) get and put. Reach for it whenever you encounter LRU 缓存, LRU Cache, lruCache requirements.
+In production code, built-in ordered maps are ideal. In coding interviews, mention them briefly and then implement the explicit HashMap + Doubly Linked List with dummy head/tail sentinels unless the interviewer explicitly waives it.
 
-**Q: What is the #1 interview pitfall with LRU Cache?**
+**Q: What is the difference between LRU and LFU caching?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+LRU evicts the least recently accessed item (great for shifting hot sets and simple O(1) code), whereas LFU evicts the least frequently accessed item (resistant to one-off bulk scans polluting the cache).
+
+**Q: Why does Redis use approximate LRU instead of an exact doubly linked list?**
+
+Maintained exact doubly linked pointers add 16 bytes per key and mutate pointers on every read. Redis instead stores a compact 24-bit clock per object and randomly samples a few keys on eviction, matching near-exact hit rates at far lower memory cost.
+
+**Q: How do you make an LRU Cache thread-safe under high concurrency?**
+
+Because `get()` mutates the linked list, simple RW locks serialize readers. Production caches shard keys across multiple independent LRU buckets (segmented locking) or batch recency updates asynchronously through ring buffers like Caffeine.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

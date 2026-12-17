@@ -10,21 +10,34 @@ Merge Sort — Divide in half, recursively sort, and merge in linear time — gu
 
 ![Merge Sort Whiteboard Diagram](../../../../assets/whiteboard/mergeSort-en.jpg)
 
-## Merge Sort in Plain English
+## Starting from Two Sorted Stacks of Exam Papers
 
-Split an unsorted deck in half over and over until every pile has just 1 card (a single card is already sorted). Then zip pairs of sorted piles back together by always picking the smaller front card.
+Imagine two teachers who each hold a stack of exam papers already sorted by student ID, and they need to combine both stacks into one master sorted list. Nobody would shuffle the papers back together—instead, they place the two stacks side by side, look at the two top papers, and repeatedly pick whichever ID is smaller until both stacks run empty.
 
-That two-phase rhythm — **Divide blindly, Merge carefully** — is all of Merge Sort.
+Merge Sort pushes that effortless merge trick all the way down. Given one completely unsorted stack, split it in half over and over until every tiny pile contains just `1` item (a single item is automatically sorted). Then zip neighboring sorted piles back together level by level until one fully sorted array emerges.
 
-## Three Superpowers of Merge Sort
+## Why Performance Stays Locked at $O(n \log n)$
 
-1. **Guaranteed $O(n \log n)$**: Because splits always cut strictly in half, worst-case, average, and best-case performance are identical. No adversarial input can break it.
-2. **Strictly stable**: When two elements tie, taking the left element first (`<=`) guarantees their original order is preserved — essential for multi-key sorting.
-3. **King of Linked Lists & External Sorting**: Linked lists lack random access, making Merge Sort the #1 choice (LC 148). When sorting 100GB disk files that exceed RAM, external multi-way Merge Sort is the industry standard.
+Merging two already-sorted segments of combined length $m$ takes strict $O(m)$ time because the two read pointers only walk forward. Better yet, Merge Sort always splits right down the middle regardless of the element values. Whether the input is reversed, already sorted, or full of duplicates, the recursion tree stays perfectly balanced at depth $\log_2 n$ with $O(n)$ total merge work per level—guaranteeing $O(n \log n)$ in best, average, and worst cases alike.
 
-## Bonus Interview Trick: Counting Inversions
+## Slow-Motion Trace on `[6, 2, 8, 3]`
 
-During the merge step, whenever `left[i] > right[j]`, every remaining element from `i` to the end of `left` is also greater than `right[j]`. That single observation counts inversions in $O(n \log n)$ instead of $O(n^2)$.
+Splitting divides `[6, 2, 8, 3]` into `[6, 2]` and `[8, 3]`, then into singletons `[6]`, `[2]`, `[8]`, `[3]`. Merging those singletons produces `[2, 6]` and `[3, 8]`. Now watch the final merge step by step with pointer `i` on `[2, 6]` and `j` on `[3, 8]`:
+
+| Step | `left[i]` | `right[j]` | Decision | Merged `res` |
+| --- | --- | --- | --- | --- |
+| 1 | `2` (`i = 0`) | `3` (`j = 0`) | `2 <= 3`, take left `2`, advance `i` | `[2]` |
+| 2 | `6` (`i = 1`) | `3` (`j = 0`) | `6 > 3`, take right `3`, advance `j` | `[2, 3]` |
+| 3 | `6` (`i = 1`) | `8` (`j = 1`) | `6 <= 8`, take left `6`, left exhausted | `[2, 3, 6]` |
+| Tail | Empty | `[8]` | Append remaining right elements | `[2, 3, 6, 8]` |
+
+## Three Crucial Details for Interviews and Systems
+
+First, always write `left[i] <= right[j]` rather than strict `<`. Preferring the left item on ties is the single character that guarantees **stability**, preserving original relative order for multi-key sorts.
+
+Second, Merge Sort dominates two domains where Quick Sort struggles: **sorting linked lists** (LC 148, where random indexing doesn't exist and pointer relinking avoids an $O(n)$ array buffer) and **external sorting** of massive disk files (e.g., sorting a 100GB log file inside 4GB RAM by sorting chunks and running an external k-way merge).
+
+Third, remember the classic **inversion counting** bonus trick: whenever `left[i] > right[j]` during a merge, every element from `i` to the end of `left` is also greater than `right[j]`. Adding `mid - i + 1` in that single branch counts inversions in $O(n \log n)$ instead of $O(n^2)$.
 
 ## Multi-Language Implementations
 
@@ -209,21 +222,29 @@ void mergeSortRec(int a[], int buf[], int l, int r) {
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Merge Sort?**
+**Q: Why does Merge Sort guarantee O(n log n) time on every input without degrading?**
 
-Merge Sort operates in O(n log n) time and O(n) space. Worst-case time can reach O(n log n).
+Because splitting always cuts strictly at the midpoint regardless of element values. The recursion tree is guaranteed to have depth log₂ n with O(n) total merge work per level, eliminating any adversarial worst case.
 
-**Q: What is the fastest way for beginners to master Merge Sort?**
+**Q: What is the difference between left[i] <= right[j] and left[i] < right[j] during the merge step?**
 
-Follow 3 steps: grasp the intuition from the whiteboard diagram, step through the interactive workshop to observe state transitions, then tweak and run the live JS sandbox before solving 2 linked LeetCode exercises.
+That single equals sign determines stability. Using <= picks the left-half element first on a tie, preserving original relative order; using < picks the right-half element first and silently breaks stability.
 
-**Q: When should I choose Merge Sort over alternatives?**
+**Q: Why is Merge Sort preferred over Quick Sort for sorting linked lists (LC 148)?**
 
-Divide in half, recursively sort, and merge in linear time — guaranteed O(n log n) and stable. Reach for it whenever you encounter 归并排序, Merge Sort, mergeSort requirements.
+Linked lists lack O(1) random access. Merge Sort splits lists cleanly with fast/slow pointers and merges by relinking next pointers without allocating an O(n) array buffer—achieving O(n log n) time and O(log n) stack space (or O(1) space bottom-up).
 
-**Q: What is the #1 interview pitfall with Merge Sort?**
+**Q: How does Merge Sort count inversion pairs in O(n log n) time?**
 
-Missing edge cases (empty inputs, single nodes, duplicates) and skipping complexity trade-offs before coding. Always state your invariant and Big-O aloud first.
+Whenever left[i] > right[j] during a merge, every remaining element in the sorted left half from i through mid is also greater than right[j]. Adding mid - i + 1 to your counter tallies all inversions in O(n log n) total time.
+
+**Q: How do you sort a 100GB file on disk when you only have 4GB of RAM?**
+
+Use External Multi-Way Merge Sort: split the 100GB file into ~30 chunks that fit in RAM, sort each chunk in memory and write sorted runs to disk, then open read buffers for all runs and stream out the globally smallest record using a 30-element Min-Heap.
+
+**Q: How does TimSort in Python and Java relate to Merge Sort?**
+
+TimSort is a production-hardened hybrid of Merge Sort and Insertion Sort. It detects naturally ordered runs in real-world data, extends tiny runs with Insertion Sort, and merges them stably—matching O(n log n) worst case while hitting O(n) on nearly sorted inputs.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).
