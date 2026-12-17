@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-矩阵链乘法（Matrix Chain Multiplication）是区间 DP 教科书鼻祖：找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。时间复杂度为 O(n³)，空间复杂度为 O(n²)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+矩阵链乘法（Matrix Chain Multiplication），作为区间 DP 经典入门题，帮你找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。它的典型时间复杂度为 O(n³)，空间复杂度为 O(n²)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -686,7 +686,7 @@ int main() {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 矩阵链乘法？**
 
-区间 DP 教科书鼻祖：找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。在动态规划相关的刷题或工程研发中，当你遇到与 矩阵链乘法、Matrix Chain Multiplication、matrixChainMultiplication 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，矩阵链乘法 往往是兼顾代码可读性与执行效率的优选方案。
+作为区间 DP 经典入门题，帮你找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。在动态规划相关的刷题或工程研发中，当你遇到与 矩阵链乘法、Matrix Chain Multiplication、matrixChainMultiplication 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，矩阵链乘法 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 矩阵链乘法 在技术面试手写代码时最容易踩哪些坑？**
 

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/binary-heap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/binary-heap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-二叉堆（Binary Heap）是用一维数组紧凑表示的完全二叉树，父子节点坐标 `2i+1`/`2i+2` 算术直达，O(1) 查极值、O(log n) 维护。典型操作复杂度：访问 O(1) peek、查找 O(n)、插入 O(log n)、删除 O(log n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+二叉堆（Binary Heap），用一维数组紧凑表示的完全二叉树，父子节点坐标 2i+1 与 2i+2 算术直达，O(1) 查极值、O(log n) 维护。它的典型操作复杂度为访问 O(1) peek、查找 O(n)、插入 O(log n)、删除 O(log n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -308,7 +308,7 @@ func (h *MaxHeap) Pop() int {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 二叉堆？**
 
-用一维数组紧凑表示的完全二叉树，父子节点坐标 `2i+1`/`2i+2` 算术直达，O(1) 查极值、O(log n) 维护。在树形结构相关的刷题或工程研发中，当你遇到与 二叉堆、Binary Heap、binary-heap 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，二叉堆 往往是兼顾代码可读性与执行效率的优选方案。
+用一维数组紧凑表示的完全二叉树，父子节点坐标 2i+1 与 2i+2 算术直达，O(1) 查极值、O(log n) 维护。在树形结构相关的刷题或工程研发中，当你遇到与 二叉堆、Binary Heap、binary-heap 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，二叉堆 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 二叉堆 在技术面试手写代码时最容易踩哪些坑？**
 

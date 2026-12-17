@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/search/interpolationSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/search/interpolationSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-插值查找（Interpolation Search）是像翻字典一样按目标值大小比例估算位置，在均匀分布有序数组上平均可达 O(log log n)。时间复杂度为 O(log log n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+插值查找（Interpolation Search），像翻字典一样按目标值大小比例估算位置，在均匀分布有序数组上平均可达 O(log log n)。它的典型时间复杂度为 O(log log n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

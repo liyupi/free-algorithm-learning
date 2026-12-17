@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-深度优先搜索（DFS）（Depth-First Search (DFS)）是一条路走到黑再回头探索分支，岛屿数量、连通分量、环检测与回溯算法的基石。时间复杂度为 O(V + E)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+深度优先搜索（DFS）（Depth-First Search (DFS)），一条路走到黑再回头探索分支，岛屿数量、连通分量、环检测与回溯算法的基石。它的典型时间复杂度为 O(V + E)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

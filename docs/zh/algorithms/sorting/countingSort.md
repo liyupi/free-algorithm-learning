@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/countingSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/countingSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-计数排序（Counting Sort）是不靠元素比较，直接统计每个整数出现次数并还原，值域较小时可达 O(n + k) 线性速度。时间复杂度为 O(n + k)，空间复杂度为 O(n + k)，属于稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+计数排序（Counting Sort），不靠元素比较，直接统计每个整数出现次数并还原，值域较小时可达 O(n + k) 线性速度。它的典型时间复杂度为 O(n + k)，空间复杂度为 O(n + k)，属于稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-哈希表（链地址法）（Hash Table (Separate Chaining)）是数组桶 + 链表（Java HashMap 超过 8 节点转红黑树）化解哈希冲突，工程界最核心的 O(1) 键值结构。典型操作复杂度：访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+哈希表（链地址法）（Hash Table (Separate Chaining)），数组桶 + 链表（Java HashMap 超过 8 节点转红黑树）化解哈希冲突，工程界最核心的 O(1) 键值结构。它的典型操作复杂度为访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

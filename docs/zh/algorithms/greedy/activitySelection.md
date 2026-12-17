@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/greedy/activitySelection?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/greedy/activitySelection?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-活动选择与区间调度（Activity Selection）是按结束时间从小到大排序，优先选最早结束的活动给后面留出最多时间，贪心交换论证典范。时间复杂度为 O(n log n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+活动选择与区间调度（Activity Selection），按结束时间从小到大排序，优先选最早结束的活动给后面留出最多时间，贪心交换论证典范。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

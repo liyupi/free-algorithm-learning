@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-并查集（DSU）（Union-Find (Disjoint Set)）是靠「路径压缩 + 按秩合并」把动态连通性判断与集合合并压到近乎 O(1) 的 α(n)，图论必备神器。典型操作复杂度：访问 O(α(n))、查找 O(α(n))、插入 O(α(n))、删除 —，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+并查集（DSU）（Union-Find (Disjoint Set)），靠「路径压缩 + 按秩合并」把动态连通性判断与集合合并压到近乎 O(1) 的 α(n)，图论必备神器。它的典型操作复杂度为访问 O(α(n))、查找 O(α(n))、插入 O(α(n))、删除 —，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

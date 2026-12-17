@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Rabin-Karp 滚动哈希（Rabin-Karp Rolling Hash）是把子串算成整数指纹并 O(1) 滑动更新，轻松搞定多模式匹配与「最长重复子串」。时间复杂度为 O(n + m)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Rabin-Karp 滚动哈希（Rabin-Karp Rolling Hash），把子串算成整数指纹并 O(1) 滑动更新，轻松搞定多模式匹配与「最长重复子串」。它的典型时间复杂度为 O(n + m)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

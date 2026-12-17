@@ -2,7 +2,7 @@
 
 > **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Kadane's Algorithm — One recurrence `cur = max(x, cur + x)` — restart whenever the running prefix hurts you. It runs in O(n) time and O(1) space, making it a staple technique for coding interviews and production systems.
+Kadane's Algorithm — One recurrence cur = max(x, cur + x) — restart whenever the running prefix hurts you. It runs in O(n) time and O(1) space, making it a staple technique for coding interviews and production systems.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Skip rote syntax memorization: grasp the mental picture from the whiteboard firs
 
 **Q: When should I choose Kadane's Algorithm over alternatives?**
 
-One recurrence `cur = max(x, cur + x)` — restart whenever the running prefix hurts you. Inside Dynamic Programming workflows, reach for Kadane's Algorithm whenever you see Kadane 最大子数组和, Kadane's Algorithm, kadane requirements or when a brute-force solution hits latency or timeout limits.
+One recurrence cur = max(x, cur + x) — restart whenever the running prefix hurts you. Inside Dynamic Programming workflows, reach for Kadane's Algorithm whenever you see Kadane 最大子数组和, Kadane's Algorithm, kadane requirements or when a brute-force solution hits latency or timeout limits.
 
 **Q: What are the most common interview pitfalls with Kadane's Algorithm?**
 

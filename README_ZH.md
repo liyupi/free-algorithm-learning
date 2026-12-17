@@ -144,7 +144,7 @@
 ## 📚 全部 121 篇核心开源教程目录
 
 ### 高频面试模式 (8)
-刷透 LeetCode Hot 100 的 8 大核心通用套路：滑动窗口、双指针、单调栈、单调队列、前缀和、差分数组、二分答案与位运算。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/patterns?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+覆盖 LeetCode Hot 100 最常用的 8 大通用套路，包含滑动窗口、双指针、单调栈、单调队列、前缀和、差分数组、二分答案与位运算。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/patterns?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@
 | [单调栈](docs/zh/algorithms/patterns/monotonicStack.md) | `O(n)` | `O(n)` | 保持栈内元素严格单调，O(n) 秒杀「下一个更大元素」「每日温度」与「柱状图最大矩形」。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/monotonicStack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [单调队列](docs/zh/algorithms/patterns/monotonicQueue.md) | `O(n)` | `O(k)` | 基于双端队列维护窗口极值，O(n) 解决滑动窗口最大值与单调队列优化 DP。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/monotonicQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [前缀和](docs/zh/algorithms/patterns/prefixSum.md) | `O(n) / O(1)` | `O(n)` | O(n) 预处理累加数组，把任意区间求和从 O(n) 降为 O(1)，配合哈希表秒杀「和为 K 的子数组」。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [差分数组](docs/zh/algorithms/patterns/differenceArray.md) | `O(1) / O(n)` | `O(n)` | 前缀和的逆运算：把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [差分数组](docs/zh/algorithms/patterns/differenceArray.md) | `O(1) / O(n)` | `O(n)` | 作为前缀和的逆运算，把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [二分答案模板](docs/zh/algorithms/patterns/binarySearchAnswer.md) | `O(n log U)` | `O(1)` | 不局限于有序数组查找，直接对答案的值域二分并写 check() 判定，专治「最大值最小化」问题。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/binarySearchAnswer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [位运算技巧](docs/zh/algorithms/patterns/bitManipulation.md) | `O(1) / O(n)` | `O(1)` | 用异或抵消、lowbit、Brian Kernighan 消 1 与状态位掩码写出极速且 O(1) 空间的精妙解法。 | [▶ Live](https://algo.codefather.cn/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
@@ -186,22 +186,22 @@
 | [哈希查找](docs/zh/algorithms/search/hashSearch.md) | `O(1)` | `O(n)` | 通过哈希函数直接算出目标存放槽位，用空间换时间实现均摊 O(1) 瞬间命中。 | [▶ Live](https://algo.codefather.cn/algorithms/search/hashSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 动态规划 (14)
-告别硬背状态转移方程：用可视化 DP 表格打通背包、完全背包、子序列、编辑距离、区间 DP、树形 DP、状压 DP 与状态机 DP。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/dp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+告别硬背状态转移方程，用可视化 DP 表格打通背包、完全背包、子序列、编辑距离、区间 DP、树形 DP、状压 DP 与状态机 DP。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/dp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
 | [斐波那契与 DP 入门](docs/zh/algorithms/dp/fibonacci.md) | `O(n)` | `O(1)` | 从 O(2ⁿ) 暴力递归 → 记忆化 → 滚动变量 O(1) 空间，用最经典的爬楼梯彻底悟透动态规划。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/fibonacci?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [0-1 背包问题](docs/zh/algorithms/dp/knapsack.md) | `O(nW)` | `O(W)` | 每件物品只能选或不选，掌握二维表与一维倒序遍历精髓，通杀海量组合装包变型题。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [完全背包问题](docs/zh/algorithms/dp/unboundedKnapsack.md) | `O(nW)` | `O(W)` | 每种物品可无限重复拿取：只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [零钱兑换](docs/zh/algorithms/dp/coinChange.md) | `O(n · amount)` | `O(amount)` | 凑出目标金额的最少硬币数：为什么贪心会翻车，以及标准完全背包最小值转移写法。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [完全背包问题](docs/zh/algorithms/dp/unboundedKnapsack.md) | `O(nW)` | `O(W)` | 每种物品可无限重复拿取，只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [零钱兑换](docs/zh/algorithms/dp/coinChange.md) | `O(n · amount)` | `O(amount)` | 求凑出目标金额的最少硬币数，搞清为什么贪心会翻车，掌握标准完全背包最小值转移写法。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [最长递增子序列（LIS）](docs/zh/algorithms/dp/longestIncreasingSubsequence.md) | `O(n log n)` | `O(n)` | 从 O(n²) 经典 DP 进阶到 O(n log n) 贪心 + 二分耐心排序，面试高频双解法必考。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [最长公共子序列（LCS）](docs/zh/algorithms/dp/longestCommonSubsequence.md) | `O(mn)` | `O(min(m, n))` | Git diff 文本比对背后的核心二维 DP：字符相等看左上角 +1，不等取上/左较大值。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [最长公共子序列（LCS）](docs/zh/algorithms/dp/longestCommonSubsequence.md) | `O(mn)` | `O(min(m, n))` | Git diff 文本比对背后的核心二维 DP，字符相等看左上角加 1，不等则取上方与左侧较大值。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [编辑距离](docs/zh/algorithms/dp/editDistance.md) | `O(mn)` | `O(min(m, n))` | 把单词 A 变成单词 B 的最少插入/删除/替换步数，拼写纠错与 DNA 序列比对的经典二维 DP。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/editDistance?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [网格路径 DP](docs/zh/algorithms/dp/gridDp.md) | `O(mn)` | `O(n)` | 机器人从左上角走到右下角的不同路径与最小路径和，建立二维坐标状态直觉的最佳训练。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/gridDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [Kadane 最大子数组和](docs/zh/algorithms/dp/kadane.md) | `O(n)` | `O(1)` | 一句状态转移 `cur = max(x, cur + x)`：前面的和拖后腿就果断重开，O(n) 解决连续子数组极值。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [Kadane 最大子数组和](docs/zh/algorithms/dp/kadane.md) | `O(n)` | `O(1)` | 核心状态转移 cur = max(x, cur + x)，前面的累加和拖后腿就果断重开，O(n) 解决连续子数组极值。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [股票 / 状态机 DP](docs/zh/algorithms/dp/stateMachineDp.md) | `O(n)` | `O(1)` | 用「持有 / 空仓 / 冷冻期」状态转换图一口气通杀 LeetCode 全部 6 道买卖股票与打家劫舍题。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/stateMachineDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [区间 DP](docs/zh/algorithms/dp/intervalDp.md) | `O(n³)` | `O(n²)` | 按区间长度从小到大枚举分割点，解决石子合并、戳气球与最长回文子序列问题。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/intervalDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [矩阵链乘法](docs/zh/algorithms/dp/matrixChainMultiplication.md) | `O(n³)` | `O(n²)` | 区间 DP 教科书鼻祖：找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [矩阵链乘法](docs/zh/algorithms/dp/matrixChainMultiplication.md) | `O(n³)` | `O(n²)` | 作为区间 DP 经典入门题，帮你找出最优加括号顺序，让一连串矩阵相乘的总标量乘法次数最少。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [树形 DP](docs/zh/algorithms/dp/treeDp.md) | `O(n)` | `O(h)` | 结合后序遍历把子树状态汇总给父节点，轻松拿下打家劫舍 III、二叉树直径与最大路径和。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/treeDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [状态压缩 DP](docs/zh/algorithms/dp/bitmaskDp.md) | `O(n² · 2ⁿ)` | `O(n · 2ⁿ)` | 当集合规模 n ≤ 20 时，用一个整数二进制位表示已访问集合，解决旅行商（TSP）与任务分配。 | [▶ Live](https://algo.codefather.cn/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
@@ -213,9 +213,9 @@
 | [广度优先搜索（BFS）](docs/zh/algorithms/graph/bfs.md) | `O(V + E)` | `O(V)` | 用队列像水波一样按层向外扩散，天然保证在无权图和迷宫里首次到达终点即最短路径。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [深度优先搜索（DFS）](docs/zh/algorithms/graph/dfs.md) | `O(V + E)` | `O(V)` | 一条路走到黑再回头探索分支，岛屿数量、连通分量、环检测与回溯算法的基石。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [双向 BFS](docs/zh/algorithms/graph/bidirectionalBfs.md) | `O(b^(d/2))` | `O(b^(d/2))` | 同时从起点和终点向中间夹击搜索，把状态爆炸从 bᵈ 骤降至 2·b^(d/2)，单词接龙加速百倍。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/bidirectionalBfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [Dijkstra 最短路径](docs/zh/algorithms/graph/dijkstra.md) | `O((V+E) log V)` | `O(V)` | 导航软件背后的核心算法：借助小根堆每次松弛当前最近节点，O((V+E) log V) 求非负权最短路。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [Dijkstra 最短路径](docs/zh/algorithms/graph/dijkstra.md) | `O((V+E) log V)` | `O(V)` | 导航软件背后的核心寻路算法，借助小根堆每次松弛当前最近节点，O((V+E) log V) 求非负权最短路。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Bellman-Ford 算法](docs/zh/algorithms/graph/bellmanFord.md) | `O(VE)` | `O(V)` | 对所有边反复松弛 V-1 轮，支持负权边并可检测负权环，还能直接解「最多经 K 站最便宜航班」。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [SPFA 最短路算法](docs/zh/algorithms/graph/spfa.md) | `O(kE) / O(VE)` | `O(V)` | Bellman-Ford 的队列优化版：只对距离刚变短的节点继续松弛邻居，稀疏带负权图平均近 O(kE)。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/spfa?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [SPFA 最短路算法](docs/zh/algorithms/graph/spfa.md) | `O(kE) / O(VE)` | `O(V)` | 作为 Bellman-Ford 的队列优化版，只对距离刚变短的节点继续松弛邻居，稀疏带负权图平均近 O(kE)。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/spfa?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Floyd-Warshall 全源最短路](docs/zh/algorithms/graph/floydWarshall.md) | `O(V³)` | `O(V²)` | 短短 5 行三重循环 DP，一次性算出图中任意两点之间的最短距离，并可求传递闭包。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [A* 启发式寻路](docs/zh/algorithms/graph/astar.md) | `O(E log V)` | `O(V)` | 在 Dijkstra 基础上加上到终点的启发式估价 f(n)=g(n)+h(n)，游戏 NPC 寻路与机器人导航首选。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/astar?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [拓扑排序](docs/zh/algorithms/graph/topologicalSort.md) | `O(V + E)` | `O(V)` | 针对有向无环图（DAG）排定依赖先后顺序，解决课程表选修、包依赖安装与编译构建顺序。 | [▶ Live](https://algo.codefather.cn/algorithms/graph/topologicalSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
@@ -233,7 +233,7 @@
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
-| [全排列](docs/zh/algorithms/backtracking/generatePermutations.md) | `O(n · n!)` | `O(n)` | 回溯决策树入门必刷：用 used 数组记录已选元素，掌握「做选择 → 递归 → 撤销选择」标准模板。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [全排列](docs/zh/algorithms/backtracking/generatePermutations.md) | `O(n · n!)` | `O(n)` | 回溯决策树入门必刷题型，用 used 数组记录已选元素，掌握「做选择、递归、撤销选择」标准模板。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [组合与组合总和](docs/zh/algorithms/backtracking/combinations.md) | `O(C(n,k) · k)` | `O(k)` | 靠 startIndex 避免回头选出重复组合，加上排序剪枝高效解决组合总和 I/II/III。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [子集与去重子集](docs/zh/algorithms/backtracking/subsets.md) | `O(n · 2ⁿ)` | `O(n)` | 在回溯树每个节点收集路径即可枚举 2ⁿ 个全部子集，并学会树层去重避免重复子集。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [分割回文串](docs/zh/algorithms/backtracking/palindromePartitioning.md) | `O(n · 2ⁿ)` | `O(n²)` | 把「切割点」当成回溯树的分支，搭配回文预处理 DP 表实现极速剪枝。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/palindromePartitioning?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
@@ -242,7 +242,7 @@
 | [数独求解器](docs/zh/algorithms/backtracking/solveSudoku.md) | `O(9^m)` | `O(1)` | 用行/列/3×3 宫格约束矩阵与回溯递归毫秒级解开高难度 9×9 数独。 | [▶ Live](https://algo.codefather.cn/algorithms/backtracking/solveSudoku?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 贪心算法 (6)
-看懂何时「局部最优就能推出全局最优」：活动选择、合并区间、跳跃游戏、任务调度、哈夫曼编码与最小生成树。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+看懂何时「局部最优就能推出全局最优」，动手掌握活动选择、合并区间、跳跃游戏、任务调度、哈夫曼编码与最小生成树。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
@@ -258,35 +258,35 @@
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
-| [递归思维与调用栈](docs/zh/algorithms/recursion/recursiveFunction.md) | `O(n)` | `O(n)` | 不再被嵌套绕晕：用三要素（终止条件、子问题拆解、单层逻辑）+ 栈帧图建立清晰递归模型。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/recursiveFunction?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [递归思维与调用栈](docs/zh/algorithms/recursion/recursiveFunction.md) | `O(n)` | `O(n)` | 帮你告别被递归嵌套绕晕，用终止条件、子问题拆解、单层逻辑三要素配合栈帧图建立清晰直觉。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/recursiveFunction?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [分治算法思想](docs/zh/algorithms/recursion/divideAndConquer.md) | `O(n log n)` | `O(log n)` | 分解 → 独立求解 → 合并结果，用主定理（Master Theorem）一眼估算分治算法复杂度。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/divideAndConquer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [汉诺塔问题](docs/zh/algorithms/recursion/towerOfHanoi.md) | `O(2ⁿ)` | `O(n)` | 把 n 个盘子拆成「先挪 n-1 到辅助柱 → 挪大盘 → 再挪回」，最经典的递归可视化案例。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/towerOfHanoi?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [最大子数组（分治法）](docs/zh/algorithms/recursion/maximumSubarray.md) | `O(n log n)` | `O(log n)` | 拆成左半、右半与跨中点三种情况求解，并引申至线段树动态维护区间最大子段和。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/maximumSubarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [平面最近点对](docs/zh/algorithms/recursion/closestPair.md) | `O(n log n)` | `O(n)` | 按 X 轴分治并只检查中线带宽 d 内最多 7 个邻居，把 O(n²) 暴力几何距离降到 O(n log n)。 | [▶ Live](https://algo.codefather.cn/algorithms/recursion/closestPair?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 字符串算法 (4)
-彻底告别看不懂 KMP next 数组：图文动画拆解 KMP、Rabin-Karp 滚动哈希、Boyer-Moore 与 Manacher 最长回文。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/string-matching?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+彻底告别看不懂 KMP 的 next 数组，用图文动画拆解 KMP、Rabin-Karp 滚动哈希、Boyer-Moore 与 Manacher 最长回文。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/string-matching?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
-| [KMP 字符串匹配](docs/zh/algorithms/string-matching/kmp.md) | `O(n + m)` | `O(m)` | 彻底讲透 next / LPS 最长公共前后缀数组：失配时模式串精准滑移，主串指针永不回退。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [KMP 字符串匹配](docs/zh/algorithms/string-matching/kmp.md) | `O(n + m)` | `O(m)` | 彻底讲透 next 最长公共前后缀数组，失配时让模式串精准滑移，主串指针全程永不回退。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Rabin-Karp 滚动哈希](docs/zh/algorithms/string-matching/rabinKarp.md) | `O(n + m)` | `O(1)` | 把子串算成整数指纹并 O(1) 滑动更新，轻松搞定多模式匹配与「最长重复子串」。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Boyer-Moore 算法](docs/zh/algorithms/string-matching/boyerMoore.md) | `O(n / m) ~ O(nm)` | `O(k + m)` | 从模式串末尾倒着比对，利用坏字符与好后缀规则大跨步跳过，文本编辑器 Ctrl+F 实测最快。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/boyerMoore?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [Manacher 最长回文子串](docs/zh/algorithms/string-matching/manacher.md) | `O(n)` | `O(n)` | 插入 `#` 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/manacher?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [Manacher 最长回文子串](docs/zh/algorithms/string-matching/manacher.md) | `O(n)` | `O(n)` | 插入 # 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。 | [▶ Live](https://algo.codefather.cn/algorithms/string-matching/manacher?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 数论算法 (5)
-竞赛与加密高频数学工具：欧几里得 GCD、快速幂、埃氏筛、欧拉线性筛与模逆元。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/number-theory?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+覆盖算法竞赛与加密高频数学工具，包括欧几里得 GCD、快速幂、埃氏筛、欧拉线性筛与模逆元。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/number-theory?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
-| [欧几里得算法（GCD）](docs/zh/algorithms/number-theory/gcd.md) | `O(log min(a,b))` | `O(1)` | 辗转相除法 `gcd(a, b) = gcd(b, a % b)` 与扩展欧几里得，O(log min(a, b)) 极速求最大公约数。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [欧几里得算法（GCD）](docs/zh/algorithms/number-theory/gcd.md) | `O(log min(a,b))` | `O(1)` | 用辗转相除法 gcd(a, b) = gcd(b, a % b) 与扩展欧几里得，O(log min(a, b)) 极速求最大公约数。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [快速幂（二进制幂）](docs/zh/algorithms/number-theory/fastPower.md) | `O(log n)` | `O(1)` | 按指数二进制位反复平方，把 O(n) 连乘压缩到 O(log n)，顺带打通矩阵快速幂。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [埃拉托斯特尼筛法](docs/zh/algorithms/number-theory/primeSieve.md) | `O(n log log n)` | `O(n)` | 遇到质数就划掉它从 p² 开始的全部倍数，O(n log log n) 批量筛出 n 以内所有质数。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [欧拉线性筛](docs/zh/algorithms/number-theory/eulerSieve.md) | `O(n)` | `O(n)` | 确保每个合数只被它的最小质因子筛掉一次，把质数筛选复杂度彻底压到严格 O(n)。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [模逆元](docs/zh/algorithms/number-theory/modularInverse.md) | `O(log m)` | `O(1)` | 解决模运算里不能直接做除法的难题：掌握费马小定理与扩展欧几里得两种求逆元方法。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [模逆元](docs/zh/algorithms/number-theory/modularInverse.md) | `O(log m)` | `O(1)` | 解决模运算里不能直接做除法的难题，系统掌握费马小定理与扩展欧几里得两种求逆元方法。 | [▶ Live](https://algo.codefather.cn/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 计算几何 (2)
-游戏引擎、GIS 与图形学基础：Graham Scan 凸包扫描与线段相交检测。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/geometry?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+游戏引擎、GIS 与计算机图形学的基础算法，带你吃透 Graham Scan 凸包扫描与线段相交检测。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/geometry?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
@@ -299,13 +299,13 @@
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
 | [数组](docs/zh/data/linear/array.md) | `O(1) / O(n)` | `O(n)` | 连续内存存储同类型元素，支持 O(1) 下标随机访问与极高 CPU 缓存命中率，是一切数据结构的基石。 | [▶ Live](https://algo.codefather.cn/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [字符串](docs/zh/data/linear/string.md) | `O(1) / O(n)` | `O(n)` | 字符序列结构：理解不可变字符串、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。 | [▶ Live](https://algo.codefather.cn/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [字符串](docs/zh/data/linear/string.md) | `O(1) / O(n)` | `O(n)` | 掌握字符序列存储方式、不可变字符串特性、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。 | [▶ Live](https://algo.codefather.cn/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [单向链表](docs/zh/data/linear/linked.md) | `O(1) / O(n)` | `O(n)` | 节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。 | [▶ Live](https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [双向链表](docs/zh/data/linear/doubly.md) | `O(1) / O(n)` | `O(n)` | 每个节点同时持有 prev 与 next 双向指针，给定节点引用即可 O(1) 原地删除自身，LRU 缓存核心组件。 | [▶ Live](https://algo.codefather.cn/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [栈](docs/zh/data/linear/stack.md) | `O(1)` | `O(n)` | 后进先出（LIFO）结构，仅在栈顶做 O(1) 压栈弹栈，驱动函数调用、撤销重做、括号匹配与 DFS。 | [▶ Live](https://algo.codefather.cn/data/linear/stack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [队列](docs/zh/data/linear/queue.md) | `O(1)` | `O(n)` | 先进先出（FIFO）排队模型，队尾入队、队头出队均为 O(1)，BFS 广搜与消息队列的核心载体。 | [▶ Live](https://algo.codefather.cn/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [双端队列](docs/zh/data/linear/deque.md) | `O(1)` | `O(n)` | 队头和队尾两端都支持 O(1) 插入与删除，是单调队列与工作窃取调度器的底层利器。 | [▶ Live](https://algo.codefather.cn/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [循环队列](docs/zh/data/linear/circularQueue.md) | `O(1)` | `O(k)` | 用取模运算 `(rear + 1) % cap` 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。 | [▶ Live](https://algo.codefather.cn/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [循环队列](docs/zh/data/linear/circularQueue.md) | `O(1)` | `O(k)` | 用取模运算 (rear + 1) % cap 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。 | [▶ Live](https://algo.codefather.cn/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [优先队列](docs/zh/data/linear/priorityQueue.md) | `O(log n)` | `O(n)` | 不按到达先后，而是每次以 O(log n) 弹出优先级最高（最大/最小）的元素，底层通常由二叉堆实现。 | [▶ Live](https://algo.codefather.cn/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 树形结构 (12)
@@ -319,22 +319,22 @@
 | [二叉搜索树（BST）](docs/zh/data/tree/binary-search-tree.md) | `O(log n)` | `O(n)` | 左子树全小于根、右子树全大于根，中序遍历直接输出有序序列，平均 O(log n) 查插删。 | [▶ Live](https://algo.codefather.cn/data/tree/binary-search-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [AVL 平衡二叉树](docs/zh/data/tree/avl-tree.md) | `O(log n)` | `O(n)` | 严格维持任意节点左右子树高度差 ≤ 1，借助 LL/RR/LR/RL 四种旋转杜绝 BST 退化成链表。 | [▶ Live](https://algo.codefather.cn/data/tree/avl-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [红黑树](docs/zh/data/tree/red-black-tree.md) | `O(log n)` | `O(n)` | 用红黑 5 条规则保证最长路径不超过最短 2 倍，旋转次数常数级，Java TreeMap 与 Linux 内核核心。 | [▶ Live](https://algo.codefather.cn/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [二叉堆](docs/zh/data/tree/binary-heap.md) | `O(log n)` | `O(n)` | 用一维数组紧凑表示的完全二叉树，父子节点坐标 `2i+1`/`2i+2` 算术直达，O(1) 查极值、O(log n) 维护。 | [▶ Live](https://algo.codefather.cn/data/tree/binary-heap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [B 树](docs/zh/data/tree/b-tree.md) | `O(log n)` | `O(n)` | 面向磁盘页设计的多路平衡搜索树：每个节点存放多个有序键与真实数据指针，极大压缩树高与磁盘 I/O。 | [▶ Live](https://algo.codefather.cn/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [B+ 树（MySQL 索引）](docs/zh/data/tree/b-plus-tree.md) | `O(log n)` | `O(n)` | MySQL InnoDB 底层核心：内部节点只存键让树高稳控 3 层，叶子存全行并用双向链表串联，范围查询极快。 | [▶ Live](https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [二叉堆](docs/zh/data/tree/binary-heap.md) | `O(log n)` | `O(n)` | 用一维数组紧凑表示的完全二叉树，父子节点坐标 2i+1 与 2i+2 算术直达，O(1) 查极值、O(log n) 维护。 | [▶ Live](https://algo.codefather.cn/data/tree/binary-heap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [B 树](docs/zh/data/tree/b-tree.md) | `O(log n)` | `O(n)` | 面向磁盘页设计的多路平衡搜索树，每个节点存放多个有序键与真实数据指针，极大压缩树高与磁盘 I/O。 | [▶ Live](https://algo.codefather.cn/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [B+ 树（MySQL 索引）](docs/zh/data/tree/b-plus-tree.md) | `O(log n)` | `O(n)` | 作为 MySQL InnoDB 的底层索引核心，内部节点只存键让树高稳控 3 层，叶子存全行并用双向链表串联，范围查询极快。 | [▶ Live](https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [字典树（Trie / 前缀树）](docs/zh/data/tree/trie.md) | `O(L)` | `O(N·Σ)` | 按字符逐层分叉共享公共前缀，O(L) 完成搜索框自动补全、拼写检查与敏感词过滤。 | [▶ Live](https://algo.codefather.cn/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [线段树](docs/zh/data/tree/segment-tree.md) | `O(log n)` | `O(4n)` | 把区间递归二分建树，配懒惰标记（Lazy Propagation）以 O(log n) 动态支持任意区间修改与区间最值/求和。 | [▶ Live](https://algo.codefather.cn/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [树状数组（Fenwick Tree）](docs/zh/data/tree/binary-indexed-tree.md) | `O(log n)` | `O(n)` | 巧用 `lowbit = x & -x` 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。 | [▶ Live](https://algo.codefather.cn/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [树状数组（Fenwick Tree）](docs/zh/data/tree/binary-indexed-tree.md) | `O(log n)` | `O(n)` | 巧用 lowbit = x & -x 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。 | [▶ Live](https://algo.codefather.cn/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ### 哈希与缓存 (6)
-大厂后端面试必考：链地址法与开放寻址法哈希表、布隆过滤器、LRU 缓存、LFU 缓存与分布式一致性哈希。 · [🌐 在线交互列表](https://algo.codefather.cn/data/hash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+大厂后端面试高频考点，涵盖链地址法与开放寻址法哈希表、布隆过滤器、LRU 缓存、LFU 缓存与分布式一致性哈希。 · [🌐 在线交互列表](https://algo.codefather.cn/data/hash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
 | [哈希表（链地址法）](docs/zh/data/hash/chainedHash.md) | `O(1)` | `O(n)` | 数组桶 + 链表（Java HashMap 超过 8 节点转红黑树）化解哈希冲突，工程界最核心的 O(1) 键值结构。 | [▶ Live](https://algo.codefather.cn/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [哈希表（开放寻址法）](docs/zh/data/hash/openAddressingHash.md) | `O(1)` | `O(n)` | 冲突时不挂链表，直接在数组内部线性/二次探测找空槽，Python dict 与 ThreadLocalMap 底层方案。 | [▶ Live](https://algo.codefather.cn/data/hash/openAddressingHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [布隆过滤器](docs/zh/data/hash/bloomFilter.md) | `O(k)` | `O(m bits)` | 用位数组 + 多哈希函数极省内存判断「一定不存在」或「可能存在」，Redis 防缓存穿透标配。 | [▶ Live](https://algo.codefather.cn/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [LRU 缓存](docs/zh/data/hash/lruCache.md) | `O(1)` | `O(cap)` | 大厂面试手撕榜第一名：哈希表 O(1) 定位 + 双向链表 O(1) 挪头删尾，实现最近最少使用淘汰。 | [▶ Live](https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [LRU 缓存](docs/zh/data/hash/lruCache.md) | `O(1)` | `O(cap)` | 大厂面试高频手撕设计题，靠哈希表 O(1) 定位加双向链表 O(1) 挪头删尾，实现最近最少使用淘汰。 | [▶ Live](https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [LFU 缓存](docs/zh/data/hash/lfuCache.md) | `O(1)` | `O(cap)` | 优先淘汰访问频次最低的键（同频次按 LRU），用双哈希表 + 频次链表 + minFreq 指针做到严格 O(1)。 | [▶ Live](https://algo.codefather.cn/data/hash/lfuCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [一致性哈希](docs/zh/data/hash/consistentHashing.md) | `O(log N)` | `O(N·V)` | 把节点与数据映射到 2³² 哈希环并引入虚拟节点，节点扩缩容仅迁移 1/N 数据，分布式缓存与分库基石。 | [▶ Live](https://algo.codefather.cn/data/hash/consistentHashing?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
@@ -345,7 +345,7 @@
 | --- | --- | --- | --- | --- |
 | [邻接表](docs/zh/data/graph/adjacencyList.md) | `O(deg)` | `O(V + E)` | 为每个顶点维护邻居列表，空间 O(V + E)，遍历所有邻居极快，95% 稀疏图题目的默认存图方式。 | [▶ Live](https://algo.codefather.cn/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [邻接矩阵](docs/zh/data/graph/adjacencyMatrix.md) | `O(1)` | `O(V²)` | 用 V×V 二维矩阵存边权，O(1) 瞬间查两点是否有边，但空间 O(V²) 仅适合点数较少的稠密图。 | [▶ Live](https://algo.codefather.cn/data/graph/adjacencyMatrix?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
-| [边列表](docs/zh/data/graph/edgeList.md) | `O(E)` | `O(E)` | 直接用数组存所有边 `(u, v, w)`，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。 | [▶ Live](https://algo.codefather.cn/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [边列表](docs/zh/data/graph/edgeList.md) | `O(E)` | `O(E)` | 直接用数组存所有边 (u, v, w)，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。 | [▶ Live](https://algo.codefather.cn/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [有向图](docs/zh/data/graph/directed.md) | `O(V+E)` | `O(V + E)` | 边带明确方向（如关注关系、网页超链、调用依赖），引入入度与出度概念。 | [▶ Live](https://algo.codefather.cn/data/graph/directed?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [无向图](docs/zh/data/graph/undirected.md) | `O(V+E)` | `O(V + E)` | 边双向互通（如微信好友、双向公路），邻接表存两条对称边，适合连通块与最小生成树。 | [▶ Live](https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [加权图](docs/zh/data/graph/weighted.md) | `O(V+E)` | `O(V + E)` | 每条边附带距离、耗时或费用权重，是 Dijkstra、Bellman-Ford、Prim 等最短路与生成树的舞台。 | [▶ Live](https://algo.codefather.cn/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |

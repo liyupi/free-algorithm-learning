@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-子集与去重子集（Subsets (Power Set)）是在回溯树每个节点收集路径即可枚举 2ⁿ 个全部子集，并学会树层去重避免重复子集。时间复杂度为 O(n · 2ⁿ)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+子集与去重子集（Subsets (Power Set)），在回溯树每个节点收集路径即可枚举 2ⁿ 个全部子集，并学会树层去重避免重复子集。它的典型时间复杂度为 O(n · 2ⁿ)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

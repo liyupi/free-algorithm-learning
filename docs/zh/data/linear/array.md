@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-数组（Array）是连续内存存储同类型元素，支持 O(1) 下标随机访问与极高 CPU 缓存命中率，是一切数据结构的基石。典型操作复杂度：访问 O(1)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+数组（Array），连续内存存储同类型元素，支持 O(1) 下标随机访问与极高 CPU 缓存命中率，是一切数据结构的基石。它的典型操作复杂度为访问 O(1)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

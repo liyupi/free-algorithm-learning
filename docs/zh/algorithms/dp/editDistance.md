@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/editDistance?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/editDistance?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-编辑距离（Edit Distance）是把单词 A 变成单词 B 的最少插入/删除/替换步数，拼写纠错与 DNA 序列比对的经典二维 DP。时间复杂度为 O(mn)，空间复杂度为 O(min(m, n))。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+编辑距离（Edit Distance），把单词 A 变成单词 B 的最少插入/删除/替换步数，拼写纠错与 DNA 序列比对的经典二维 DP。它的典型时间复杂度为 O(mn)，空间复杂度为 O(min(m, n))，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

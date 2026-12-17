@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Ford-Fulkerson 最大流（Ford-Fulkerson Max Flow）是在残量网络上不断寻找增广路径并推送流量（配合反向退流边），理解网络流的第一课。时间复杂度为 O(E · |f*|)，空间复杂度为 O(V + E)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Ford-Fulkerson 最大流（Ford-Fulkerson Max Flow），在残量网络上不断寻找增广路径并推送流量（配合反向退流边），理解网络流的第一课。它的典型时间复杂度为 O(E · |f*|)，空间复杂度为 O(V + E)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

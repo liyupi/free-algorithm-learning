@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/graph/adjacencyMatrix?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/graph/adjacencyMatrix?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-邻接矩阵（Adjacency Matrix）是用 V×V 二维矩阵存边权，O(1) 瞬间查两点是否有边，但空间 O(V²) 仅适合点数较少的稠密图。典型操作复杂度：访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度 O(V²)。通过浏览器互动操作台可实时增删查并观察内存变化。
+邻接矩阵（Adjacency Matrix），用 V×V 二维矩阵存边权，O(1) 瞬间查两点是否有边，但空间 O(V²) 仅适合点数较少的稠密图。它的典型操作复杂度为访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度为 O(V²)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

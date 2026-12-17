@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/hash/openAddressingHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/hash/openAddressingHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-哈希表（开放寻址法）（Hash Table (Open Addressing)）是冲突时不挂链表，直接在数组内部线性/二次探测找空槽，Python dict 与 ThreadLocalMap 底层方案。典型操作复杂度：访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+哈希表（开放寻址法）（Hash Table (Open Addressing)），冲突时不挂链表，直接在数组内部线性/二次探测找空槽，Python dict 与 ThreadLocalMap 底层方案。它的典型操作复杂度为访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

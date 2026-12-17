@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Bellman-Ford 算法（Bellman-Ford Algorithm）是对所有边反复松弛 V-1 轮，支持负权边并可检测负权环，还能直接解「最多经 K 站最便宜航班」。时间复杂度为 O(VE)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Bellman-Ford 算法（Bellman-Ford Algorithm），对所有边反复松弛 V-1 轮，支持负权边并可检测负权环，还能直接解「最多经 K 站最便宜航班」。它的典型时间复杂度为 O(VE)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

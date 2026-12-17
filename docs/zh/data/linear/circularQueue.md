@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-循环队列（Circular Queue (Ring Buffer)）是用取模运算 `(rear + 1) % cap` 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。典型操作复杂度：访问 O(1) front、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度 O(k)。通过浏览器互动操作台可实时增删查并观察内存变化。
+循环队列（Circular Queue (Ring Buffer)），用取模运算 (rear + 1) % cap 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。它的典型操作复杂度为访问 O(1) front、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(k)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -290,7 +290,7 @@ int deQueue(CircularQueue *q) {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 循环队列？**
 
-用取模运算 `(rear + 1) % cap` 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。在线性结构相关的刷题或工程研发中，当你遇到与 循环队列、Circular Queue (Ring Buffer)、circularQueue 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，循环队列 往往是兼顾代码可读性与执行效率的优选方案。
+用取模运算 (rear + 1) % cap 把固定数组首尾相接复用空间，彻底告别普通数组出队假溢出。在线性结构相关的刷题或工程研发中，当你遇到与 循环队列、Circular Queue (Ring Buffer)、circularQueue 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，循环队列 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 循环队列 在技术面试手写代码时最容易踩哪些坑？**
 

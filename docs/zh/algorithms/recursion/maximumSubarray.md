@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/recursion/maximumSubarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/recursion/maximumSubarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-最大子数组（分治法）（Maximum Subarray (D&C)）是拆成左半、右半与跨中点三种情况求解，并引申至线段树动态维护区间最大子段和。时间复杂度为 O(n log n)，空间复杂度为 O(log n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+最大子数组（分治法）（Maximum Subarray (D&C)），拆成左半、右半与跨中点三种情况求解，并引申至线段树动态维护区间最大子段和。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(log n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

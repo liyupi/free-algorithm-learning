@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-最长递增子序列（LIS）（Longest Increasing Subsequence）是从 O(n²) 经典 DP 进阶到 O(n log n) 贪心 + 二分耐心排序，面试高频双解法必考。时间复杂度为 O(n log n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+最长递增子序列（LIS）（Longest Increasing Subsequence），从 O(n²) 经典 DP 进阶到 O(n log n) 贪心 + 二分耐心排序，面试高频双解法必考。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

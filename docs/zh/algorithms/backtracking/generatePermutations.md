@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-全排列（Permutations）是回溯决策树入门必刷：用 used 数组记录已选元素，掌握「做选择 → 递归 → 撤销选择」标准模板。时间复杂度为 O(n · n!)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+全排列（Permutations），回溯决策树入门必刷题型，用 used 数组记录已选元素，掌握「做选择、递归、撤销选择」标准模板。它的典型时间复杂度为 O(n · n!)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -534,7 +534,7 @@ int main() {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 全排列？**
 
-回溯决策树入门必刷：用 used 数组记录已选元素，掌握「做选择 → 递归 → 撤销选择」标准模板。在回溯算法相关的刷题或工程研发中，当你遇到与 全排列、Permutations、generatePermutations 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，全排列 往往是兼顾代码可读性与执行效率的优选方案。
+回溯决策树入门必刷题型，用 used 数组记录已选元素，掌握「做选择、递归、撤销选择」标准模板。在回溯算法相关的刷题或工程研发中，当你遇到与 全排列、Permutations、generatePermutations 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，全排列 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 全排列 在技术面试手写代码时最容易踩哪些坑？**
 

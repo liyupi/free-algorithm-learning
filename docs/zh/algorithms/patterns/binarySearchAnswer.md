@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/patterns/binarySearchAnswer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/binarySearchAnswer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-二分答案模板（Binary Search on Answer）是不局限于有序数组查找，直接对答案的值域二分并写 check() 判定，专治「最大值最小化」问题。时间复杂度为 O(n log U)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+二分答案模板（Binary Search on Answer），不局限于有序数组查找，直接对答案的值域二分并写 check() 判定，专治「最大值最小化」问题。它的典型时间复杂度为 O(n log U)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

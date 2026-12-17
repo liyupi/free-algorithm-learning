@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/selectionSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/selectionSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-选择排序（Selection Sort）是每轮从剩余未排序区间挑出最小值放到最前面，交换次数极少但不稳定。时间复杂度为 O(n²)，空间复杂度为 O(1)，属于不稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+选择排序（Selection Sort），每轮从剩余未排序区间挑出最小值放到最前面，交换次数极少但不稳定。它的典型时间复杂度为 O(n²)，空间复杂度为 O(1)，属于不稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-边列表（Edge List）是直接用数组存所有边 `(u, v, w)`，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。典型操作复杂度：访问 O(E)、查找 O(E)、插入 O(1)、删除 O(E)，空间复杂度 O(E)。通过浏览器互动操作台可实时增删查并观察内存变化。
+边列表（Edge List），直接用数组存所有边 (u, v, w)，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。它的典型操作复杂度为访问 O(E)、查找 O(E)、插入 O(1)、删除 O(E)，空间复杂度为 O(E)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -486,7 +486,7 @@ func (el *EdgeList) GetNeighbors(vertex int) []int {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 边列表？**
 
-直接用数组存所有边 `(u, v, w)`，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。在图结构相关的刷题或工程研发中，当你遇到与 边列表、Edge List、edgeList 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，边列表 往往是兼顾代码可读性与执行效率的优选方案。
+直接用数组存所有边 (u, v, w)，结构最简，完美契合 Kruskal 排序加边与 Bellman-Ford 全局松弛。在图结构相关的刷题或工程研发中，当你遇到与 边列表、Edge List、edgeList 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，边列表 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 边列表 在技术面试手写代码时最容易踩哪些坑？**
 

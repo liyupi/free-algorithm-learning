@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/heapSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/heapSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-堆排序（Heap Sort）是把数组原地建成大根堆，每次把堆顶最大值换到末尾并下沉调整，最坏也是 O(n log n) 且 O(1) 空间。时间复杂度为 O(n log n)，空间复杂度为 O(1)，属于不稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+堆排序（Heap Sort），把数组原地建成大根堆，每次把堆顶最大值换到末尾并下沉调整，最坏也是 O(n log n) 且 O(1) 空间。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(1)，属于不稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

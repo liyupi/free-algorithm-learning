@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-双端队列（Deque）是队头和队尾两端都支持 O(1) 插入与删除，是单调队列与工作窃取调度器的底层利器。典型操作复杂度：访问 O(1) ends、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+双端队列（Deque），队头和队尾两端都支持 O(1) 插入与删除，是单调队列与工作窃取调度器的底层利器。它的典型操作复杂度为访问 O(1) ends、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

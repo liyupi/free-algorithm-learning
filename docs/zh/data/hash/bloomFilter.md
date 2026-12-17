@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-布隆过滤器（Bloom Filter）是用位数组 + 多哈希函数极省内存判断「一定不存在」或「可能存在」，Redis 防缓存穿透标配。典型操作复杂度：访问 —、查找 O(k)、插入 O(k)、删除 不支持，空间复杂度 O(m bits)。通过浏览器互动操作台可实时增删查并观察内存变化。
+布隆过滤器（Bloom Filter），用位数组 + 多哈希函数极省内存判断「一定不存在」或「可能存在」，Redis 防缓存穿透标配。它的典型操作复杂度为访问 —、查找 O(k)、插入 O(k)、删除 不支持，空间复杂度为 O(m bits)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

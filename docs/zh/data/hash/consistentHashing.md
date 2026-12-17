@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/hash/consistentHashing?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/hash/consistentHashing?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-一致性哈希（Consistent Hashing）是把节点与数据映射到 2³² 哈希环并引入虚拟节点，节点扩缩容仅迁移 1/N 数据，分布式缓存与分库基石。典型操作复杂度：访问 O(log N)、查找 O(log N)、插入 O(log N)、删除 O(log N)，空间复杂度 O(N·V)。通过浏览器互动操作台可实时增删查并观察内存变化。
+一致性哈希（Consistent Hashing），把节点与数据映射到 2³² 哈希环并引入虚拟节点，节点扩缩容仅迁移 1/N 数据，分布式缓存与分库基石。它的典型操作复杂度为访问 O(log N)、查找 O(log N)、插入 O(log N)、删除 O(log N)，空间复杂度为 O(N·V)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

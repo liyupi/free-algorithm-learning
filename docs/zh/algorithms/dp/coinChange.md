@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-零钱兑换（Coin Change）是凑出目标金额的最少硬币数：为什么贪心会翻车，以及标准完全背包最小值转移写法。时间复杂度为 O(n · amount)，空间复杂度为 O(amount)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+零钱兑换（Coin Change），求凑出目标金额的最少硬币数，搞清为什么贪心会翻车，掌握标准完全背包最小值转移写法。它的典型时间复杂度为 O(n · amount)，空间复杂度为 O(amount)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -494,7 +494,7 @@ int main() {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 零钱兑换？**
 
-凑出目标金额的最少硬币数：为什么贪心会翻车，以及标准完全背包最小值转移写法。在动态规划相关的刷题或工程研发中，当你遇到与 零钱兑换、Coin Change、coinChange 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，零钱兑换 往往是兼顾代码可读性与执行效率的优选方案。
+求凑出目标金额的最少硬币数，搞清为什么贪心会翻车，掌握标准完全背包最小值转移写法。在动态规划相关的刷题或工程研发中，当你遇到与 零钱兑换、Coin Change、coinChange 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，零钱兑换 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 零钱兑换 在技术面试手写代码时最容易踩哪些坑？**
 

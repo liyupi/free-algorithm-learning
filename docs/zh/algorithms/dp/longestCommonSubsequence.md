@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-最长公共子序列（LCS）（Longest Common Subsequence）是Git diff 文本比对背后的核心二维 DP：字符相等看左上角 +1，不等取上/左较大值。时间复杂度为 O(mn)，空间复杂度为 O(min(m, n))。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+最长公共子序列（LCS）（Longest Common Subsequence），Git diff 文本比对背后的核心二维 DP，字符相等看左上角加 1，不等则取上方与左侧较大值。它的典型时间复杂度为 O(mn)，空间复杂度为 O(min(m, n))，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -842,7 +842,7 @@ int main() {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 最长公共子序列（LCS）？**
 
-Git diff 文本比对背后的核心二维 DP：字符相等看左上角 +1，不等取上/左较大值。在动态规划相关的刷题或工程研发中，当你遇到与 最长公共子序列（LCS）、Longest Common Subsequence、longestCommonSubsequence 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，最长公共子序列（LCS） 往往是兼顾代码可读性与执行效率的优选方案。
+Git diff 文本比对背后的核心二维 DP，字符相等看左上角加 1，不等则取上方与左侧较大值。在动态规划相关的刷题或工程研发中，当你遇到与 最长公共子序列（LCS）、Longest Common Subsequence、longestCommonSubsequence 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，最长公共子序列（LCS） 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 最长公共子序列（LCS） 在技术面试手写代码时最容易踩哪些坑？**
 

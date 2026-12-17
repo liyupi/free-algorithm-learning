@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-组合与组合总和（Combinations & Combination Sum）是靠 startIndex 避免回头选出重复组合，加上排序剪枝高效解决组合总和 I/II/III。时间复杂度为 O(C(n,k) · k)，空间复杂度为 O(k)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+组合与组合总和（Combinations & Combination Sum），靠 startIndex 避免回头选出重复组合，加上排序剪枝高效解决组合总和 I/II/III。它的典型时间复杂度为 O(C(n,k) · k)，空间复杂度为 O(k)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-优先队列（Priority Queue）是不按到达先后，而是每次以 O(log n) 弹出优先级最高（最大/最小）的元素，底层通常由二叉堆实现。典型操作复杂度：访问 O(1) peek、查找 O(n)、插入 O(log n)、删除 O(log n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+优先队列（Priority Queue），不按到达先后，而是每次以 O(log n) 弹出优先级最高（最大/最小）的元素，底层通常由二叉堆实现。它的典型操作复杂度为访问 O(1) peek、查找 O(n)、插入 O(log n)、删除 O(log n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

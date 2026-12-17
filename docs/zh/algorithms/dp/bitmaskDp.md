@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-状态压缩 DP（Bitmask DP）是当集合规模 n ≤ 20 时，用一个整数二进制位表示已访问集合，解决旅行商（TSP）与任务分配。时间复杂度为 O(n² · 2ⁿ)，空间复杂度为 O(n · 2ⁿ)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+状态压缩 DP（Bitmask DP），当集合规模 n ≤ 20 时，用一个整数二进制位表示已访问集合，解决旅行商（TSP）与任务分配。它的典型时间复杂度为 O(n² · 2ⁿ)，空间复杂度为 O(n · 2ⁿ)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

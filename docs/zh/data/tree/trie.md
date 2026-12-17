@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-字典树（Trie / 前缀树）（Trie (Prefix Tree)）是按字符逐层分叉共享公共前缀，O(L) 完成搜索框自动补全、拼写检查与敏感词过滤。典型操作复杂度：访问 O(L)、查找 O(L)、插入 O(L)、删除 O(L)，空间复杂度 O(N·Σ)。通过浏览器互动操作台可实时增删查并观察内存变化。
+字典树（Trie / 前缀树）（Trie (Prefix Tree)），按字符逐层分叉共享公共前缀，O(L) 完成搜索框自动补全、拼写检查与敏感词过滤。它的典型操作复杂度为访问 O(L)、查找 O(L)、插入 O(L)、删除 O(L)，空间复杂度为 O(N·Σ)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

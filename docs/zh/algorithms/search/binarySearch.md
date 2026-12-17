@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-二分查找（Binary Search）是每次砍掉一半搜索区间，在有序序列里以 O(log n) 极速定位目标值或左右边界。时间复杂度为 O(log n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+二分查找（Binary Search），每次砍掉一半搜索区间，在有序序列里以 O(log n) 极速定位目标值或左右边界。它的典型时间复杂度为 O(log n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

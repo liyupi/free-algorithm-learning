@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/recursion/closestPair?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/recursion/closestPair?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-平面最近点对（Closest Pair of Points）是按 X 轴分治并只检查中线带宽 d 内最多 7 个邻居，把 O(n²) 暴力几何距离降到 O(n log n)。时间复杂度为 O(n log n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+平面最近点对（Closest Pair of Points），按 X 轴分治并只检查中线带宽 d 内最多 7 个邻居，把 O(n²) 暴力几何距离降到 O(n log n)。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

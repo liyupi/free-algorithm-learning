@@ -2,7 +2,7 @@
 
 > **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Fenwick Tree (BIT) — Use `lowbit = x & -x` in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
+Fenwick Tree (BIT) — Use lowbit = x & -x in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Skip rote syntax memorization: grasp the mental picture from the whiteboard firs
 
 **Q: When should I choose Fenwick Tree (BIT) over alternatives?**
 
-Use `lowbit = x & -x` in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Inside Tree Data Structures workflows, reach for Fenwick Tree (BIT) whenever you see 树状数组（Fenwick Tree）, Fenwick Tree (BIT), binary-indexed-tree requirements or when a brute-force solution hits latency or timeout limits.
+Use lowbit = x & -x in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Inside Tree Data Structures workflows, reach for Fenwick Tree (BIT) whenever you see 树状数组（Fenwick Tree）, Fenwick Tree (BIT), binary-indexed-tree requirements or when a brute-force solution hits latency or timeout limits.
 
 **Q: What are the most common interview pitfalls with Fenwick Tree (BIT)?**
 

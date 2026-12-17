@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-归并排序（Merge Sort）是把数组一分为二各自排好再双指针合并，严格保证最坏 O(n log n) 且稳定，链表排序首选。时间复杂度为 O(n log n)，空间复杂度为 O(n)，属于稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+归并排序（Merge Sort），把数组一分为二各自排好再双指针合并，严格保证最坏 O(n log n) 且稳定，链表排序首选。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(n)，属于稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

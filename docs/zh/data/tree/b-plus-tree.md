@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-B+ 树（MySQL 索引）（B+ Tree (Database Index)）是MySQL InnoDB 底层核心：内部节点只存键让树高稳控 3 层，叶子存全行并用双向链表串联，范围查询极快。典型操作复杂度：访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+B+ 树（MySQL 索引）（B+ Tree (Database Index)），作为 MySQL InnoDB 的底层索引核心，内部节点只存键让树高稳控 3 层，叶子存全行并用双向链表串联，范围查询极快。它的典型操作复杂度为访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

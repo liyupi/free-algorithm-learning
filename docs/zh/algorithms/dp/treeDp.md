@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/treeDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/treeDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-树形 DP（Tree DP）是结合后序遍历把子树状态汇总给父节点，轻松拿下打家劫舍 III、二叉树直径与最大路径和。时间复杂度为 O(n)，空间复杂度为 O(h)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+树形 DP（Tree DP），结合后序遍历把子树状态汇总给父节点，轻松拿下打家劫舍 III、二叉树直径与最大路径和。它的典型时间复杂度为 O(n)，空间复杂度为 O(h)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

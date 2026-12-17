@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/tarjan?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/tarjan?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Tarjan 割点、桥与强连通（Tarjan's Algorithm）是一次 DFS 维护时间戳 dfn 与追溯值 low，O(V+E) 定位网络关键连接（桥）、割点与强连通分量。时间复杂度为 O(V + E)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Tarjan 割点、桥与强连通（Tarjan's Algorithm），一次 DFS 维护时间戳 dfn 与追溯值 low，O(V+E) 定位网络关键连接（桥）、割点与强连通分量。它的典型时间复杂度为 O(V + E)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

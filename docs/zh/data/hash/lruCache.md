@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-LRU 缓存（LRU Cache）是大厂面试手撕榜第一名：哈希表 O(1) 定位 + 双向链表 O(1) 挪头删尾，实现最近最少使用淘汰。典型操作复杂度：访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度 O(cap)。通过浏览器互动操作台可实时增删查并观察内存变化。
+LRU 缓存（LRU Cache），大厂面试高频手撕设计题，靠哈希表 O(1) 定位加双向链表 O(1) 挪头删尾，实现最近最少使用淘汰。它的典型操作复杂度为访问 O(1)、查找 O(1)、插入 O(1)、删除 O(1)，空间复杂度为 O(cap)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

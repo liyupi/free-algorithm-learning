@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/advance/sparseTable?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/advance/sparseTable?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-稀疏表（ST 表 / RMQ）（Sparse Table (RMQ)）是O(n log n) 倍增预处理区间极值，实现静态数组任意区间最大/最小值的严格 O(1) 秒查。典型操作复杂度：访问 O(1)、查找 O(1)、插入 静态、删除 静态，空间复杂度 O(n log n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+稀疏表（ST 表 / RMQ）（Sparse Table (RMQ)），O(n log n) 倍增预处理区间极值，实现静态数组任意区间最大/最小值的严格 O(1) 秒查。它的典型操作复杂度为访问 O(1)、查找 O(1)、插入 静态、删除 静态，空间复杂度为 O(n log n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

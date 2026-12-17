@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/lca?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/lca?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-最近公共祖先（LCA）（Lowest Common Ancestor (LCA)）是自底向上后序递归精髓 + 二进制倍增 O(log n) 在线查询，大厂二叉树面试最高频压轴题。典型操作复杂度：访问 O(n)、查找 O(n)、插入 —、删除 —，空间复杂度 O(h)。通过浏览器互动操作台可实时增删查并观察内存变化。
+最近公共祖先（LCA）（Lowest Common Ancestor (LCA)），自底向上后序递归精髓 + 二进制倍增 O(log n) 在线查询，大厂二叉树面试最高频压轴题。它的典型操作复杂度为访问 O(n)、查找 O(n)、插入 —、删除 —，空间复杂度为 O(h)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

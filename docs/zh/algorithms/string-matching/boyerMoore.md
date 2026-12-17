@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/string-matching/boyerMoore?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/string-matching/boyerMoore?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Boyer-Moore 算法（Boyer-Moore Search）是从模式串末尾倒着比对，利用坏字符与好后缀规则大跨步跳过，文本编辑器 Ctrl+F 实测最快。时间复杂度为 O(n / m) ~ O(nm)，空间复杂度为 O(k + m)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Boyer-Moore 算法（Boyer-Moore Search），从模式串末尾倒着比对，利用坏字符与好后缀规则大跨步跳过，文本编辑器 Ctrl+F 实测最快。它的典型时间复杂度为 O(n / m) ~ O(nm)，空间复杂度为 O(k + m)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

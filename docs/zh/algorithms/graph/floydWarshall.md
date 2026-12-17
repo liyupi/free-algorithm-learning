@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Floyd-Warshall 全源最短路（Floyd-Warshall）是短短 5 行三重循环 DP，一次性算出图中任意两点之间的最短距离，并可求传递闭包。时间复杂度为 O(V³)，空间复杂度为 O(V²)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Floyd-Warshall 全源最短路（Floyd-Warshall），短短 5 行三重循环 DP，一次性算出图中任意两点之间的最短距离，并可求传递闭包。它的典型时间复杂度为 O(V³)，空间复杂度为 O(V²)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

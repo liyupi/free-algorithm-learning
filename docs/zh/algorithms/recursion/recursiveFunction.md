@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/recursion/recursiveFunction?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/recursion/recursiveFunction?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-递归思维与调用栈（Recursion & Call Stack）是不再被嵌套绕晕：用三要素（终止条件、子问题拆解、单层逻辑）+ 栈帧图建立清晰递归模型。时间复杂度为 O(n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+递归思维与调用栈（Recursion & Call Stack），帮你告别被递归嵌套绕晕，用终止条件、子问题拆解、单层逻辑三要素配合栈帧图建立清晰直觉。它的典型时间复杂度为 O(n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -241,7 +241,7 @@ int main() {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 递归思维与调用栈？**
 
-不再被嵌套绕晕：用三要素（终止条件、子问题拆解、单层逻辑）+ 栈帧图建立清晰递归模型。在递归与分治相关的刷题或工程研发中，当你遇到与 递归思维与调用栈、Recursion & Call Stack、recursiveFunction 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，递归思维与调用栈 往往是兼顾代码可读性与执行效率的优选方案。
+帮你告别被递归嵌套绕晕，用终止条件、子问题拆解、单层逻辑三要素配合栈帧图建立清晰直觉。在递归与分治相关的刷题或工程研发中，当你遇到与 递归思维与调用栈、Recursion & Call Stack、recursiveFunction 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，递归思维与调用栈 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 递归思维与调用栈 在技术面试手写代码时最容易踩哪些坑？**
 

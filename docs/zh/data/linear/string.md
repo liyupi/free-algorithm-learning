@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-字符串（String）是字符序列结构：理解不可变字符串、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。典型操作复杂度：访问 O(1)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+字符串（String），掌握字符序列存储方式、不可变字符串特性、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。它的典型操作复杂度为访问 O(1)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -235,7 +235,7 @@ func IsAnagram(s, t string) bool {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 字符串？**
 
-字符序列结构：理解不可变字符串、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。在线性结构相关的刷题或工程研发中，当你遇到与 字符串、String、string 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，字符串 往往是兼顾代码可读性与执行效率的优选方案。
+掌握字符序列存储方式、不可变字符串特性、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。在线性结构相关的刷题或工程研发中，当你遇到与 字符串、String、string 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，字符串 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 字符串 在技术面试手写代码时最容易踩哪些坑？**
 

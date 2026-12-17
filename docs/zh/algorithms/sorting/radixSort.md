@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-基数排序（Radix Sort）是从低位到高位逐位稳定排序，适合固定长度整数、手机号或日期的 O(d(n + k)) 极速排序。时间复杂度为 O(d(n + k))，空间复杂度为 O(n + k)，属于稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+基数排序（Radix Sort），从低位到高位逐位稳定排序，适合固定长度整数、手机号或日期的 O(d(n + k)) 极速排序。它的典型时间复杂度为 O(d(n + k))，空间复杂度为 O(n + k)，属于稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

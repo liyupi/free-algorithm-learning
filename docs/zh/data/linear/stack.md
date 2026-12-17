@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/stack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/stack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-栈（Stack）是后进先出（LIFO）结构，仅在栈顶做 O(1) 压栈弹栈，驱动函数调用、撤销重做、括号匹配与 DFS。典型操作复杂度：访问 O(1) top、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+栈（Stack），后进先出（LIFO）结构，仅在栈顶做 O(1) 压栈弹栈，驱动函数调用、撤销重做、括号匹配与 DFS。它的典型操作复杂度为访问 O(1) top、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

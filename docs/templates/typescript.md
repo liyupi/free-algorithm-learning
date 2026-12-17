@@ -11,7 +11,7 @@ Modern frontend and full-stack teams increasingly welcome TypeScript in algorith
 - Create 2D matrices via `Array.from({ length: m }, () => new Array<number>(n).fill(0))` for strict typing and completely independent row allocations. / 初始化定长二维矩阵时推荐写成 `Array.from({ length: m }, () => new Array<number>(n).fill(0))`，这样既保留了精确的 `number[][]` 类型标注，又彻底避免了 `.fill(new Array(n))` 造成的行引用共享。
 - Under strict mode, `stack.pop()` returns `T | undefined` — handle the popped value with an explicit `undefined` guard rather than unsafe casts. / 在严格模式下调用 `stack.pop()` 或 `queue.pop()` 时，返回类型一定是 `T | undefined`；用 `const top = stack.pop(); if (top === undefined) break;` 或者先确认长度再解包，可以让代码既优雅又不需要依赖危险的强制类型转换。
 - TypeScript erases types at runtime, so JS runtime rules still apply — always supply `(a, b) => a - b` to `.sort()` and use a `head` cursor instead of O(n) `queue.shift()`. / TypeScript 的类型注解会在运行前全部擦除，因此底层依然遵循 JavaScript 的运行规则：对数字数组排序时仍然必须传入 `(a, b) => a - b`，在广度优先搜索中仍然需要用游标 `head` 代替 O(n) 的 `shift()`。
-- Prefer `Map<number, number>` over `Record<number, number>` for numeric frequency tables — plain objects still stringify keys underneath, while `Map` preserves numeric keys with steadier performance. / 做频率统计或索引映射时，尽量使用 `Map<number, number>` 而不是 `Record<number, number>`，因为普通对象底层仍会把数字键转成字符串，而 `Map` 在频繁写入与删除场景下既保持了原生数字键又具备更稳定的性能。
+- Prefer `Map<number, number>` over `Record<number, number>` for numeric frequency tables — plain objects still stringify keys underneath, while `Map` preserves numeric keys with steadier performance. / 做频率统计或索引映射时，尽量选用 `Map<number, number>` 替代 `Record<number, number>`，因为普通对象底层仍会把数字键转成字符串，而 `Map` 在频繁写入与删除场景下既保持了原生数字键又具备更稳定的性能。
 
 ## Overflow-Safe Binary Search (Lower & Upper Bound) (防溢出二分查找（左边界与右边界）)
 

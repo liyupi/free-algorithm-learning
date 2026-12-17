@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/astar?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/astar?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-A* 启发式寻路（A* Search Algorithm）是在 Dijkstra 基础上加上到终点的启发式估价 f(n)=g(n)+h(n)，游戏 NPC 寻路与机器人导航首选。时间复杂度为 O(E log V)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+A* 启发式寻路（A* Search Algorithm），在 Dijkstra 基础上加上到终点的启发式估价 f(n)=g(n)+h(n)，游戏 NPC 寻路与机器人导航首选。它的典型时间复杂度为 O(E log V)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

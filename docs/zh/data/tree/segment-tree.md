@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-线段树（Segment Tree）是把区间递归二分建树，配懒惰标记（Lazy Propagation）以 O(log n) 动态支持任意区间修改与区间最值/求和。典型操作复杂度：访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度 O(4n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+线段树（Segment Tree），把区间递归二分建树，配懒惰标记（Lazy Propagation）以 O(log n) 动态支持任意区间修改与区间最值/求和。它的典型操作复杂度为访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度为 O(4n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

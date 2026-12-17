@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-单向链表（Singly Linked List）是节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。典型操作复杂度：访问 O(n)、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+单向链表（Singly Linked List），节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。它的典型操作复杂度为访问 O(n)、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

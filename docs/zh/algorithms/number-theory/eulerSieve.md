@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-欧拉线性筛（Euler Linear Sieve）是确保每个合数只被它的最小质因子筛掉一次，把质数筛选复杂度彻底压到严格 O(n)。时间复杂度为 O(n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+欧拉线性筛（Euler Linear Sieve），确保每个合数只被它的最小质因子筛掉一次，把质数筛选复杂度彻底压到严格 O(n)。它的典型时间复杂度为 O(n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

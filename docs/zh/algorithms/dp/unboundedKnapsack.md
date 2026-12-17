@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-完全背包问题（Unbounded Knapsack）是每种物品可无限重复拿取：只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。时间复杂度为 O(nW)，空间复杂度为 O(W)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+完全背包问题（Unbounded Knapsack），每种物品可无限重复拿取，只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。它的典型时间复杂度为 O(nW)，空间复杂度为 O(W)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -128,7 +128,7 @@ function unboundedKnapsack(weights, values, capacity) {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 完全背包问题？**
 
-每种物品可无限重复拿取：只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。在动态规划相关的刷题或工程研发中，当你遇到与 完全背包问题、Unbounded Knapsack、unboundedKnapsack 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，完全背包问题 往往是兼顾代码可读性与执行效率的优选方案。
+每种物品可无限重复拿取，只需把 0-1 背包的内层循环改成正序遍历，看清一字之差的底层原因。在动态规划相关的刷题或工程研发中，当你遇到与 完全背包问题、Unbounded Knapsack、unboundedKnapsack 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，完全背包问题 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 完全背包问题 在技术面试手写代码时最容易踩哪些坑？**
 

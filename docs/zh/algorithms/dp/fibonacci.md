@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/fibonacci?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/fibonacci?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-斐波那契与 DP 入门（Fibonacci & DP Intro）是从 O(2ⁿ) 暴力递归 → 记忆化 → 滚动变量 O(1) 空间，用最经典的爬楼梯彻底悟透动态规划。时间复杂度为 O(n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+斐波那契与 DP 入门（Fibonacci & DP Intro），从 O(2ⁿ) 暴力递归 → 记忆化 → 滚动变量 O(1) 空间，用最经典的爬楼梯彻底悟透动态规划。它的典型时间复杂度为 O(n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

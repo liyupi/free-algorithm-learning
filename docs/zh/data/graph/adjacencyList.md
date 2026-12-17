@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-邻接表（Adjacency List）是为每个顶点维护邻居列表，空间 O(V + E)，遍历所有邻居极快，95% 稀疏图题目的默认存图方式。典型操作复杂度：访问 O(deg)、查找 O(deg)、插入 O(1)、删除 O(deg)，空间复杂度 O(V + E)。通过浏览器互动操作台可实时增删查并观察内存变化。
+邻接表（Adjacency List），为每个顶点维护邻居列表，空间 O(V + E)，遍历所有邻居极快，95% 稀疏图题目的默认存图方式。它的典型操作复杂度为访问 O(deg)、查找 O(deg)、插入 O(1)、删除 O(deg)，空间复杂度为 O(V + E)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

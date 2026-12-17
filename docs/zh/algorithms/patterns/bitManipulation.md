@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-位运算技巧（Bit Manipulation）是用异或抵消、lowbit、Brian Kernighan 消 1 与状态位掩码写出极速且 O(1) 空间的精妙解法。时间复杂度为 O(1) / O(n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+位运算技巧（Bit Manipulation），用异或抵消、lowbit、Brian Kernighan 消 1 与状态位掩码写出极速且 O(1) 空间的精妙解法。它的典型时间复杂度为 O(1) / O(n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

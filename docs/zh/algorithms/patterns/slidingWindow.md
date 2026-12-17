@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-滑动窗口（Sliding Window）是用左右双指针维护动态区间，单次遍历把 O(n²) 暴力子串/子数组查找降到 O(n)。时间复杂度为 O(n)，空间复杂度为 O(k)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+滑动窗口（Sliding Window），用左右双指针维护动态区间，单次遍历把 O(n²) 暴力子串/子数组查找降到 O(n)。它的典型时间复杂度为 O(n)，空间复杂度为 O(k)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

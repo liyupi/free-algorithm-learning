@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/string-matching/manacher?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/string-matching/manacher?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Manacher 最长回文子串（Manacher's Algorithm）是插入 `#` 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。时间复杂度为 O(n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Manacher 最长回文子串（Manacher's Algorithm），插入 # 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。它的典型时间复杂度为 O(n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -267,7 +267,7 @@ Manacher 最长回文子串 的核心时间复杂度为 O(n)，空间复杂度�
 
 **Q: 在什么业务或刷题场景下，应该优先选用 Manacher 最长回文子串？**
 
-插入 `#` 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。在字符串算法相关的刷题或工程研发中，当你遇到与 Manacher 最长回文子串、Manacher's Algorithm、manacher 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，Manacher 最长回文子串 往往是兼顾代码可读性与执行效率的优选方案。
+插入 # 统一奇偶回文并利用已知对称中心复用半径，O(n) 线性时间解决最长回文子串。在字符串算法相关的刷题或工程研发中，当你遇到与 Manacher 最长回文子串、Manacher's Algorithm、manacher 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，Manacher 最长回文子串 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: Manacher 最长回文子串 在技术面试手写代码时最容易踩哪些坑？**
 

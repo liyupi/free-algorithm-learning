@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/shellSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/shellSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-希尔排序（Shell Sort）是分组跳步执行插入排序并逐步缩小增量 gap，首次打破简单排序 O(n²) 魔咒的算法。时间复杂度为 O(n^1.3)，空间复杂度为 O(1)，属于不稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+希尔排序（Shell Sort），分组跳步执行插入排序并逐步缩小增量 gap，首次打破简单排序 O(n²) 魔咒的算法。它的典型时间复杂度为 O(n^1.3)，空间复杂度为 O(1)，属于不稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

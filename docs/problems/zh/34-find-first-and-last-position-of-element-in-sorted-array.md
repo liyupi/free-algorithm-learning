@@ -2,7 +2,7 @@
 
 > **在线互动演示与 6 语言沙盒**: [https://algo.codefather.cn/problems/34-find-first-and-last-position-of-element-in-sorted-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/problems/34-find-first-and-last-position-of-element-in-sorted-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) · **LeetCode**: [https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/](https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/)
 
-在排序数组中定位元素的首尾位置，只需复用两次边界二分查找：一次找第一个大于等于 target 的左边界，一次找第一个严格大于 target 的上界减一，全程 O(log n) 时间与 O(1) 空间，彻底避免线性向两侧扩散的退化。
+定位排序数组里目标值的首尾下标，只需跑两次边界二分，一次找第一个大于等于 target 的左边界，一次找第一个严格大于 target 的位置再减 1，稳定做到 O(log n) 时间和 O(1) 空间。
 
 | 难度 | 核心题型 | 时间复杂度 | 空间复杂度 |
 | --- | --- | --- | --- |
@@ -10,23 +10,47 @@
 
 ## 题目核心要求
 
-给定一个按非递减顺序排列的整数数组（允许包含重复值）和一个目标数，请你找出目标数在数组中首次出现和最后一次出现的下标区间；如果目标数不存在，则返回 [-1, -1]。
+给你一个按从小到大排好序、但允许有重复数字的数组，再给一个目标值 target。请你找出 target 在数组里第一次出现和最后一次出现的下标，如果压根没出现就返回 [-1, -1]。
 
-很多同学在初次遇到这道题时，会先用普通二分找到任意一个等于 target 的位置，然后再用两个 while 循环分别向左和向右一路扩展寻找边界。这种写法看起来很顺手，但在面试中却是一个经典陷阱：如果整个数组里几乎全是相同的 target，向两侧线性扩展就会把时间复杂度直接拖垮成 O(n)，违背题目要求的对数级效率。
+## 小心线性扩散的陷阱
 
-要稳稳拿下 O(log n)，我们必须把「查找区间两端」拆成两次独立的边界二分查找。第一次查找称为下界查找（lowerBound），目标是在数组里寻找第一个满足 nums[i] >= target 的下标 first。找到 first 之后，我们先做一个简单的存在性验证：如果 first 已经越界等于数组长度，或者 nums[first] 根本不等于 target，那就说明数组中压根没有目标值，我们可以直接返回 [-1, -1]。
+假如鱼皮在「面试鸭」后台整理一份按难度分排好序的题库，想一口气找出所有「难度为 6 分」的题目是从第几题开始、到第几题结束。
 
-一旦确认目标值存在，我们再调用第二次边界查找，也就是上界查找（upperBound），它的任务是寻找第一个严格大于 target 的下标。既然数组中所有等于 target 的元素都紧挨在一起排布，那么第一个严格大于 target 的位置往前退一步，也就是 upperBound(nums, target) - 1，必然精准指向 target 最后一次出现的下标。
+很多同学一上来会先用普通二分随便命中一个 `6`，再写两个 `while` 循环往左往右挨个扫边界。
 
-采用左闭右开区间 [left, right) 来实现这两个辅助函数会非常清爽，初始令 left = 0、right = nums.length，循环条件是 left < right。在寻找下界时，只要 nums[mid] < target 就让 left = mid + 1，否则让 right = mid；在寻找上界时，只要 nums[mid] <= target 就让 left = mid + 1，否则让 right = mid。两个函数几乎只有小于号和小于等于号一字之差，既不需要处理 target + 1 可能引发的整数溢出，也不会陷入死循环。
+平时数据少看着挺顺手，但在面试里这是一脚标准深坑。万一整个数组 10 万个数全是 `6`，往两边线性扫描就会直接退化成 $O(n)$，彻底违背对数时间的要求。
+
+## 拆成两次边界二分
+
+想稳稳保住 $O(\log n)$，就得把左右两头拆开，分别用二分法直接夹出边界。
+
+第 1 次找下界 `lowerBound`，专门锁定数组里第一个大于等于 `target` 的下标 `first`。查完之后顺手验证一下，如果 `first` 越界等于数组长度，或者 `nums[first]` 压根不等于 `target`，说明数组里根本没这个数，直接返回 `[-1, -1]`。
+
+确认目标确实存在，再跑第 2 次上界查找 `upperBound`，专门找出第一个严格大于 `target` 的下标。
+
+**因为所有等于 `target` 的元素都紧挨在一起，第一个比它大的位置往左退 1 格，就是它最后一次出现的地方。**
+
+## 左闭右开写法为什么最省心
+
+写这两个辅助函数时，强烈推荐用左闭右开区间 `[left, right)`，一开始把 `left = 0`、`right = nums.length`，循环条件写成 `left < right`。
+
+找下界时，只要 `nums[mid] < target` 就把左边界推到 `mid + 1`，否则令 `right = mid`。找上界时，只要 `nums[mid] <= target` 就推到 `mid + 1`，否则令 `right = mid`。
+
+两个函数整段代码就差了一个等号，既不会陷入死循环，也完全不用担心算 `target + 1` 时整数溢出。
 
 ## 手算推演示例
 
-让我们用数组 [2, 4, 6, 6, 6, 9] 和目标值 target = 6 来跟踪两次边界二分。数组长度为 6，首先执行 lowerBound 查找第一个大于等于 6 的位置，初始化 left = 0、right = 6。第一轮中点 mid = 3，nums[3] = 6 满足大于等于 6，于是 right 收缩为 3；第二轮在 [0, 3) 中取 mid = 1，nums[1] = 4 < 6，于是 left 推进为 2；第三轮在 [2, 3) 中取 mid = 2，nums[2] = 6 >= 6，right 收缩为 2。此时 left 与 right 相遇于 2，我们检查 nums[2] 确实等于 6，成功锁定左边界 first = 2。
+用数组 `[2, 4, 6, 6, 6, 9]`（长度 `6`）和 `target = 6` 亲手推一遍两次二分。
 
-接下来执行 upperBound 查找第一个严格大于 6 的位置，同样初始化 left = 0、right = 6。第一轮 mid = 3，nums[3] = 6 <= 6，因此 left 推进为 4；第二轮在 [4, 6) 中取 mid = 5，nums[5] = 9 > 6，于是 right 收缩为 5；第三轮在 [4, 5) 中取 mid = 4，nums[4] = 6 <= 6，left 推进为 5。最终 left 和 right 在 5 处汇合，把它减去 1 得到右边界 last = 4。函数返回区间 [2, 4]，恰好覆盖数组中全部三个 6。
+先跑 `lowerBound` 找第一个大于等于 `6` 的位置，初始区间 `[0, 6)`。第 1 轮中点 `mid = 3`，`nums[3] = 6 >= 6`，所以 `right` 收紧到 `3`。
 
-**复杂度分析**: `O(log n)` / `O(1)` — 算法先后执行两次标准二分查找，每次最多迭代 ⌈log₂ n⌉ 次，总时间复杂度严格为 O(log n)。全过程只使用了常数个边界指针变量，没有额外内存分配，空间复杂度为 O(1)。
+第 2 轮在 `[0, 3)` 里算中点 `mid = 1`，`nums[1] = 4 < 6`，所以 `left` 推到 `2`。第 3 轮在 `[2, 3)` 里中点 `mid = 2`，`nums[2] = 6 >= 6`，`right` 收紧到 `2`。两根指针在 `2` 相遇，核对 `nums[2]` 确实是 `6`，左边界 `first = 2` 锁定！
+
+接着跑 `upperBound` 找第一个严格大于 `6` 的位置，同样从 `[0, 6)` 起步。第 1 轮 `mid = 3`，`nums[3] = 6 <= 6`，`left` 推到 `4`。
+
+第 2 轮在 `[4, 6)` 里 `mid = 5`，`nums[5] = 9 > 6`，`right` 收紧到 `5`。第 3 轮在 `[4, 5)` 里 `mid = 4`，`nums[4] = 6 <= 6`，`left` 推到 `5`。指针在 `5` 处汇合，减去 `1` 拿到右边界 `last = 4`，最终返回 `[2, 4]`，把三个 `6` 严丝合缝包住。
+
+**复杂度分析**: `O(log n)` / `O(1)` — 前后两次标准二分查找各自最多跑 ⌈log₂ n⌉ 轮，总时间复杂度稳稳落在 O(log n)。全过程只维护了几个边界变量，没有额外内存开销，空间复杂度为 O(1)。
 
 ## 六大语言参考实现（已编译验证）
 
@@ -285,13 +309,13 @@ func searchRange(nums []int, target int) []int {
 
 ## 面试追问与常见疑惑 (FAQ)
 
-**Q: 为什么不直接复用 lowerBound(target + 1) - 1 来求右边界？**
+**Q: 为什么不直接复用 `lowerBound(target + 1) - 1` 求右边界？**
 
-在整数数组里，调用 lowerBound(target + 1) - 1 的数学含义和 upperBound(target) - 1 在绝大多数场景下一致，但如果 target 恰好等于 32 位整型最大值 INT_MAX，计算 target + 1 就会触发整数溢出变成负数，导致错误结果。单独写出判断条件为 <= 的 upperBound 既直观又彻底杜绝溢出。
+大多数情况下 `lowerBound(target + 1) - 1` 确实能跑对，可一旦 `target` 刚好等于 32 位整型的最大值 `INT_MAX`，`target + 1` 就会直接溢出变成负数，结果全错。多写一个只差个等号的 `upperBound` 既好读又彻底杜绝溢出。
 
-**Q: 如果输入的是空数组，这套边界二分代码需要单独特判吗？**
+**Q: 如果输入的是空数组，需要开头单独特判吗？**
 
-不需要额外写空数组特判。当 nums 为空时，left 和 right 都等于 0，循环条件 left < right 直接不成立，lowerBound 立刻返回 0。随后存在性校验检测到 first === nums.length 成立，就会自然返回 [-1, -1]。
+不用单独特判。数组为空时 `left` 和 `right` 都是 `0`，循环条件 `left < right` 直接跳过，`lowerBound` 立马返回 `0`。后面的存在性检查发现 `first === nums.length`，顺理成章返回 `[-1, -1]`。
 
 ---
 > 原创学习指南：本页题意概括、思路推演与多语言代码由算法导航团队独立编写，与 LeetCode 无官方隶属关系。

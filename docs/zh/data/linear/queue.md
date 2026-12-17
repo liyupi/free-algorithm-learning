@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-队列（Queue）是先进先出（FIFO）排队模型，队尾入队、队头出队均为 O(1)，BFS 广搜与消息队列的核心载体。典型操作复杂度：访问 O(1) front、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+队列（Queue），先进先出（FIFO）排队模型，队尾入队、队头出队均为 O(1)，BFS 广搜与消息队列的核心载体。它的典型操作复杂度为访问 O(1) front、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

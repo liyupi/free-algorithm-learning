@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/greedy/minimumSpanningTree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/greedy/minimumSpanningTree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-最小生成树贪心策略（Minimum Spanning Tree (Greedy)）是彻底讲透安全边切分定理（Cut Property），串联对比 Prim 与 Kruskal 两种贪心实现。时间复杂度为 O(E log E)，空间复杂度为 O(V + E)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+最小生成树贪心策略（Minimum Spanning Tree (Greedy)），彻底讲透安全边切分定理（Cut Property），串联对比 Prim 与 Kruskal 两种贪心实现。它的典型时间复杂度为 O(E log E)，空间复杂度为 O(V + E)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -26,7 +26,9 @@
 
 **切分定理断言，在所有横切边里造价最便宜的那一条，一定安全，放心修进最小生成树绝不吃亏！**
 
-为什么呢？用反证法两句话就能想通。假如某个最优方案里没选这条最便宜的横切边，你把它强行画上去，整张网一定会出现一个闭环。顺着这个环走一圈，肯定还能找到另一条跨越左右两边、但造价更贵的横切边。把贵的拆掉换成便宜的，所有村子照样连通，总造价却更低了，这就推翻了原来的假设！
+为什么呢？用反证法两句话就能想通。假如某个最优方案里没选这条最便宜的横切边，你把它强行画上去，整张网一定会出现一个闭环。
+
+顺着这个环走一圈，肯定还能找到另一条跨越左右两边、但造价更贵的横切边。把贵的拆掉换成便宜的，所有村子照样连通，总造价却更低了，这就推翻了原来的假设！
 
 ## 两位经典落地派
 

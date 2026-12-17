@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-快速幂（二进制幂）（Binary Exponentiation）是按指数二进制位反复平方，把 O(n) 连乘压缩到 O(log n)，顺带打通矩阵快速幂。时间复杂度为 O(log n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+快速幂（二进制幂）（Binary Exponentiation），按指数二进制位反复平方，把 O(n) 连乘压缩到 O(log n)，顺带打通矩阵快速幂。它的典型时间复杂度为 O(log n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/search/hashSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/search/hashSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-哈希查找（Hash Search）是通过哈希函数直接算出目标存放槽位，用空间换时间实现均摊 O(1) 瞬间命中。时间复杂度为 O(1)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+哈希查找（Hash Search），通过哈希函数直接算出目标存放槽位，用空间换时间实现均摊 O(1) 瞬间命中。它的典型时间复杂度为 O(1)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

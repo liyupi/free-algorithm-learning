@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/geometry/lineIntersection?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/geometry/lineIntersection?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-线段相交检测（Line Segment Intersection）是通过快速排斥实验 + 矢量叉积跨立实验，O(1) 精准判断两条线段是否相交（含共线边界）。时间复杂度为 O(1)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+线段相交检测（Line Segment Intersection），通过快速排斥实验 + 矢量叉积跨立实验，O(1) 精准判断两条线段是否相交（含共线边界）。它的典型时间复杂度为 O(1)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -48,7 +48,9 @@
 
 两关全过，判定相交！
 
-那为什么非要保留第一关呢？看看这组反例，线段 `AB` 是 `(0, 0)-(1, 0)`，线段 `CD` 是 `(3, 0)-(4, 0)`。它们都在 X 轴上，算出来的 4 个叉积全是 `0`！要是跳过第一关，光看叉积乘积 `<= 0` 就会把这两条隔开老远的共线线段误判成相交。有了第一关检查 `[0, 1]` 和 `[3, 4]` 没重叠，瞬间就能把它们精准拦下。
+那为什么非要保留第一关呢？看看这组反例，线段 `AB` 是 `(0, 0)-(1, 0)`，线段 `CD` 是 `(3, 0)-(4, 0)`，它们都在 X 轴上，算出来的 4 个叉积全是 `0`！
+
+要是跳过第一关，光看叉积乘积 `<= 0` 就会把这两条隔开老远的共线线段误判成相交。有了第一关检查 `[0, 1]` 和 `[3, 4]` 没重叠，瞬间就能把它们精准拦下。
 
 ## 应用场景与三个隐蔽坑
 

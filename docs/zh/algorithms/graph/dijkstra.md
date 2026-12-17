@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Dijkstra 最短路径（Dijkstra's Algorithm）是导航软件背后的核心算法：借助小根堆每次松弛当前最近节点，O((V+E) log V) 求非负权最短路。时间复杂度为 O((V+E) log V)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Dijkstra 最短路径（Dijkstra's Algorithm），导航软件背后的核心寻路算法，借助小根堆每次松弛当前最近节点，O((V+E) log V) 求非负权最短路。它的典型时间复杂度为 O((V+E) log V)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

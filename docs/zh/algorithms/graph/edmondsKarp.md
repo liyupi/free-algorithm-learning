@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/edmondsKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/edmondsKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Edmonds-Karp 最大流（Edmonds-Karp Max Flow）是用 BFS 总是选边数最少的增广路径，把最大流时间复杂度稳定锁定在多项式级别 O(VE²)。时间复杂度为 O(VE²)，空间复杂度为 O(V + E)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Edmonds-Karp 最大流（Edmonds-Karp Max Flow），用 BFS 总是选边数最少的增广路径，把最大流时间复杂度稳定锁定在多项式级别 O(VE²)。它的典型时间复杂度为 O(VE²)，空间复杂度为 O(V + E)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

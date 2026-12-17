@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/backtracking/palindromePartitioning?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/palindromePartitioning?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-分割回文串（Palindrome Partitioning）是把「切割点」当成回溯树的分支，搭配回文预处理 DP 表实现极速剪枝。时间复杂度为 O(n · 2ⁿ)，空间复杂度为 O(n²)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+分割回文串（Palindrome Partitioning），把「切割点」当成回溯树的分支，搭配回文预处理 DP 表实现极速剪枝。它的典型时间复杂度为 O(n · 2ⁿ)，空间复杂度为 O(n²)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

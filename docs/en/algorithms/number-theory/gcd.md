@@ -2,7 +2,7 @@
 
 > **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Euclidean GCD — Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps. It runs in O(log min(a,b)) time and O(1) space, making it a staple technique for coding interviews and production systems.
+Euclidean GCD — Compute greatest common divisor via gcd(a, b) = gcd(b, a % b) in logarithmic steps. It runs in O(log min(a,b)) time and O(1) space, making it a staple technique for coding interviews and production systems.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
@@ -310,7 +310,7 @@ Skip rote syntax memorization: grasp the mental picture from the whiteboard firs
 
 **Q: When should I choose Euclidean GCD over alternatives?**
 
-Compute greatest common divisor via `gcd(a, b) = gcd(b, a % b)` in logarithmic steps. Inside Number Theory workflows, reach for Euclidean GCD whenever you see 欧几里得算法（GCD）, Euclidean GCD, gcd requirements or when a brute-force solution hits latency or timeout limits.
+Compute greatest common divisor via gcd(a, b) = gcd(b, a % b) in logarithmic steps. Inside Number Theory workflows, reach for Euclidean GCD whenever you see 欧几里得算法（GCD）, Euclidean GCD, gcd requirements or when a brute-force solution hits latency or timeout limits.
 
 **Q: What are the most common interview pitfalls with Euclidean GCD?**
 

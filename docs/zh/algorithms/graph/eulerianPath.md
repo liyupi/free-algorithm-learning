@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/eulerianPath?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/eulerianPath?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-欧拉路径（一笔画）（Eulerian Path (Hierholzer)）是Hierholzer 算法 O(E) 解决经典「一笔画走完所有边」与 LeetCode 重新安排行程。时间复杂度为 O(E log E)，空间复杂度为 O(V + E)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+欧拉路径（一笔画）（Eulerian Path (Hierholzer)），Hierholzer 算法 O(E) 解决经典「一笔画走完所有边」与 LeetCode 重新安排行程。它的典型时间复杂度为 O(E log E)，空间复杂度为 O(V + E)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

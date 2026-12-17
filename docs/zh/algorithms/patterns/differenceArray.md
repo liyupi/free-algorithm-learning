@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-差分数组（Difference Array）是前缀和的逆运算：把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。时间复杂度为 O(1) / O(n)，空间复杂度为 O(n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+差分数组（Difference Array），作为前缀和的逆运算，把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。它的典型时间复杂度为 O(1) / O(n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -144,7 +144,7 @@ function corpFlightBookings(bookings, n) {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 差分数组？**
 
-前缀和的逆运算：把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。在高频面试模式相关的刷题或工程研发中，当你遇到与 差分数组、Difference Array、differenceArray 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，差分数组 往往是兼顾代码可读性与执行效率的优选方案。
+作为前缀和的逆运算，把频繁的「给区间 [L, R] 统一加减 v」从 O(n) 优化为 O(1) 端点打标。在高频面试模式相关的刷题或工程研发中，当你遇到与 差分数组、Difference Array、differenceArray 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，差分数组 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 差分数组 在技术面试手写代码时最容易踩哪些坑？**
 

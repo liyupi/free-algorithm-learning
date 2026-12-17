@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-KMP 字符串匹配（KMP String Matching）是彻底讲透 next / LPS 最长公共前后缀数组：失配时模式串精准滑移，主串指针永不回退。时间复杂度为 O(n + m)，空间复杂度为 O(m)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+KMP 字符串匹配（KMP String Matching），彻底讲透 next 最长公共前后缀数组，失配时让模式串精准滑移，主串指针全程永不回退。它的典型时间复杂度为 O(n + m)，空间复杂度为 O(m)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -601,7 +601,7 @@ KMP 字符串匹配 的核心时间复杂度为 O(n + m)，空间复杂度为 O(
 
 **Q: 在什么业务或刷题场景下，应该优先选用 KMP 字符串匹配？**
 
-彻底讲透 next / LPS 最长公共前后缀数组：失配时模式串精准滑移，主串指针永不回退。在字符串算法相关的刷题或工程研发中，当你遇到与 KMP 字符串匹配、KMP String Matching、kmp 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，KMP 字符串匹配 往往是兼顾代码可读性与执行效率的优选方案。
+彻底讲透 next 最长公共前后缀数组，失配时让模式串精准滑移，主串指针全程永不回退。在字符串算法相关的刷题或工程研发中，当你遇到与 KMP 字符串匹配、KMP String Matching、kmp 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，KMP 字符串匹配 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: KMP 字符串匹配 在技术面试手写代码时最容易踩哪些坑？**
 

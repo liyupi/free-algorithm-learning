@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/kadane?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Kadane 最大子数组和（Kadane's Algorithm）是一句状态转移 `cur = max(x, cur + x)`：前面的和拖后腿就果断重开，O(n) 解决连续子数组极值。时间复杂度为 O(n)，空间复杂度为 O(1)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Kadane 最大子数组和（Kadane's Algorithm），核心状态转移 cur = max(x, cur + x)，前面的累加和拖后腿就果断重开，O(n) 解决连续子数组极值。它的典型时间复杂度为 O(n)，空间复杂度为 O(1)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ Kadane 最大子数组和 的核心时间复杂度为 O(n)，空间复杂度为 
 
 **Q: 在什么业务或刷题场景下，应该优先选用 Kadane 最大子数组和？**
 
-一句状态转移 `cur = max(x, cur + x)`：前面的和拖后腿就果断重开，O(n) 解决连续子数组极值。在动态规划相关的刷题或工程研发中，当你遇到与 Kadane 最大子数组和、Kadane's Algorithm、kadane 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，Kadane 最大子数组和 往往是兼顾代码可读性与执行效率的优选方案。
+核心状态转移 cur = max(x, cur + x)，前面的累加和拖后腿就果断重开，O(n) 解决连续子数组极值。在动态规划相关的刷题或工程研发中，当你遇到与 Kadane 最大子数组和、Kadane's Algorithm、kadane 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，Kadane 最大子数组和 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: Kadane 最大子数组和 在技术面试手写代码时最容易踩哪些坑？**
 

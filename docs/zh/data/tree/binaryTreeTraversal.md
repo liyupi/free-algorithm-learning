@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/binaryTreeTraversal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/binaryTreeTraversal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-二叉树遍历专题（Binary Tree Traversals）是一口气打通前序、中序、后序（递归 + 统一迭代栈 + O(1) 空间 Morris）与 BFS 层序遍历。典型操作复杂度：访问 O(n)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度 O(h)。通过浏览器互动操作台可实时增删查并观察内存变化。
+二叉树遍历专题（Binary Tree Traversals），一口气打通前序、中序、后序（递归 + 统一迭代栈 + O(1) 空间 Morris）与 BFS 层序遍历。它的典型操作复杂度为访问 O(n)、查找 O(n)、插入 O(n)、删除 O(n)，空间复杂度为 O(h)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

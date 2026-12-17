@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-树状数组（Fenwick Tree）（Fenwick Tree (BIT)）是巧用 `lowbit = x & -x` 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。典型操作复杂度：访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度 O(n)。通过浏览器互动操作台可实时增删查并观察内存变化。
+树状数组（Fenwick Tree）（Fenwick Tree (BIT)），巧用 lowbit = x & -x 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。它的典型操作复杂度为访问 O(log n)、查找 O(log n)、插入 O(log n)、删除 O(log n)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -210,7 +210,7 @@ func (f *FenwickTree) PrefixSum(i int) int {
 
 **Q: 在什么业务或刷题场景下，应该优先选用 树状数组（Fenwick Tree）？**
 
-巧用 `lowbit = x & -x` 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。在树形结构相关的刷题或工程研发中，当你遇到与 树状数组（Fenwick Tree）、Fenwick Tree (BIT)、binary-indexed-tree 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，树状数组（Fenwick Tree） 往往是兼顾代码可读性与执行效率的优选方案。
+巧用 lowbit = x & -x 位运算在 15 行代码内实现 O(log n) 单点修改与前缀和查询，省内存又快。在树形结构相关的刷题或工程研发中，当你遇到与 树状数组（Fenwick Tree）、Fenwick Tree (BIT)、binary-indexed-tree 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，树状数组（Fenwick Tree） 往往是兼顾代码可读性与执行效率的优选方案。
 
 **Q: 树状数组（Fenwick Tree） 在技术面试手写代码时最容易踩哪些坑？**
 

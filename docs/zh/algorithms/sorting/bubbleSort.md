@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/sorting/bubbleSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/sorting/bubbleSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-冒泡排序（Bubble Sort）是相邻元素两两比较交换，每一轮把最大值像气泡一样推到末尾，排序入门第一课。时间复杂度为 O(n²)，空间复杂度为 O(1)，属于稳定算法。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+冒泡排序（Bubble Sort），相邻元素两两比较交换，每一轮把最大值像气泡一样推到末尾，排序入门第一课。它的典型时间复杂度为 O(n²)，空间复杂度为 O(1)，属于稳定算法，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

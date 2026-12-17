@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/dp/intervalDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/dp/intervalDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-区间 DP（Interval DP）是按区间长度从小到大枚举分割点，解决石子合并、戳气球与最长回文子序列问题。时间复杂度为 O(n³)，空间复杂度为 O(n²)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+区间 DP（Interval DP），按区间长度从小到大枚举分割点，解决石子合并、戳气球与最长回文子序列问题。它的典型时间复杂度为 O(n³)，空间复杂度为 O(n²)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Prim 最小生成树（Prim's MST）是从一个起点出发，每次把距离已选集合最近的顶点拉进来，稠密图最小生成树经典解法。时间复杂度为 O(E log V)，空间复杂度为 O(V)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+Prim 最小生成树（Prim's MST），从一个起点出发，每次把距离已选集合最近的顶点拉进来，稠密图最小生成树经典解法。它的典型时间复杂度为 O(E log V)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Prim 最小生成树（Prim's MST）是从一个起点出发，每次把距离�
 
 ## 滚雪球铺通整个山区
 
-还是刚才 4 个村庄 `A`、`B`、`C`、`D` 拉宽带的问题。Kruskal 的做法是满地图挑最便宜的边，施工初期可能会东拉一段、西拉一段，最后才拼成一整张网。
+还是刚才鱼皮帮 4 个村庄 `A`、`B`、`C`、`D` 拉宽带的问题。Kruskal 的做法是满地图挑最便宜的边，施工初期可能会东拉一段、西拉一段，最后才拼成一整张网。
 
 现在施工队换了个施工习惯，想从 `A` 村大本营出发，把「已经通网的村庄」当成大本营地盘，每次只从「已通网」连向「未通网」的所有直连线路里，挑最便宜的那一条往外扩，把新村庄拉进阵营。
 

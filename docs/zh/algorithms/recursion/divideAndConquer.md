@@ -2,7 +2,7 @@
 
 > **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/recursion/divideAndConquer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/recursion/divideAndConquer?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-分治算法思想（Divide and Conquer）是分解 → 独立求解 → 合并结果，用主定理（Master Theorem）一眼估算分治算法复杂度。时间复杂度为 O(n log n)，空间复杂度为 O(log n)。掌握其核心不变量与边界处理，可直接攻克对应高频面试与工程问题。
+分治算法思想（Divide and Conquer），分解 → 独立求解 → 合并结果，用主定理（Master Theorem）一眼估算分治算法复杂度。它的典型时间复杂度为 O(n log n)，空间复杂度为 O(log n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
