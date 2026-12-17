@@ -1,131 +1,118 @@
 <p align="center">
   <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=hero">
-    <img src="assets/hero-en.jpg" width="100%" alt="Algorithm Nav — 121 Free Interactive Algorithm & Data Structure Visual Guides with Hand-Drawn Whiteboard Diagrams">
+    <img src="assets/hero-en.jpg" width="100%" alt="Algorithm Nav — 121 Core Visual Guides + 100 Original LeetCode Hot 100 Guides">
   </a>
 </p>
 
 <h1 align="center">Free Algorithm Learning · Algorithm Nav</h1>
 
 <p align="center">
-  <b>121 free, open-source algorithm & data structure tutorials with original hand-drawn whiteboard diagrams, 7-language code (Python / Java / C++ / Go / JS / TS / C), Big-O cheat sheets, LeetCode interview roadmaps, and live browser playgrounds.</b><br>
-  Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Built for beginners, CS students, and coding interview prep.
+  <b>121 interactive algorithm & data structure tutorials + 100 original Hot 100 coding interview guides + 6 company lists + 6 language template bibles + 24 side-by-side comparisons.</b><br>
+  Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Verified 6-language code · Embeddable visualizers.
 </p>
 
 <p align="center">
-  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge"><img src="https://img.shields.io/badge/Live_Visualizers-121_Guides-2563eb?style=flat-square" alt="121 Interactive Guides"></a>
-  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-algo"><img src="https://img.shields.io/badge/Algorithms-84_Topics-4f46e5?style=flat-square" alt="84 Algorithms"></a>
-  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-ds"><img src="https://img.shields.io/badge/Data_Structures-37_Topics-0891b2?style=flat-square" alt="37 Data Structures"></a>
-  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-Cheat_Sheet-059669?style=flat-square" alt="Big-O Cheat Sheet"></a>
-  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/Roadmaps-Beginner_%26_Interview-d97706?style=flat-square" alt="Study Roadmaps"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC_BY--NC--SA_4.0-111?style=flat-square" alt="License"></a>
+  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge"><img src="https://img.shields.io/badge/Core_Visual_Guides-121_Topics-2563eb?style=flat-square" alt="Core Guides"></a>
+  <a href="https://algo.codefather.cn/en/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-hot100"><img src="https://img.shields.io/badge/Hot_100_Guides-100_Problems-7c3aed?style=flat-square" alt="Hot 100"></a>
+  <a href="LISTS.md"><img src="https://img.shields.io/badge/Company_Lists-6_Tracks-0891b2?style=flat-square" alt="Company Lists"></a>
+  <a href="https://algo.codefather.cn/en/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Templates-6_Languages-059669?style=flat-square" alt="6 Language Templates"></a>
+  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-Benchmarks_%26_Table-d97706?style=flat-square" alt="Big-O Cheat Sheet"></a>
 </p>
 
 <p align="center">
-  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=top-cta"><b>▶ Launch Interactive Visualizer (English)</b></a> &nbsp;·&nbsp;
+  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=top-cta"><b>▶ Launch Interactive Platform</b></a> &nbsp;·&nbsp;
   <a href="README_ZH.md"><b>简体中文版</b></a> &nbsp;·&nbsp;
+  <a href="LISTS.md">Hot 100 &amp; Company Lists</a> &nbsp;·&nbsp;
   <a href="ROADMAP.md">Study Roadmaps</a> &nbsp;·&nbsp;
-  <a href="CHEATSHEET.md">Big-O Cheat Sheet</a> &nbsp;·&nbsp;
-  <a href="#use-with-your-ai-coding-agent">AI Agent Skill</a>
+  <a href="CHEATSHEET.md">Big-O Benchmarks</a>
 </p>
 
 ---
 
-**Free Algorithm Learning** is the open-source bilingual handbook powering **[Algorithm Nav (algo.codefather.cn)](https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro)**. Every single topic includes:
+**Free Algorithm Learning** is the open-source bilingual handbook powering **[Algorithm Nav (algo.codefather.cn)](https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro)**:
 
-- **Original hand-drawn whiteboard diagrams** (dedicated English & Chinese editions — zero third-party hotlinks)
-- **Interactive step-by-step visualizers** on the web (custom arrays, clickable A* maze walls, interactive 2D DP tables, live LRU/BST/Union-Find playgrounds)
-- **Verified multi-language code** in **Python, JavaScript, TypeScript, Java, C++, Go, and C**
-- **Curated LeetCode interview problem maps** and **12 high-frequency side-by-side comparisons** (Quick vs Merge Sort, B-Tree vs B+ Tree, BFS vs DFS, LRU vs LFU, etc.)
-
-> Notice: This repository contains **100% pure educational open-source knowledge** (tutorials, diagrams, code templates, roadmaps, and AI skills) — no bloated web framework boilerplate.
+- **121 Core Algorithm & Data Structure Guides** with hand-drawn whiteboard diagrams, browser visualizers, and verified multi-language code
+- **100 Original Hot 100 Coding Interview Guides** grouped into 17 patterns with fresh dry-run traces and compiler-verified Python / JS / TS / Java / C++ / Go solutions
+- **6 Curated Company & Role Lists** (Hot 100, ByteDance, Tencent/Alibaba/Meituan, FAANG Blind 75, Frontend, DP & Graph Sprint)
+- **6 Language Template Bibles** ([Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md))
+- **24 Side-by-Side Comparisons** & **Embeddable Blog Visualizers** (`https://algo.codefather.cn/embed/<topicId>`)
 
 ## 🎨 Hand-Drawn Whiteboard Visual Showcase
-
-Click any diagram to launch its live step-by-step visualizer and in-browser JS sandbox:
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort"><img src="assets/whiteboard/quickSort-en.jpg" width="100%" alt="Quick Sort — hand-drawn whiteboard diagram"></a><br>
 <b><a href="docs/en/algorithms/sorting/quickSort.md">Quick Sort</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub>Pick a pivot, partition smaller items left and larger items right, then recurse in-place in O(n log n) avg.</sub><br>
 <sub><a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/sorting/quickSort.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-mergeSort"><img src="assets/whiteboard/mergeSort-en.jpg" width="100%" alt="Merge Sort — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/sorting/mergeSort.md">Merge Sort</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub>Divide in half, recursively sort, and merge in linear time — guaranteed O(n log n) and stable.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-mergeSort">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/sorting/mergeSort.md">Read Guide</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <a href="https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow"><img src="assets/whiteboard/slidingWindow-en.jpg" width="100%" alt="Sliding Window — hand-drawn whiteboard diagram"></a><br>
 <b><a href="docs/en/algorithms/patterns/slidingWindow.md">Sliding Window</a></b> &nbsp;<code>O(n)</code><br>
-<sub>Maintain a dynamic [L, R] window over arrays or strings to reduce O(n²) brute-force scans to O(n).</sub><br>
 <sub><a href="https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/patterns/slidingWindow.md">Read Guide</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-twoPointers"><img src="assets/whiteboard/twoPointers-en.jpg" width="100%" alt="Two Pointers — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/patterns/twoPointers.md">Two Pointers</a></b> &nbsp;<code>O(n)</code><br>
-<sub>Coordinate opposite or fast/slow pointers to solve 3Sum, deduplication, and cycle detection in O(1) space.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-twoPointers">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/patterns/twoPointers.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain"><img src="assets/whiteboard/prob-trap-rain-en.jpg" width="100%" alt="#42 Trapping Rain Water — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/en/42-trapping-rain-water.md">#42 Trapping Rain Water</a></b> &nbsp;<code>O(n) / O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/en/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain">▶ Interactive Visualizer</a> · <a href="docs/problems/en/42-trapping-rain-water.md">Read Guide</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/en/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum"><img src="assets/whiteboard/prob-3sum-en.jpg" width="100%" alt="#15 3Sum — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/en/15-3sum.md">#15 3Sum</a></b> &nbsp;<code>O(n²)</code><br>
+<sub><a href="https://algo.codefather.cn/en/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum">▶ Interactive Visualizer</a> · <a href="docs/problems/en/15-3sum.md">Read Guide</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-binarySearch"><img src="assets/whiteboard/binarySearch-en.jpg" width="100%" alt="Binary Search — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/search/binarySearch.md">Binary Search</a></b> &nbsp;<code>O(log n)</code><br>
-<sub>Halve the sorted search range every step to locate targets or lower/upper bounds in O(log n).</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-binarySearch">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/search/binarySearch.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands"><img src="assets/whiteboard/prob-islands-en.jpg" width="100%" alt="#200 Number of Islands — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/en/200-number-of-islands.md">#200 Number of Islands</a></b> &nbsp;<code>O(m×n)</code><br>
+<sub><a href="https://algo.codefather.cn/en/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands">▶ Interactive Visualizer</a> · <a href="docs/problems/en/200-number-of-islands.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/patterns/monotonicStack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-monotonicStack"><img src="assets/whiteboard/monotonicStack-en.jpg" width="100%" alt="Monotonic Stack — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/patterns/monotonicStack.md">Monotonic Stack</a></b> &nbsp;<code>O(n)</code><br>
-<sub>Keep stack elements sorted to find the Next Greater/Smaller Element and Largest Rectangle in O(n).</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/patterns/monotonicStack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-monotonicStack">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/patterns/monotonicStack.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray"><img src="assets/whiteboard/prob-max-subarray-en.jpg" width="100%" alt="#53 Maximum Subarray (Kadane) — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/en/53-maximum-subarray.md">#53 Maximum Subarray (Kadane)</a></b> &nbsp;<code>O(n) / O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/en/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray">▶ Interactive Visualizer</a> · <a href="docs/problems/en/53-maximum-subarray.md">Read Guide</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack"><img src="assets/whiteboard/knapsack-en.jpg" width="100%" alt="0-1 Knapsack — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/dp/knapsack.md">0-1 Knapsack</a></b> &nbsp;<code>O(nW)</code><br>
-<sub>Each item is taken 0 or 1 time — master the 2D table and reverse 1D rolling-array optimization.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/dp/knapsack.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-en.jpg" width="100%" alt="LRU Cache — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/data/advanced/lruCache.md">LRU Cache</a></b> &nbsp;<code>O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/en/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ Interactive Visualizer</a> · <a href="docs/en/data/advanced/lruCache.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bfs"><img src="assets/whiteboard/bfs-en.jpg" width="100%" alt="Breadth-First Search (BFS) — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/graph/bfs.md">Breadth-First Search (BFS)</a></b> &nbsp;<code>O(V + E)</code><br>
-<sub>Ripple outward level-by-level using a queue — guarantees shortest path in unweighted graphs and grids.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bfs">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/graph/bfs.md">Read Guide</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra"><img src="assets/whiteboard/dijkstra-en.jpg" width="100%" alt="Dijkstra's Algorithm — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/graph/dijkstra.md">Dijkstra's Algorithm</a></b> &nbsp;<code>O((V+E) log V)</code><br>
-<sub>The greedy min-heap algorithm behind map routing — computes non-negative shortest paths in O((V+E) log V).</sub><br>
+<a href="https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra"><img src="assets/whiteboard/dijkstra-en.jpg" width="100%" alt="Dijkstra's Shortest Path — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/graph/dijkstra.md">Dijkstra's Shortest Path</a></b> &nbsp;<code>O((V+E) log V)</code><br>
 <sub><a href="https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/graph/dijkstra.md">Read Guide</a></sub>
 </td>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-en.jpg" width="100%" alt="LRU Cache — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/data/hash/lruCache.md">LRU Cache</a></b> &nbsp;<code>O(1)</code><br>
-<sub>The #1 coding interview design problem: HashMap + Doubly Linked List delivering strict O(1) get and put.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ Interactive Visualizer</a> · <a href="docs/en/data/hash/lruCache.md">Read Guide</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-b-plus-tree"><img src="assets/whiteboard/b-plus-tree-en.jpg" width="100%" alt="B+ Tree (Database Index) — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/data/tree/b-plus-tree.md">B+ Tree (Database Index)</a></b> &nbsp;<code>O(log n)</code><br>
-<sub>MySQL InnoDB's index engine: key-only internal pages keep height ~3 while linked leaves fly through range scans.</sub><br>
-<sub><a href="https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-b-plus-tree">▶ Interactive Visualizer</a> · <a href="docs/en/data/tree/b-plus-tree.md">Read Guide</a></sub>
-</td>
-<td width="50%" valign="top"><b><a href="https://algo.codefather.cn/en/roadmap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning">Explore All 121 Interactive Guides →</a></b><br><sub>84 algorithms + 37 data structures + 12 interview comparisons + in-browser JS sandbox — 100% free, zero login wall.</sub></td>
 </tr>
 </table>
 
-## ⚖️ High-Frequency Coding Interview Comparisons (12 Guides)
+## 🔥 Top 100 Coding Interview Guides (Hot 100 by Pattern)
+
+Browse interactively with local progress tracking at **[algo.codefather.cn/en/problems](https://algo.codefather.cn/en/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)** or see all 6 company tracks in [`LISTS.md`](LISTS.md):
+
+- **Hash Table (3)**: [#1 Two Sum](docs/problems/en/1-two-sum.md) · [#49 Group Anagrams](docs/problems/en/49-group-anagrams.md) · [#128 Longest Consecutive Sequence](docs/problems/en/128-longest-consecutive-sequence.md)
+- **Two Pointers (4)**: [#283 Move Zeroes](docs/problems/en/283-move-zeroes.md) · [#11 Container With Most Water](docs/problems/en/11-container-with-most-water.md) · [#15 3Sum](docs/problems/en/15-3sum.md) · [#42 Trapping Rain Water](docs/problems/en/42-trapping-rain-water.md)
+- **Sliding Window (2)**: [#3 Longest Substring Without Repeating Characters](docs/problems/en/3-longest-substring-without-repeating-characters.md) · [#438 Find All Anagrams in a String](docs/problems/en/438-find-all-anagrams-in-a-string.md)
+- **Substrings & Prefix Sum (3)**: [#560 Subarray Sum Equals K](docs/problems/en/560-subarray-sum-equals-k.md) · [#239 Sliding Window Maximum](docs/problems/en/239-sliding-window-maximum.md) · [#76 Minimum Window Substring](docs/problems/en/76-minimum-window-substring.md)
+- **Arrays & Intervals (5)**: [#53 Maximum Subarray](docs/problems/en/53-maximum-subarray.md) · [#56 Merge Intervals](docs/problems/en/56-merge-intervals.md) · [#189 Rotate Array](docs/problems/en/189-rotate-array.md) · [#238 Product of Array Except Self](docs/problems/en/238-product-of-array-except-self.md) · [#41 First Missing Positive](docs/problems/en/41-first-missing-positive.md)
+- **Matrix (4)**: [#73 Set Matrix Zeroes](docs/problems/en/73-set-matrix-zeroes.md) · [#54 Spiral Matrix](docs/problems/en/54-spiral-matrix.md) · [#48 Rotate Image](docs/problems/en/48-rotate-image.md) · [#240 Search a 2D Matrix II](docs/problems/en/240-search-a-2d-matrix-ii.md)
+- **Linked List (14)**: [#160 Intersection of Two Linked Lists](docs/problems/en/160-intersection-of-two-linked-lists.md) · [#206 Reverse Linked List](docs/problems/en/206-reverse-linked-list.md) · [#234 Palindrome Linked List](docs/problems/en/234-palindrome-linked-list.md) · [#141 Linked List Cycle](docs/problems/en/141-linked-list-cycle.md) · [#142 Linked List Cycle II](docs/problems/en/142-linked-list-cycle-ii.md) · [#21 Merge Two Sorted Lists](docs/problems/en/21-merge-two-sorted-lists.md) · [#2 Add Two Numbers](docs/problems/en/2-add-two-numbers.md) · [#19 Remove Nth Node From End of List](docs/problems/en/19-remove-nth-node-from-end-of-list.md) · [#24 Swap Nodes in Pairs](docs/problems/en/24-swap-nodes-in-pairs.md) · [#25 Reverse Nodes in k-Group](docs/problems/en/25-reverse-nodes-in-k-group.md) · [#138 Copy List with Random Pointer](docs/problems/en/138-copy-list-with-random-pointer.md) · [#148 Sort List](docs/problems/en/148-sort-list.md) · [#23 Merge k Sorted Lists](docs/problems/en/23-merge-k-sorted-lists.md) · [#146 LRU Cache](docs/problems/en/146-lru-cache.md)
+- **Binary Tree (15)**: [#94 Binary Tree Inorder Traversal](docs/problems/en/94-binary-tree-inorder-traversal.md) · [#104 Maximum Depth of Binary Tree](docs/problems/en/104-maximum-depth-of-binary-tree.md) · [#226 Invert Binary Tree](docs/problems/en/226-invert-binary-tree.md) · [#101 Symmetric Tree](docs/problems/en/101-symmetric-tree.md) · [#543 Diameter of Binary Tree](docs/problems/en/543-diameter-of-binary-tree.md) · [#102 Binary Tree Level Order Traversal](docs/problems/en/102-binary-tree-level-order-traversal.md) · [#108 Convert Sorted Array to Binary Search Tree](docs/problems/en/108-convert-sorted-array-to-binary-search-tree.md) · [#98 Validate Binary Search Tree](docs/problems/en/98-validate-binary-search-tree.md) · [#230 Kth Smallest Element in a BST](docs/problems/en/230-kth-smallest-element-in-a-bst.md) · [#199 Binary Tree Right Side View](docs/problems/en/199-binary-tree-right-side-view.md) · [#114 Flatten Binary Tree to Linked List](docs/problems/en/114-flatten-binary-tree-to-linked-list.md) · [#105 Construct Binary Tree from Preorder and Inorder Traversal](docs/problems/en/105-construct-binary-tree-from-preorder-and-inorder-traversal.md) · [#437 Path Sum III](docs/problems/en/437-path-sum-iii.md) · [#236 Lowest Common Ancestor of a Binary Tree](docs/problems/en/236-lowest-common-ancestor-of-a-binary-tree.md) · [#124 Binary Tree Maximum Path Sum](docs/problems/en/124-binary-tree-maximum-path-sum.md)
+- **Graph Theory (4)**: [#200 Number of Islands](docs/problems/en/200-number-of-islands.md) · [#994 Rotting Oranges](docs/problems/en/994-rotting-oranges.md) · [#207 Course Schedule](docs/problems/en/207-course-schedule.md) · [#208 Implement Trie (Prefix Tree)](docs/problems/en/208-implement-trie-prefix-tree.md)
+- **Backtracking (8)**: [#46 Permutations](docs/problems/en/46-permutations.md) · [#78 Subsets](docs/problems/en/78-subsets.md) · [#17 Letter Combinations of a Phone Number](docs/problems/en/17-letter-combinations-of-a-phone-number.md) · [#39 Combination Sum](docs/problems/en/39-combination-sum.md) · [#22 Generate Parentheses](docs/problems/en/22-generate-parentheses.md) · [#79 Word Search](docs/problems/en/79-word-search.md) · [#131 Palindrome Partitioning](docs/problems/en/131-palindrome-partitioning.md) · [#51 N-Queens](docs/problems/en/51-n-queens.md)
+- **Binary Search (6)**: [#35 Search Insert Position](docs/problems/en/35-search-insert-position.md) · [#74 Search a 2D Matrix](docs/problems/en/74-search-a-2d-matrix.md) · [#34 Find First and Last Position of Element in Sorted Array](docs/problems/en/34-find-first-and-last-position-of-element-in-sorted-array.md) · [#33 Search in Rotated Sorted Array](docs/problems/en/33-search-in-rotated-sorted-array.md) · [#153 Find Minimum in Rotated Sorted Array](docs/problems/en/153-find-minimum-in-rotated-sorted-array.md) · [#4 Median of Two Sorted Arrays](docs/problems/en/4-median-of-two-sorted-arrays.md)
+- **Stack & Monotonic Stack (5)**: [#20 Valid Parentheses](docs/problems/en/20-valid-parentheses.md) · [#155 Min Stack](docs/problems/en/155-min-stack.md) · [#394 Decode String](docs/problems/en/394-decode-string.md) · [#739 Daily Temperatures](docs/problems/en/739-daily-temperatures.md) · [#84 Largest Rectangle in Histogram](docs/problems/en/84-largest-rectangle-in-histogram.md)
+- **Heap & Priority Queue (3)**: [#215 Kth Largest Element in an Array](docs/problems/en/215-kth-largest-element-in-an-array.md) · [#347 Top K Frequent Elements](docs/problems/en/347-top-k-frequent-elements.md) · [#295 Find Median from Data Stream](docs/problems/en/295-find-median-from-data-stream.md)
+- **Greedy (4)**: [#121 Best Time to Buy and Sell Stock](docs/problems/en/121-best-time-to-buy-and-sell-stock.md) · [#55 Jump Game](docs/problems/en/55-jump-game.md) · [#45 Jump Game II](docs/problems/en/45-jump-game-ii.md) · [#763 Partition Labels](docs/problems/en/763-partition-labels.md)
+- **1D Dynamic Programming (10)**: [#70 Climbing Stairs](docs/problems/en/70-climbing-stairs.md) · [#118 Pascal's Triangle](docs/problems/en/118-pascals-triangle.md) · [#198 House Robber](docs/problems/en/198-house-robber.md) · [#279 Perfect Squares](docs/problems/en/279-perfect-squares.md) · [#322 Coin Change](docs/problems/en/322-coin-change.md) · [#139 Word Break](docs/problems/en/139-word-break.md) · [#300 Longest Increasing Subsequence](docs/problems/en/300-longest-increasing-subsequence.md) · [#152 Maximum Product Subarray](docs/problems/en/152-maximum-product-subarray.md) · [#416 Partition Equal Subset Sum](docs/problems/en/416-partition-equal-subset-sum.md) · [#32 Longest Valid Parentheses](docs/problems/en/32-longest-valid-parentheses.md)
+- **Multi-D Dynamic Programming (5)**: [#62 Unique Paths](docs/problems/en/62-unique-paths.md) · [#64 Minimum Path Sum](docs/problems/en/64-minimum-path-sum.md) · [#5 Longest Palindromic Substring](docs/problems/en/5-longest-palindromic-substring.md) · [#1143 Longest Common Subsequence](docs/problems/en/1143-longest-common-subsequence.md) · [#72 Edit Distance](docs/problems/en/72-edit-distance.md)
+- **Classic Tricks (5)**: [#136 Single Number](docs/problems/en/136-single-number.md) · [#169 Majority Element](docs/problems/en/169-majority-element.md) · [#75 Sort Colors](docs/problems/en/75-sort-colors.md) · [#31 Next Permutation](docs/problems/en/31-next-permutation.md) · [#287 Find the Duplicate Number](docs/problems/en/287-find-the-duplicate-number.md)
+
+## ⚖️ High-Frequency Coding Interview Comparisons (24 Guides)
 
 | Comparison | Quick Verdict | Read |
 | --- | --- | --- |
@@ -141,17 +128,26 @@ Click any diagram to launch its live step-by-step visualizer and in-browser JS s
 | **KMP vs Rabin-Karp** | KMP precomputes a longest-prefix-suffix (LPS) table for guaranteed O(n + m) worst-case matching with zero text-pointer backtracking. Rabin-Karp uses rolling polynomial hashes for average O(n + m) matching, simpler code, and natural support for multi-pattern and 2D matching. | [Doc](docs/comparisons/kmp-vs-rabin-karp.md) · [Web](https://algo.codefather.cn/en/compare/kmp-vs-rabin-karp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | **Dynamic Programming vs Greedy** | Greedy commits to the locally best choice at each step without backtracking (fast O(n) or O(n log n)), valid only when the greedy-choice property holds. Dynamic Programming evaluates overlapping subproblems to guarantee the global optimum when local choices can conflict (like 0-1 Knapsack or arbitrary-coin change). | [Doc](docs/comparisons/dp-vs-greedy.md) · [Web](https://algo.codefather.cn/en/compare/dp-vs-greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | **Hash Table vs Binary Search Tree** | Hash Tables offer amortized O(1) exact lookups but store keys unordered. Balanced BSTs take O(log n) yet preserve sorted order for predecessor/successor queries, range scans, and predictable latency without rehash spikes. | [Doc](docs/comparisons/hash-table-vs-bst.md) · [Web](https://algo.codefather.cn/en/compare/hash-table-vs-bst?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Sliding Window vs Two Pointers** | Sliding Window is a specialized same-direction Two Pointers technique for contiguous subarrays or substrings that maintains a dynamic range invariant. General Two Pointers also covers opposite-direction convergence on sorted arrays and fast/slow pointers on linked lists. | [Doc](docs/comparisons/sliding-window-vs-two-pointers.md) · [Web](https://algo.codefather.cn/en/compare/sliding-window-vs-two-pointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Quick Sort vs Heap Sort** | Quick Sort wins in practice (often 2–3× faster) due to sequential memory scans and superb CPU cache locality, despite an O(n²) worst case. Heap Sort guarantees O(n log n) worst-case time in O(1) space, making it the ideal fallback inside Introsort. | [Doc](docs/comparisons/quick-sort-vs-heap-sort.md) · [Web](https://algo.codefather.cn/en/compare/quick-sort-vs-heap-sort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Segment Tree vs Fenwick Tree (BIT)** | A Fenwick Tree (BIT) takes ~15 lines and O(n) memory with tiny constants, ideal for invertible prefix operations like sums or XOR. A Segment Tree uses 4n memory and more code, but handles non-invertible operations like range min/max and lazy range updates. | [Doc](docs/comparisons/segment-tree-vs-fenwick-tree.md) · [Web](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Monotonic Stack vs Monotonic Queue** | A Monotonic Stack pops from one end to find the nearest greater or smaller element to the left or right (Daily Temperatures, Largest Rectangle). A Monotonic Queue also evicts expired indices from the front to track sliding window extrema in O(1) per step. | [Doc](docs/comparisons/monotonic-stack-vs-monotonic-queue.md) · [Web](https://algo.codefather.cn/en/compare/monotonic-stack-vs-monotonic-queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Trie (Prefix Tree) vs Hash Map** | Hash Maps excel at simple exact-string lookups with low memory overhead, but cannot answer prefix queries efficiently. Tries share common prefixes along tree edges to support O(L) prefix matching, autocomplete, lexicographical iteration, and backtracking pruning. | [Doc](docs/comparisons/trie-vs-hash-map.md) · [Web](https://algo.codefather.cn/en/compare/trie-vs-hash-map?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Union-Find vs DFS** | DFS is simplest when the entire graph or grid is static and known upfront. Union-Find shines when edges arrive dynamically or you need near-O(1) online connectivity and cycle checks (such as Kruskal's MST and Redundant Connection). | [Doc](docs/comparisons/union-find-vs-dfs.md) · [Web](https://algo.codefather.cn/en/compare/union-find-vs-dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Prefix Sum vs Difference Array** | Prefix Sum precomputes cumulative sums for O(1) static range-sum queries (at O(n) update cost). Difference Array is its exact inverse: it applies range-add updates in O(1) by editing just two endpoints, then reconstructs the final array via one prefix sum pass. | [Doc](docs/comparisons/prefix-sum-vs-difference-array.md) · [Web](https://algo.codefather.cn/en/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Skip List vs Red-Black Tree** | Both offer O(log n) ordered search, insert, and delete. Skip Lists layer sorted linked lists probabilistically — making range scans trivial, code clean, and lock-free/fine-grained concurrency far easier (ideal for Redis ZSet). Red-Black Trees use less memory with deterministic worst-case bounds. | [Doc](docs/comparisons/skip-list-vs-red-black-tree.md) · [Web](https://algo.codefather.cn/en/compare/skip-list-vs-red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Floyd-Warshall vs Dijkstra** | Dijkstra solves single-source shortest paths on non-negative graphs in O((V+E) log V), scaling effortlessly to tens of thousands of vertices. Floyd-Warshall computes all-pairs shortest paths in 5 lines of O(V³) DP and handles negative edges (without negative cycles), ideal for small dense graphs (V ≤ 400). | [Doc](docs/comparisons/floyd-vs-dijkstra.md) · [Web](https://algo.codefather.cn/en/compare/floyd-vs-dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **DFS vs Backtracking** | DFS is a linear O(V + E) graph/tree traversal where visited nodes typically stay marked permanently. Backtracking is a decision-tree search that adds explicit state restoration (choose → recurse → undo) so elements can be reused across sibling solution branches. | [Doc](docs/comparisons/dfs-vs-backtracking.md) · [Web](https://algo.codefather.cn/en/compare/dfs-vs-backtracking?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Separate Chaining vs Open Addressing** | Separate Chaining links colliding keys in per-bucket lists/trees — resilient at high load factors with easy deletion, at the cost of extra heap pointers. Open Addressing stores everything inside one contiguous array via probing for superior CPU cache locality, requiring lower load factors and tombstone deletion. | [Doc](docs/comparisons/chained-hash-vs-open-addressing.md) · [Web](https://algo.codefather.cn/en/compare/chained-hash-vs-open-addressing?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Binary Heap vs Binary Search Tree** | A Binary Heap enforces only partial parent-child ordering inside a compact array, delivering O(1) peek-min/max and O(n) heapify, but O(n) arbitrary search. A Balanced BST maintains full sorted order to support O(log n) arbitrary lookup, predecessor/successor, and ordered range scans. | [Doc](docs/comparisons/heap-vs-bst.md) · [Web](https://algo.codefather.cn/en/compare/heap-vs-bst?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
 ## 🤖 Use with Your AI Coding Agent
 
-This handbook natively supports the open **Agent Skills** standard (`SKILL.md` & `llms.txt`). Let Claude Code, Cursor, Codex, or Antigravity look up clean complexity bounds, code templates, and interview hints directly:
-
 ```bash
-# Point your agent to the live llms.txt or local SKILL.md
 curl -s https://algo.codefather.cn/llms.txt
 ```
 
-Or load [`SKILL.md`](SKILL.md) directly into your workspace skills directory.
+Load [`SKILL.md`](SKILL.md) directly into Claude Code, Cursor, Codex, or Antigravity.
 
 ## 📚 Complete 121-Topic Open-Source Curriculum
 
@@ -375,6 +371,6 @@ Redis-style Skip Lists, near-O(1) Disjoint Set Union (Union-Find), and O(1) stat
 
 ## 🤝 Community & Contributions
 
-- 💬 **Discussions & Q&A**: Open a thread in [GitHub Discussions](https://github.com/liyupi/free-algorithm-learning/discussions) (also synced directly inside every tutorial page on Algorithm Nav!)
-- 🌟 **Star this repo** to bookmark all 121 whiteboard guides, cheat sheets, and roadmaps for interview season!
+- 💬 Join Q&A in [GitHub Discussions](https://github.com/liyupi/free-algorithm-learning/discussions)
+- 🌟 **Star this repo** to bookmark all 221 interactive guides for interview season!
 - 📖 Created by **[Yupi (程序员鱼皮)](https://github.com/liyupi)** & **[CodeFather (编程导航)](https://www.codefather.cn)**.

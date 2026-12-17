@@ -1,127 +1,118 @@
 <p align="center">
   <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=hero-zh">
-    <img src="assets/hero-zh.jpg" width="100%" alt="算法导航 — 免费开源交互式算法与数据结构可视化全图谱（121 篇图解教程）">
+    <img src="assets/hero-zh.jpg" width="100%" alt="算法导航 — 免费开源交互式算法与数据结构可视化全图谱">
   </a>
 </p>
 
 <h1 align="center">免费开源算法学习手册 · 算法导航</h1>
 
 <p align="center">
-  <b>121 篇零基础也能看懂的算法与数据结构保姆级可视化教程：84 个核心算法 + 37 个数据结构 + 原创双语手绘白板图解 + 7 语言实战代码 + Big-O 复杂度速查表 + LeetCode 大厂面试刷题路线。</b><br>
-  100% 免费开源 · 免登录即学 · 支持浏览器在线互动动画与代码沙盒，专为零基础入门、计算机专业学习与校招/社招算法面试打造。
+  <b>121 篇核心算法与数据结构可视化教程 + 100 篇 Hot 100 原创面试热题精讲 + 6 份大厂高频题单 + 6 大语言面试模板 + 24 篇必考对比专题。</b><br>
+  100% 免费开源 · 免登录即学 · 全部代码经真实编译器校验 · 支持博客一键嵌入交互动画。
 </p>
 
 <p align="center">
-  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/在线交互图解-121_篇教程-2563eb?style=flat-square" alt="121 篇交互图解教程"></a>
-  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-algo-zh"><img src="https://img.shields.io/badge/核心算法-84_个专题-4f46e5?style=flat-square" alt="84 个核心算法"></a>
-  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-ds-zh"><img src="https://img.shields.io/badge/数据结构-37_个专题-0891b2?style=flat-square" alt="37 个数据结构"></a>
-  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/复杂度速查表-Big--O-059669?style=flat-square" alt="Big-O 复杂度速查表"></a>
-  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/刷题路线-零基础_%26_秋招-d97706?style=flat-square" alt="学习路线"></a>
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/核心图解教程-121_篇-2563eb?style=flat-square" alt="核心教程"></a>
+  <a href="https://algo.codefather.cn/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Hot_100_热题精讲-100_题-7c3aed?style=flat-square" alt="热题 100"></a>
+  <a href="LISTS.md"><img src="https://img.shields.io/badge/大厂高频题单-6_份-0891b2?style=flat-square" alt="大厂题单"></a>
+  <a href="https://algo.codefather.cn/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/语言面试模板-6_门语言-059669?style=flat-square" alt="语言模板"></a>
+  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-十万级实测表-d97706?style=flat-square" alt="复杂度表"></a>
 </p>
 
 <p align="center">
-  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=top-cta-zh"><b>▶ 立即体验在线交互动画（中文主站）</b></a> &nbsp;·&nbsp;
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=top-cta-zh"><b>▶ 立即体验在线交互动画</b></a> &nbsp;·&nbsp;
   <a href="README.md"><b>English Version</b></a> &nbsp;·&nbsp;
-  <a href="ROADMAP.md">新手 12 步 & 秋招 30 讲路线</a> &nbsp;·&nbsp;
-  <a href="CHEATSHEET.md">121 个复杂度速查表</a>
+  <a href="LISTS.md">Hot 100 与大厂题单</a> &nbsp;·&nbsp;
+  <a href="ROADMAP.md">学习路线</a> &nbsp;·&nbsp;
+  <a href="CHEATSHEET.md">复杂度速查表</a>
 </p>
 
 ---
 
-本仓库是 **[算法导航（algo.codefather.cn）](https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro-zh)** 的官方开源算法知识库，只放干货教程、原创双语手绘白板图与多语言实战代码，不放冗余网站工程源码：
+本仓库是 **[算法导航（algo.codefather.cn）](https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro-zh)** 的官方开源算法知识库，只放高质量干货文档、原创双语手绘白板图与多语言模板：
 
-- **原创手绘白板图解**：全站统一水彩白板风格，提供独立中文版与英文版配图，杜绝一切第三方盗图
-- **保姆级通俗教程**：循序渐进、短句拆解、拒绝晦涩废话，第一次学算法也能秒懂
-- **浏览器互动实验台**：点开网页即可自定义数组、手画迷宫墙跑 A*/BFS、点按二维 DP 表、在线运行 JS 沙盒
-- **7 语言完整代码**：涵盖 Python / JavaScript / TypeScript / Java / C++ / Go / C 与高频 LeetCode 真题映射
+- **121 篇核心算法与数据结构精讲**：原创白板图 + 在线互动实验台 + 7 语言实战代码
+- **100 篇 LeetCode Hot 100 原创精讲**：十七大核心套路分组 + 通俗大白话思路推演 + 6 语言已编译 AC 代码
+- **6 份大厂与岗位定向题单**：Hot 100、字节跳动高频、腾讯/阿里/美团、FAANG Blind 75、前端必刷、DP 与图论突击
+- **6 大编程语言面试模板**：[Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md)
+- **24 篇高频算法 VS 对比** 与 **十万级数据真实耗时实测**
 
 ## 🎨 原创手绘白板图解精选
-
-点击任意白板图，即可直达对应算法的在线交互式实验台：
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort"><img src="assets/whiteboard/quickSort-zh.jpg" width="100%" alt="快速排序 — hand-drawn whiteboard diagram"></a><br>
 <b><a href="docs/zh/algorithms/sorting/quickSort.md">快速排序</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub>选一个基准元素让数组左右站队，再分治递归，平均 O(n log n) 原地排序，工程界应用最广。</sub><br>
 <sub><a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/sorting/quickSort.md">阅读文档</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-mergeSort"><img src="assets/whiteboard/mergeSort-zh.jpg" width="100%" alt="归并排序 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/sorting/mergeSort.md">归并排序</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub>把数组一分为二各自排好再双指针合并，严格保证最坏 O(n log n) 且稳定，链表排序首选。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-mergeSort">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/sorting/mergeSort.md">阅读文档</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <a href="https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow"><img src="assets/whiteboard/slidingWindow-zh.jpg" width="100%" alt="滑动窗口 — hand-drawn whiteboard diagram"></a><br>
 <b><a href="docs/zh/algorithms/patterns/slidingWindow.md">滑动窗口</a></b> &nbsp;<code>O(n)</code><br>
-<sub>用左右双指针维护动态区间，单次遍历把 O(n²) 暴力子串/子数组查找降到 O(n)。</sub><br>
 <sub><a href="https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/patterns/slidingWindow.md">阅读文档</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-twoPointers"><img src="assets/whiteboard/twoPointers-zh.jpg" width="100%" alt="双指针技巧 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/patterns/twoPointers.md">双指针技巧</a></b> &nbsp;<code>O(n)</code><br>
-<sub>通过相向、同向快慢双指针协同扫描，以 O(1) 额外空间解决去重、三数之和与链表判环。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-twoPointers">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/patterns/twoPointers.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain"><img src="assets/whiteboard/prob-trap-rain-zh.jpg" width="100%" alt="#42 接雨水 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/zh/42-trapping-rain-water.md">#42 接雨水</a></b> &nbsp;<code>O(n) / O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain">▶ 在线交互动画</a> · <a href="docs/problems/zh/42-trapping-rain-water.md">阅读文档</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum"><img src="assets/whiteboard/prob-3sum-zh.jpg" width="100%" alt="#15 三数之和 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/zh/15-3sum.md">#15 三数之和</a></b> &nbsp;<code>O(n²)</code><br>
+<sub><a href="https://algo.codefather.cn/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum">▶ 在线交互动画</a> · <a href="docs/problems/zh/15-3sum.md">阅读文档</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-binarySearch"><img src="assets/whiteboard/binarySearch-zh.jpg" width="100%" alt="二分查找 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/search/binarySearch.md">二分查找</a></b> &nbsp;<code>O(log n)</code><br>
-<sub>每次砍掉一半搜索区间，在有序序列里以 O(log n) 极速定位目标值或左右边界。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-binarySearch">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/search/binarySearch.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands"><img src="assets/whiteboard/prob-islands-zh.jpg" width="100%" alt="#200 岛屿数量 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/zh/200-number-of-islands.md">#200 岛屿数量</a></b> &nbsp;<code>O(m×n)</code><br>
+<sub><a href="https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands">▶ 在线交互动画</a> · <a href="docs/problems/zh/200-number-of-islands.md">阅读文档</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/patterns/monotonicStack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-monotonicStack"><img src="assets/whiteboard/monotonicStack-zh.jpg" width="100%" alt="单调栈 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/patterns/monotonicStack.md">单调栈</a></b> &nbsp;<code>O(n)</code><br>
-<sub>保持栈内元素严格单调，O(n) 秒杀「下一个更大元素」「每日温度」与「柱状图最大矩形」。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/patterns/monotonicStack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-monotonicStack">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/patterns/monotonicStack.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray"><img src="assets/whiteboard/prob-max-subarray-zh.jpg" width="100%" alt="#53 最大子数组和 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/problems/zh/53-maximum-subarray.md">#53 最大子数组和</a></b> &nbsp;<code>O(n) / O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray">▶ 在线交互动画</a> · <a href="docs/problems/zh/53-maximum-subarray.md">阅读文档</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack"><img src="assets/whiteboard/knapsack-zh.jpg" width="100%" alt="0-1 背包问题 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/dp/knapsack.md">0-1 背包问题</a></b> &nbsp;<code>O(nW)</code><br>
-<sub>每件物品只能选或不选，掌握二维表与一维倒序遍历精髓，通杀海量组合装包变型题。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/dp/knapsack.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-zh.jpg" width="100%" alt="LRU 缓存 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/data/advanced/lruCache.md">LRU 缓存</a></b> &nbsp;<code>O(1)</code><br>
+<sub><a href="https://algo.codefather.cn/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ 在线交互动画</a> · <a href="docs/zh/data/advanced/lruCache.md">阅读文档</a></sub>
 </td>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bfs"><img src="assets/whiteboard/bfs-zh.jpg" width="100%" alt="广度优先搜索（BFS） — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/graph/bfs.md">广度优先搜索（BFS）</a></b> &nbsp;<code>O(V + E)</code><br>
-<sub>用队列像水波一样按层向外扩散，天然保证在无权图和迷宫里首次到达终点即最短路径。</sub><br>
-<sub><a href="https://algo.codefather.cn/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bfs">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/graph/bfs.md">阅读文档</a></sub>
-</td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra"><img src="assets/whiteboard/dijkstra-zh.jpg" width="100%" alt="Dijkstra 最短路径 — hand-drawn whiteboard diagram"></a><br>
 <b><a href="docs/zh/algorithms/graph/dijkstra.md">Dijkstra 最短路径</a></b> &nbsp;<code>O((V+E) log V)</code><br>
-<sub>导航软件背后的核心算法：借助小根堆每次松弛当前最近节点，O((V+E) log V) 求非负权最短路。</sub><br>
 <sub><a href="https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/graph/dijkstra.md">阅读文档</a></sub>
 </td>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-zh.jpg" width="100%" alt="LRU 缓存 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/data/hash/lruCache.md">LRU 缓存</a></b> &nbsp;<code>O(1)</code><br>
-<sub>大厂面试手撕榜第一名：哈希表 O(1) 定位 + 双向链表 O(1) 挪头删尾，实现最近最少使用淘汰。</sub><br>
-<sub><a href="https://algo.codefather.cn/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ 在线交互动画</a> · <a href="docs/zh/data/hash/lruCache.md">阅读文档</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-b-plus-tree"><img src="assets/whiteboard/b-plus-tree-zh.jpg" width="100%" alt="B+ 树（MySQL 索引） — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/data/tree/b-plus-tree.md">B+ 树（MySQL 索引）</a></b> &nbsp;<code>O(log n)</code><br>
-<sub>MySQL InnoDB 底层核心：内部节点只存键让树高稳控 3 层，叶子存全行并用双向链表串联，范围查询极快。</sub><br>
-<sub><a href="https://algo.codefather.cn/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-b-plus-tree">▶ 在线交互动画</a> · <a href="docs/zh/data/tree/b-plus-tree.md">阅读文档</a></sub>
-</td>
-<td width="50%" valign="top"><b><a href="https://algo.codefather.cn/roadmap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning">探索全部 121 篇算法与数据结构 →</a></b><br><sub>包含 84 个算法 + 37 个数据结构 + 12 篇高频面试对比专题 + 浏览器 JS 沙盒，100% 免费免登录。</sub></td>
 </tr>
 </table>
 
-## ⚖️ 大厂面试高频对比专题（12 篇必考 VS）
+## 🔥 高频面试热题 100 讲（按核心套路分组）
+
+前往 **[algo.codefather.cn/problems](https://algo.codefather.cn/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)** 免费免登录在线刷题打卡，或在 [`LISTS.md`](LISTS.md) 查看全部六份大厂题单：
+
+- **哈希表 (3)**: [#1 两数之和](docs/problems/zh/1-two-sum.md) · [#49 字母异位词分组](docs/problems/zh/49-group-anagrams.md) · [#128 最长连续序列](docs/problems/zh/128-longest-consecutive-sequence.md)
+- **双指针 (4)**: [#283 移动零](docs/problems/zh/283-move-zeroes.md) · [#11 盛最多水的容器](docs/problems/zh/11-container-with-most-water.md) · [#15 三数之和](docs/problems/zh/15-3sum.md) · [#42 接雨水](docs/problems/zh/42-trapping-rain-water.md)
+- **滑动窗口 (2)**: [#3 无重复字符的最长子串](docs/problems/zh/3-longest-substring-without-repeating-characters.md) · [#438 找到字符串中所有字母异位词](docs/problems/zh/438-find-all-anagrams-in-a-string.md)
+- **子串与前缀和 (3)**: [#560 和为 K 的子数组](docs/problems/zh/560-subarray-sum-equals-k.md) · [#239 滑动窗口最大值](docs/problems/zh/239-sliding-window-maximum.md) · [#76 最小覆盖子串](docs/problems/zh/76-minimum-window-substring.md)
+- **普通数组 (5)**: [#53 最大子数组和](docs/problems/zh/53-maximum-subarray.md) · [#56 合并区间](docs/problems/zh/56-merge-intervals.md) · [#189 轮转数组](docs/problems/zh/189-rotate-array.md) · [#238 除自身以外数组的乘积](docs/problems/zh/238-product-of-array-except-self.md) · [#41 缺失的第一个正数](docs/problems/zh/41-first-missing-positive.md)
+- **矩阵 (4)**: [#73 矩阵置零](docs/problems/zh/73-set-matrix-zeroes.md) · [#54 螺旋矩阵](docs/problems/zh/54-spiral-matrix.md) · [#48 旋转图像](docs/problems/zh/48-rotate-image.md) · [#240 搜索二维矩阵 II](docs/problems/zh/240-search-a-2d-matrix-ii.md)
+- **链表 (14)**: [#160 相交链表](docs/problems/zh/160-intersection-of-two-linked-lists.md) · [#206 反转链表](docs/problems/zh/206-reverse-linked-list.md) · [#234 回文链表](docs/problems/zh/234-palindrome-linked-list.md) · [#141 环形链表](docs/problems/zh/141-linked-list-cycle.md) · [#142 环形链表 II](docs/problems/zh/142-linked-list-cycle-ii.md) · [#21 合并两个有序链表](docs/problems/zh/21-merge-two-sorted-lists.md) · [#2 两数相加](docs/problems/zh/2-add-two-numbers.md) · [#19 删除链表的倒数第 N 个结点](docs/problems/zh/19-remove-nth-node-from-end-of-list.md) · [#24 两两交换链表中的节点](docs/problems/zh/24-swap-nodes-in-pairs.md) · [#25 K 个一组翻转链表](docs/problems/zh/25-reverse-nodes-in-k-group.md) · [#138 随机链表的复制](docs/problems/zh/138-copy-list-with-random-pointer.md) · [#148 排序链表](docs/problems/zh/148-sort-list.md) · [#23 合并 K 个升序链表](docs/problems/zh/23-merge-k-sorted-lists.md) · [#146 LRU 缓存](docs/problems/zh/146-lru-cache.md)
+- **二叉树 (15)**: [#94 二叉树的中序遍历](docs/problems/zh/94-binary-tree-inorder-traversal.md) · [#104 二叉树的最大深度](docs/problems/zh/104-maximum-depth-of-binary-tree.md) · [#226 翻转二叉树](docs/problems/zh/226-invert-binary-tree.md) · [#101 对称二叉树](docs/problems/zh/101-symmetric-tree.md) · [#543 二叉树的直径](docs/problems/zh/543-diameter-of-binary-tree.md) · [#102 二叉树的层序遍历](docs/problems/zh/102-binary-tree-level-order-traversal.md) · [#108 将有序数组转换为二叉搜索树](docs/problems/zh/108-convert-sorted-array-to-binary-search-tree.md) · [#98 验证二叉搜索树](docs/problems/zh/98-validate-binary-search-tree.md) · [#230 二叉搜索树中第 K 小的元素](docs/problems/zh/230-kth-smallest-element-in-a-bst.md) · [#199 二叉树的右视图](docs/problems/zh/199-binary-tree-right-side-view.md) · [#114 二叉树展开为链表](docs/problems/zh/114-flatten-binary-tree-to-linked-list.md) · [#105 从前序与中序遍历序列构造二叉树](docs/problems/zh/105-construct-binary-tree-from-preorder-and-inorder-traversal.md) · [#437 路径总和 III](docs/problems/zh/437-path-sum-iii.md) · [#236 二叉树的最近公共祖先](docs/problems/zh/236-lowest-common-ancestor-of-a-binary-tree.md) · [#124 二叉树中的最大路径和](docs/problems/zh/124-binary-tree-maximum-path-sum.md)
+- **图论 (4)**: [#200 岛屿数量](docs/problems/zh/200-number-of-islands.md) · [#994 腐烂的橘子](docs/problems/zh/994-rotting-oranges.md) · [#207 课程表](docs/problems/zh/207-course-schedule.md) · [#208 实现 Trie（前缀树）](docs/problems/zh/208-implement-trie-prefix-tree.md)
+- **回溯 (8)**: [#46 全排列](docs/problems/zh/46-permutations.md) · [#78 子集](docs/problems/zh/78-subsets.md) · [#17 电话号码的字母组合](docs/problems/zh/17-letter-combinations-of-a-phone-number.md) · [#39 组合总和](docs/problems/zh/39-combination-sum.md) · [#22 括号生成](docs/problems/zh/22-generate-parentheses.md) · [#79 单词搜索](docs/problems/zh/79-word-search.md) · [#131 分割回文串](docs/problems/zh/131-palindrome-partitioning.md) · [#51 N 皇后](docs/problems/zh/51-n-queens.md)
+- **二分查找 (6)**: [#35 搜索插入位置](docs/problems/zh/35-search-insert-position.md) · [#74 搜索二维矩阵](docs/problems/zh/74-search-a-2d-matrix.md) · [#34 在排序数组中查找元素的第一个和最后一个位置](docs/problems/zh/34-find-first-and-last-position-of-element-in-sorted-array.md) · [#33 搜索旋转排序数组](docs/problems/zh/33-search-in-rotated-sorted-array.md) · [#153 寻找旋转排序数组中的最小值](docs/problems/zh/153-find-minimum-in-rotated-sorted-array.md) · [#4 寻找两个正序数组的中位数](docs/problems/zh/4-median-of-two-sorted-arrays.md)
+- **栈与单调栈 (5)**: [#20 有效的括号](docs/problems/zh/20-valid-parentheses.md) · [#155 最小栈](docs/problems/zh/155-min-stack.md) · [#394 字符串解码](docs/problems/zh/394-decode-string.md) · [#739 每日温度](docs/problems/zh/739-daily-temperatures.md) · [#84 柱状图中最大的矩形](docs/problems/zh/84-largest-rectangle-in-histogram.md)
+- **堆与优先队列 (3)**: [#215 数组中的第 K 个最大元素](docs/problems/zh/215-kth-largest-element-in-an-array.md) · [#347 前 K 个高频元素](docs/problems/zh/347-top-k-frequent-elements.md) · [#295 数据流的中位数](docs/problems/zh/295-find-median-from-data-stream.md)
+- **贪心算法 (4)**: [#121 买卖股票的最佳时机](docs/problems/zh/121-best-time-to-buy-and-sell-stock.md) · [#55 跳跃游戏](docs/problems/zh/55-jump-game.md) · [#45 跳跃游戏 II](docs/problems/zh/45-jump-game-ii.md) · [#763 划分字母区间](docs/problems/zh/763-partition-labels.md)
+- **动态规划 (10)**: [#70 爬楼梯](docs/problems/zh/70-climbing-stairs.md) · [#118 杨辉三角](docs/problems/zh/118-pascals-triangle.md) · [#198 打家劫舍](docs/problems/zh/198-house-robber.md) · [#279 完全平方数](docs/problems/zh/279-perfect-squares.md) · [#322 零钱兑换](docs/problems/zh/322-coin-change.md) · [#139 单词拆分](docs/problems/zh/139-word-break.md) · [#300 最长递增子序列](docs/problems/zh/300-longest-increasing-subsequence.md) · [#152 乘积最大子数组](docs/problems/zh/152-maximum-product-subarray.md) · [#416 分割等和子集](docs/problems/zh/416-partition-equal-subset-sum.md) · [#32 最长有效括号](docs/problems/zh/32-longest-valid-parentheses.md)
+- **多维动态规划 (5)**: [#62 不同路径](docs/problems/zh/62-unique-paths.md) · [#64 最小路径和](docs/problems/zh/64-minimum-path-sum.md) · [#5 最长回文子串](docs/problems/zh/5-longest-palindromic-substring.md) · [#1143 最长公共子序列](docs/problems/zh/1143-longest-common-subsequence.md) · [#72 编辑距离](docs/problems/zh/72-edit-distance.md)
+- **高频技巧 (5)**: [#136 只出现一次的数字](docs/problems/zh/136-single-number.md) · [#169 多数元素](docs/problems/zh/169-majority-element.md) · [#75 颜色分类](docs/problems/zh/75-sort-colors.md) · [#31 下一个排列](docs/problems/zh/31-next-permutation.md) · [#287 寻找重复数](docs/problems/zh/287-find-the-duplicate-number.md)
+
+## ⚖️ 大厂面试高频对比专题（24 篇必考 VS）
 
 | 对比专题 | 一句话结论 | 查看 |
 | --- | --- | --- |
@@ -137,8 +128,20 @@
 | **KMP vs Rabin-Karp 字符串匹配** | KMP 通过预处理模式串的最长公共前后缀（LPS/next 数组），严格保证 O(n + m) 最坏时间复杂度且主串指针绝不回退；Rabin-Karp 利用多项式滚动哈希把子串比较变成 O(1) 整数比对，平均 O(n + m)，代码更直观且天然擅长「多模式匹配」「二维矩阵匹配」与「最长重复子串」。 | [文档](docs/comparisons/kmp-vs-rabin-karp.md) · [在线版](https://algo.codefather.cn/compare/kmp-vs-rabin-karp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | **动态规划 DP vs 贪心算法** | 贪心算法每一步直接做当下最优选择且绝不反悔，时间复杂度低（通常 O(n) 或 O(n log n)），但必须满足「贪心选择性质」；动态规划会保存并综合所有子问题的最优解，适合存在后效性权衡的问题（如 0-1 背包、普通币值找零），速度慢于贪心但能确保全局最优。 | [文档](docs/comparisons/dp-vs-greedy.md) · [在线版](https://algo.codefather.cn/compare/dp-vs-greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | **哈希表 vs 二叉搜索树（BST）** | 哈希表提供均摊 O(1) 的精确查找、插入与删除，但内部键完全无序，无法高效执行范围查询或找前驱/后继；平衡二叉搜索树（如红黑树/AVL）维护键的全局有序性，虽查找为 O(log n)，但支持 O(log n) 找前驱后继、第 K 小与有序区间遍历，且无哈希冲突退化与扩容抖动。 | [文档](docs/comparisons/hash-table-vs-bst.md) · [在线版](https://algo.codefather.cn/compare/hash-table-vs-bst?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **滑动窗口 vs 双指针** | 滑动窗口本质上是双指针在连续子数组和子串问题上的特化形态，两个指针同向向右移动并维护区间内的聚合信息；广义双指针既包含排序数组上的相向夹逼，也包含链表上的快慢指针，用于寻找两数之和、原地去重或者判断链表是否有环。 | [文档](docs/comparisons/sliding-window-vs-two-pointers.md) · [在线版](https://algo.codefather.cn/compare/sliding-window-vs-two-pointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **快速排序 vs 堆排序** | 快速排序虽然在极端基准下存在退化到平方时间的风险，但它在连续内存上的顺序扫描带来了极高的 CPU 缓存命中率，实战速度常常比堆排序快两到三倍；堆排序胜在最坏时间严格封顶且原地零递归栈，因此常作为快速排序递归过深时的兜底方案。 | [文档](docs/comparisons/quick-sort-vs-heap-sort.md) · [在线版](https://algo.codefather.cn/compare/quick-sort-vs-heap-sort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **线段树 vs 树状数组（Fenwick Tree）** | 树状数组依靠 lowbit 位运算只用十几行代码和一倍数组空间就能高速维护满足可逆运算的前缀和，常数极小；线段树需要四倍空间且代码更长，但它不要求运算具备逆元，能够轻松支持区间最值、区间赋值以及带懒标记的复杂区间修改。 | [文档](docs/comparisons/segment-tree-vs-fenwick-tree.md) · [在线版](https://algo.codefather.cn/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **单调栈 vs 单调队列** | 单调栈只在一端弹出元素，专门用来寻找每个元素左侧或右侧第一个比它更大或者更小的边界，典型代表是每日温度与柱状图最大矩形；单调队列支持队尾维护单调性同时从队头淘汰过期元素，专门用来动态维护固定宽度滑动窗口内的最大值或最小值。 | [文档](docs/comparisons/monotonic-stack-vs-monotonic-queue.md) · [在线版](https://algo.codefather.cn/compare/monotonic-stack-vs-monotonic-queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **字典树（Trie）vs 哈希表** | 哈希表在精确查找完整字符串时编码最简单且平均耗时极低，但它无法高效处理前缀匹配；字典树按照字符逐层共享公共前缀，不仅能够以字符串长度的线性时间判断某个前缀是否存在，还天然支持搜索框自动补全、按字典序遍历以及词典批量剪枝。 | [文档](docs/comparisons/trie-vs-hash-map.md) · [在线版](https://algo.codefather.cn/compare/trie-vs-hash-map?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **并查集（Union-Find）vs 深度优先搜索（DFS）** | 如果整张图在一开始就完全给定且只需要静态遍历连通块，深度优先搜索直接顺着邻接表或网格递归即可，无需额外数据结构；如果边是动态一条条加入的，或者需要边连边实时判断两个节点是否已经连通、是否构成环路，并查集接近常数时间的动态合并能力拥有压倒性优势。 | [文档](docs/comparisons/union-find-vs-dfs.md) · [在线版](https://algo.codefather.cn/compare/union-find-vs-dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **前缀和 vs 差分数组** | 前缀和通过提前累加前 i 项之和，把静态数组的任意区间求和查询压缩到 O(1)，但修改单个元素需要重新计算后续前缀；差分数组恰好相反，它把对一整段区间统一加上某个数值的操作压缩到只需改两个端点的 O(1)，全部修改结束后再做一次前缀和就能还原最终数组。 | [文档](docs/comparisons/prefix-sum-vs-difference-array.md) · [在线版](https://algo.codefather.cn/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **跳表（Skip List）vs 红黑树** | 跳表与红黑树都提供 O(log n) 级别的有序查找、插入与删除，但跳表通过多层有序链表与随机抛硬币建索引实现，代码简洁且范围遍历天然顺着底层链表前行，在并发环境下只需锁住局部节点；红黑树内存更省且最坏树高有严格数学保证，适合通用标准库容器。 | [文档](docs/comparisons/skip-list-vs-red-black-tree.md) · [在线版](https://algo.codefather.cn/compare/skip-list-vs-red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **Floyd-Warshall vs Dijkstra 最短路** | Dijkstra 算法面向单一起点出发的非负权图，借助优先队列可以在 O((V+E) log V) 内飞速处理数万个节点的大图；Floyd-Warshall 算法通过三层极简循环一次性求出图中任意两点之间的最短距离，并能容忍无负环的负权边，非常适合顶点数在几百以内的小规模稠密图。 | [文档](docs/comparisons/floyd-vs-dijkstra.md) · [在线版](https://algo.codefather.cn/compare/floyd-vs-dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **深度优先搜索（DFS）vs 回溯算法** | 深度优先搜索泛指沿着树或图纵向探索全部可达节点的遍历策略，每个节点标记访问后通常不再取消，总耗时与节点边数成线性关系；回溯算法是在决策树上通过「做选择、进入下一层、撤销选择」枚举所有合法组合或排列的搜索框架，撤销状态让同一元素能在其他分支中被重新选择。 | [文档](docs/comparisons/dfs-vs-backtracking.md) · [在线版](https://algo.codefather.cn/compare/dfs-vs-backtracking?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **链地址法 vs 开放寻址法（哈希冲突解决）** | 链地址法把映射到同一桶的键值对挂进链表或红黑树，实现简单且对高负载因子宽容，但节点分散在堆内存中会带来指针开销；开放寻址法把所有元素都直接存放在同一块连续数组里，冲突时按线性或二次探测顺延找空位，CPU 缓存命中率极高，但必须控制低负载因子并小心处理删除墓碑。 | [文档](docs/comparisons/chained-hash-vs-open-addressing.md) · [在线版](https://algo.codefather.cn/compare/chained-hash-vs-open-addressing?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| **二叉堆（Heap）vs 二叉搜索树（BST）** | 二叉堆只维持「父节点优于子节点」的偏序关系，因此能够紧凑地存进一维数组里，实现 O(1) 读取极值与 O(n) 线性建堆，但无法高效查找任意元素；平衡二叉搜索树维持严格的全序关系，虽然占用左右指针内存且建树需 O(n log n)，却能以 O(log n) 回答任意元素查找、前驱后继和区间范围输出。 | [文档](docs/comparisons/heap-vs-bst.md) · [在线版](https://algo.codefather.cn/compare/heap-vs-bst?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 
-## 📚 全部 121 篇开源教程目录
+## 📚 全部 121 篇核心开源教程目录
 
 ### 高频面试模式 (8)
 刷透 LeetCode Hot 100 的 8 大核心通用套路：滑动窗口、双指针、单调栈、单调队列、前缀和、差分数组、二分答案与位运算。 · [🌐 在线交互列表](https://algo.codefather.cn/algorithms/patterns?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
@@ -360,5 +363,5 @@ Redis ZSet 底层跳表、近 O(1) 连通性神器并查集，以及 O(1) 静态
 
 ## 💬 交流与共建
 
-- 欢迎在 [GitHub Discussions](https://github.com/liyupi/free-algorithm-learning/discussions) 提问、分享解题思路（与算法导航官网每篇教程底部评论区实时同步！）
-- 如果这套开源图解教程对你的学习或面试有帮助，欢迎点一个 **Star ⭐** 支持作者 **[程序员鱼皮](https://github.com/liyupi)** 与 **[编程导航](https://www.codefather.cn)**！
+- 欢迎在 [GitHub Discussions](https://github.com/liyupi/free-algorithm-learning/discussions) 交流刷题思路（与算法导航官网每篇评论区同步）
+- 如果这套开源图解教程帮到了你，欢迎点一个 **Star ⭐** 支持 **[程序员鱼皮](https://github.com/liyupi)** 与 **[编程导航](https://www.codefather.cn)**！
