@@ -254,7 +254,7 @@ The highest-ROI curated interview set trusted by Google, Meta, Amazon, and Micro
 - [ ] **#5 Longest Palindromic Substring** (最长回文子串) · Medium · `O(n^2)` · [EN](docs/problems/en/5-longest-palindromic-substring.md) · [中文](docs/problems/zh/5-longest-palindromic-substring.md) · [Live](https://algo.codefather.cn/problems/5-longest-palindromic-substring?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 - [ ] **#1143 Longest Common Subsequence** (最长公共子序列) · Medium · `O(m * n)` · [EN](docs/problems/en/1143-longest-common-subsequence.md) · [中文](docs/problems/zh/1143-longest-common-subsequence.md) · [Live](https://algo.codefather.cn/problems/1143-longest-common-subsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-## Frontend Engineer Essential 35 (前端工程师算法面试 35 题精华) — 51 Problems
+## Frontend Engineer Coding Essentials (前端工程师高频算法面试精华) — 51 Problems
 
 Curated array, DOM-like tree traversal, string parsing, and caching problems ideal for JS/TS interviews · *10 - 14 days* · [🌐 Open Interactive List](https://algo.codefather.cn/en/lists/frontend-must?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
