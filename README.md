@@ -7,16 +7,17 @@
 <h1 align="center">Free Algorithm Learning · Algorithm Nav</h1>
 
 <p align="center">
-  <b>121 interactive algorithm & data structure tutorials + 100 original Hot 100 coding interview guides + 6 company lists + 8 language template bibles + 24 side-by-side comparisons.</b><br>
-  Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Verified 6-language code · Embeddable visualizers.
+  <b>121 gold-standard bilingual DSA tutorials · 804 original hand-drawn whiteboard diagrams · 231 runnable 6-language code labs · 100 Hot 100 interview guides · 6 company lists · 8 language template bibles · 24 comparisons.</b><br>
+  100% Free &amp; Open · Zero paywall · Zero login wall · Bilingual English &amp; Chinese · Browser WebWorker JS Runner · Embeddable visualizers.
 </p>
 
 <p align="center">
   <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge"><img src="https://img.shields.io/badge/Core_Visual_Guides-121_Topics-2563eb?style=flat-square" alt="Core Guides"></a>
+  <a href="https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-diagrams"><img src="https://img.shields.io/badge/Whiteboard_Diagrams-804_Original-ea580c?style=flat-square" alt="Whiteboard Diagrams"></a>
   <a href="https://algo.codefather.cn/en/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-hot100"><img src="https://img.shields.io/badge/Hot_100_Guides-100_Problems-7c3aed?style=flat-square" alt="Hot 100"></a>
   <a href="LISTS.md"><img src="https://img.shields.io/badge/Company_Lists-6_Tracks-0891b2?style=flat-square" alt="Company Lists"></a>
   <a href="https://algo.codefather.cn/en/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Templates-8_Languages-059669?style=flat-square" alt="8 Language Templates"></a>
-  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-Benchmarks_%26_Table-d97706?style=flat-square" alt="Big-O Cheat Sheet"></a>
+  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Code_Labs-231_Runnable-d97706?style=flat-square" alt="Runnable Code Labs"></a>
 </p>
 
 <p align="center">
@@ -31,8 +32,9 @@
 
 **Free Algorithm Learning** is the open-source bilingual handbook powering **[Algorithm Nav (algo.codefather.cn)](https://algo.codefather.cn/en?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro)**:
 
-- **121 Core Algorithm & Data Structure Guides** with hand-drawn whiteboard diagrams, browser visualizers, and verified multi-language code
-- **100 Original Hot 100 Coding Interview Guides** grouped into 17 patterns with fresh dry-run traces and compiler-verified Python / JS / TS / Java / C++ / Go solutions
+- **121 Gold-Standard Algorithm & Data Structure Tutorials** — beginner-friendly everyday analogies, production engineering scenarios (Redis, MySQL, Linux, JVM, Nginx, Kafka), complexity & comparison tables, and **804 original bilingual hand-drawn watercolor whiteboard diagrams**
+- **231 Embedded 6-Language Runnable Code Labs (1386 verified implementations)** — progressive basic-to-optimized code in Python / JS / TS / Java / C++ / Go, runnable live in browser WebWorker
+- **100 Original Hot 100 Coding Interview Guides** grouped into 17 patterns with fresh dry-run traces and verified 6-language solutions
 - **6 Curated Company & Role Lists** (Hot 100, ByteDance, Tencent/Alibaba/Meituan, FAANG Blind 75, Frontend, DP & Graph Sprint)
 - **8 Language Template Bibles** ([Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md) · [Rust](docs/templates/rust.md) · [C](docs/templates/c.md))
 - **24 Side-by-Side Comparisons** & **Embeddable Blog Visualizers** (`https://algo.codefather.cn/embed/<topicId>`)
@@ -42,50 +44,50 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort"><img src="assets/whiteboard/quickSort-en.jpg" width="100%" alt="Quick Sort — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/sorting/quickSort.md">Quick Sort</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/sorting/quickSort.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-red-black-tree-fixup"><img src="assets/whiteboard/red-black-tree-fixup-en.jpg" width="100%" alt="Red-Black Tree Recoloring & Rotation — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/data/tree/red-black-tree.md">Red-Black Tree Recoloring & Rotation</a></b> &nbsp;<code>O(log n)</code><br>
+<sub><a href="https://algo.codefather.cn/en/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-red-black-tree-fixup">▶ Interactive Visualizer</a> · <a href="docs/en/data/tree/red-black-tree.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow"><img src="assets/whiteboard/slidingWindow-en.jpg" width="100%" alt="Sliding Window — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/patterns/slidingWindow.md">Sliding Window</a></b> &nbsp;<code>O(n)</code><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/patterns/slidingWindow.md">Read Guide</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain"><img src="assets/whiteboard/prob-trap-rain-en.jpg" width="100%" alt="#42 Trapping Rain Water — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/en/42-trapping-rain-water.md">#42 Trapping Rain Water</a></b> &nbsp;<code>O(n) / O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/en/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain">▶ Interactive Visualizer</a> · <a href="docs/problems/en/42-trapping-rain-water.md">Read Guide</a></sub>
-</td>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum"><img src="assets/whiteboard/prob-3sum-en.jpg" width="100%" alt="#15 3Sum — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/en/15-3sum.md">#15 3Sum</a></b> &nbsp;<code>O(n²)</code><br>
-<sub><a href="https://algo.codefather.cn/en/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum">▶ Interactive Visualizer</a> · <a href="docs/problems/en/15-3sum.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack-2d-transition"><img src="assets/whiteboard/knapsack-2d-transition-en.jpg" width="100%" alt="0-1 Knapsack State Transition — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/dp/knapsack.md">0-1 Knapsack State Transition</a></b> &nbsp;<code>O(n · W)</code><br>
+<sub><a href="https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack-2d-transition">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/dp/knapsack.md">Read Guide</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands"><img src="assets/whiteboard/prob-islands-en.jpg" width="100%" alt="#200 Number of Islands — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/en/200-number-of-islands.md">#200 Number of Islands</a></b> &nbsp;<code>O(m×n)</code><br>
-<sub><a href="https://algo.codefather.cn/en/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands">▶ Interactive Visualizer</a> · <a href="docs/problems/en/200-number-of-islands.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-kmp-lps-table"><img src="assets/whiteboard/kmp-lps-table-en.jpg" width="100%" alt="KMP LPS / Next Array Fallback — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/string-matching/kmp.md">KMP LPS / Next Array Fallback</a></b> &nbsp;<code>O(n + m)</code><br>
+<sub><a href="https://algo.codefather.cn/en/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-kmp-lps-table">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/string-matching/kmp.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray"><img src="assets/whiteboard/prob-max-subarray-en.jpg" width="100%" alt="#53 Maximum Subarray (Kadane) — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/en/53-maximum-subarray.md">#53 Maximum Subarray (Kadane)</a></b> &nbsp;<code>O(n) / O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/en/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray">▶ Interactive Visualizer</a> · <a href="docs/problems/en/53-maximum-subarray.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-fordFulkerson-reverse-regret"><img src="assets/whiteboard/fordFulkerson-reverse-regret-en.jpg" width="100%" alt="Max Flow Reverse Regret Edges — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/graph/fordFulkerson.md">Max Flow Reverse Regret Edges</a></b> &nbsp;<code>O(E · |f*|)</code><br>
+<sub><a href="https://algo.codefather.cn/en/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-fordFulkerson-reverse-regret">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/graph/fordFulkerson.md">Read Guide</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-en.jpg" width="100%" alt="LRU Cache — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/data/advanced/lruCache.md">LRU Cache</a></b> &nbsp;<code>O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/en/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ Interactive Visualizer</a> · <a href="docs/en/data/advanced/lruCache.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort-lomuto-partition"><img src="assets/whiteboard/quickSort-lomuto-partition-en.jpg" width="100%" alt="Quick Sort Partition Invariant — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/sorting/quickSort.md">Quick Sort Partition Invariant</a></b> &nbsp;<code>O(n log n)</code><br>
+<sub><a href="https://algo.codefather.cn/en/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort-lomuto-partition">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/sorting/quickSort.md">Read Guide</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra"><img src="assets/whiteboard/dijkstra-en.jpg" width="100%" alt="Dijkstra's Shortest Path — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/en/algorithms/graph/dijkstra.md">Dijkstra's Shortest Path</a></b> &nbsp;<code>O((V+E) log V)</code><br>
-<sub><a href="https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/graph/dijkstra.md">Read Guide</a></sub>
+<a href="https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bloomFilter-cache-shield"><img src="assets/whiteboard/bloomFilter-cache-shield-en.jpg" width="100%" alt="Bloom Filter Cache Penetration Shield — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/data/hash/bloomFilter.md">Bloom Filter Cache Penetration Shield</a></b> &nbsp;<code>O(k)</code><br>
+<sub><a href="https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bloomFilter-cache-shield">▶ Interactive Visualizer</a> · <a href="docs/en/data/hash/bloomFilter.md">Read Guide</a></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-trie-autocomplete"><img src="assets/whiteboard/trie-autocomplete-en.jpg" width="100%" alt="Trie Search Autocomplete — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/data/tree/trie.md">Trie Search Autocomplete</a></b> &nbsp;<code>O(L)</code><br>
+<sub><a href="https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-trie-autocomplete">▶ Interactive Visualizer</a> · <a href="docs/en/data/tree/trie.md">Read Guide</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prefixSum-2d-inclusion"><img src="assets/whiteboard/prefixSum-2d-inclusion-en.jpg" width="100%" alt="2D Prefix Sum Inclusion-Exclusion — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/en/algorithms/patterns/prefixSum.md">2D Prefix Sum Inclusion-Exclusion</a></b> &nbsp;<code>O(1) query</code><br>
+<sub><a href="https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prefixSum-2d-inclusion">▶ Interactive Visualizer</a> · <a href="docs/en/algorithms/patterns/prefixSum.md">Read Guide</a></sub>
 </td>
 </tr>
 </table>
@@ -306,7 +308,7 @@ Interactively push, pop, insert, and delete on Arrays, Strings, Linked Lists, St
 
 | Topic | Time | Space | Key Idea | Visualizer |
 | --- | --- | --- | --- | --- |
-| [Array](docs/en/data/linear/array.md) | `O(1) / O(n)` | `O(n)` | Contiguous memory block delivering O(1) indexed access and superior CPU cache locality. | [▶ Live](https://algo.codefather.cn/en/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [Array](docs/en/data/linear/array.md) | `O(1) / O(n)` | `O(n)` | Stores same-type elements side by side in contiguous memory for instant O(1) indexed access and top CPU cache locality. | [▶ Live](https://algo.codefather.cn/en/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [String](docs/en/data/linear/string.md) | `O(1) / O(n)` | `O(n)` | Character sequence fundamentals: immutability, StringBuilder amortized appends, and UTF-8 pitfalls. | [▶ Live](https://algo.codefather.cn/en/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Singly Linked List](docs/en/data/linear/linked.md) | `O(1) / O(n)` | `O(n)` | Pointer-chained nodes enabling O(1) splice with zero shifting — master the Dummy Head sentinel trick. | [▶ Live](https://algo.codefather.cn/en/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [Doubly Linked List](docs/en/data/linear/doubly.md) | `O(1) / O(n)` | `O(n)` | Nodes hold both prev and next pointers for O(1) self-removal — the backbone of LRU Cache. | [▶ Live](https://algo.codefather.cn/en/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |

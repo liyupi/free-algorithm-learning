@@ -1,93 +1,116 @@
 # Sieve of Eratosthenes (埃拉托斯特尼筛法)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Sieve of Eratosthenes — Mark multiples starting from p² for each prime to find all primes up to n in O(n log log n). It runs in O(n log log n) time and O(n) space, making it a staple technique for coding interviews and production systems.
+The Sieve of Eratosthenes finds all prime numbers up to n in near-linear $O(n \log \log n)$ time by eliminating multiples of each discovered prime starting from $p^2$, completely outperforming $O(n \sqrt{n})$ trial division.
+
+Its strengths are tiny, bug-resistant code and regular strided memory writes that pair exceptionally well with odd-only bitsets and L1-cache segmented blocks in production. Its trade-offs are marking some composites (such as 12 and 30) multiple times and requiring $O(n)$ memory in its basic form.
+
+In real engineering, it powers hash-table prime sizing, cryptographic small-prime pre-screening before Miller-Rabin, and rolling-hash modulus generation. The #1 beginner intuition is twofold: start crossing off multiples at $p^2$ (smaller multiples are already dead) and stop the outer loop at $\sqrt{n}$.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Number Theory | `O(n log log n)` | `O(n)` | `O(n log log n)` |
 
-## Why Trial Division Slows Down
+![Sieve of Eratosthenes Whiteboard Diagram](../../../../assets/whiteboard/primeSieve-en.jpg)
 
-Suppose Yupi wants to count all prime numbers up to `1,000,000`. Checking each number `x` by dividing up to $\sqrt{x}$ works for small bounds, yet reaches $O(n \sqrt{n})$ work at a million and becomes noticeably sluggish.
+## Understanding the Sieve of Eratosthenes by Crossing Out Multiples
 
-## Crossing Out Composites in Bulk
+Suppose you want every prime number between `1` and `30`. Checking each candidate $x$ one by one with trial division up to $\sqrt{x}$ works for 30 numbers, yet slows to $O(n \sqrt{n})$ and crawls at $n = 10^7$.
 
-The Sieve of Eratosthenes flips the question around. Instead of proving each number is prime individually, create a boolean table `isPrime` for `2..n` and systematically cross out all composite multiples. Whatever remains unmarked at the end is guaranteed prime.
+Eratosthenes flipped the question upside down: instead of proving each number prime, **eliminate all composites in bulk** and keep whatever survives! Cross out `0` and `1`. The first surviving value `2` is prime—cross out all of its multiples (`4, 6, 8, ..., 30`). The next survivor `3` is prime—cross out its multiples. Skip `4` (already eliminated), then cross out multiples of `5`, and so on.
 
-Walk `p` from `2` upward. Whenever `isPrime[p]` is still true, `p` is prime, so cross out its multiples. Two tiny observations make it dramatically faster:
+Tracing `n = 30` step by step:
 
-1. Start crossing out at `p * p` rather than `2 * p`. Any smaller multiple like `2 * p` or `3 * p` already has a smaller factor and was eliminated earlier.
-2. Stop the outer loop once `p * p > n`, since larger primes have no multiples left inside `n`.
+| Round | Prime `p` | Start `p²` | Newly Crossed-Out Composites | Notes |
+| --- | --- | --- | --- | --- |
+| Init | — | — | Exclude `0, 1` | Mark `2..30` initially prime |
+| 1 | `2` | `4` | `4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30` | Eliminates every even composite |
+| 2 | `3` | `9` | `9, 15, 21, 27` (`12, 18, 24, 30` already dead) | `6 = 2×3` is already gone |
+| 3 | `5` | `25` | `25` (`30` already dead) | `10, 15, 20` were killed by 2 & 3 |
+| Stop | `7` | `49 > 30` | Outer loop stops (`p * p > n`) | Remaining 10 values are all primes |
 
-**This cuts total runtime down to $O(n \log \log n)$ (practically linear) using $O(n)$ space.**
+The 10 survivors—`[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]`—are every prime up to 30!
 
-## Tracing Up to n = 20
+## Why Marking Starts at p² and the O(n log log n) Proof
 
-Start with `2..20` unmarked:
-1. `p = 2` is prime. Cross out from `4` in steps of `2`: `4, 6, 8, 10, 12, 14, 16, 18, 20`.
-2. `p = 3` is prime. Cross out from `9` in steps of `3`: `9, 12, 15, 18` (notice `12` and `18` are crossed out twice).
-3. `p = 4` is already crossed out, so skip.
-4. `p = 5`: since $5^2 = 25 > 20$, the outer loop finishes.
+Two sharp cuts give the sieve its punch.
 
-Unmarked survivors: `2, 3, 5, 7, 11, 13, 17, 19` (8 primes total).
+![When processing prime p = 5, multiples 10, 15, and 20 are already eliminated—marking starts cleanly at 5² = 25](../../../../assets/whiteboard/primeSieve-p-squared-en.jpg)
 
-## Practical Uses and Pitfalls
+**First, start marking multiples at $p^2$, never $2p$.** Any smaller multiple $k \cdot p$ with $2 \le k < p$ has a prime factor $q \le k < p$, meaning it was already crossed out earlier when the outer loop processed $q$. When `p = 5`, `10`, `15`, and `20` are already eliminated—the very first unvisited composite is $5^2 = 25$.
 
-The Sieve of Eratosthenes is the go-to choice for batch primality queries (like LC 204) and building prime tables, offering tiny code and great CPU cache locality.
+**Second, stop the outer loop at $p \cdot p \le n$ ($\sqrt{n}$).** Every composite $x \le n$ has at least one prime factor $\le \sqrt{n}$ (two factors strictly greater than $\sqrt{n}$ would multiply past $n$). Once every prime up to $\sqrt{n}$ has marked its multiples, every remaining unmarked slot up to $n$ is guaranteed prime.
 
-Watch three common mistakes. Explicitly mark `0` and `1` as non-prime. Guard against 32-bit overflow in `p * p` once `p > 46340` by checking `p <= n / p` or using 64-bit integers. If you must find primes in a narrow high range `[L, R]` where `R` is huge, switch to a Segmented Sieve so you do not allocate an array of size `R`.
+Why is the time complexity $O(n \log \log n)$? Each prime $p \le n$ touches roughly $n / p$ slots, giving the harmonic sum of primes:
 
-## Multi-Language Implementations
+$$T(n) \approx \sum_{p \le n,\, p\text{ prime}} \frac{n}{p} = n \left(\frac{1}{2} + \frac{1}{3} + \frac{1}{5} + \frac{1}{7} + \cdots\right)$$
+
+By **Mertens' Second Theorem**, the sum of reciprocals of primes up to $n$ grows as $\ln(\ln n) + M$ ($M \approx 0.2615$). Even at $n = 10^9$, $\ln(\ln 10^9) \approx 3.03$—virtually a tiny constant!
+
+| Approach | Time for `1..n` | Extra Space | Best Use Case |
+| --- | --- | --- | --- |
+| Repeated Trial Division | $O(n \sqrt{n})$ | $O(1)$ | Single-number primality checks only |
+| Classic $p^2$ Eratosthenes | $O(n \log \log n)$ | $O(n)$ | Cleanest sieve; LeetCode 204 standard |
+| Segmented Eratosthenes | $O((R - L + 1) \log \log R)$ | $O(\sqrt{R} + S)$ | Fits CPU L1 cache; handles huge ranges $[L, R]$ |
+| [Euler Linear Sieve](https://algo.codefather.cn/en/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | Strict $O(n)$ | $O(n)$ | Zero redundant marks + computes SPF and $\varphi(n)$ |
+
+## Cache-Friendly Odd Bitsets and the Segmented Sieve
+
+At $n = 10^8$, a 100 MB boolean array spills far outside CPU caches, turning strided writes `j += p` into cache misses. Two classic upgrades make Eratosthenes blaze past naive linear sieves in real benchmarks:
+
+![Segmented Sieve reuses base primes up to √R to sweep cache-sized local windows across (L, R)](../../../../assets/whiteboard/primeSieve-segmented-window-en.jpg)
+
+1. **Odd-Only Bitset**: Skip all even numbers except `2` and pack 8 flags per byte, slashing memory by 16×.
+2. **Segmented Sieve**: Pre-sieve base primes up to $\sqrt{R}$ once, then sweep a compact L1-sized block (e.g., 32 KB) across $[L, R]$. For each base prime $p$, its first composite inside $[L, R]$ starts at:
+
+$$\text{start} = \max\left(p^2,\; \left\lceil \frac{L}{p} \right\rceil \times p\right)$$
+
+This lets you sieve intervals like $[10^{12}, 10^{12} + 10^6]$ where allocating an array of length $R$ would crash with OOM immediately.
+
+## Four Production Engineering Use Cases
+
+1. **Hash-Table Prime Capacity Sizing**: Modulo-bucketed and double-hashed tables (such as [Open-Addressing Hash Tables](https://algo.codefather.cn/en/data/hash/openAddressingHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)) choose prime capacities from sieved tables so structured keys (multiples of 4 or 8) spread evenly.
+2. **Cryptographic Small-Prime Pre-Screening**: OpenSSL/BoringSSL sieve thousands of small primes at startup to discard >85% of random odd RSA candidates cheaply before running [Binary Exponentiation](https://algo.codefather.cn/en/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)-backed Miller-Rabin tests.
+3. **Rolling-Hash & Bloom Filter Tuning**: Selecting collision-resistant prime moduli for [Rabin-Karp Rolling Hash](https://algo.codefather.cn/en/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and seed families for [Bloom Filters](https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+4. **O(1) Startup Prime Lookup Tables**: Analytics and competitive engines pre-sieve a compact `Uint8Array` once at initialization to answer millions of primality checks in $O(1)$.
+
+## Sieve of Eratosthenes vs. Euler Linear Sieve and Trial Division
+
+Choose **Eratosthenes (or Segmented Eratosthenes)** whenever you simply need all primes up to $n$ or inside a huge range $[L, R]$—its sequential strided writes and bitset friendliness deliver outstanding real-world CPU throughput. Switch to [Euler Linear Sieve](https://algo.codefather.cn/en/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) when you also want a Smallest Prime Factor (`spf[]`) table or multiplicative functions like $\varphi(n)$ in the exact same $O(n)$ sweep.
+
+## Build Classic Eratosthenes Sieve, Then Upgrade to Segmented Sieve
+
+Let's code both versions cleanly across 6 languages.
+
+### 1. Start With the Classic p² Sieve of Eratosthenes
+
+Use a compact byte array (`Uint8Array` in JS/TS), bound the outer loop with `i <= n / i` in 32-bit languages to prevent `i * i` overflow, and begin marking at `i * i`.
+
+#### 💻 Classic p² Sieve of Eratosthenes (Compact Byte Array)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def sieve_of_eratosthenes(n):
-    """
-    埃拉托斯特尼筛法实现 - 用于找出指定范围内的所有素数
-    
-    Args:
-        n: 要筛选素数的范围上限，可以是单个数或[min, max]列表
-        
-    Returns:
-        list: 指定范围内的所有素数列表
-    """
-    # 处理输入参数
-    if isinstance(n, list) and len(n) == 2:
-        min_val, max_val = n
-    else:
-        min_val, max_val = 0, n
-    
-    # 验证输入
-    if max_val <= 1:
+def sieve_primes(n: int) -> list[int]:
+    if n < 2:
         return []
-    
-    # 创建大小为n+1的数组，初始假设所有数字都是素数
-    is_prime = [True] * (max_val + 1)
-    
-    # 0和1不是素数
-    is_prime[0] = is_prime[1] = False
-    
-    # 从2开始筛选过程
-    p = 2
-    while p * p <= max_val:
-        # 如果p是素数，则标记其倍数
+    is_prime = bytearray(b"\x01") * (n + 1)
+    is_prime[0] = is_prime[1] = 0
+    limit = int(n**0.5)
+    for p in range(2, limit + 1):
         if is_prime[p]:
-            # 优化：如果有范围，从范围内第一个p的倍数开始
-            start = max(p * p, (min_val // p + (1 if min_val % p else 0)) * p)
-            
-            # 标记p的所有倍数为非素数
-            for i in range(start, max_val + 1, p):
-                is_prime[i] = False
-        p += 1
-    
-    # 收集范围内的所有素数
-    primes = [i for i in range(max(2, min_val), max_val + 1) if is_prime[i]]
-    
-    return primes
+            # Python 切片批量赋值在 C 层执行，极快
+            start = p * p
+            is_prime[start : n + 1 : p] = bytes(((n - start) // p) + 1)
+    return [i for i in range(2, n + 1) if is_prime[i]]
+
+
+if __name__ == "__main__":
+    assert sieve_primes(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+    assert len(sieve_primes(10000)) == 1229
+    print("OK:", len(sieve_primes(10000)))
 ```
 
 </details>
@@ -96,57 +119,37 @@ def sieve_of_eratosthenes(n):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 埃拉托斯特尼筛法实现 - 用于找出指定范围内的所有素数
- * @param {number[]|number} input - 要筛选素数的范围[min, max]或范围上限
- * @returns {number[]} - 返回指定范围内的所有素数数组
- */
-function sieveOfEratosthenes(input) {
-  let min = 0, max = 0;
-  
-  // 处理输入参数
-  if (Array.isArray(input) && input.length === 2) {
-    [min, max] = input;
-    if (min > max) [min, max] = [max, min];
-  } else if (typeof input === 'number') {
-    max = input;
-  } else {
-    return [];
-  }
-  
-  // 验证输入
-  if (max <= 1) return [];
-  
-  // 创建大小为max+1的数组，初始假设所有数字都是素数
-  const isPrime = Array(max + 1).fill(true);
-  
-  // 0和1不是素数，标记为false
-  isPrime[0] = isPrime[1] = false;
-  
-  // 从2开始筛选过程
-  for (let p = 2; p * p <= max; p++) {
-    // 如果p是素数，则标记其倍数
-    if (isPrime[p]) {
-      // 优化：如果有范围，从范围内第一个p的倍数开始
-      const start = Math.max(p * p, Math.ceil(min / p) * p);
-      
-      // 从start开始标记p的所有倍数为非素数
-      for (let i = start; i <= max; i += p) {
-        isPrime[i] = false;
+// 返回所有 <= n 的质数列表（若需严格 < n，传入 n - 1 即可）
+function sievePrimes(n) {
+  if (n < 2) return [];
+  const isComposite = new Uint8Array(n + 1); // 0 表示质数，1 表示合数
+  isComposite[0] = 1;
+  isComposite[1] = 1;
+  for (let i = 2; i * i <= n; i++) {
+    if (isComposite[i] === 0) {
+      // 从 i * i 起步，小于 i * i 的倍数早已被更小质因子划掉
+      for (let j = i * i; j <= n; j += i) {
+        isComposite[j] = 1;
       }
     }
   }
-  
-  // 收集范围内的所有素数
   const primes = [];
-  for (let i = Math.max(2, min); i <= max; i++) {
-    if (isPrime[i]) {
-      primes.push(i);
-    }
+  for (let i = 2; i <= n; i++) {
+    if (isComposite[i] === 0) primes.push(i);
   }
-  
   return primes;
 }
+
+const p30 = sievePrimes(30);
+const count10k = sievePrimes(10000).length;
+console.log("30 以内质数:", p30);
+console.log("10000 以内质数个数:", count10k);
+const ok =
+  p30.join(",") === "2,3,5,7,11,13,17,19,23,29" &&
+  sievePrimes(1).length === 0 &&
+  sievePrimes(2).length === 1 &&
+  count10k === 1229;
+console.log(ok ? "✅ 经典埃拉托斯特尼筛法自测通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -155,56 +158,22 @@ function sieveOfEratosthenes(input) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Sieve of Eratosthenes
-/**
- * 埃拉托斯特尼筛法实现 - 用于找出指定范围内的所有素数
- * @param {number[]|number} input - 要筛选素数的范围[min, max]或范围上限
- * @returns {number[]} - 返回指定范围内的所有素数数组
- */
-function sieveOfEratosthenes(input) {
-  let min = 0, max = 0;
-  
-  // 处理输入参数
-  if (Array.isArray(input) && input.length === 2) {
-    [min, max] = input;
-    if (min > max) [min, max] = [max, min];
-  } else if (typeof input === 'number') {
-    max = input;
-  } else {
-    return [];
-  }
-  
-  // 验证输入
-  if (max <= 1) return [];
-  
-  // 创建大小为max+1的数组，初始假设所有数字都是素数
-  const isPrime = Array(max + 1).fill(true);
-  
-  // 0和1不是素数，标记为false
-  isPrime[0] = isPrime[1] = false;
-  
-  // 从2开始筛选过程
-  for (let p = 2; p * p <= max; p++) {
-    // 如果p是素数，则标记其倍数
-    if (isPrime[p]) {
-      // 优化：如果有范围，从范围内第一个p的倍数开始
-      const start = Math.max(p * p, Math.ceil(min / p) * p);
-      
-      // 从start开始标记p的所有倍数为非素数
-      for (let i = start; i <= max; i += p) {
-        isPrime[i] = false;
+export function sievePrimes(n: number): number[] {
+  if (n < 2) return [];
+  const isComposite = new Uint8Array(n + 1);
+  isComposite[0] = 1;
+  isComposite[1] = 1;
+  for (let i = 2; i * i <= n; i++) {
+    if (isComposite[i] === 0) {
+      for (let j = i * i; j <= n; j += i) {
+        isComposite[j] = 1;
       }
     }
   }
-  
-  // 收集范围内的所有素数
-  const primes = [];
-  for (let i = Math.max(2, min); i <= max; i++) {
-    if (isPrime[i]) {
-      primes.push(i);
-    }
+  const primes: number[] = [];
+  for (let i = 2; i <= n; i++) {
+    if (isComposite[i] === 0) primes.push(i);
   }
-  
   return primes;
 }
 ```
@@ -218,66 +187,21 @@ function sieveOfEratosthenes(input) {
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 埃拉托斯特尼筛法实现
- */
 public class SieveOfEratosthenes {
-    
-    /**
-     * 使用埃拉托斯特尼筛法找出指定范围内的所有素数
-     * 
-     * @param input 要筛选素数的范围，可以是单个上限值或包含[min, max]的数组
-     * @return 范围内的所有素数列表
-     */
-    public static List<Integer> sieveOfEratosthenes(Object input) {
-        int min = 0, max = 0;
-        
-        // 处理输入参数
-        if (input instanceof int[]) {
-            int[] range = (int[]) input;
-            if (range.length == 2) {
-                min = range[0];
-                max = range[1];
-            }
-        } else if (input instanceof Integer) {
-            max = (Integer) input;
-        } else {
-            return new ArrayList<>();
-        }
-        
-        // 验证输入
-        if (max <= 1) {
-            return new ArrayList<>();
-        }
-        
-        // 创建大小为max+1的布尔数组，初始假设所有数字都是素数
-        boolean[] isPrime = new boolean[max + 1];
-        for (int i = 2; i <= max; i++) {
-            isPrime[i] = true;
-        }
-        
-        // 从2开始筛选过程
-        for (int p = 2; p * p <= max; p++) {
-            // 如果p是素数，则标记其倍数
-            if (isPrime[p]) {
-                // 优化：如果有范围，从范围内第一个p的倍数开始
-                int start = Math.max(p * p, (min / p + (min % p == 0 ? 0 : 1)) * p);
-                
-                // 标记p的所有倍数为非素数
-                for (int i = start; i <= max; i += p) {
-                    isPrime[i] = false;
+    public static List<Integer> sievePrimes(int n) {
+        List<Integer> primes = new ArrayList<>();
+        if (n < 2) return primes;
+        boolean[] isComposite = new boolean[n + 1];
+        for (int i = 2; i <= n / i; i++) { // 用 i <= n / i 防止 i * i 溢出 int
+            if (!isComposite[i]) {
+                for (int j = i * i; j <= n; j += i) {
+                    isComposite[j] = true;
                 }
             }
         }
-        
-        // 收集范围内的所有素数
-        List<Integer> primes = new ArrayList<>();
-        for (int i = Math.max(2, min); i <= max; i++) {
-            if (isPrime[i]) {
-                primes.add(i);
-            }
+        for (int i = 2; i <= n; i++) {
+            if (!isComposite[i]) primes.add(i);
         }
-        
         return primes;
     }
 }
@@ -289,110 +213,24 @@ public class SieveOfEratosthenes {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <cstdint>
 #include <vector>
 
-// 查找小于等于n的所有素数
-std::vector<int> findPrimes(int n) {
-    // 创建一个布尔数组，初始假设所有数都是素数
-    std::vector<bool> isPrime(n + 1, true);
-    
-    // 0和1不是素数
-    if (n >= 0) isPrime[0] = false;
-    if (n >= 1) isPrime[1] = false;
-    
-    // 埃氏筛法核心逻辑
-    for (int i = 2; i * i <= n; i++) {
-        // 如果i是素数
-        if (isPrime[i]) {
-            // 将i的倍数标记为合数，从i*i开始
-            for (int j = i * i; j <= n; j += i) {
-                isPrime[j] = false;
+std::vector<int> sievePrimes(int n) {
+    if (n < 2) return {};
+    std::vector<uint8_t> isComposite(n + 1, 0);
+    for (int i = 2; i <= n / i; ++i) {
+        if (!isComposite[i]) {
+            for (long long j = 1LL * i * i; j <= n; j += i) {
+                isComposite[j] = 1;
             }
         }
     }
-    
-    // 收集所有素数
     std::vector<int> primes;
-    for (int i = 2; i <= n; i++) {
-        if (isPrime[i]) {
-            primes.push_back(i);
-        }
+    for (int i = 2; i <= n; ++i) {
+        if (!isComposite[i]) primes.push_back(i);
     }
-    
     return primes;
-}
-
-// 查找指定范围[min, max]内的所有素数
-std::vector<int> findPrimesInRange(int min, int max) {
-    // 验证输入
-    if (max <= 1) {
-        return std::vector<int>();
-    }
-    
-    // 创建一个布尔数组，初始假设所有数都是素数
-    std::vector<bool> isPrime(max + 1, true);
-    
-    // 0和1不是素数
-    isPrime[0] = isPrime[1] = false;
-    
-    // 埃氏筛法核心逻辑
-    for (int p = 2; p * p <= max; p++) {
-        if (isPrime[p]) {
-            // 优化：计算大于等于min的第一个p的倍数
-            int start = std::max(p * p, ((min + p - 1) / p) * p);
-            
-            // 标记p的所有倍数为非素数
-            for (int i = start; i <= max; i += p) {
-                isPrime[i] = false;
-            }
-        }
-    }
-    
-    // 收集范围内的所有素数
-    std::vector<int> primes;
-    for (int i = std::max(2, min); i <= max; i++) {
-        if (isPrime[i]) {
-            primes.push_back(i);
-        }
-    }
-    
-    return primes;
-}
-
-int main() {
-    int n = 100;
-    std::vector<int> primes = findPrimes(n);
-    
-    std::cout << "小于等于 " << n << " 的素数有:" << std::endl;
-    
-    // 打印所有素数
-    std::cout << "[";
-    for (size_t i = 0; i < primes.size(); i++) {
-        std::cout << primes[i];
-        if (i < primes.size() - 1) {
-            std::cout << ", ";
-        }
-    }
-    std::cout << "]" << std::endl;
-    
-    std::cout << "共 " << primes.size() << " 个素数" << std::endl;
-    
-    // 测试范围查询
-    int min = 50, max = 100;
-    std::vector<int> rangeprimes = findPrimesInRange(min, max);
-    
-    std::cout << "范围 [" << min << ", " << max << "] 内的素数有:" << std::endl;
-    std::cout << "[";
-    for (size_t i = 0; i < rangeprimes.size(); i++) {
-        std::cout << rangeprimes[i];
-        if (i < rangeprimes.size() - 1) {
-            std::cout << ", ";
-        }
-    }
-    std::cout << "]" << std::endl;
-    
-    return 0;
 }
 ```
 
@@ -402,131 +240,345 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package mathalgo
 
-import (
-    "fmt"
-)
-
-// 查找小于等于n的所有素数
-func findPrimes(n int) []int {
-    // 创建一个布尔数组，初始假设所有数都是素数
-    isPrime := make([]bool, n+1)
-    for i := range isPrime {
-        isPrime[i] = true
-    }
-    
-    // 0和1不是素数
-    if n >= 0 {
-        isPrime[0] = false
-    }
-    if n >= 1 {
-        isPrime[1] = false
-    }
-    
-    // 埃氏筛法核心逻辑
-    for i := 2; i*i <= n; i++ {
-        // 如果i是素数
-        if isPrime[i] {
-            // 将i的倍数标记为合数，从i*i开始
-            for j := i * i; j <= n; j += i {
-                isPrime[j] = false
-            }
-        }
-    }
-    
-    // 收集所有素数
-    primes := []int{}
-    for i := 2; i <= n; i++ {
-        if isPrime[i] {
-            primes = append(primes, i)
-        }
-    }
-    
-    return primes
-}
-
-// 支持范围查询的素数筛法
-func findPrimesInRange(min, max int) []int {
-    // 验证输入
-    if max <= 1 {
-        return []int{}
-    }
-    
-    // 创建一个布尔数组，初始假设所有数都是素数
-    isPrime := make([]bool, max+1)
-    for i := range isPrime {
-        isPrime[i] = true
-    }
-    
-    // 0和1不是素数
-    isPrime[0] = false
-    isPrime[1] = false
-    
-    // 埃氏筛法核心逻辑
-    for p := 2; p*p <= max; p++ {
-        if isPrime[p] {
-            // 优化：从范围内第一个p的倍数开始
-            start := p * p
-            if min > p*p {
-                // 计算大于等于min的第一个p的倍数
-                start = (min + p - 1) / p * p
-            }
-            
-            // 标记p的所有倍数为非素数
-            for i := start; i <= max; i += p {
-                isPrime[i] = false
-            }
-        }
-    }
-    
-    // 收集范围内的所有素数
-    primes := []int{}
-    for i := max(2, min); i <= max; i++ {
-        if isPrime[i] {
-            primes = append(primes, i)
-        }
-    }
-    
-    return primes
-}
-
-// 辅助函数：返回两个数中的较大值
-func max(a, b int) int {
-    if a > b {
-        return a
-    }
-    return b
+func SievePrimes(n int) []int {
+	if n < 2 {
+		return nil
+	}
+	isComposite := make([]bool, n+1)
+	for i := 2; i <= n/i; i++ {
+		if !isComposite[i] {
+			for j := i * i; j <= n; j += i {
+				isComposite[j] = true
+			}
+		}
+	}
+	primes := make([]int, 0)
+	for i := 2; i <= n; i++ {
+		if !isComposite[i] {
+			primes = append(primes, i)
+		}
+	}
+	return primes
 }
 ```
 
 </details>
 
+
+### 2. Upgrade to Segmented Sieve for Huge Ranges [L, R]
+
+Precompute base primes up to $\sqrt{R}$, allocate only `R - L + 1` bytes for the target window, and compute each prime's exact first landing slot via `Math.max(p * p, Math.ceil(L / p) * p)`.
+
+#### 💻 Segmented Sieve for Arbitrary Large Ranges [L, R]
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+import math
+
+
+def segmented_sieve(low: int, high: int) -> list[int]:
+    if high < 2 or low > high:
+        return []
+    low = max(2, low)
+    limit = math.isqrt(high)
+    base_mark = bytearray(b"\x01") * (limit + 1)
+    base_primes: list[int] = []
+    for p in range(2, limit + 1):
+        if base_mark[p]:
+            base_primes.append(p)
+            for m in range(p * p, limit + 1, p):
+                base_mark[m] = 0
+
+    seg = bytearray(b"\x01") * (high - low + 1)
+    for p in base_primes:
+        start = max(p * p, ((low + p - 1) // p) * p)
+        for x in range(start, high + 1, p):
+            seg[x - low] = 0
+    return [low + i for i, flag in enumerate(seg) if flag]
+
+
+if __name__ == "__main__":
+    assert segmented_sieve(1, 30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+    assert segmented_sieve(10**9, 10**9 + 50) == [
+        1000000007,
+        1000000009,
+        1000000021,
+        1000000033,
+    ]
+    print("OK:", segmented_sieve(10**9, 10**9 + 50))
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function simpleSieve(limit) {
+  const isComp = new Uint8Array(limit + 1);
+  const primes = [];
+  for (let i = 2; i * i <= limit; i++) {
+    if (!isComp[i]) {
+      for (let j = i * i; j <= limit; j += i) isComp[j] = 1;
+    }
+  }
+  for (let i = 2; i <= limit; i++) {
+    if (!isComp[i]) primes.push(i);
+  }
+  return primes;
+}
+
+// 筛选闭区间 [L, R] 内全部质数（支持 R 高达 10^12，仅需 O(sqrt(R) + (R - L)) 空间）
+function segmentedSieve(L, R) {
+  if (R < 2 || L > R) return [];
+  const low = Math.max(2, L);
+  const limit = Math.floor(Math.sqrt(R));
+  const basePrimes = simpleSieve(limit);
+  const len = R - low + 1;
+  const isComp = new Uint8Array(len);
+
+  for (const p of basePrimes) {
+    // 区间内 >= p*p 的第一个 p 的倍数
+    let start = Math.ceil(low / p) * p;
+    if (start < p * p) start = p * p;
+    for (let x = start; x <= R; x += p) {
+      isComp[x - low] = 1;
+    }
+  }
+
+  const res = [];
+  for (let i = 0; i < len; i++) {
+    if (isComp[i] === 0) res.push(low + i);
+  }
+  return res;
+}
+
+const small = segmentedSieve(1, 30);
+const huge = segmentedSieve(1000000000, 1000000050);
+console.log("[1, 30] 分段筛:", small);
+console.log("[10^9, 10^9 + 50] 内质数:", huge);
+const ok =
+  small.join(",") === "2,3,5,7,11,13,17,19,23,29" &&
+  huge.join(",") === "1000000007,1000000009,1000000021,1000000033";
+console.log(ok ? "✅ 大区间分段筛自测通过" : "❌ 检查实现");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+function simpleSieve(limit: number): number[] {
+  const isComp = new Uint8Array(limit + 1);
+  const primes: number[] = [];
+  for (let i = 2; i * i <= limit; i++) {
+    if (!isComp[i]) {
+      for (let j = i * i; j <= limit; j += i) isComp[j] = 1;
+    }
+  }
+  for (let i = 2; i <= limit; i++) {
+    if (!isComp[i]) primes.push(i);
+  }
+  return primes;
+}
+
+export function segmentedSieve(L: number, R: number): number[] {
+  if (R < 2 || L > R) return [];
+  const low = Math.max(2, L);
+  const basePrimes = simpleSieve(Math.floor(Math.sqrt(R)));
+  const len = R - low + 1;
+  const isComp = new Uint8Array(len);
+
+  for (const p of basePrimes) {
+    let start = Math.ceil(low / p) * p;
+    if (start < p * p) start = p * p;
+    for (let x = start; x <= R; x += p) {
+      isComp[x - low] = 1;
+    }
+  }
+
+  const res: number[] = [];
+  for (let i = 0; i < len; i++) {
+    if (isComp[i] === 0) res.push(low + i);
+  }
+  return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class SegmentedSieve {
+    public static List<Long> segmentedSieve(long L, long R) {
+        List<Long> res = new ArrayList<>();
+        if (R < 2 || L > R) return res;
+        long low = Math.max(2L, L);
+        int limit = (int) Math.sqrt(R);
+        boolean[] baseComp = new boolean[limit + 1];
+        List<Integer> basePrimes = new ArrayList<>();
+        for (int i = 2; i <= limit; i++) {
+            if (!baseComp[i]) {
+                basePrimes.add(i);
+                for (long j = 1L * i * i; j <= limit; j += i) baseComp[(int) j] = true;
+            }
+        }
+        int len = (int) (R - low + 1);
+        boolean[] segComp = new boolean[len];
+        for (int p : basePrimes) {
+            long start = Math.max(1L * p * p, ((low + p - 1) / p) * p);
+            for (long x = start; x <= R; x += p) {
+                segComp[(int) (x - low)] = true;
+            }
+        }
+        for (int i = 0; i < len; i++) {
+            if (!segComp[i]) res.add(low + i);
+        }
+        return res;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+std::vector<long long> segmentedSieve(long long L, long long R) {
+    if (R < 2 || L > R) return {};
+    long long low = std::max(2LL, L);
+    long long limit = static_cast<long long>(std::sqrt((long double)R));
+    std::vector<uint8_t> baseComp(limit + 1, 0);
+    std::vector<long long> basePrimes;
+    for (long long i = 2; i <= limit; ++i) {
+        if (!baseComp[i]) {
+            basePrimes.push_back(i);
+            for (long long j = i * i; j <= limit; j += i) baseComp[j] = 1;
+        }
+    }
+    std::vector<uint8_t> segComp(R - low + 1, 0);
+    for (long long p : basePrimes) {
+        long long start = std::max(p * p, ((low + p - 1) / p) * p);
+        for (long long x = start; x <= R; x += p) {
+            segComp[x - low] = 1;
+        }
+    }
+    std::vector<long long> res;
+    for (long long i = 0; i <= R - low; ++i) {
+        if (!segComp[i]) res.push_back(low + i);
+    }
+    return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package mathalgo
+
+import "math"
+
+func SegmentedSieve(L, R int64) []int64 {
+	if R < 2 || L > R {
+		return nil
+	}
+	low := L
+	if low < 2 {
+		low = 2
+	}
+	limit := int64(math.Sqrt(float64(R)))
+	baseComp := make([]bool, limit+1)
+	var basePrimes []int64
+	for i := int64(2); i <= limit; i++ {
+		if !baseComp[i] {
+			basePrimes = append(basePrimes, i)
+			for j := i * i; j <= limit; j += i {
+				baseComp[j] = true
+			}
+		}
+	}
+	segComp := make([]bool, R-low+1)
+	for _, p := range basePrimes {
+		start := ((low + p - 1) / p) * p
+		if start < p*p {
+			start = p * p
+		}
+		for x := start; x <= R; x += p {
+			segComp[x-low] = true
+		}
+	}
+	res := make([]int64, 0)
+	for i := int64(0); i <= R-low; i++ {
+		if !segComp[i] {
+			res = append(res, low+i)
+		}
+	}
+	return res
+}
+```
+
+</details>
+
+
+## Variants and Practical Optimizations
+
+- **Wheel Factorization**: Skipping multiples of 2, 3, and 5 (a mod-30 wheel) eliminates >73% of candidates up front—the engine behind industrial libraries like `primesieve`.
+- **Bitset Packing**: Combining odd-only indexing with [Bit Manipulation](https://algo.codefather.cn/en/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) shrinks RAM usage by 16× so far larger chunks stay hot in L1/L2 cache.
+- **Zero-Redundancy Linear Sieve**: Upgrade to [Euler Linear Sieve](https://algo.codefather.cn/en/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to mark every composite strictly once.
+
+## What to Learn Next
+
+1. Continue immediately to [Euler Linear Sieve](https://algo.codefather.cn/en/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to eliminate duplicate marks and unlock $O(\log x)$ factorization.
+2. See prime numbers in systems practice inside [Rabin-Karp Rolling Hash](https://algo.codefather.cn/en/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Open-Addressing Hash Tables](https://algo.codefather.cn/en/data/hash/openAddressingHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Solve LC 204 `Count Primes` (watch the strictly-less-than `n` rule!), LC 2523, and [Perfect Squares](https://algo.codefather.cn/en/problems/279-perfect-squares?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#204 Count Primes](https://leetcode.com/problems/count-primes/) (Medium)
+- [#2523 Closest Prime Numbers in Range](https://leetcode.com/problems/closest-prime-numbers-in-range/) (Medium)
+- [#2601 Prime Subtraction Operation](https://leetcode.com/problems/prime-subtraction-operation/) (Medium)
+- [#2761 Prime Pairs With Target Sum](https://leetcode.com/problems/prime-pairs-with-target-sum/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Sieve of Eratosthenes?**
+**Q: Why does the outer loop of the Sieve of Eratosthenes stop at √n?**
 
-Sieve of Eratosthenes operates in O(n log log n) time and O(n) space.
+For any prime p > √n, its first unmarked multiple p² already exceeds n. Every composite <= n must have a prime factor <= √n, so all composites are eliminated before p passes √n.
 
-**Q: What is the fastest way for beginners to master Sieve of Eratosthenes?**
+**Q: Why is an optimized Sieve of Eratosthenes often faster in practice than the O(n) Euler Linear Sieve?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+At n = 10^8, ln(ln n) is only ~2.9, while a segmented odd-bitset Eratosthenes stays inside CPU L1 cache with zero modulo divisions and predictable strided writes—beating Euler Sieve's random i * p memory jumps.
 
-**Q: When should I choose Sieve of Eratosthenes over alternatives?**
+**Q: How should I handle boundaries for LeetCode 204 (strictly less than n) without off-by-one bugs?**
 
-Mark multiples starting from p² for each prime to find all primes up to n in O(n log log n). Inside Number Theory workflows, reach for Sieve of Eratosthenes whenever you see 埃拉托斯特尼筛法, Sieve of Eratosthenes, primeSieve requirements or when a brute-force solution hits latency or timeout limits.
+Return 0 if n <= 2. Allocate size n (indices 0..n-1), loop outer i * i < n and inner j = i * i; j < n; j += i, then count unmarked indices in [2, n - 1].
 
-**Q: What are the most common interview pitfalls with Sieve of Eratosthenes?**
+**Q: Why must a segmented sieve start marking at max(p * p, ceil(L / p) * p) instead of just ceil(L / p) * p?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+When L <= p, ceil(L / p) * p equals p itself, which would wrongly cross out the prime p as composite! Taking max with p * p protects p itself and preserves the p² optimization.
 
-**Q: Where is Sieve of Eratosthenes actually used in real-world software engineering?**
+**Q: Should I use the Sieve of Eratosthenes to check if a single huge number like 10^12 is prime?**
 
-As a core building block of Number Theory, Sieve of Eratosthenes powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Sieve of Eratosthenes?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Number Theory, then test your selection intuition in our Comparisons and Hot 100 sections.
+No—for one number up to ~10^12, simple O(√x) trial division takes ~10^6 steps with O(1) space. For 64-bit (10^18) or cryptographic integers, use Miller-Rabin primality testing.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

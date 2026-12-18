@@ -1,135 +1,116 @@
 # Coin Change (零钱兑换)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/coinChange?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Coin Change — Find the fewest coins to make an amount — learn why Greedy fails and how DP solves it cleanly. It runs in O(n · amount) time and O(amount) space, making it a staple technique for coding interviews and production systems.
+Coin Change asks for the minimum number of unlimited-supply coins needed to reach an exact target amount—a classic minimum-count Unbounded Knapsack model and the clearest counterexample against blind greedy heuristics.
+
+By defining `dp[a]` as the fewest coins required to make amount `a`, bottom-up DP solves every denomination set in $O(n \cdot \text{amount})$ time and $O(\text{amount})$ space, initializing unreachable states to a safe sentinel `amount + 1` with `dp[0] = 0`.
+
+Production systems rely on this pattern in vending-machine coin dispensers with partial stock, cloud credit voucher bundling, standard logistics carton packing, and fixed-size audio/packet framing.
+
+Hold onto two core rules first: greedy only works on special canonical currency systems and fails on arbitrary denominations, and minimum-count DP must initialize unreachable slots to `amount + 1` rather than `0` or overflow-prone `INT_MAX`.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n · amount)` | `O(amount)` | `O(n · amount)` |
 
-## Buying a 6-Yuan Coffee With the Fewest Coins
+![Coin Change Whiteboard Diagram](../../../../assets/whiteboard/coinChange-en.jpg)
 
-Suppose Yupi wants to pay exactly `6` yuan at a vending machine using an unlimited supply of coins valued `[1, 3, 4]`. What is the **minimum number of coins** needed?
+## A Vending-Machine Coin Trap That Breaks Greedy
 
-## Why Greedy Fails Here
+Picture buying a `6`-unit coffee from a quirky vending machine that only accepts coins of values `1`, `3`, and `4` (unlimited supply). Following everyday cashier intuition, grabbing the largest coin `4` first leaves `2`, forcing `4 + 1 + 1` (`3` coins)—even though `3 + 3` uses only `2` coins!
 
-The natural greedy urge is to always pick the largest coin that fits. Starting with `4` leaves `2`, forcing two `1`s (`4 + 1 + 1`) for **3 coins**.
+![Coins (1, 3, 4) making 6: greedy picks 4+1+1 (3 coins) while DP finds 3+3 (2 coins)](../../../../assets/whiteboard/coinChange-greedy-fail-en.jpg)
 
-Yet two `3`s (`3 + 3`) hit `6` in just **2 coins**. Real-world currencies are carefully designed for greedy change-making, whereas arbitrary coin sets require Dynamic Programming.
+Worse still, suppose the denominations are `[2, 5, 10]` for target `6`. Greedy grabs `5`, leaves an unpayable `1`, and falsely declares no solution exists—while `2 + 2 + 2` solves it cleanly in `3` coins.
 
-## Solving It as Minimum Unbounded Knapsack
+**Everyday currencies like USD `[1, 5, 10, 25]` are specially crafted canonical systems where greedy happens to work; on arbitrary coin sets, greedy can both overpay and miss valid solutions entirely.**
 
-Define `dp[a]` as the fewest coins required to sum to `a`. Trying every coin `c <= a` as the last coin added gives one clean recurrence.
+## Structuring Optimal Subproblems
 
-$$dp[a] = \min_{c \in coins,\ c \le a} (dp[a - c] + 1)$$
+Define `dp[a]` as **the minimum number of coins required to form exact amount `a`**. Whichever coin `c <= a` is placed as the final coin in an optimal solution, the remaining amount `a - c` must also be solved using its own minimum number of coins:
 
-## Step-by-Step Hand Trace
+$$dp[a] = \min_{c \in \text{coins},\; c \le a} \big(dp[a - c] + 1\big)$$
 
-Initialize `dp[0] = 0` and every other slot to `amount + 1 = 7` (a safe sentinel acting as infinity) for `coins = [1, 3, 4]` and `amount = 6`.
+## The Critical Sentinel Trap in Minimum-Count DP
 
-| Amount `a` | Candidates `dp[a - c] + 1` | Chosen `dp[a]` | Example Coins |
+Two beginner bugs dominate Coin Change implementations. First, initializing `dp` to `0` causes `min` to stay trapped at `0` forever. Second, initializing to `INT_MAX` in Java or C++ causes `dp[a - c] + 1` to **overflow into negative two billion** on unreachable states!
+
+![Safe sentinel amount + 1 avoids both all-zero min trap and INT_MAX + 1 integer overflow](../../../../assets/whiteboard/coinChange-sentinel-overflow-en.jpg)
+
+**Initialize `dp[1..amount]` to `amount + 1` and set `dp[0] = 0`.** Because the smallest possible positive coin is `1`, no valid solution can ever exceed `amount` coins, making `amount + 1` an overflow-safe infinity sentinel. After filling the table, return `-1` if `dp[amount] > amount`.
+
+## Step-by-Step Trace for `coins = [1, 3, 4]`, `amount = 6`
+
+With sentinel `INF = 7`, tracking both `dp[a]` and the chosen coin `choice[a]` produces:
+
+![Three incoming transitions (-1, -3, -4) into dp(6) selecting min(dp(5), dp(3), dp(2)) + 1 = 2](../../../../assets/whiteboard/coinChange-dp-transitions-en.jpg)
+
+| Amount `a` | Candidate Counts `dp[a - c] + 1` | Optimal `dp[a]` | `choice[a]` | Optimal Coins |
+| --- | --- | --- | --- | --- |
+| `0` | Base case | `0` | `-` | `[]` |
+| `1` | `c=1`: `dp[0]+1 = 1` | `1` | `1` | `[1]` |
+| `2` | `c=1`: `dp[1]+1 = 2` | `2` | `1` | `[1, 1]` |
+| `3` | `c=1` -> `3`; `c=3` -> `dp[0]+1 = 1` | `1` | `3` | `[3]` |
+| `4` | `c=1` -> `2`; `c=3` -> `2`; `c=4` -> `1` | `1` | `4` | `[4]` |
+| `5` | `c=1` -> `2`; `c=3` -> `3`; `c=4` -> `2` | `2` | `1` | `[4, 1]` |
+| `6` | `c=1` -> `3`; `c=3` -> `dp[3]+1 = 2`; `c=4` -> `3` | `2` | `3` | `[3, 3]` |
+
+Walking backward through `choice` from `6 -> 3 -> 0` immediately reconstructs `[3, 3]`.
+
+## Another Angle Coin Change Is Also Unweighted Shortest Path (BFS)
+
+Viewing every amount `0..amount` as a graph node with unit-cost edges `a -> a - c`, finding the fewest coins is literally shortest path on an unweighted graph—solvable by [Breadth-First Search (BFS)](https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)! BFS can terminate early when the answer uses very few large coins, though bottom-up 1D DP remains cleaner and faster in worst-case cache locality.
+
+| Approach | Time | Space | Key Characteristic |
 | --- | --- | --- | --- |
-| `0` | Base case | `0` | `[]` |
-| `1` | Coin `1`: `1` | `1` | `[1]` |
-| `2` | Coin `1`: `2` | `2` | `[1, 1]` |
-| `3` | Coin `1`: `3`, Coin `3`: `1` | `1` | `[3]` |
-| `4` | Coin `1`: `2`, Coin `3`: `2`, Coin `4`: `1` | `1` | `[4]` |
-| `5` | Coin `1`: `2`, Coin `3`: `3`, Coin `4`: `2` | `2` | `[4, 1]` |
-| `6` | Coin `1`: `3`, Coin `3`: `2`, Coin `4`: `3` | `2` | `[3, 3]` |
+| Brute-Force Recursion | Exponential | $O(\text{amount})$ | Recomputes overlapping remainders repeatedly |
+| Top-Down Memoization | $O(n \cdot \text{amount})$ | $O(\text{amount})$ | Skips unreachable states; watch recursion depth |
+| Bottom-Up 1D DP | $O(n \cdot \text{amount})$ | $O(\text{amount})$ | Zero recursion stack, cache-friendly, interview default |
+| Unweighted BFS | $O(n \cdot \text{amount})$ | $O(\text{amount})$ | Can exit early on shallow answers; needs `visited` queue |
 
-Reading `dp[6]` gives `2`. Total time is $O(n \cdot \text{amount})$ and space is $O(\text{amount})$.
+## Where Coin Change Powers Real-World Engineering
 
-## Common Pitfalls to Avoid
+**Vending & Ticketing Dispensers With Partial Coin Stock**: When a kiosk runs out of specific denominations, greedy change-making breaks; DP reliably dispenses minimum coins without false failures.
 
-Never initialize `dp` to `0` when taking minimums, or `min` will stick at `0`. Use `amount + 1` rather than `INT_MAX` so `dp[a - c] + 1` can never overflow. Finally, check `dp[amount] > amount` at the end and return `-1` when the target cannot be formed.
+**Cloud Voucher & Credit Bundling**: Billing engines cover exact invoice amounts with the fewest fixed-denomination prepaid packages to keep ledger entries clean.
 
-## Multi-Language Implementations
+**Standard Carton Logistics Packing**: Warehouses pack exact aggregate volumes using the fewest standard box sizes to cut handling and base shipping surcharges.
+
+**Fixed-Frame Audio & Network Framing**: Codecs supporting discrete frame lengths (10ms, 20ms, 40ms, 60ms) cover exact padding intervals with minimal packet header overhead.
+
+## Coin Change vs. Greedy vs. Coin Change II
+
+Use `[1, 3, 4]` for `6` as your instant proof whenever differentiating DP from Greedy (see [DP vs. Greedy](https://algo.codefather.cn/en/compare/dp-vs-greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)). Also separate **Coin Change (LC 322, minimum coins)** from **Coin Change II (LC 518, combination count)** covered in [Unbounded Knapsack](https://algo.codefather.cn/en/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning): LC 322 uses `min` with `amount + 1` initialization and is order-independent, whereas LC 518 uses `+=` with `dp[0] = 1` and requires coins in the outer loop.
+
+## Build the 1D Minimum Solver, Then Reconstruct Exact Coins
+
+### 1. Safe-Sentinel 1D Bottom-Up Coin Change (LC 322)
+
+#### 💻 Standard 1D Coin Change With Safe Sentinel
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def coin_change(coins, amount):
-    """
-    硬币找零问题的动态规划解法
-    
-    Args:
-        coins: 硬币面值列表
-        amount: 目标金额
-    
-    Returns:
-        凑齐金额所需的最少硬币数量，如果无法凑齐则返回-1
-    """
-    if amount == 0:
-        return 0
-    
-    # dp[i]表示凑齐金额i所需的最少硬币数量
-    dp = [float('inf')] * (amount + 1)
-    dp[0] = 0  # 凑齐金额0不需要硬币
-    
-    # 填充DP数组
-    for i in range(1, amount + 1):
-        for coin in coins:
-            if coin <= i:
-                dp[i] = min(dp[i], dp[i - coin] + 1)
-    
-    # 如果dp[amount]仍为无穷大，表示无法凑齐
-    return -1 if dp[amount] == float('inf') else dp[amount]
-
-# 进阶版：同时追踪使用的硬币
-def coin_change_with_tracking(coins, amount):
-    """
-    硬币找零问题的动态规划解法，并追踪使用的硬币
-    
-    Args:
-        coins: 硬币面值列表
-        amount: 目标金额
-    
-    Returns:
-        包含最少硬币数量和使用的硬币的字典
-    """
-    if amount == 0:
-        return {"count": 0, "used_coins": {}}
-    
-    dp = [float('inf')] * (amount + 1)
+def coin_change(coins: list[int], amount: int) -> int:
+    inf = amount + 1
+    dp = [inf] * (amount + 1)
     dp[0] = 0
-    
-    # 用于追踪每个金额使用的硬币
-    coin_used = [-1] * (amount + 1)
-    
-    for i in range(1, amount + 1):
-        for j, coin in enumerate(coins):
-            if coin <= i and dp[i - coin] != float('inf') and dp[i - coin] + 1 < dp[i]:
-                dp[i] = dp[i - coin] + 1
-                coin_used[i] = j  # 记录使用的硬币索引
-    
-    if dp[amount] == float('inf'):
-        return {"count": -1, "used_coins": {}}
-    
-    # 回溯找出所使用的硬币
-    used_coins = {}
-    remaining_amount = amount
-    
-    while remaining_amount > 0:
-        coin_index = coin_used[remaining_amount]
-        coin = coins[coin_index]
-        used_coins[coin] = used_coins.get(coin, 0) + 1
-        remaining_amount -= coin
-    
-    return {"count": dp[amount], "used_coins": used_coins}
 
-# 示例使用
-coins = [1, 2, 5]
-amount = 11
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            if dp[a - coin] + 1 < dp[a]:
+                dp[a] = dp[a - coin] + 1
 
-print(f"凑齐金额 {amount} 需要的最少硬币数量: {coin_change(coins, amount)}")
+    return -1 if dp[amount] > amount else dp[amount]
 
-result = coin_change_with_tracking(coins, amount)
-print(f"凑齐金额 {amount} 需要的最少硬币数量: {result['count']}")
-print("使用的硬币:")
-for coin, count in result["used_coins"].items():
-    print(f"面值 {coin}: {count} 个")
+
+if __name__ == "__main__":
+    assert coin_change([1, 3, 4], 6) == 2
+    assert coin_change([2, 5, 10], 6) == 3
+    assert coin_change([2], 3) == -1
+    assert coin_change([1, 2, 5], 0) == 0
 ```
 
 </details>
@@ -138,58 +119,31 @@ for coin, count in result["used_coins"].items():
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 硬币找零问题的动态规划解法
- * @param {number[]} coins - 硬币面值数组
- * @param {number} amount - 目标金额
- * @return {number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回 -1
- */
 function coinChange(coins, amount) {
-  const dp = Array(amount + 1).fill(Infinity);
+  const INF = amount + 1; // 永不溢出的安全无穷大哨兵
+  const dp = new Array(amount + 1).fill(INF);
   dp[0] = 0;
-  for (let i = 1; i <= amount; i++) {
-    for (const coin of coins) {
-      if (coin <= i && dp[i - coin] + 1 < dp[i]) {
-        dp[i] = dp[i - coin] + 1;
+
+  for (const coin of coins) {
+    for (let a = coin; a <= amount; a++) {
+      if (dp[a - coin] + 1 < dp[a]) {
+        dp[a] = dp[a - coin] + 1;
       }
     }
   }
-  return dp[amount] === Infinity ? -1 : dp[amount];
+  return dp[amount] > amount ? -1 : dp[amount];
 }
 
-function coinChangeWithTracking(coins, amount) {
-  if (amount === 0) return { count: 0, usedCoins: {} };
-  const dp = Array(amount + 1).fill(Infinity);
-  const coinUsed = Array(amount + 1).fill(-1);
-  dp[0] = 0;
-
-  for (let i = 1; i <= amount; i++) {
-    for (let j = 0; j < coins.length; j++) {
-      const coin = coins[j];
-      if (coin <= i && dp[i - coin] !== Infinity && dp[i - coin] + 1 < dp[i]) {
-        dp[i] = dp[i - coin] + 1;
-        coinUsed[i] = j;
-      }
-    }
-  }
-
-  if (dp[amount] === Infinity) return { count: -1, usedCoins: {} };
-
-  const usedCoins = {};
-  let remaining = amount;
-  while (remaining > 0) {
-    const coin = coins[coinUsed[remaining]];
-    usedCoins[coin] = (usedCoins[coin] || 0) + 1;
-    remaining -= coin;
-  }
-  return { count: dp[amount], usedCoins };
-}
-
-const coins = [1, 2, 5];
-const amount = 11;
-console.log(`最少硬币数量: ${coinChange(coins, amount)}`);
-const result = coinChangeWithTracking(coins, amount);
-console.log("硬币组合:", JSON.stringify(result.usedCoins));
+const r1 = coinChange([1, 3, 4], 6);   // 期望 2（3+3，击败贪心的 4+1+1）
+const r2 = coinChange([2, 5, 10], 6);  // 期望 3（2+2+2，击败贪心的无解）
+const r3 = coinChange([2], 3);         // 期望 -1（凑不出）
+const r4 = coinChange([1, 2, 5], 0);   // 期望 0
+console.log("[1,3,4] 凑 6:", r1, "| [2,5,10] 凑 6:", r2, "| [2] 凑 3:", r3, "| 凑 0:", r4);
+console.log(
+  r1 === 2 && r2 === 3 && r3 === -1 && r4 === 0
+    ? "✅ 一维零钱兑换安全哨兵版校验通过"
+    : "❌ 校验失败"
+);
 ```
 
 </details>
@@ -198,59 +152,20 @@ console.log("硬币组合:", JSON.stringify(result.usedCoins));
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Coin Change
-/**
- * 硬币找零问题的动态规划解法
- * @param {number[]} coins - 硬币面值数组
- * @param {number} amount - 目标金额
- * @return {number} - 凑齐金额所需的最少硬币数量，如果无法凑齐则返回 -1
- */
-function coinChange(coins, amount) {
-  const dp = Array(amount + 1).fill(Infinity);
+export function coinChange(coins: number[], amount: number): number {
+  const INF = amount + 1;
+  const dp = new Array<number>(amount + 1).fill(INF);
   dp[0] = 0;
-  for (let i = 1; i <= amount; i++) {
-    for (const coin of coins) {
-      if (coin <= i && dp[i - coin] + 1 < dp[i]) {
-        dp[i] = dp[i - coin] + 1;
+
+  for (const coin of coins) {
+    for (let a = coin; a <= amount; a++) {
+      if (dp[a - coin] + 1 < dp[a]) {
+        dp[a] = dp[a - coin] + 1;
       }
     }
   }
-  return dp[amount] === Infinity ? -1 : dp[amount];
+  return dp[amount] > amount ? -1 : dp[amount];
 }
-
-function coinChangeWithTracking(coins, amount) {
-  if (amount === 0) return { count: 0, usedCoins: {} };
-  const dp = Array(amount + 1).fill(Infinity);
-  const coinUsed = Array(amount + 1).fill(-1);
-  dp[0] = 0;
-
-  for (let i = 1; i <= amount; i++) {
-    for (let j = 0; j < coins.length; j++) {
-      const coin = coins[j];
-      if (coin <= i && dp[i - coin] !== Infinity && dp[i - coin] + 1 < dp[i]) {
-        dp[i] = dp[i - coin] + 1;
-        coinUsed[i] = j;
-      }
-    }
-  }
-
-  if (dp[amount] === Infinity) return { count: -1, usedCoins: {} };
-
-  const usedCoins = {};
-  let remaining = amount;
-  while (remaining > 0) {
-    const coin = coins[coinUsed[remaining]];
-    usedCoins[coin] = (usedCoins[coin] || 0) + 1;
-    remaining -= coin;
-  }
-  return { count: dp[amount], usedCoins };
-}
-
-const coins = [1, 2, 5];
-const amount = 11;
-console.log(`最少硬币数量: ${coinChange(coins, amount)}`);
-const result = coinChangeWithTracking(coins, amount);
-console.log("硬币组合:", JSON.stringify(result.usedCoins));
 ```
 
 </details>
@@ -259,41 +174,23 @@ console.log("硬币组合:", JSON.stringify(result.usedCoins));
 <summary><b>Java</b></summary>
 
 ```java
+import java.util.Arrays;
+
 public class CoinChange {
     public static int coinChange(int[] coins, int amount) {
-        // 定义dp数组，dp[i]表示凑成金额i所需的最少硬币数
+        int inf = amount + 1;
         int[] dp = new int[amount + 1];
-        
-        // 初始化dp数组，除了dp[0]=0外，其他都初始化为一个较大的值
-        Arrays.fill(dp, amount + 1);
+        Arrays.fill(dp, inf);
         dp[0] = 0;
-        
-        // 遍历所有可能的金额
-        for (int i = 1; i <= amount; i++) {
-            // 遍历所有硬币面值
-            for (int coin : coins) {
-                // 只有当硬币面值小于等于当前金额时才能使用
-                if (coin <= i) {
-                    // 状态转移方程
-                    dp[i] = Math.min(dp[i], dp[i - coin] + 1);
+
+        for (int coin : coins) {
+            for (int a = coin; a <= amount; a++) {
+                if (dp[a - coin] + 1 < dp[a]) {
+                    dp[a] = dp[a - coin] + 1;
                 }
             }
         }
-        
-        // 如果dp[amount]仍然是初始值，说明无法凑出amount
         return dp[amount] > amount ? -1 : dp[amount];
-    }
-    
-    public static void main(String[] args) {
-        int[] coins = {1, 2, 5};
-        int amount = 11;
-        
-        System.out.println("最少需要 " + coinChange(coins, amount) + " 个硬币");
-        
-        int[] coins2 = {2};
-        int amount2 = 3;
-        
-        System.out.println("最少需要 " + coinChange(coins2, amount2) + " 个硬币");
     }
 }
 ```
@@ -304,46 +201,20 @@ public class CoinChange {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
 #include <vector>
 #include <algorithm>
-#include <climits>
 
-int coinChange(std::vector<int>& coins, int amount) {
-    // 定义dp数组，dp[i]表示凑成金额i所需的最少硬币数
-    std::vector<int> dp(amount + 1, amount + 1);
-    
-    // 初始化，凑成金额0需要0个硬币
+int coinChange(const std::vector<int>& coins, int amount) {
+    int inf = amount + 1;
+    std::vector<int> dp(amount + 1, inf);
     dp[0] = 0;
-    
-    // 遍历所有可能的金额
-    for (int i = 1; i <= amount; i++) {
-        // 遍历所有硬币面值
-        for (int coin : coins) {
-            // 只有当硬币面值小于等于当前金额时才能使用
-            if (coin <= i) {
-                // 状态转移方程
-                dp[i] = std::min(dp[i], dp[i - coin] + 1);
-            }
+
+    for (int coin : coins) {
+        for (int a = coin; a <= amount; ++a) {
+            dp[a] = std::min(dp[a], dp[a - coin] + 1);
         }
     }
-    
-    // 如果dp[amount]仍然是初始值，说明无法凑出amount
     return dp[amount] > amount ? -1 : dp[amount];
-}
-
-int main() {
-    std::vector<int> coins = {1, 2, 5};
-    int amount = 11;
-    
-    std::cout << "最少需要 " << coinChange(coins, amount) << " 个硬币" << std::endl;
-    
-    std::vector<int> coins2 = {2};
-    int amount2 = 3;
-    
-    std::cout << "最少需要 " << coinChange(coins2, amount2) << " 个硬币" << std::endl;
-    
-    return 0;
 }
 ```
 
@@ -353,142 +224,309 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package dp
 
-import (
-    "fmt"
-    "math"
-)
+func CoinChange(coins []int, amount int) int {
+	inf := amount + 1
+	dp := make([]int, amount+1)
+	for i := 1; i <= amount; i++ {
+		dp[i] = inf
+	}
+	for _, coin := range coins {
+		for a := coin; a <= amount; a++ {
+			if dp[a-coin]+1 < dp[a] {
+				dp[a] = dp[a-coin] + 1
+			}
+		}
+	}
+	if dp[amount] > amount {
+		return -1
+	}
+	return dp[amount]
+}
+```
 
-func coinChange(coins []int, amount int) int {
-    // 定义dp数组，dp[i]表示凑成金额i所需的最少硬币数
-    dp := make([]int, amount+1)
-    
-    // 初始化dp数组，除了dp[0]=0外，其他都初始化为一个较大的值
-    for i := 1; i <= amount; i++ {
-        dp[i] = amount + 1
-    }
+</details>
+
+
+### 2. Reconstruct the Exact Coins Used + Count Combinations
+
+#### 💻 Reconstruct Optimal Coin List + Count Combinations
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def coin_change_with_plan(coins: list[int], amount: int) -> tuple[int, list[int], int]:
+    inf = amount + 1
+    dp = [inf] * (amount + 1)
+    choice = [-1] * (amount + 1)
+    ways = [0] * (amount + 1)
     dp[0] = 0
-    
-    // 遍历所有可能的金额
-    for i := 1; i <= amount; i++ {
-        // 遍历所有硬币面值
-        for _, coin := range coins {
-            // 只有当硬币面值小于等于当前金额时才能使用
-            if coin <= i {
-                // 状态转移方程
-                dp[i] = int(math.Min(float64(dp[i]), float64(dp[i-coin]+1)))
-            }
-        }
+    ways[0] = 1
+
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            ways[a] += ways[a - coin]
+            if dp[a - coin] + 1 < dp[a]:
+                dp[a] = dp[a - coin] + 1
+                choice[a] = coin
+
+    if dp[amount] > amount:
+        return -1, [], 0
+
+    picked: list[int] = []
+    cur = amount
+    while cur > 0:
+        picked.append(choice[cur])
+        cur -= choice[cur]
+    return dp[amount], picked, ways[amount]
+
+
+if __name__ == "__main__":
+    cnt, used, total_ways = coin_change_with_plan([1, 3, 4], 6)
+    assert cnt == 2 and sum(used) == 6 and total_ways == 4
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function coinChangeWithPlan(coins, amount) {
+  const INF = amount + 1;
+  const dp = new Array(amount + 1).fill(INF);
+  const choice = new Array(amount + 1).fill(-1);
+  const ways = new Array(amount + 1).fill(0);
+  dp[0] = 0;
+  ways[0] = 1;
+
+  for (const coin of coins) {
+    for (let a = coin; a <= amount; a++) {
+      // 同步统计无序组合数（LC 518）
+      ways[a] += ways[a - coin];
+      // 更新最少枚数并记录本次选用的硬币
+      if (dp[a - coin] + 1 < dp[a]) {
+        dp[a] = dp[a - coin] + 1;
+        choice[a] = coin;
+      }
     }
-    
-    // 如果dp[amount]仍然是初始值，说明无法凑出amount
-    if dp[amount] > amount {
-        return -1
-    }
-    return dp[amount]
+  }
+
+  if (dp[amount] > amount) {
+    return { minCoins: -1, picked: [], ways: 0 };
+  }
+
+  const picked = [];
+  let cur = amount;
+  while (cur > 0) {
+    picked.push(choice[cur]);
+    cur -= choice[cur];
+  }
+  return { minCoins: dp[amount], picked, ways: ways[amount] };
 }
 
-func main() {
-    coins := []int{1, 2, 5}
-    amount := 11
-    
-    fmt.Printf("最少需要 %d 个硬币\n", coinChange(coins, amount))
-    
-    coins2 := []int{2}
-    amount2 := 3
-    
-    fmt.Printf("最少需要 %d 个硬币\n", coinChange(coins2, amount2))
+const plan = coinChangeWithPlan([1, 3, 4], 6);
+const plan2 = coinChangeWithPlan([1, 2, 5], 11);
+console.log("[1,3,4] 凑 6  -> 最少枚数:", plan.minCoins, "具体硬币:", plan.picked, "组合总数:", plan.ways);
+console.log("[1,2,5] 凑 11 -> 最少枚数:", plan2.minCoins, "具体硬币:", plan2.picked, "组合总数:", plan2.ways);
+const sum1 = plan.picked.reduce((s, x) => s + x, 0);
+const sum2 = plan2.picked.reduce((s, x) => s + x, 0);
+console.log(
+  plan.minCoins === 2 && sum1 === 6 && plan.ways === 4 && plan2.minCoins === 3 && sum2 === 11
+    ? "✅ 硬币方案还原与组合计数校验通过"
+    : "❌ 校验失败"
+);
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export interface CoinPlan {
+  minCoins: number;
+  picked: number[];
+  ways: number;
+}
+
+export function coinChangeWithPlan(coins: number[], amount: number): CoinPlan {
+  const INF = amount + 1;
+  const dp = new Array<number>(amount + 1).fill(INF);
+  const choice = new Array<number>(amount + 1).fill(-1);
+  const ways = new Array<number>(amount + 1).fill(0);
+  dp[0] = 0;
+  ways[0] = 1;
+
+  for (const coin of coins) {
+    for (let a = coin; a <= amount; a++) {
+      ways[a] += ways[a - coin];
+      if (dp[a - coin] + 1 < dp[a]) {
+        dp[a] = dp[a - coin] + 1;
+        choice[a] = coin;
+      }
+    }
+  }
+
+  if (dp[amount] > amount) return { minCoins: -1, picked: [], ways: 0 };
+
+  const picked: number[] = [];
+  let cur = amount;
+  while (cur > 0) {
+    picked.push(choice[cur]);
+    cur -= choice[cur];
+  }
+  return { minCoins: dp[amount], picked, ways: ways[amount] };
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <limits.h>
+```java
+import java.util.*;
 
-int min(int a, int b) {
-    return a < b ? a : b;
-}
+public class CoinChangePlan {
+    public static List<Integer> solveAndReconstruct(int[] coins, int amount) {
+        int inf = amount + 1;
+        int[] dp = new int[amount + 1];
+        int[] choice = new int[amount + 1];
+        Arrays.fill(dp, inf);
+        Arrays.fill(choice, -1);
+        dp[0] = 0;
 
-int coinChange(int* coins, int coinsSize, int amount) {
-    // 定义dp数组，dp[i]表示凑成金额i所需的最少硬币数
-    int* dp = (int*)malloc((amount + 1) * sizeof(int));
-    
-    // 初始化dp数组，除了dp[0]=0外，其他都初始化为一个较大的值
-    dp[0] = 0;
-    for (int i = 1; i <= amount; i++) {
-        dp[i] = amount + 1;
-    }
-    
-    // 遍历所有可能的金额
-    for (int i = 1; i <= amount; i++) {
-        // 遍历所有硬币面值
-        for (int j = 0; j < coinsSize; j++) {
-            // 只有当硬币面值小于等于当前金额时才能使用
-            if (coins[j] <= i) {
-                // 状态转移方程
-                dp[i] = min(dp[i], dp[i - coins[j]] + 1);
+        for (int coin : coins) {
+            for (int a = coin; a <= amount; a++) {
+                if (dp[a - coin] + 1 < dp[a]) {
+                    dp[a] = dp[a - coin] + 1;
+                    choice[a] = coin;
+                }
             }
         }
+        List<Integer> picked = new ArrayList<>();
+        if (dp[amount] > amount) return picked;
+        for (int cur = amount; cur > 0; cur -= choice[cur]) {
+            picked.add(choice[cur]);
+        }
+        return picked;
     }
-    
-    // 如果dp[amount]仍然是初始值，说明无法凑出amount
-    int result = dp[amount] > amount ? -1 : dp[amount];
-    
-    free(dp);
-    return result;
-}
-
-int main() {
-    int coins[] = {1, 2, 5};
-    int coinsSize = sizeof(coins) / sizeof(coins[0]);
-    int amount = 11;
-    
-    printf("最少需要 %d 个硬币\n", coinChange(coins, coinsSize, amount));
-    
-    int coins2[] = {2};
-    int coinsSize2 = sizeof(coins2) / sizeof(coins2[0]);
-    int amount2 = 3;
-    
-    printf("最少需要 %d 个硬币\n", coinChange(coins2, coinsSize2, amount2));
-    
-    return 0;
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+std::vector<int> coinChangePlan(const std::vector<int>& coins, int amount) {
+    int inf = amount + 1;
+    std::vector<int> dp(amount + 1, inf);
+    std::vector<int> choice(amount + 1, -1);
+    dp[0] = 0;
+
+    for (int coin : coins) {
+        for (int a = coin; a <= amount; ++a) {
+            if (dp[a - coin] + 1 < dp[a]) {
+                dp[a] = dp[a - coin] + 1;
+                choice[a] = coin;
+            }
+        }
+    }
+    if (dp[amount] > amount) return {};
+    std::vector<int> picked;
+    for (int cur = amount; cur > 0; cur -= choice[cur]) {
+        picked.push_back(choice[cur]);
+    }
+    return picked;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package dp
+
+func CoinChangePlan(coins []int, amount int) ([]int, int) {
+	inf := amount + 1
+	dp := make([]int, amount+1)
+	choice := make([]int, amount+1)
+	ways := make([]int, amount+1)
+	for i := 1; i <= amount; i++ {
+		dp[i] = inf
+		choice[i] = -1
+	}
+	ways[0] = 1
+	for _, coin := range coins {
+		for a := coin; a <= amount; a++ {
+			ways[a] += ways[a-coin]
+			if dp[a-coin]+1 < dp[a] {
+				dp[a] = dp[a-coin] + 1
+				choice[a] = coin
+			}
+		}
+	}
+	if dp[amount] > amount {
+		return nil, 0
+	}
+	var picked []int
+	for cur := amount; cur > 0; cur -= choice[cur] {
+		picked = append(picked, choice[cur])
+	}
+	return picked, ways[amount]
+}
+```
+
+</details>
+
+
+## Common Variants & What to Learn Next
+
+Natural extensions include **Finite Coin Stock** (bounded knapsack via binary splitting), **Perfect Squares** ([LC 279](https://algo.codefather.cn/en/problems/279-perfect-squares?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), where coins are `1, 4, 9...`), and **Minimum Cost for Tickets** (LC 983, weighted costs over day passes).
+
+Continue along this path:
+
+1. Solve [Coin Change](https://algo.codefather.cn/en/problems/322-coin-change?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Perfect Squares](https://algo.codefather.cn/en/problems/279-perfect-squares?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) from memory.
+2. Pivot into Sequence DP with the iconic two-solution classic [Longest Increasing Subsequence (LIS)](https://algo.codefather.cn/en/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Review [0-1 Knapsack](https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Unbounded Knapsack](https://algo.codefather.cn/en/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) together to cement the entire Knapsack family.
+
+## Curated LeetCode Practice
+
+- [#322 Coin Change](https://leetcode.com/problems/coin-change/) (Medium)
+- [#518 Coin Change II](https://leetcode.com/problems/coin-change-ii/) (Medium)
+- [#279 Perfect Squares](https://leetcode.com/problems/perfect-squares/) (Medium)
+- [#983 Minimum Cost For Tickets](https://leetcode.com/problems/minimum-cost-for-tickets/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Coin Change?**
+**Q: Why does greedy change-making work for real-world USD or RMB notes but fail on general Coin Change?**
 
-Coin Change operates in O(n · amount) time and O(amount) space.
+Real currencies like [1, 5, 10, 20, 50, 100] are deliberately chosen to form canonical coin systems where greedy is provably optimal. Arbitrary inputs like [1, 3, 4] violate that property and require DP.
 
-**Q: What is the fastest way for beginners to master Coin Change?**
+**Q: In Coin Change (LC 322), is it better to put amount or coins in the outer loop?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Both produce the exact same minimum count in O(n · amount). Putting coins outside and iterating a from coin to amount inside avoids the if (a >= coin) branch and matches the universal Unbounded Knapsack template cleanly.
 
-**Q: When should I choose Coin Change over alternatives?**
+**Q: How do you modify Coin Change to also output the exact list of coins used?**
 
-Find the fewest coins to make an amount — learn why Greedy fails and how DP solves it cleanly. Inside Dynamic Programming workflows, reach for Coin Change whenever you see 零钱兑换, Coin Change, coinChange requirements or when a brute-force solution hits latency or timeout limits.
+Maintain a parallel choice[0..amount] array storing the coin that last improved dp[a]. After DP finishes, trace backward from cur = amount via cur -= choice[cur] until reaching 0.
 
-**Q: What are the most common interview pitfalls with Coin Change?**
+**Q: When can BFS beat bottom-up DP on Coin Change?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+When amount is huge yet a few large coins reach it in 2–3 steps, BFS discovers 0 within a couple layers and exits early without visiting all intermediate amounts. On average inputs, flat-array 1D DP has much lower constant overhead.
 
-**Q: Where is Coin Change actually used in real-world software engineering?**
+**Q: Does Coin Change DP require the coins array to be sorted or filtered before running?**
 
-As a core building block of Dynamic Programming, Coin Change powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Coin Change?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Dynamic Programming, then test your selection intuition in our Comparisons and Hot 100 sections.
+No sorting or pre-filtering is needed. Starting the inner loop at a = coin automatically skips any coin larger than amount, and the DP yields the exact optimum regardless of coin order.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

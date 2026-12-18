@@ -1,265 +1,238 @@
 # B-Tree (B 树)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/b-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-B-Tree — Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
+A B-Tree is a self-balancing multi-way search tree engineered specifically for disk and block storage. Each node aligns to a single disk page and packs multiple sorted keys alongside data pointers and child branches, flattening tree height dramatically to cut expensive disk I/O from dozens of seeks down to just three or four.
+
+Modern filesystems (APFS, Btrfs, XFS, NTFS) and document database storage engines rely heavily on the B-Tree family for fast on-disk indexing.
+
+The #1 beginner intuition for B-Trees is "wide and flat beats disk I/O." Once you picture each node as a full disk page and see how full nodes split by promoting their median key upward, B+ Trees in MySQL become effortless to understand.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## Why Disks Hate Tall Trees
+![B-Tree Whiteboard Diagram](../../../../assets/whiteboard/b-tree-en.jpg)
 
-When Yupi looked into how databases fetch one record out of tens of millions in just a few milliseconds, a natural question popped up. Why not simply store a Red-Black tree on disk?
+## Understanding B-Trees Through a Library Cart
 
-A binary tree holding 10 million rows stands roughly 24 levels tall. Following 24 pointers in RAM is instant, while jumping to 24 random disk locations triggers 24 slow I/O reads and stalls the database.
+In RAM, chasing pointers takes nanoseconds. Once your dataset outgrows memory and lands on SSD or spinning disks, the rules change overnight: reading a block from disk is orders of magnitude slower than touching RAM.
 
-**Disks reward wide, shallow trees that read big blocks at once. That exact hardware reality gave birth to the B-Tree.**
+Think of RAM as a notepad right beside your keyboard, and disk storage as an archive across the street. If you store 1 million records on disk inside a [Red-Black Tree](https://algo.codefather.cn/en/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) or [AVL Tree](https://algo.codefather.cn/en/data/tree/avl-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), each node branches only 2 ways, pushing height to ~20 levels. Every hop down costs another round trip across the street—20 disk reads just to find one record.
 
-## Packing One Node Per Disk Page
+A **B-Tree** ("B" stands for Balanced, not Binary) solves this hardware mismatch head-on. Since disks always transfer data in whole blocks (typically 4KB or 16KB pages) anyway, why haul back 1 key per trip when one cart can carry hundreds of sorted keys and child pointers in a single page read?
 
-Instead of holding one key and two children per node, a B-Tree packs hundreds of sorted keys and hundreds of child pointers into a single node, sized precisely to match one disk page (such as 4 KB or 16 KB).
+![Binary Search Tree vs Multi-Way Balanced B-Tree disk I/O comparison](../../../../assets/whiteboard/b-tree-disk-page-en.jpg)
 
-One disk fetch brings hundreds of keys into RAM together, where binary search picks the right child branch in nanoseconds. With a branching factor of 1,000, a tree only 3 levels deep can index a billion records in at most 3 disk reads.
+Widening branching factor from 2 to hundreds crushes a 20-level tree down to just 3 flat levels for the exact same million keys, slashing disk I/O dramatically.
 
-## Hand-Tracing a Split
+## Core Invariants of an Order-m B-Tree
 
-Take a tiny B-Tree where each node holds at most 2 keys and up to 3 children. Let us insert `10, 20, 30, 40, 50`.
+To keep every page full enough and every branch balanced, an order-$m$ B-Tree enforces four strict rules:
 
-1. Insert `10` and `20` into the root node as `[10, 20]`.
-2. Insert `30`, overflowing the root to `[10, 20, 30]`. Split immediately by promoting the middle key `20` to become a new root, leaving `[10]` on the left and `[30]` on the right.
-3. Insert `40` into the right leaf, forming `[30, 40]`.
-4. Insert `50`, overflowing that leaf to `[30, 40, 50]`. Promote `40` up into the root so the root becomes `[20, 40]` with three leaves `[10]`, `[30]`, and `[50]`.
+1. **Keys and payloads live together in every node**: both internal and leaf nodes hold sorted keys alongside their data records (or record pointers), so searching for a key located in an internal node finishes early without descending all the way to a leaf.
+2. **Multi-way interval routing**: an internal node with $k$ sorted keys partitions the key space into $k + 1$ child subtrees. In the hero root `[10 | 25]`, the left subtree holds `< 10`, middle holds `10..25`, and right holds `> 25`.
+3. **At least half full**: every node except the root holds between $\lceil m/2 \rceil - 1$ and $m - 1$ keys, avoiding half-empty pages while leaving room for inserts.
+4. **Uniform leaf depth**: every single leaf resides at the exact same level, guaranteeing balanced $O(\log_m n)$ height under any insertion order.
 
-Because the tree grows upward only when the root splits, every leaf stays on the exact same level automatically.
+## Bottom-Up Growth via Node Overflow Splits
 
-## Real-World Uses and Pitfalls
+Ordinary binary search trees grow downward by attaching new leaves, which lets skewed paths stretch arbitrarily deep. A B-Tree stays perfectly level because it grows **bottom-up via splits**.
 
-B-Trees power MongoDB indexes and filesystems like NTFS and ext4. Their famous sibling, the B+ Tree, drives MySQL InnoDB and PostgreSQL.
+![B-Tree node overflow split promoting median key upward](../../../../assets/whiteboard/b-tree-node-split-en.jpg)
 
-A common interview mix-up is confusing B-Trees with B+ Trees. Standard B-Trees store payload records inside internal nodes too, while B+ Trees push all payloads to linked leaf nodes. That keeps internal nodes smaller for higher fan-out and turns range scans into a fast sequential walk across the leaf list.
+Suppose a node holding at most 3 keys already contains `[10 | 20 | 30]` and we insert `25`. Temporarily overflowing to `[10 | 20 | 25 | 30]`, the B-Tree promotes the median `20` upward into the parent and splits the remaining keys into two balanced siblings `[10]` and `[25 | 30]`. If the root itself overflows, promoting its median creates a brand-new root—increasing the depth of **all** leaves simultaneously by 1.
 
-## Multi-Language Implementations
+Deletion reverses the logic: if removing a key drops a node below its minimum occupancy, it first borrows a key from a rich sibling via parent rotation, or merges with a sibling plus the parent separator key if neither sibling has spare keys.
+
+| Operation | Underlying Mechanics | Complexity (Disk I/Os) |
+| --- | --- | --- |
+| Point Search `search(k)` | Binary search inside each loaded page; may hit inside internal nodes | $O(\log_m n)$ page reads |
+| Insert `insert(k)` | Insert sorted into leaf page; split and promote median on overflow | $O(\log_m n)$ |
+| Delete `delete(k)` | Replace internal key with predecessor/successor; borrow or merge if underfull | $O(\log_m n)$ |
+| Range Scan | Requires in-order traversal hopping up and down parent/child pages | $O(\log_m n + k)$ (more random jumps) |
+
+**Once a page is in RAM, CPU [Binary Search](https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) inside the page takes microseconds—tree height $\log_m n$ (disk page reads) dominates total latency.**
+
+## Where B-Trees Power Production Systems
+
+First, **modern filesystems** rely on the B-Tree family for directory entries, metadata, and free-space extent tracking—including macOS APFS, Linux Btrfs and XFS, and Windows NTFS.
+
+Second, document engines like **MongoDB** favor fast single-document lookups by key; because B-Tree internal nodes store data pointers directly, hot keys near the root can resolve without descending all the way to the leaves.
+
+Third, embedded key-value stores and disk-backed dictionaries use classic B-Trees whenever compact single-key lookups matter more than wide sequential scans.
+
+## Comparing B-Trees With Neighboring Trees
+
+Against a [Red-Black Tree](https://algo.codefather.cn/en/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), the split is purely RAM vs. Disk: Red-Black Trees shine in memory (Java `TreeMap`, Linux CFS) where node overhead stays small and rotations are $O(1)$, while B-Trees shine on disk where minimizing page fetches wins by orders of magnitude.
+
+Against its successor the [B+ Tree](https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), storing full payloads inside internal B-Tree nodes reduces keys per 16KB page (smaller fan-out), and lacking linked leaves forces range queries to bounce up and down internal nodes. Dive deeper in [B-Tree vs. B+ Tree](https://algo.codefather.cn/en/compare/b-tree-vs-b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On Implementation: Proactive-Split B-Tree
+
+Implementing a B-Tree using minimum degree `t` (keys per non-root node in `[t - 1, 2t - 1]`) becomes surprisingly clean with **proactive single-pass splitting**: as `insert` walks down from the root, any full child (`2t - 1` keys) splits immediately before descending, eliminating messy upward backtracking.
+
+#### 💻 Minimum-Degree B-Tree (Search + Proactive-Split Insert)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+class BTreeNode:
+    def __init__(self, t: int, leaf: bool = True):
+        self.t = t
+        self.leaf = leaf
+        self.keys = []
+        self.children = []
+
+class BTree:
+    def __init__(self, t: int = 2):
+        self.t = t
+        self.root = BTreeNode(t, True)
+
+    def search(self, key: int, node=None) -> bool:
+        node = self.root if node is None else node
+        i = 0
+        while i < len(node.keys) and key > node.keys[i]:
+            i += 1
+        if i < len(node.keys) and node.keys[i] == key:
+            return True
+        return False if node.leaf else self.search(key, node.children[i])
+
+    def _split_child(self, parent: BTreeNode, idx: int) -> None:
+        t = self.t
+        full = parent.children[idx]
+        right = BTreeNode(t, full.leaf)
+        median = full.keys[t - 1]
+        right.keys = full.keys[t:]
+        full.keys = full.keys[:t - 1]
+        if not full.leaf:
+            right.children = full.children[t:]
+            full.children = full.children[:t]
+        parent.children.insert(idx + 1, right)
+        parent.keys.insert(idx, median)
+
+    def insert(self, key: int) -> None:
+        if len(self.root.keys) == 2 * self.t - 1:
+            next_root = BTreeNode(self.t, False)
+            next_root.children.append(self.root)
+            self._split_child(next_root, 0)
+            self.root = next_root
+        self._insert_non_full(self.root, key)
+
+    def _insert_non_full(self, node: BTreeNode, key: int) -> None:
+        i = len(node.keys) - 1
+        if node.leaf:
+            while i >= 0 and key < node.keys[i]:
+                i -= 1
+            node.keys.insert(i + 1, key)
+            return
+        while i >= 0 and key < node.keys[i]:
+            i -= 1
+        i += 1
+        if len(node.children[i].keys) == 2 * self.t - 1:
+            self._split_child(node, i)
+            if key > node.keys[i]:
+                i += 1
+        self._insert_non_full(node.children[i], key)
+```
+
+</details>
 
 <details open>
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// B树节点类
-class Node {
-  constructor(isLeaf = true, order = 3) {
-    this.keys = []; // 存储键值
-    this.values = []; // 存储与键值对应的数据
-    this.children = []; // 存储子节点
-    this.isLeaf = isLeaf; // 是否为叶子节点
-    this.order = order; // B树的阶数
+class BTreeNode {
+  constructor(t, leaf = true) {
+    this.t = t;          // 最小度数：键数上限为 2t - 1
+    this.leaf = leaf;
+    this.keys = [];
+    this.children = [];
   }
 }
 
-// B树类实现
 class BTree {
-  constructor(order = 3) {
-    this.root = new Node(true, order);
-    this.order = order; // 树的阶数
-    this.minKeys = Math.floor(order / 2) - 1; // 非根节点的最小键数
-    this.maxKeys = order - 1; // 节点的最大键数
+  constructor(t = 2) {
+    this.t = t;
+    this.root = new BTreeNode(t, true);
   }
 
-  // 查找特定键值
-  search(key) {
-    return this._search(this.root, key);
-  }
-
-  // 内部查找方法，递归查找键值
-  _search(node, key) {
+  // O(log_t n) 逐层二分/有序查找，内部节点命中立即返回
+  search(key, node = this.root) {
     let i = 0;
-    while (i < node.keys.length && key > node.keys[i]) {
-      i++;
-    }
-
-    if (i < node.keys.length && key === node.keys[i]) {
-      return { node, index: i };
-    }
-
-    if (node.isLeaf) {
-      return null;
-    }
-
-    return this._search(node.children[i], key);
+    while (i < node.keys.length && key > node.keys[i]) i++;
+    if (i < node.keys.length && node.keys[i] === key) return { node, index: i };
+    if (node.leaf) return null;
+    return this.search(key, node.children[i]);
   }
 
-  // 插入键值到B树
-  insert(key, value = key) {
-    // 如果根节点已满，需要分裂
-    if (this.root.keys.length === this.maxKeys) {
-      const newRoot = new Node(false, this.order);
-      newRoot.children.push(this.root);
-      this._splitChild(newRoot, 0);
-      this.root = newRoot;
+  // 把 parent.children[idx]（已满 2t - 1 个键）一分为二，中位数上推给 parent
+  _splitChild(parent, idx) {
+    const t = this.t;
+    const full = parent.children[idx];
+    const right = new BTreeNode(t, full.leaf);
+    const median = full.keys[t - 1];
+
+    right.keys = full.keys.slice(t);
+    full.keys = full.keys.slice(0, t - 1);
+    if (!full.leaf) {
+      right.children = full.children.slice(t);
+      full.children = full.children.slice(0, t);
     }
-    this._insertNonFull(this.root, key, value);
+
+    parent.children.splice(idx + 1, 0, right);
+    parent.keys.splice(idx, 0, median);
   }
 
-  // 向非满节点中插入键值
-  _insertNonFull(node, key, value) {
+  insert(key) {
+    const r = this.root;
+    if (r.keys.length === 2 * this.t - 1) {
+      const nextRoot = new BTreeNode(this.t, false);
+      nextRoot.children.push(r);
+      this._splitChild(nextRoot, 0);
+      this.root = nextRoot;
+    }
+    this._insertNonFull(this.root, key);
+  }
+
+  _insertNonFull(node, key) {
     let i = node.keys.length - 1;
-
-    // 叶子节点：直接插入
-    if (node.isLeaf) {
-      while (i >= 0 && key < node.keys[i]) {
-        i--;
-      }
-      if (i >= 0 && key === node.keys[i]) {
-        node.values[i] = value;
-        return;
-      }
+    if (node.leaf) {
+      while (i >= 0 && key < node.keys[i]) i--;
       node.keys.splice(i + 1, 0, key);
-      node.values.splice(i + 1, 0, value);
-    } else {
-      // 非叶子节点：找到合适的子节点
-      while (i >= 0 && key < node.keys[i]) {
-        i--;
-      }
-      i++;
-
-      // 如果子节点已满，需要分裂
-      if (node.children[i].keys.length === this.maxKeys) {
-        this._splitChild(node, i);
-        if (key > node.keys[i]) {
-          i++;
-        }
-      }
-      this._insertNonFull(node.children[i], key, value);
+      return;
     }
+    while (i >= 0 && key < node.keys[i]) i--;
+    i++;
+    if (node.children[i].keys.length === 2 * this.t - 1) {
+      this._splitChild(node, i);
+      if (key > node.keys[i]) i++;
+    }
+    this._insertNonFull(node.children[i], key);
   }
 
-  // 分裂子节点 - 关键操作
-  _splitChild(parent, index) {
-    const child = parent.children[index];
-    const newChild = new Node(child.isLeaf, this.order);
-    
-    // 中间值索引
-    const mid = Math.floor(this.maxKeys / 2);
-    
-    // 获取中间键和值
-    const midKey = child.keys[mid];
-    const midValue = child.values[mid];
-    
-    // 将中间键后面的键和值移动到新节点
-    newChild.keys = child.keys.splice(mid + 1);
-    newChild.values = child.values.splice(mid + 1);
-    
-    // 如果不是叶子节点，移动子节点
-    if (!child.isLeaf) {
-      newChild.children = child.children.splice(mid + 1);
+  inorder(node = this.root, out = []) {
+    for (let i = 0; i < node.keys.length; i++) {
+      if (!node.leaf) this.inorder(node.children[i], out);
+      out.push(node.keys[i]);
     }
-    
-    // 从原节点中移除中间键和值（在B树中，中间键上升到父节点）
-    child.keys.splice(mid, 1);
-    child.values.splice(mid, 1);
-    
-    // 将中间键和值插入到父节点
-    parent.keys.splice(index, 0, midKey);
-    parent.values.splice(index, 0, midValue);
-    
-    // 将新节点加入到父节点的子节点列表
-    parent.children.splice(index + 1, 0, newChild);
-  }
-
-  // 删除键值
-  delete(key) {
-    if (!this.root) return;
-    
-    // 执行删除操作
-    this._delete(this.root, key);
-    
-    // 如果根节点为空，且有子节点，更新根节点
-    if (this.root.keys.length === 0 && !this.root.isLeaf) {
-      this.root = this.root.children[0];
-    }
-  }
-
-  // 删除操作的内部实现
-  _delete(node, key) {
-    let index = this._findKey(node, key);
-    
-    // 如果键值在当前节点中
-    if (index < node.keys.length && node.keys[index] === key) {
-      // 如果是叶子节点，直接删除
-      if (node.isLeaf) {
-        this._deleteFromLeaf(node, index);
-      } else {
-        // 如果是内部节点，使用前驱或后继替换
-        this._deleteFromNonLeaf(node, index);
-      }
-    } else {
-      // 键值不在当前节点，可能在子节点中
-      if (node.isLeaf) {
-        return; // 键不存在
-      }
-      
-      // 确保子节点有足够的键值
-      if (node.children[index].keys.length <= this.minKeys) {
-        this._fillChild(node, index);
-      }
-      
-      // 递归到子节点删除
-      if (index >= node.children.length) {
-        index--;
-      }
-      this._delete(node.children[index], key);
-    }
-  }
-  
-  // 从叶子节点删除键值
-  _deleteFromLeaf(node, index) {
-    node.keys.splice(index, 1);
-    node.values.splice(index, 1);
-  }
-  
-  // 合并节点 - 关键操作
-  _mergeNodes(node, index) {
-    const leftChild = node.children[index];
-    const rightChild = node.children[index + 1];
-    
-    // 将父节点的键值下移到左子节点
-    leftChild.keys.push(node.keys[index]);
-    leftChild.values.push(node.values[index]);
-    
-    // 合并键值和子节点
-    leftChild.keys = leftChild.keys.concat(rightChild.keys);
-    leftChild.values = leftChild.values.concat(rightChild.values);
-    
-    // 如果不是叶子节点，合并子节点
-    if (!leftChild.isLeaf) {
-      leftChild.children = leftChild.children.concat(rightChild.children);
-    }
-    
-    // 从父节点移除分隔键和右子节点
-    node.keys.splice(index, 1);
-    node.values.splice(index, 1);
-    node.children.splice(index + 1, 1);
-  }
-  
-  // 从兄弟节点借键 - 关键操作
-  _borrowFromPrev(node, index) {
-    const child = node.children[index];
-    const leftSibling = node.children[index - 1];
-    
-    // 为子节点腾出空间
-    child.keys.unshift(node.keys[index - 1]);
-    child.values.unshift(node.values[index - 1]);
-    
-    // 如果不是叶子节点，移动子节点
-    if (!child.isLeaf) {
-      child.children.unshift(leftSibling.children.pop());
-    }
-    
-    // 更新父节点键值
-    node.keys[index - 1] = leftSibling.keys.pop();
-    node.values[index - 1] = leftSibling.values.pop();
+    if (!node.leaf) this.inorder(node.children[node.keys.length], out);
+    return out;
   }
 }
+
+// 运行演示与自测（t = 2，单节点上限 3 个键）
+const bt = new BTree(2);
+[10, 20, 30, 25, 5, 15, 35, 12].forEach((k) => bt.insert(k));
+const sorted = bt.inorder();
+console.log("根节点键:", bt.root.keys, "中序有序输出:", sorted);
+console.log("查找 25:", bt.search(25) !== null, "查找 99:", bt.search(99) !== null);
+console.log(
+  JSON.stringify(sorted) === "[5,10,12,15,20,25,30,35]" && bt.search(25) && !bt.search(99)
+    ? "✅ B 树节点分裂与查找验证全部通过"
+    : "❌ 检查实现"
+);
 ```
 
 </details>
@@ -268,255 +241,348 @@ class BTree {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of B-Tree
-// B树节点类
-class Node {
-  constructor(isLeaf = true, order = 3) {
-    this.keys = []; // 存储键值
-    this.values = []; // 存储与键值对应的数据
-    this.children = []; // 存储子节点
-    this.isLeaf = isLeaf; // 是否为叶子节点
-    this.order = order; // B树的阶数
-  }
+class BTreeNode {
+  keys: number[] = [];
+  children: BTreeNode[] = [];
+  constructor(public t: number, public leaf = true) {}
 }
 
-// B树类实现
 class BTree {
-  constructor(order = 3) {
-    this.root = new Node(true, order);
-    this.order = order; // 树的阶数
-    this.minKeys = Math.floor(order / 2) - 1; // 非根节点的最小键数
-    this.maxKeys = order - 1; // 节点的最大键数
+  root: BTreeNode;
+  constructor(private t = 2) {
+    this.root = new BTreeNode(t, true);
   }
 
-  // 查找特定键值
-  search(key) {
-    return this._search(this.root, key);
-  }
-
-  // 内部查找方法，递归查找键值
-  _search(node, key) {
+  search(key: number, node: BTreeNode = this.root): boolean {
     let i = 0;
-    while (i < node.keys.length && key > node.keys[i]) {
-      i++;
-    }
-
-    if (i < node.keys.length && key === node.keys[i]) {
-      return { node, index: i };
-    }
-
-    if (node.isLeaf) {
-      return null;
-    }
-
-    return this._search(node.children[i], key);
+    while (i < node.keys.length && key > node.keys[i]) i++;
+    if (i < node.keys.length && node.keys[i] === key) return true;
+    return node.leaf ? false : this.search(key, node.children[i]);
   }
 
-  // 插入键值到B树
-  insert(key, value = key) {
-    // 如果根节点已满，需要分裂
-    if (this.root.keys.length === this.maxKeys) {
-      const newRoot = new Node(false, this.order);
-      newRoot.children.push(this.root);
-      this._splitChild(newRoot, 0);
-      this.root = newRoot;
+  private splitChild(parent: BTreeNode, idx: number): void {
+    const t = this.t;
+    const full = parent.children[idx];
+    const right = new BTreeNode(t, full.leaf);
+    const median = full.keys[t - 1];
+    right.keys = full.keys.slice(t);
+    full.keys = full.keys.slice(0, t - 1);
+    if (!full.leaf) {
+      right.children = full.children.slice(t);
+      full.children = full.children.slice(0, t);
     }
-    this._insertNonFull(this.root, key, value);
+    parent.children.splice(idx + 1, 0, right);
+    parent.keys.splice(idx, 0, median);
   }
 
-  // 向非满节点中插入键值
-  _insertNonFull(node, key, value) {
+  insert(key: number): void {
+    if (this.root.keys.length === 2 * this.t - 1) {
+      const nextRoot = new BTreeNode(this.t, false);
+      nextRoot.children.push(this.root);
+      this.splitChild(nextRoot, 0);
+      this.root = nextRoot;
+    }
+    this.insertNonFull(this.root, key);
+  }
+
+  private insertNonFull(node: BTreeNode, key: number): void {
     let i = node.keys.length - 1;
-
-    // 叶子节点：直接插入
-    if (node.isLeaf) {
-      while (i >= 0 && key < node.keys[i]) {
-        i--;
-      }
-      if (i >= 0 && key === node.keys[i]) {
-        node.values[i] = value;
-        return;
-      }
+    if (node.leaf) {
+      while (i >= 0 && key < node.keys[i]) i--;
       node.keys.splice(i + 1, 0, key);
-      node.values.splice(i + 1, 0, value);
-    } else {
-      // 非叶子节点：找到合适的子节点
-      while (i >= 0 && key < node.keys[i]) {
-        i--;
-      }
-      i++;
-
-      // 如果子节点已满，需要分裂
-      if (node.children[i].keys.length === this.maxKeys) {
-        this._splitChild(node, i);
-        if (key > node.keys[i]) {
-          i++;
-        }
-      }
-      this._insertNonFull(node.children[i], key, value);
+      return;
     }
-  }
-
-  // 分裂子节点 - 关键操作
-  _splitChild(parent, index) {
-    const child = parent.children[index];
-    const newChild = new Node(child.isLeaf, this.order);
-    
-    // 中间值索引
-    const mid = Math.floor(this.maxKeys / 2);
-    
-    // 获取中间键和值
-    const midKey = child.keys[mid];
-    const midValue = child.values[mid];
-    
-    // 将中间键后面的键和值移动到新节点
-    newChild.keys = child.keys.splice(mid + 1);
-    newChild.values = child.values.splice(mid + 1);
-    
-    // 如果不是叶子节点，移动子节点
-    if (!child.isLeaf) {
-      newChild.children = child.children.splice(mid + 1);
+    while (i >= 0 && key < node.keys[i]) i--;
+    i++;
+    if (node.children[i].keys.length === 2 * this.t - 1) {
+      this.splitChild(node, i);
+      if (key > node.keys[i]) i++;
     }
-    
-    // 从原节点中移除中间键和值（在B树中，中间键上升到父节点）
-    child.keys.splice(mid, 1);
-    child.values.splice(mid, 1);
-    
-    // 将中间键和值插入到父节点
-    parent.keys.splice(index, 0, midKey);
-    parent.values.splice(index, 0, midValue);
-    
-    // 将新节点加入到父节点的子节点列表
-    parent.children.splice(index + 1, 0, newChild);
-  }
-
-  // 删除键值
-  delete(key) {
-    if (!this.root) return;
-    
-    // 执行删除操作
-    this._delete(this.root, key);
-    
-    // 如果根节点为空，且有子节点，更新根节点
-    if (this.root.keys.length === 0 && !this.root.isLeaf) {
-      this.root = this.root.children[0];
-    }
-  }
-
-  // 删除操作的内部实现
-  _delete(node, key) {
-    let index = this._findKey(node, key);
-    
-    // 如果键值在当前节点中
-    if (index < node.keys.length && node.keys[index] === key) {
-      // 如果是叶子节点，直接删除
-      if (node.isLeaf) {
-        this._deleteFromLeaf(node, index);
-      } else {
-        // 如果是内部节点，使用前驱或后继替换
-        this._deleteFromNonLeaf(node, index);
-      }
-    } else {
-      // 键值不在当前节点，可能在子节点中
-      if (node.isLeaf) {
-        return; // 键不存在
-      }
-      
-      // 确保子节点有足够的键值
-      if (node.children[index].keys.length <= this.minKeys) {
-        this._fillChild(node, index);
-      }
-      
-      // 递归到子节点删除
-      if (index >= node.children.length) {
-        index--;
-      }
-      this._delete(node.children[index], key);
-    }
-  }
-  
-  // 从叶子节点删除键值
-  _deleteFromLeaf(node, index) {
-    node.keys.splice(index, 1);
-    node.values.splice(index, 1);
-  }
-  
-  // 合并节点 - 关键操作
-  _mergeNodes(node, index) {
-    const leftChild = node.children[index];
-    const rightChild = node.children[index + 1];
-    
-    // 将父节点的键值下移到左子节点
-    leftChild.keys.push(node.keys[index]);
-    leftChild.values.push(node.values[index]);
-    
-    // 合并键值和子节点
-    leftChild.keys = leftChild.keys.concat(rightChild.keys);
-    leftChild.values = leftChild.values.concat(rightChild.values);
-    
-    // 如果不是叶子节点，合并子节点
-    if (!leftChild.isLeaf) {
-      leftChild.children = leftChild.children.concat(rightChild.children);
-    }
-    
-    // 从父节点移除分隔键和右子节点
-    node.keys.splice(index, 1);
-    node.values.splice(index, 1);
-    node.children.splice(index + 1, 1);
-  }
-  
-  // 从兄弟节点借键 - 关键操作
-  _borrowFromPrev(node, index) {
-    const child = node.children[index];
-    const leftSibling = node.children[index - 1];
-    
-    // 为子节点腾出空间
-    child.keys.unshift(node.keys[index - 1]);
-    child.values.unshift(node.values[index - 1]);
-    
-    // 如果不是叶子节点，移动子节点
-    if (!child.isLeaf) {
-      child.children.unshift(leftSibling.children.pop());
-    }
-    
-    // 更新父节点键值
-    node.keys[index - 1] = leftSibling.keys.pop();
-    node.values[index - 1] = leftSibling.values.pop();
+    this.insertNonFull(node.children[i], key);
   }
 }
 ```
 
 </details>
 
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class BTree {
+    static class Node {
+        boolean leaf;
+        List<Integer> keys = new ArrayList<>();
+        List<Node> children = new ArrayList<>();
+        Node(boolean leaf) { this.leaf = leaf; }
+    }
+
+    private final int t;
+    private Node root;
+
+    public BTree(int t) {
+        this.t = t;
+        this.root = new Node(true);
+    }
+
+    public boolean search(int key) {
+        return search(root, key);
+    }
+
+    private boolean search(Node node, int key) {
+        int i = 0;
+        while (i < node.keys.size() && key > node.keys.get(i)) i++;
+        if (i < node.keys.size() && node.keys.get(i) == key) return true;
+        return !node.leaf && search(node.children.get(i), key);
+    }
+
+    private void splitChild(Node parent, int idx) {
+        Node full = parent.children.get(idx);
+        Node right = new Node(full.leaf);
+        int median = full.keys.get(t - 1);
+        right.keys.addAll(full.keys.subList(t, full.keys.size()));
+        full.keys.subList(t - 1, full.keys.size()).clear();
+        if (!full.leaf) {
+            right.children.addAll(full.children.subList(t, full.children.size()));
+            full.children.subList(t, full.children.size()).clear();
+        }
+        parent.children.add(idx + 1, right);
+        parent.keys.add(idx, median);
+    }
+
+    public void insert(int key) {
+        if (root.keys.size() == 2 * t - 1) {
+            Node nextRoot = new Node(false);
+            nextRoot.children.add(root);
+            splitChild(nextRoot, 0);
+            root = nextRoot;
+        }
+        insertNonFull(root, key);
+    }
+
+    private void insertNonFull(Node node, int key) {
+        int i = node.keys.size() - 1;
+        if (node.leaf) {
+            while (i >= 0 && key < node.keys.get(i)) i--;
+            node.keys.add(i + 1, key);
+            return;
+        }
+        while (i >= 0 && key < node.keys.get(i)) i--;
+        i++;
+        if (node.children.get(i).keys.size() == 2 * t - 1) {
+            splitChild(node, i);
+            if (key > node.keys.get(i)) i++;
+        }
+        insertNonFull(node.children.get(i), key);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+struct BTreeNode {
+    bool leaf;
+    std::vector<int> keys;
+    std::vector<BTreeNode*> children;
+    explicit BTreeNode(bool isLeaf = true) : leaf(isLeaf) {}
+};
+
+class BTree {
+    int t;
+    BTreeNode* root;
+
+    void splitChild(BTreeNode* parent, int idx) {
+        BTreeNode* full = parent->children[idx];
+        auto* right = new BTreeNode(full->leaf);
+        int median = full->keys[t - 1];
+        right->keys.assign(full->keys.begin() + t, full->keys.end());
+        full->keys.resize(t - 1);
+        if (!full->leaf) {
+            right->children.assign(full->children.begin() + t, full->children.end());
+            full->children.resize(t);
+        }
+        parent->children.insert(parent->children.begin() + idx + 1, right);
+        parent->keys.insert(parent->keys.begin() + idx, median);
+    }
+
+    void insertNonFull(BTreeNode* node, int key) {
+        int i = (int)node->keys.size() - 1;
+        if (node->leaf) {
+            while (i >= 0 && key < node->keys[i]) --i;
+            node->keys.insert(node->keys.begin() + i + 1, key);
+            return;
+        }
+        while (i >= 0 && key < node->keys[i]) --i;
+        ++i;
+        if ((int)node->children[i]->keys.size() == 2 * t - 1) {
+            splitChild(node, i);
+            if (key > node->keys[i]) ++i;
+        }
+        insertNonFull(node->children[i], key);
+    }
+
+public:
+    explicit BTree(int minDegree = 2) : t(minDegree), root(new BTreeNode(true)) {}
+
+    bool search(int key, BTreeNode* node = nullptr) const {
+        if (!node) node = root;
+        int i = 0;
+        while (i < (int)node->keys.size() && key > node->keys[i]) ++i;
+        if (i < (int)node->keys.size() && node->keys[i] == key) return true;
+        return !node->leaf && search(key, node->children[i]);
+    }
+
+    void insert(int key) {
+        if ((int)root->keys.size() == 2 * t - 1) {
+            auto* nextRoot = new BTreeNode(false);
+            nextRoot->children.push_back(root);
+            splitChild(nextRoot, 0);
+            root = nextRoot;
+        }
+        insertNonFull(root, key);
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+type BTreeNode struct {
+	leaf     bool
+	keys     []int
+	children []*BTreeNode
+}
+
+type BTree struct {
+	t    int
+	root *BTreeNode
+}
+
+func NewBTree(t int) *BTree {
+	return &BTree{t: t, root: &BTreeNode{leaf: true}}
+}
+
+func (bt *BTree) Search(key int) bool {
+	return searchNode(bt.root, key)
+}
+
+func searchNode(node *BTreeNode, key int) bool {
+	i := 0
+	for i < len(node.keys) && key > node.keys[i] {
+		i++
+	}
+	if i < len(node.keys) && node.keys[i] == key {
+		return true
+	}
+	if node.leaf {
+		return false
+	}
+	return searchNode(node.children[i], key)
+}
+
+func (bt *BTree) splitChild(parent *BTreeNode, idx int) {
+	t := bt.t
+	full := parent.children[idx]
+	right := &BTreeNode{leaf: full.leaf}
+	median := full.keys[t-1]
+	right.keys = append([]int(nil), full.keys[t:]...)
+	full.keys = full.keys[:t-1]
+	if !full.leaf {
+		right.children = append([]*BTreeNode(nil), full.children[t:]...)
+		full.children = full.children[:t]
+	}
+	parent.children = append(parent.children, nil)
+	copy(parent.children[idx+2:], parent.children[idx+1:])
+	parent.children[idx+1] = right
+	parent.keys = append(parent.keys, 0)
+	copy(parent.keys[idx+1:], parent.keys[idx:])
+	parent.keys[idx] = median
+}
+
+func (bt *BTree) Insert(key int) {
+	if len(bt.root.keys) == 2*bt.t-1 {
+		nextRoot := &BTreeNode{leaf: false, children: []*BTreeNode{bt.root}}
+		bt.splitChild(nextRoot, 0)
+		bt.root = nextRoot
+	}
+	bt.insertNonFull(bt.root, key)
+}
+
+func (bt *BTree) insertNonFull(node *BTreeNode, key int) {
+	i := len(node.keys) - 1
+	if node.leaf {
+		for i >= 0 && key < node.keys[i] {
+			i--
+		}
+		node.keys = append(node.keys, 0)
+		copy(node.keys[i+2:], node.keys[i+1:])
+		node.keys[i+1] = key
+		return
+	}
+	for i >= 0 && key < node.keys[i] {
+		i--
+	}
+	i++
+	if len(node.children[i].keys) == 2*bt.t-1 {
+		bt.splitChild(node, i)
+		if key > node.keys[i] {
+			i++
+		}
+	}
+	bt.insertNonFull(node.children[i], key)
+}
+```
+
+</details>
+
+
+## Variants & What to Learn Next
+
+Two notable relatives extend this blueprint: **B* Trees** redistribute keys to a sibling before performing a 2-to-3 split (raising minimum page fill from 50% to 66%), and **Copy-on-Write B-Trees** (used in Btrfs and LMDB) enable lock-free snapshots by allocating new path pages on write.
+
+With disk pages and median splits fresh in mind, jump straight to [B+ Tree (Database Index)](https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [B-Tree vs. B+ Tree](https://algo.codefather.cn/en/compare/b-tree-vs-b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to see how MySQL InnoDB supercharges range scans, and sharpen ordered-tree intuition on [Validate Binary Search Tree](https://algo.codefather.cn/en/problems/98-validate-binary-search-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
 ## Curated LeetCode Practice
 
-- [#700 Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/) (Easy)
+- [#98 Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/) (Medium)
+- [#230 Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/) (Medium)
+- [#35 Search Insert Position](https://leetcode.com/problems/search-insert-position/) (Easy)
+- [#146 LRU Cache](https://leetcode.com/problems/lru-cache/) (Medium)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of B-Tree?**
+**Q: What does the 'B' in B-Tree actually stand for?**
 
-B-Tree operates in O(log n) time and O(n) space.
+Inventors Rudolf Bayer and Edward McCreight never officially fixed one meaning in 1972; industry convention interprets it as Balanced (multi-way). Just never mistake it for Binary.
 
-**Q: What is the fastest way for beginners to master B-Tree?**
+**Q: If B-Trees can hit keys early inside internal nodes, why did MySQL choose B+ Trees instead?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Storing full rows inside 16KB internal pages slashes fan-out and makes the tree taller, while real SQL workloads rely heavily on BETWEEN range scans and ORDER BY where a B+ Tree's linked leaf chain wins decisively.
 
-**Q: When should I choose B-Tree over alternatives?**
+**Q: How does a B-Tree locate a key inside a node with hundreds of keys?**
 
-Multi-way balanced search tree sized to disk pages, storing keys and payloads in every node to cut I/O. Inside Tree Data Structures workflows, reach for B-Tree whenever you see B 树, B-Tree, b-tree requirements or when a brute-force solution hits latency or timeout limits.
+Keys inside each node stay sorted in contiguous page memory. Once loaded into RAM, the CPU runs binary search across those hundreds of keys in nanoseconds—negligible compared to a disk I/O.
 
-**Q: What are the most common interview pitfalls with B-Tree?**
+**Q: Why are B-Tree node sizes aligned to 4KB or 16KB in real systems?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+OS memory pages and SSD/HDD blocks operate in 4KB multiples (like InnoDB's 16KB). Matching one node to one disk page ensures a single physical I/O fetches an entire node with zero wasted half-page reads.
 
-**Q: Where is B-Tree actually used in real-world software engineering?**
+**Q: What is the difference between a B-Tree and a B* Tree?**
 
-As a core building block of Tree Data Structures, B-Tree powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering B-Tree?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Tree Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+A standard B-Tree splits a full node immediately into two half-full nodes (50% min occupancy). A B* Tree links sibling nodes and overflows keys to a neighbor first, splitting two full siblings into three nodes (66% min occupancy).
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

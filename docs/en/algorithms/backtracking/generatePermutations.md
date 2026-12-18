@@ -1,94 +1,113 @@
 # Permutations (全排列)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Permutations — The canonical backtracking tree: pick unused elements, recurse, and undo to enumerate all n! permutations. It runs in O(n · n!) time and O(n) space, making it a staple technique for coding interviews and production systems.
+Permutations enumerates every possible ordering of a given set of elements—all n! arrangements—by walking a backtracking decision tree with three repeating steps: choose an unused item, recurse deeper, and undo the choice on return.
+
+Its strength is exhaustive, structured exploration that scales cleanly to duplicate elements via sorting and same-level pruning; its fundamental constraint is factorial n! growth, keeping exact enumeration practical for small sets (typically n <= 11).
+
+In engineering, permutation search powers top-K feed re-ranking, concurrency race-order fuzzing, tiny warehouse picking routes, and credential rule auditing. For beginners, one intuition anchors all of backtracking: you are walking a decision tree with DFS, and leaving a branch must restore state to the exact snapshot it had on entry.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Backtracking | `O(n · n!)` | `O(n)` | `O(n · n!)` |
 
-## Start with a Simple Lineup
+![Permutations Whiteboard Diagram](../../../../assets/whiteboard/generatePermutations-en.jpg)
 
-Suppose Yupi has three core course modules (Algorithms, Projects, and Interviews) and wants to list every possible order to publish them. Because order matters, `[1, 2, 3]` and `[1, 3, 2]` count as two distinct plans. For `n` distinct items, there are `n!` total arrangements, known as **permutations**.
+## Ordering Homepage Modules to Understand Permutations
 
-## Why Hardcoded Loops Fall Short
+Imagine Yupi is redesigning the top navigation bar with 3 core tabs—Problems, Roadmaps, and Resume—and wants to inspect every possible left-to-right ordering. You have 3 choices for slot 1, 2 remaining choices for slot 2, and 1 final choice for slot 3, giving $3 \times 2 \times 1 = 6$ distinct arrangements.
 
-With three items, three nested `for` loops get the job done. Once `n` is passed dynamically at runtime, you cannot know how many loops to nest in advance. That is why permutations serve as the gateway lesson to **backtracking**.
+Enumerating every ordering that uses all $n$ elements where **order matters** is **Permutations**, the gateway problem to all backtracking algorithms. Hard-coding nested loops breaks as soon as input length $n$ varies; recursion expands an arbitrary number of nested choices cleanly.
 
-## Think of Choices as a Decision Tree
+## Anatomy of the Decision Tree and Undoing State
 
-Keep two tiny helpers as you fill slots from left to right: a working list `path` for the partial lineup, and a boolean array `used` tracking which indices are already taken. At every recursion level, repeat the exact same three-beat rhythm:
+Picture a decision tree for `nums = [1, 2, 3]`. We keep two lightweight state structures: `path` (the partial arrangement built so far) and `used` (a boolean array marking which indices are already taken so we never pick the same slot twice).
 
-1. **Choose**: loop through the array, pick an index where `used[i]` is `false`, push `nums[i]` into `path`, and mark `used[i] = true`.
-2. **Explore**: recurse to fill the next slot.
-3. **Undo**: once the deeper call returns, pop `nums[i]` from `path` and reset `used[i] = false` so the next candidate can take its turn.
+![Symmetric push/pop mutation of path and used() with snapshot copying at leaf nodes](../../../../assets/whiteboard/generatePermutations-tree-undo-en.jpg)
 
-Whenever `path.length === n`, save a **copy** of `path` into your answer list and return.
+At the root, we branch across indices `0, 1, 2`. Picking `1` appends it to `path` and flips `used[0] = true`. At depth 1, the loop scans from `0` again, skips `1` because `used[0]` is true, picks `2`, and at depth 2 picks `3`. Once `path.length === nums.length`, we hit a leaf and save a snapshot copy `[1, 2, 3]`.
 
-## Hand Trace on `[1, 2, 3]`
+The decisive step happens on return: before trying the next sibling branch, we pop `3` from `path` and reset `used[2] = false`, then pop `2` and reset `used[1] = false`. Only by restoring state cleanly can the sibling branch pick `3` at depth 1 and still find `2` available at depth 2 to form `[1, 3, 2]`.
 
-1. Start with `path = []`, `used = [F, F, F]`. Pick `1` -> `path = [1]`.
-2. Next level skips `1` and picks `2` -> `path = [1, 2]`.
-3. Next level picks `3` -> `path = [1, 2, 3]`. Full length reached, record `[1, 2, 3]`.
-4. Undo `3` back to `[1, 2]` (no options left), then undo `2` back to `[1]`.
-5. Now pick `3` -> `[1, 3]`, then `2` -> record `[1, 3, 2]`.
+**Backtracking is simply DFS over an implicit decision tree following one discipline: choose, explore, and restore state verbatim when leaving a branch.**
 
-Repeating with `2` and `3` at the first slot produces all 6 permutations. Because there are `n!` answers and copying each takes `O(n)`, the total runtime is `O(n * n!)`, with `O(n)` call-stack space.
+| Step | Depth | Action | `path` | `used` | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 → 1 | Pick `1` (idx 0) | `[1]` | `[T, F, F]` | Recurse |
+| 2 | 1 → 2 | Skip `1`, pick `2` (idx 1) | `[1, 2]` | `[T, T, F]` | Recurse |
+| 3 | 2 → 3 | Skip `1, 2`, pick `3` (idx 2) | `[1, 2, 3]` | `[T, T, T]` | Leaf: copy `[1, 2, 3]` |
+| 4 | 3 → 2 | Undo `3`, depth-2 loop ends | `[1, 2]` | `[T, T, F]` | Return to depth 1 |
+| 5 | 2 → 1 | Undo `2`, loop picks `3` | `[1, 3]` | `[T, F, T]` | Explore sibling branch |
+| 6 | 1 → 3 | Skip `1`, pick `2` (idx 1) | `[1, 3, 2]` | `[T, T, T]` | Leaf: copy `[1, 3, 2]` |
 
-## When to Reach for It
+Notice Step 3 saves a **copy** (`path.slice()` / `[...path]`). Pushing the live reference `path` directly is the classic beginner bug: once backtracking finishes, `path` unwinds back to empty, turning every stored result into `[]`.
 
-Use this pattern whenever order matters and `n` is small (typically `n <= 10`), such as testing all orderings of tasks, generating rearrangements, or solving LeetCode 46 and 47.
+## Why Complexity Hits Factorial Scale
 
-## Common Coding Pitfalls
+A permutation tree has $n!$ leaves, and copying each length-$n$ arrangement into the answer takes $O(n)$, totaling $O(n \cdot n!)$ time. Internal nodes sum to $\sum_{k=1}^{n} \frac{n!}{(n - k)!} < e \cdot n!$, dominated by leaf copying. Excluding the output list, auxiliary space is just $O(n)$ for `path`, `used`, and the call stack.
 
-The number-one beginner bug is pushing the mutable `path` reference directly into `result` without copying it, leaving every recorded answer empty once backtracking finishes. Also double-check that you reset `used[i] = false` right after popping from `path`. When the input contains duplicate numbers like `[1, 1, 2]`, sort the array first and skip `nums[i] === nums[i - 1]` whenever `!used[i - 1]` to prevent duplicate permutations.
+| Metric | Result | Reason |
+| --- | --- | --- |
+| Total Permutations | $n!$ | Level $k$ branches across $n - k + 1$ remaining choices |
+| Time Complexity | $O(n \cdot n!)$ | $n!$ leaves, each requiring an $O(n)$ copy |
+| Auxiliary Space | $O(n)$ | Active `path`, `used` flags, and depth-$n$ recursion stack |
+| Practical Limit | $n \le 10$–$11$ | $10! \approx 3.6 \times 10^6$; $12! \approx 4.79 \times 10^8$ |
 
-## Multi-Language Implementations
+Whenever an engineering problem asks for permutations on $n > 12$, exhaustive search will blow up—switch to branch-and-bound pruning, [Bitmask DP](https://algo.codefather.cn/en/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), or heuristics.
+
+## Where Permutations Power Real-World Engineering
+
+When upstream filters shrink candidate pools to single digits, exact permutation search shines because it guarantees global optimality.
+
+In recommendation and ad **re-ranking**, once ranking models shortlist the top 5–6 feed cards, a re-ranker scores all $5! = 120$ orderings to balance relevance with visual and topic diversity. In distributed systems testing, **race-order fuzzing** replays 4–5 concurrent webhook or callback events across all arrival permutations to catch subtle state-machine bugs. In micro-routing for warehouse pickers or delivery riders with 5–7 stops, pruned permutation search finds exact shortest tours in microseconds before transitioning to [Bitmask DP](https://algo.codefather.cn/en/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) for larger stops. Security teams also combine small sets of personal tokens in permutation rulesets to audit weak composite passwords offline.
+
+## Same-Level Deduplication for Duplicate Elements
+
+What if the input contains duplicates like `[1, 1, 2]`? Generating all permutations and deduplicating with a hash set wastes massive work. Instead, sort the array so equal values sit side by side, then add one pruning rule: `if (i > 0 && nums[i] === nums[i - 1] && !used[i - 1]) continue;`.
+
+![Same-level pruning (!used(i-1)) on (1a, 1b, 2) cutting duplicate sibling subtrees at the top level](../../../../assets/whiteboard/generatePermutations-level-dedup-en.jpg)
+
+Why `!used[i - 1]`? Trace `[1a, 1b, 2]`. Along a single vertical branch, `1a` is currently active (`used[0] === true`), so picking `1b` at the next level to build `[1a, 1b, 2]` is completely valid. Once the entire `1a` subtree finishes and backtracks, `used[0]` resets to `false`. Now, at the **same horizontal tree level**, the loop reaches `1b`. Every valid permutation starting with `1b` was already produced by `1a`, so `!used[i - 1]` cuts off the duplicate sibling subtree immediately at the top rather than pruning late at the leaves.
+
+## Permutations vs. Combinations, Subsets, and DFS
+
+Permutations care about order (`[1, 2] != [2, 1]`), so each level restarts its loop from `0` and guards slots with `used`. [Combinations](https://algo.codefather.cn/en/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) ignore order and advance a monotonic `startIndex`; [Subsets](https://algo.codefather.cn/en/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) collect every node in that tree rather than leaves only. Compared to standard graph [DFS](https://algo.codefather.cn/en/algorithms/graph/dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) where visited nodes stay permanently marked, backtracking explicitly unmarks state on exit so sibling branches can reuse choices—see our [DFS vs. Backtracking Guide](https://algo.codefather.cn/en/compare/dfs-vs-backtracking?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Build Basic Permutations, Then Add Same-Level Deduplication
+
+Let's implement the clean `used`-array template first, then upgrade it to handle duplicate elements with sorting and early tree-level pruning.
+
+### 1. Standard Permutations Template (LC 46)
+
+Focus on the symmetric choose/undo pair and snapshot copying at leaves. Switch across 6 languages below, or click **Run** on JavaScript to execute the self-checked tests.
+
+#### 💻 Standard Permutations Backtracking (LC 46)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def permute(nums):
-    """
-    生成数组的全排列
-    
-    Args:
-        nums: 待生成排列的数组
-    
-    Returns:
-        所有可能的排列
-    """
-    result = []
-    
-    def backtrack(current, remaining):
-        # 基本情况：如果没有剩余元素，找到一个完整排列
-        if not remaining:
-            result.append(current[:])
+def permute(nums: list[int]) -> list[list[int]]:
+    res: list[list[int]] = []
+    path: list[int] = []
+    used = [False] * len(nums)
+
+    def backtrack() -> None:
+        if len(path) == len(nums):
+            res.append(path.copy())
             return
-        
-        # 对每个剩余元素进行尝试
-        for i in range(len(remaining)):
-            # 选择一个元素
-            num = remaining[i]
-            
-            # 将元素添加到当前排列
-            current.append(num)
-            
-            # 创建不包含当前选择元素的新剩余数组
-            new_remaining = remaining[:i] + remaining[i+1:]
-            
-            # 递归生成剩余元素的排列
-            backtrack(current, new_remaining)
-            
-            # 回溯：撤销选择
-            current.pop()
-    
-    # 从空列表开始回溯
-    backtrack([], nums)
-    
-    return result
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            backtrack()
+            path.pop()
+            used[i] = False
+
+    backtrack()
+    return res
 ```
 
 </details>
@@ -97,46 +116,49 @@ def permute(nums):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 生成数组的全排列
- * @param {number[]} nums - 待生成排列的数组
- * @return {number[][]} - 所有可能的排列
- */
 function permute(nums) {
-  const result = [];
-  
-  // 回溯函数
-  function backtrack(current, remaining) {
-    // 基本情况：如果没有剩余元素，找到一个完整排列
-    if (remaining.length === 0) {
-      result.push([...current]);
+  const res = [];
+  const path = [];
+  const used = new Array(nums.length).fill(false);
+
+  function backtrack() {
+    if (path.length === nums.length) {
+      // 必须浅拷贝副本，防止后续 pop 清空已存结果
+      res.push(path.slice());
       return;
     }
-    
-    // 对每个剩余元素进行尝试
-    for (let i = 0; i < remaining.length; i++) {
-      // 选择一个元素
-      const num = remaining[i];
-      
-      // 将元素添加到当前排列
-      current.push(num);
-      
-      // 创建不包含当前选择元素的新剩余数组
-      const newRemaining = remaining.filter((_, index) => index !== i);
-      
-      // 递归生成剩余元素的排列
-      backtrack(current, newRemaining);
-      
-      // 回溯：撤销选择
-      current.pop();
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      // 1. 做选择
+      used[i] = true;
+      path.push(nums[i]);
+      // 2. 递归深入
+      backtrack();
+      // 3. 撤销选择，恢复现场
+      path.pop();
+      used[i] = false;
     }
   }
-  
-  // 从空数组开始回溯
-  backtrack([], nums);
-  
-  return result;
+
+  backtrack();
+  return res;
 }
+
+const r1 = permute([1, 2, 3]);
+const r2 = permute([7]);
+const r3 = permute([]);
+
+console.log("[1,2,3] 全排列数量:", r1.length);
+console.log("具体方案:", JSON.stringify(r1));
+console.log("边界单元素:", JSON.stringify(r2), "空数组:", JSON.stringify(r3));
+
+const ok =
+  r1.length === 6 &&
+  JSON.stringify(r1[0]) === "[1,2,3]" &&
+  JSON.stringify(r1[5]) === "[3,2,1]" &&
+  JSON.stringify(r2) === "[[7]]" &&
+  JSON.stringify(r3) === "[[]]";
+console.log(ok ? "✅ 标准全排列回溯自测全部通过" : "❌ 校验失败");
 ```
 
 </details>
@@ -145,46 +167,28 @@ function permute(nums) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Permutations
-/**
- * 生成数组的全排列
- * @param {number[]} nums - 待生成排列的数组
- * @return {number[][]} - 所有可能的排列
- */
-function permute(nums) {
-  const result = [];
-  
-  // 回溯函数
-  function backtrack(current, remaining) {
-    // 基本情况：如果没有剩余元素，找到一个完整排列
-    if (remaining.length === 0) {
-      result.push([...current]);
+export function permute(nums: number[]): number[][] {
+  const res: number[][] = [];
+  const path: number[] = [];
+  const used: boolean[] = new Array(nums.length).fill(false);
+
+  function backtrack(): void {
+    if (path.length === nums.length) {
+      res.push([...path]);
       return;
     }
-    
-    // 对每个剩余元素进行尝试
-    for (let i = 0; i < remaining.length; i++) {
-      // 选择一个元素
-      const num = remaining[i];
-      
-      // 将元素添加到当前排列
-      current.push(num);
-      
-      // 创建不包含当前选择元素的新剩余数组
-      const newRemaining = remaining.filter((_, index) => index !== i);
-      
-      // 递归生成剩余元素的排列
-      backtrack(current, newRemaining);
-      
-      // 回溯：撤销选择
-      current.pop();
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      path.push(nums[i]);
+      backtrack();
+      path.pop();
+      used[i] = false;
     }
   }
-  
-  // 从空数组开始回溯
-  backtrack([], nums);
-  
-  return result;
+
+  backtrack();
+  return res;
 }
 ```
 
@@ -194,66 +198,29 @@ function permute(nums) {
 <summary><b>Java</b></summary>
 
 ```java
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
-/**
- * 全排列生成算法
- */
-public class Permutations {
-    /**
-     * 生成数组的全排列
-     * 
-     * @param nums 待生成排列的数组
-     * @return 所有可能的排列
-     */
-    public List<List<Integer>> permute(int[] nums) {
-        List<List<Integer>> result = new ArrayList<>();
-        List<Integer> current = new ArrayList<>();
-        List<Integer> remaining = new ArrayList<>();
-        
-        // 将数组转换为列表以便操作
-        for (int num : nums) {
-            remaining.add(num);
-        }
-        
-        // 开始回溯生成排列
-        backtrack(result, current, remaining);
-        
-        return result;
+public class PermutationsBasic {
+    public static List<List<Integer>> permute(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        boolean[] used = new boolean[nums.length];
+        backtrack(nums, used, path, res);
+        return res;
     }
-    
-    /**
-     * 回溯法生成排列
-     * 
-     * @param result 存储所有排列的结果列表
-     * @param current 当前正在构建的排列
-     * @param remaining 剩余可选的元素
-     */
-    private void backtrack(List<List<Integer>> result, List<Integer> current, List<Integer> remaining) {
-        // 基本情况：如果没有剩余元素，找到一个完整排列
-        if (remaining.isEmpty()) {
-            result.add(new ArrayList<>(current));
+
+    private static void backtrack(int[] nums, boolean[] used, List<Integer> path, List<List<Integer>> res) {
+        if (path.size() == nums.length) {
+            res.add(new ArrayList<>(path));
             return;
         }
-        
-        // 对每个剩余元素进行尝试
-        for (int i = 0; i < remaining.size(); i++) {
-            // 选择一个元素
-            int num = remaining.get(i);
-            
-            // 将元素添加到当前排列
-            current.add(num);
-            
-            // 创建不包含当前选择元素的新剩余列表
-            List<Integer> newRemaining = new ArrayList<>(remaining);
-            newRemaining.remove(i);
-            
-            // 递归生成剩余元素的排列
-            backtrack(result, current, newRemaining);
-            
-            // 回溯：撤销选择
-            current.remove(current.size() - 1);
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack(nums, used, path, res);
+            path.remove(path.size() - 1);
+            used[i] = false;
         }
     }
 }
@@ -266,85 +233,34 @@ public class Permutations {
 
 ```cpp
 #include <vector>
-#include <iostream>
-using namespace std;
 
-/**
- * 生成数组的全排列
- * @param nums 待生成排列的数组
- * @return 所有可能的排列
- */
-class PermutationGenerator {
+class PermutationsBasic {
 public:
-    vector<vector<int>> permute(vector<int>& nums) {
-        vector<vector<int>> result;
-        vector<int> current;
-        vector<bool> used(nums.size(), false);
-        
-        backtrack(nums, result, current, used);
-        
-        return result;
+    std::vector<std::vector<int>> permute(const std::vector<int>& nums) {
+        std::vector<std::vector<int>> res;
+        std::vector<int> path;
+        std::vector<bool> used(nums.size(), false);
+        backtrack(nums, used, path, res);
+        return res;
     }
-    
+
 private:
-    // 回溯法生成排列
-    void backtrack(const vector<int>& nums, vector<vector<int>>& result, vector<int>& current, vector<bool>& used) {
-        // 基本情况：如果当前排列长度等于nums长度，找到一个完整排列
-        if (current.size() == nums.size()) {
-            result.push_back(current);
+    void backtrack(const std::vector<int>& nums, std::vector<bool>& used,
+                   std::vector<int>& path, std::vector<std::vector<int>>& res) {
+        if (path.size() == nums.size()) {
+            res.push_back(path);
             return;
         }
-        
-        // 尝试每个未使用的元素
-        for (int i = 0; i < nums.size(); i++) {
-            // 跳过已使用的元素
-            if (used[i]) {
-                continue;
-            }
-            
-            // 标记为已使用
+        for (size_t i = 0; i < nums.size(); ++i) {
+            if (used[i]) continue;
             used[i] = true;
-            
-            // 将元素添加到当前排列
-            current.push_back(nums[i]);
-            
-            // 递归生成剩余元素的排列
-            backtrack(nums, result, current, used);
-            
-            // 回溯：撤销选择
-            current.pop_back();
+            path.push_back(nums[i]);
+            backtrack(nums, used, path, res);
+            path.pop_back();
             used[i] = false;
         }
     }
 };
-
-// 打印排列结果的辅助函数
-void printPermutations(const vector<vector<int>>& permutations) {
-    cout << "全排列结果：" << endl;
-    for (const auto& perm : permutations) {
-        cout << "[";
-        for (size_t i = 0; i < perm.size(); i++) {
-            cout << perm[i];
-            if (i < perm.size() - 1) {
-                cout << ", ";
-            }
-        }
-        cout << "]" << endl;
-    }
-}
-
-// 主函数示例
-int main() {
-    vector<int> nums = {1, 2, 3};
-    
-    PermutationGenerator generator;
-    vector<vector<int>> permutations = generator.permute(nums);
-    
-    cout << "原始数组: [1, 2, 3]" << endl;
-    printPermutations(permutations);
-    
-    return 0;
-}
 ```
 
 </details>
@@ -353,182 +269,326 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package backtracking
 
-import (
-	"fmt"
-)
-
-// permute 生成数组的全排列
-func permute(nums []int) [][]int {
-	result := [][]int{}
-	current := []int{}
+func Permute(nums []int) [][]int {
+	var res [][]int
+	path := make([]int, 0, len(nums))
 	used := make([]bool, len(nums))
-	
-	// 定义回溯函数
+
 	var backtrack func()
 	backtrack = func() {
-		// 基本情况：如果当前排列长度等于nums长度，找到一个完整排列
-		if len(current) == len(nums) {
-			// 创建当前排列的副本添加到结果中
-			permutation := make([]int, len(current))
-			copy(permutation, current)
-			result = append(result, permutation)
+		if len(path) == len(nums) {
+			snap := make([]int, len(path))
+			copy(snap, path)
+			res = append(res, snap)
 			return
 		}
-		
-		// 尝试每个未使用的元素
 		for i := 0; i < len(nums); i++ {
-			// 跳过已使用的元素
 			if used[i] {
 				continue
 			}
-			
-			// 标记为已使用
 			used[i] = true
-			
-			// 将元素添加到当前排列
-			current = append(current, nums[i])
-			
-			// 递归生成剩余元素的排列
+			path = append(path, nums[i])
 			backtrack()
-			
-			// 回溯：撤销选择
-			current = current[:len(current)-1]
+			path = path[:len(path)-1]
 			used[i] = false
 		}
 	}
-	
-	// 从空数组开始回溯
+
 	backtrack()
-	
-	return result
+	return res
+}
+```
+
+</details>
+
+
+### 2. Unique Permutations With Tree-Level Pruning (LC 47)
+
+Sorting brings equal numbers together so `!used[i - 1]` prunes duplicate horizontal branches right where they start, cutting wasted recursion dramatically.
+
+#### 💻 Unique Permutations With Level Pruning (LC 47)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def permute_unique(nums: list[int]) -> list[list[int]]:
+    sorted_nums = sorted(nums)
+    res: list[list[int]] = []
+    path: list[int] = []
+    used = [False] * len(sorted_nums)
+
+    def backtrack() -> None:
+        if len(path) == len(sorted_nums):
+            res.append(path.copy())
+            return
+        for i in range(len(sorted_nums)):
+            if used[i]:
+                continue
+            # 同一树层遇到已回溯过的相等兄弟，直接跳过剪枝
+            if i > 0 and sorted_nums[i] == sorted_nums[i - 1] and not used[i - 1]:
+                continue
+            used[i] = True
+            path.append(sorted_nums[i])
+            backtrack()
+            path.pop()
+            used[i] = False
+
+    backtrack()
+    return res
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function permuteUnique(nums) {
+  const sorted = nums.slice().sort((a, b) => a - b);
+  const res = [];
+  const path = [];
+  const used = new Array(sorted.length).fill(false);
+  let prunedBranches = 0;
+
+  function backtrack() {
+    if (path.length === sorted.length) {
+      res.push(path.slice());
+      return;
+    }
+    for (let i = 0; i < sorted.length; i++) {
+      if (used[i]) continue;
+      // 树层去重：同层前一个相等元素刚撤销完，再选当前元素必产生重复子树
+      if (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1]) {
+        prunedBranches++;
+        continue;
+      }
+      used[i] = true;
+      path.push(sorted[i]);
+      backtrack();
+      path.pop();
+      used[i] = false;
+    }
+  }
+
+  backtrack();
+  return { res, prunedBranches };
 }
 
-// 打印排列结果的辅助函数
-func printPermutations(permutations [][]int) {
-	fmt.Println("全排列结果：")
-	for _, perm := range permutations {
-		fmt.Println(perm)
-	}
-}
+const r1 = permuteUnique([1, 1, 2]);
+const r2 = permuteUnique([2, 2, 1, 1]);
 
-func main() {
-	nums := []int{1, 2, 3}
-	
-	fmt.Println("原始数组:", nums)
-	permutations := permute(nums)
-	printPermutations(permutations)
+console.log("[1,1,2] 去重排列:", JSON.stringify(r1.res), "剪枝次数:", r1.prunedBranches);
+console.log("[2,2,1,1] 去重排列数量:", r2.res.length, "剪枝次数:", r2.prunedBranches);
+
+const uniqueCheck = new Set(r2.res.map((p) => p.join(","))).size === r2.res.length;
+const ok =
+  r1.res.length === 3 &&
+  JSON.stringify(r1.res) === "[[1,1,2],[1,2,1],[2,1,1]]" &&
+  r2.res.length === 6 &&
+  uniqueCheck &&
+  r2.prunedBranches > 0;
+console.log(ok ? "✅ 树层去重全排列自测全部通过" : "❌ 校验失败");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function permuteUnique(nums: number[]): number[][] {
+  const sorted = [...nums].sort((a, b) => a - b);
+  const res: number[][] = [];
+  const path: number[] = [];
+  const used: boolean[] = new Array(sorted.length).fill(false);
+
+  function backtrack(): void {
+    if (path.length === sorted.length) {
+      res.push([...path]);
+      return;
+    }
+    for (let i = 0; i < sorted.length; i++) {
+      if (used[i]) continue;
+      if (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1]) continue;
+      used[i] = true;
+      path.push(sorted[i]);
+      backtrack();
+      path.pop();
+      used[i] = false;
+    }
+  }
+
+  backtrack();
+  return res;
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
+```java
+import java.util.*;
 
-/**
- * 打印一个排列
- */
-void printArray(int *arr, int size) {
-    printf("[");
-    for (int i = 0; i < size; i++) {
-        printf("%d", arr[i]);
-        if (i < size - 1) {
-            printf(", ");
+public class PermutationsUnique {
+    public static List<List<Integer>> permuteUnique(int[] nums) {
+        int[] sorted = nums.clone();
+        Arrays.sort(sorted);
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        boolean[] used = new boolean[sorted.length];
+        backtrack(sorted, used, path, res);
+        return res;
+    }
+
+    private static void backtrack(int[] nums, boolean[] used, List<Integer> path, List<List<Integer>> res) {
+        if (path.size() == nums.length) {
+            res.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+            if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack(nums, used, path, res);
+            path.remove(path.size() - 1);
+            used[i] = false;
         }
     }
-    printf("]\n");
-}
-
-/**
- * 交换数组中的两个元素
- */
-void swap(int *a, int *b) {
-    int temp = *a;
-    *a = *b;
-    *b = temp;
-}
-
-/**
- * 回溯法生成排列
- * @param nums 原始数组
- * @param start 当前处理的位置
- * @param size 数组大小
- */
-void backtrack(int *nums, int start, int size) {
-    // 基本情况：如果start已经到达数组末尾，找到一个完整排列
-    if (start == size) {
-        printArray(nums, size);
-        return;
-    }
-    
-    // 对剩余元素进行尝试
-    for (int i = start; i < size; i++) {
-        // 交换当前元素到start位置
-        swap(&nums[start], &nums[i]);
-        
-        // 递归生成剩余元素的排列
-        backtrack(nums, start + 1, size);
-        
-        // 回溯：恢复原状
-        swap(&nums[start], &nums[i]);
-    }
-}
-
-/**
- * 生成并打印数组的全排列
- * @param nums 原始数组
- * @param size 数组大小
- */
-void permute(int *nums, int size) {
-    printf("全排列结果：\n");
-    backtrack(nums, 0, size);
-}
-
-int main() {
-    int nums[] = {1, 2, 3};
-    int size = sizeof(nums) / sizeof(nums[0]);
-    
-    printf("原始数组: [1, 2, 3]\n");
-    permute(nums, size);
-    
-    return 0;
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+class PermutationsUnique {
+public:
+    std::vector<std::vector<int>> permuteUnique(std::vector<int> nums) {
+        std::sort(nums.begin(), nums.end());
+        std::vector<std::vector<int>> res;
+        std::vector<int> path;
+        std::vector<bool> used(nums.size(), false);
+        backtrack(nums, used, path, res);
+        return res;
+    }
+
+private:
+    void backtrack(const std::vector<int>& nums, std::vector<bool>& used,
+                   std::vector<int>& path, std::vector<std::vector<int>>& res) {
+        if (path.size() == nums.size()) {
+            res.push_back(path);
+            return;
+        }
+        for (size_t i = 0; i < nums.size(); ++i) {
+            if (used[i]) continue;
+            if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;
+            used[i] = true;
+            path.push_back(nums[i]);
+            backtrack(nums, used, path, res);
+            path.pop_back();
+            used[i] = false;
+        }
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package backtracking
+
+import "sort"
+
+func PermuteUnique(nums []int) [][]int {
+	sorted := make([]int, len(nums))
+	copy(sorted, nums)
+	sort.Ints(sorted)
+
+	var res [][]int
+	path := make([]int, 0, len(sorted))
+	used := make([]bool, len(sorted))
+
+	var backtrack func()
+	backtrack = func() {
+		if len(path) == len(sorted) {
+			snap := make([]int, len(path))
+			copy(snap, path)
+			res = append(res, snap)
+			return
+		}
+		for i := 0; i < len(sorted); i++ {
+			if used[i] {
+				continue
+			}
+			if i > 0 && sorted[i] == sorted[i-1] && !used[i-1] {
+				continue
+			}
+			used[i] = true
+			path = append(path, sorted[i])
+			backtrack()
+			path = path[:len(path)-1]
+			used[i] = false
+		}
+	}
+
+	backtrack()
+	return res
+}
+```
+
+</details>
+
+
+## Common Variants and Next Steps
+
+Three classic extensions build directly on permutations: **in-place swap backtracking** (avoids the `used` array by swapping choices into index `first`, though it breaks lexicographical order), **Next Permutation** ($O(n)$ time and $O(1)$ space via rightmost ascent + suffix reverse, as in C++ `std::next_permutation`), and **Cantor expansion** ($O(n^2)$ direct jump to the $k$-th lexicographical permutation).
+
+1. Move right into [Combinations & Combination Sum](https://algo.codefather.cn/en/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to see how replacing `used` with `startIndex` eliminates order duplicates.
+2. Complete the core backtracking trio with [Subsets](https://algo.codefather.cn/en/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Practice [Permutations](https://algo.codefather.cn/en/problems/46-permutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Next Permutation](https://algo.codefather.cn/en/problems/31-next-permutation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to lock in both backtracking and $O(n)$ lexicographical transitions.
+
+## Curated LeetCode Practice
+
+- [#46 Permutations](https://leetcode.com/problems/permutations/) (Medium)
+- [#47 Permutations II](https://leetcode.com/problems/permutations-ii/) (Medium)
+- [#31 Next Permutation](https://leetcode.com/problems/next-permutation/) (Medium)
+- [#60 Permutation Sequence](https://leetcode.com/problems/permutation-sequence/) (Hard)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Permutations?**
+**Q: Do I have to use a used array for permutations, or can I swap in-place?**
 
-Permutations operates in O(n · n!) time and O(n) space.
+In-place swapping works and saves the boolean array, but it disrupts lexicographical order and needs a per-level set when duplicates exist. The used-array template is cleaner, preserves sorted order, and pairs effortlessly with same-level deduplication.
 
-**Q: What is the fastest way for beginners to master Permutations?**
+**Q: Both !used[i - 1] and used[i - 1] pass LC 47 — why is !used[i - 1] better?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+!used[i - 1] prunes horizontally at the earliest tree level, discarding entire duplicate subtrees immediately. used[i - 1] prunes vertically only after descending deeper, visiting significantly more redundant states.
 
-**Q: When should I choose Permutations over alternatives?**
+**Q: At what input size n does full permutation backtracking start timing out?**
 
-The canonical backtracking tree: pick unused elements, recurse, and undo to enumerate all n! permutations. Inside Backtracking workflows, reach for Permutations whenever you see 全排列, Permutations, generatePermutations requirements or when a brute-force solution hits latency or timeout limits.
+10! is 3.6 million and 12! reaches 479 million. Under typical 1-second limits, full permutation enumeration tops out around n = 10–11; larger inputs demand heavy pruning or Bitmask DP.
 
-**Q: What are the most common interview pitfalls with Permutations?**
+**Q: What is the key template difference between Permutations and Combinations?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Permutations care about order, so every recursive call loops from index 0 with a used[] guard. Combinations ignore order, looping from startIndex and recursing with i + 1 so earlier elements are never revisited.
 
-**Q: Where is Permutations actually used in real-world software engineering?**
+**Q: If a problem asks only for the k-th lexicographical permutation, do I need to generate all n!?**
 
-As a core building block of Backtracking, Permutations powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Permutations?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Backtracking, then test your selection intuition in our Comparisons and Hot 100 sections.
+No. Each choice of the leading digit groups (n - 1)! permutations together. Repeatedly dividing the zero-based rank k by remaining factorials determines each digit directly in O(n²) time.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

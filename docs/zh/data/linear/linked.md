@@ -1,112 +1,138 @@
 # 单向链表 (Singly Linked List)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-单向链表（Singly Linked List），节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。它的典型操作复杂度为访问 O(n)、查找 O(n)、插入 O(1)、删除 O(1)，空间复杂度为 O(n)，可以直接在下方互动工坊里实时增删查并观察内存变化。
+单向链表是把零散存放在内存各个角落的节点，靠每个节点自带的一根 next 指针首尾串联起来的数据结构。它最大的优势是不需要提前申请一整块连续内存，已知前驱节点时插入和删除只需改两根指针就能 O(1) 完成，短板则是无法按编号直接跳转，查找元素只能从头挨个往后走。
+
+日常项目里的哈希表拉链桶、操作系统空闲内存管理、区块链哈希链以及 Git 提交历史，底层都在大量运用单向链表思维。
+
+新手刚学链表时，第一时间记住「指针牵线、不用搬家」和「虚拟头节点（Dummy Head）」这两大核心武器，就能避开九成以上的空指针和断链报错。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 线性结构 | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## 跟着纸条线索玩寻宝
+![单向链表 Whiteboard Diagram](../../../../assets/whiteboard/linked-zh.jpg)
 
-鱼厂团建在公园玩寻宝，宝盒没有紧挨着排成一排，而是散落在草坪、凉亭和湖边。鱼皮每打开一个盒子，里面除了奖品 `val`，还塞着一张写着下一站位置的纸条 `next`。
+## 跟着线索纸条玩一场公园寻宝
 
-单向链表（Singly Linked List）就是这么存数据的。节点可以随便落在内存的不同角落，不用提前申请一大块连续空间，彼此全靠 `next` 指针手拉手串成一条线。
+鱼厂周末团建在公园玩寻宝游戏。这次奖品盒没有像储物柜那样紧挨着排成一排，而是散落在草坪、凉亭、石桥和湖边各个角落。
 
-## 手算一次原地反转链表
+鱼皮手里只有一张起点卡片，写着「去草坪大树下找第 1 个盒子」。打开盒子后，里面除了装着数据 `10`，还贴着一张写着下一站地址 `0x3A20` 的线索纸条。顺着纸条一路跑到凉亭找到 `20`，再顺着新纸条跑到湖边找到 `30`，等到纸条上写着 `null`，整条寻宝路线就走到终点了。
 
-面试高频题「反转链表（LeetCode 206）」，新手最容易一改指针就把后面的节点弄丢。其实只要盯紧 `prev`、`cur`、`next` 三个变量，记住「先存下一站、调转箭头、一起前移」，拿 `1 -> 2 -> 3` 走一遍就彻底明白。
+单向链表（Singly Linked List）在计算机堆内存里的运作方式和这场寻宝游戏完全一致。操作系统不用费劲去凑一整块巨大的连续内存，每新增一个元素，只要随便找块空地塞下一个节点对象，把数据放进 `val` 字段，再把下一个节点的内存地址填进 `next` 指针里，整串数据就稳稳连起来了。
 
-| 轮次 | 当前 `cur` | 存下 `next` 并改指针 | 反转好的前半段 |
-| --- | --- | --- | --- |
-| 初始 | `cur = 1` | `prev = null`，准备出发 | `null` |
-| 第 1 步 | `cur = 1` | 存 `next = 2`，`1 -> null` | `1 -> null` |
-| 第 2 步 | `cur = 2` | 存 `next = 3`，`2 -> 1` | `2 -> 1 -> null` |
-| 第 3 步 | `cur = 3` | 存 `next = null`，`3 -> 2` | `3 -> 2 -> 1 -> null` |
+正因为每个节点之间靠指针牵线，想要在 `10` 和 `20` 中间塞进一个新节点 `15` 时，后面的 `20` 和 `30` 压根儿不用往后挪半步。你只需要先让新节点 `15` 的 `next` 指向 `20`，再把 `10` 的 `next` 改指向 `15`，两步改完就大功告成。
 
-循环退出时 `cur` 刚好走到 `null`，此时 `prev` 稳稳指着新表头 `3`，全程只用了 $O(n)$ 时间和 $O(1)$ 额外空间。
+**千万记住插节点时的先后顺序：一定要先把新节点连上后半段，再断开前半段的旧连接，顺序写反会把整条后半段链表直接丢进内存黑洞。**
 
-## 链表和数组怎么选
+## 离散指针带来的取舍与复杂度
 
-只要手里已经握着目标节点的前驱指针，链表插入或删除只要改两根指针，$O(1)$ 瞬间搞定，完全不用大批量搬家。
+甩掉连续内存的束缚之后，单向链表在头部插入删除和按需动态分配内存上显得特别轻盈。哪怕程序一开始压根不知道会进来 10 条还是 100 万条数据，链表也可以来一个节点申请一块内存，绝不会像动态数组那样突然触发一次全量搬家扩容。
 
-反过来，链表没法按 `[i]` 直接跳转，想找第 `k` 个节点只能从头顺藤摸瓜走 $O(n)$ 步，而且节点分散在内存各处，缓存命中率也比数组低一截。
+可硬币的另一面同样明显。如果鱼皮问你「公园里第 5 个宝盒装的是什么」，由于每个盒子只知道自己下一站在哪，你完全没法像数组那样算一下公式一步瞬移过去，只能老老实实从 `head` 头节点一步一步顺藤摸瓜走到第 5 站，时间复杂度是 $O(n)$。
 
-## 写链表题的三个实用招
+更隐蔽的一点在于硬件缓存。数组元素肩并肩排在连续内存里，CPU 缓存行一次预取就能命中后面十几个元素；而链表节点散落在堆内存的东南西北，CPU 每跨过一根 `next` 指针都可能触发一次缓存未命中（Cache Miss），所以即使同样是 $O(n)$ 顺序遍历，链表的实测速度往往也比数组慢出一大截。
 
-碰到可能删掉或换掉原头节点的题，先建一个虚拟头节点 `dummy = new Node(0, head)`，从此头节点和普通节点一视同仁，省掉一大堆边界判空。
+而且每个节点除了存业务数据之外，还得额外多花 8 字节（64 位系统下）存放 `next` 指针。我们可以把单向链表核心操作的真实代价汇总在一起对照记忆。
 
-改指针前一定先在纸上画个三节点小图再写代码。至于找链表中点、判断有没有环或者求倒数第 `k` 个节点，直接请出快慢双指针，一趟遍历就能搞定。
+| 常见操作 | 底层发生了什么 | 时间复杂度 |
+| --- | --- | --- |
+| 按下标访问第 `i` 个节点 | 必须从 `head` 顺着 `next` 走 `i` 步 | $O(n)$ |
+| 按值查找目标节点 | 从头逐个比对直到命中或遇到 `null` | $O(n)$ |
+| 头部插入或删除 | 直接修改 `head` 指向，无需搬移元素 | $O(1)$ |
+| 已知前驱节点的插入或删除 | 只需改写两根 `next` 指针 | $O(1)$ |
+| 尾部插入（无尾指针） | 需先遍历到末尾再挂载 | $O(n)$ |
+| 尾部插入（维护 `tail` 指针） | 直接挂在 `tail.next` 并更新 `tail` | $O(1)$ |
 
-## 多语言参考实现
+## 真实项目里单向链表用在哪
+
+很多刚入行的同学听说工程里动态数组比链表更常用，就误以为单向链表只活在算法面试里。其实在底层基础软件里，单向链表依然牢牢占据着几块不可替代的阵地。
+
+最经典的是哈希表的冲突拉链。你在 Java 里几乎天天用的 `HashMap`，底层是一排数组桶，当两个不同的键碰巧算出同一个桶位时，Java 就会把这些发生碰撞的键值对串成一条单向链表挂在桶下面（单桶超过 8 个才进一步升级成红黑树）。这里单桶长度极短，用单向链表省内存又好维护。
+
+再往系统底层看，操作系统的内存分配器（如 C 语言的 `malloc` 或 JVM 内存池）会把被程序释放掉的零散空闲内存块，直接借用空闲块头部自己的空间串成一条「空闲链表（Free List）」。下次程序申请内存时，分配器只需 $O(1)$ 从空闲链表头部摘下一块递出去，连额外的管理数组都不需要。
+
+在多线程高并发基础设施里，很多无锁栈和无锁队列（比如 Java 里的 `ConcurrentLinkedQueue`）都基于单向链表配合硬件原子指令 CAS 构建。因为每次入队出队只需原子地替换一根 `next` 指针，完全不用像数组那样为整块扩容加全局大锁。
+
+像 Git 版本控制系统的提交记录和区块链的区块连接，在逻辑模型上也是典型的单向链式结构，每个新提交都存着指向父提交的哈希指针，顺着指针就能一路回溯整条历史脉络。
+
+## 单向链表和数组怎么选型不纠结
+
+把数组和单向链表放在一起对比，你会对「内存布局决定数据结构性格」有刻骨铭心的体会。
+
+![数组与链表内存布局对比](../../../../assets/whiteboard/array-vs-linked-zh.jpg)
+
+在平时写业务代码（比如编程导航的帖子列表或面试鸭的题目分页）时，95% 以上的普通列表场景直接用动态数组就够了，不仅下标访问快、遍历缓存命中率高，内存占用也更紧凑。只有当你明确需要高频头部插删、无锁并发指针替换，或者绝不想承受动态数组偶尔扩容搬家带来的延迟毛刺时，单向链表才是最趁手的选择。更细致的选型维度可以直接对照 [数组 vs 链表深度对比](https://algo.codefather.cn/compare/array-vs-linked-list?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+## 写链表题不翻车的两大核心神技
+
+新手写链表代码最容易被两件事折磨得怀疑人生，一是删头节点时到处写空指针特判，二是反转链表时一改指针就把后半段弄丢。只要掌握下面这两招，链表代码立刻变得清爽利落。
+
+第一招叫**虚拟头节点（Dummy Head）**。假设链表是 `10 -> 20 -> 30`，现在要删除值为 `10` 的节点。因为 `10` 刚好是头节点，它前面没有前驱节点，不加哨兵就必须单独写一套 `if (head.val === 10)` 的特殊分支。
+
+![虚拟头节点统一链表删除逻辑](../../../../assets/whiteboard/linked-dummy-head-zh.jpg)
+
+如果我们在真正的 `head` 前面顺手挂一个不存真实业务的占位节点 `dummy = new ListNode(-1, head)`，从此整个链表里每一个真实节点（包括原本的头节点）都稳稳拥有前驱！无论删头部还是删中间，统一一句 `prev.next = prev.next.next` 就能搞定，方法结束时直接 `return dummy.next` 即可。
+
+第二招是**三指针原地反转**，也就是大厂一面常客「反转链表（LeetCode 206）」。想把 `1 -> 2 -> 3` 原地翻转成 `3 -> 2 -> 1`，只要盯紧 `prev`、`cur`、`next` 三个变量，每轮死守三步口诀：先存下一站、调转当前箭头、双双向右前移。
+
+![单向链表三指针原地反转过程](../../../../assets/whiteboard/linked-reverse-3ptr-zh.jpg)
+
+你看图里第 ① 步最关键，必须先把 `cur.next` 存进 `next` 抓牢，再去改写 `cur.next = prev`。循环一直跑到 `cur === null` 为止，此时 `prev` 刚好停在原来的尾节点 `3` 上，也就是反转后的全新表头，全程只用了 $O(n)$ 时间和 $O(1)$ 额外空间。
+
+## 动手实现单向链表与经典算法
+
+光画图还不够扎实，接下来我们用两套可运行代码工坊把单向链表吃透。
+
+### 1、用虚拟头节点手写完整单向链表
+
+下面这份 `MySinglyLinkedList` 用虚拟头节点统一了头插、尾插、指定位置插入和删除逻辑，你可以切换六种语言对照指针写法，并在 JavaScript 标签页直接点击「运行代码」验证结果。
+
+#### 💻 带虚拟头节点的单向链表（MySinglyLinkedList）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-class Node:
-    def __init__(self, value):
-        self.value = value
-        self.next = None
+class ListNode:
+    def __init__(self, val=0, next_node=None):
+        self.val = val
+        self.next = next_node
 
-# 创建链表
-head = Node(10)
-head.next = Node(20)
-head.next.next = Node(30)
 
-# 遍历链表
-current = head
-while current:
-    print(current.value)
-    current = current.next
+class MySinglyLinkedList:
+    def __init__(self):
+        self.dummy = ListNode(-1)
+        self.size = 0
 
-# 在头部插入节点
-def insert_at_head(head, value):
-    new_node = Node(value)
-    new_node.next = head
-    return new_node
+    def get(self, index: int):
+        if index < 0 or index >= self.size:
+            raise IndexError("下标越界")
+        cur = self.dummy.next
+        for _ in range(index):
+            cur = cur.next
+        return cur.val
 
-# 在尾部插入节点
-def insert_at_tail(head, value):
-    new_node = Node(value)
-    if not head:
-        return new_node
-    
-    current = head
-    while current.next:
-        current = current.next
-    current.next = new_node
-    return head
+    def insert_at(self, index: int, val) -> None:
+        if index < 0 or index > self.size:
+            raise IndexError("插入位置越界")
+        prev = self.dummy
+        for _ in range(index):
+            prev = prev.next
+        prev.next = ListNode(val, prev.next)
+        self.size += 1
 
-# 删除头节点
-def delete_head(head):
-    if not head:
-        return None
-    return head.next
-
-# 删除尾节点
-def delete_tail(head):
-    if not head or not head.next:
-        return None
-    
-    current = head
-    while current.next.next:
-        current = current.next
-    current.next = None
-    return head
-
-# 查找节点
-def search(head, value):
-    current = head
-    index = 0
-    
-    while current:
-        if current.value == value:
-            return index
-        current = current.next
-        index += 1
-    return -1
+    def remove_at(self, index: int):
+        if index < 0 or index >= self.size:
+            raise IndexError("删除位置越界")
+        prev = self.dummy
+        for _ in range(index):
+            prev = prev.next
+        removed = prev.next.val
+        prev.next = prev.next.next
+        self.size -= 1
+        return removed
 ```
 
 </details>
@@ -115,165 +141,68 @@ def search(head, value):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 单向链表的实现
- */
-
-// 链表节点类
-class Node {
-  constructor(value) {
-    this.value = value;
-    this.next = null;
+class ListNode {
+  constructor(val, next = null) {
+    this.val = val;
+    this.next = next;
   }
 }
 
-// 从数组创建链表
-function createLinkedList(array) {
-  if (!array || array.length === 0) return null;
-  
-  let head = null;
-  let current = null;
-  
-  // 遍历数组，为每个元素创建节点
-  for (let i = 0; i < array.length; i++) {
-    const newNode = new Node(array[i]);
-    if (!head) {
-      // 如果是第一个节点，设为头节点
-      head = newNode;
-      current = head;
-    } else {
-      // 否则，添加到链表末尾
-      current.next = newNode;
-      current = newNode;
+class MySinglyLinkedList {
+  constructor() {
+    this.dummy = new ListNode(-1); // 虚拟头节点统一所有边界
+    this.size = 0;
+  }
+
+  // O(n) 按下标读取
+  get(index) {
+    if (index < 0 || index >= this.size) throw new RangeError("下标越界");
+    let cur = this.dummy.next;
+    for (let i = 0; i < index; i++) cur = cur.next;
+    return cur.val;
+  }
+
+  // 头部 O(1)，任意位置 O(n) 插入
+  insertAt(index, val) {
+    if (index < 0 || index > this.size) throw new RangeError("插入位置越界");
+    let prev = this.dummy;
+    for (let i = 0; i < index; i++) prev = prev.next;
+    // 先连后半段，再连前半段，绝不断链
+    prev.next = new ListNode(val, prev.next);
+    this.size++;
+  }
+
+  // 头部 O(1)，任意位置 O(n) 删除
+  removeAt(index) {
+    if (index < 0 || index >= this.size) throw new RangeError("删除位置越界");
+    let prev = this.dummy;
+    for (let i = 0; i < index; i++) prev = prev.next;
+    const removed = prev.next.val;
+    prev.next = prev.next.next;
+    this.size--;
+    return removed;
+  }
+
+  toArray() {
+    const out = [];
+    let cur = this.dummy.next;
+    while (cur) {
+      out.push(cur.val);
+      cur = cur.next;
     }
-  }
-  
-  return head;
-}
-
-// 遍历并打印链表
-function traverseLinkedList(head) {
-  let current = head;
-  let index = 0;
-  
-  console.log("链表内容:");
-  while (current) {
-    console.log(`索引 ${index}: ${current.value}`);
-    current = current.next;
-    index++;
+    return out;
   }
 }
 
-// 在链表头部插入节点
-function insertAtHead(head, value) {
-  const newNode = new Node(value);
-  newNode.next = head;
-  return newNode;
-}
-
-// 在链表尾部插入节点
-function insertAtTail(head, value) {
-  const newNode = new Node(value);
-  
-  // 处理空链表的情况
-  if (!head) return newNode;
-  
-  // 找到链表的最后一个节点
-  let current = head;
-  while (current.next) {
-    current = current.next;
-  }
-  
-  // 在末尾添加新节点
-  current.next = newNode;
-  return head;
-}
-
-// 删除链表头部节点
-function deleteHead(head) {
-  if (!head) return null;
-  
-  // 保存旧头节点的值（用于显示）
-  const oldHeadValue = head.value;
-  
-  // 将头指针更新为下一个节点
-  head = head.next;
-  console.log(`已删除头节点: ${oldHeadValue}`);
-  
-  return head;
-}
-
-// 删除链表尾部节点
-function deleteTail(head) {
-  // 处理空链表或只有一个节点的情况
-  if (!head || !head.next) {
-    if (head) console.log(`已删除唯一节点: ${head.value}`);
-    return null;
-  }
-  
-  // 找到倒数第二个节点
-  let current = head;
-  while (current.next && current.next.next) {
-    current = current.next;
-  }
-  
-  // 保存尾节点的值
-  const tailValue = current.next.value;
-  
-  // 移除尾节点
-  current.next = null;
-  console.log(`已删除尾节点: ${tailValue}`);
-  
-  return head;
-}
-
-// 在链表中查找指定值
-function search(head, targetValue) {
-  let current = head;
-  let index = 0;
-  
-  while (current) {
-    if (current.value === targetValue) {
-      console.log(`找到值 ${targetValue} 在索引 ${index} 处`);
-      return index;
-    }
-    current = current.next;
-    index++;
-  }
-  
-  console.log(`未找到值 ${targetValue}`);
-  return -1;
-}
-
-// 使用示例
-const initialArray = [10, 20, 30, 40, 50];
-console.log(`初始数组: ${initialArray}`);
-
-// 创建链表
-let head = createLinkedList(initialArray);
-traverseLinkedList(head);
-
-// 在头部插入节点
-head = insertAtHead(head, 0);
-console.log("在头部插入0后:");
-traverseLinkedList(head);
-
-// 在尾部插入节点
-head = insertAtTail(head, 99);
-console.log("在尾部插入99后:");
-traverseLinkedList(head);
-
-// 删除头节点
-head = deleteHead(head);
-traverseLinkedList(head);
-
-// 删除尾节点
-head = deleteTail(head);
-traverseLinkedList(head);
-
-// 查找节点
-search(head, 30);
-search(head, 99); // 已被删除，应该找不到
+// 运行演示与自测
+const list = new MySinglyLinkedList();
+list.insertAt(0, 10);
+list.insertAt(1, 30);
+list.insertAt(1, 20);
+console.log("插入后链表:", list.toArray());
+const delHead = list.removeAt(0); // 删头节点无需任何特判
+console.log("删掉原头节点:", delHead, "当前链表:", list.toArray());
+console.log(delHead === 10 && list.get(0) === 20 && list.size === 2 ? "✅ 单向链表增删全部通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -282,166 +211,39 @@ search(head, 99); // 已被删除，应该找不到
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Singly Linked List
-/**
- * 单向链表的实现
- */
+class ListNode<T> {
+  constructor(public val: T, public next: ListNode<T> | null = null) {}
+}
 
-// 链表节点类
-class Node {
-  constructor(value) {
-    this.value = value;
-    this.next = null;
+class MySinglyLinkedList<T> {
+  private dummy = new ListNode<T>(null as unknown as T);
+  public size = 0;
+
+  get(index: number): T {
+    if (index < 0 || index >= this.size) throw new RangeError("Index out of bounds");
+    let cur = this.dummy.next;
+    for (let i = 0; i < index; i++) cur = cur!.next;
+    return cur!.val;
+  }
+
+  insertAt(index: number, val: T): void {
+    if (index < 0 || index > this.size) throw new RangeError("Insert index out of bounds");
+    let prev = this.dummy;
+    for (let i = 0; i < index; i++) prev = prev.next!;
+    prev.next = new ListNode<T>(val, prev.next);
+    this.size++;
+  }
+
+  removeAt(index: number): T {
+    if (index < 0 || index >= this.size) throw new RangeError("Delete index out of bounds");
+    let prev = this.dummy;
+    for (let i = 0; i < index; i++) prev = prev.next!;
+    const removed = prev.next!.val;
+    prev.next = prev.next!.next;
+    this.size--;
+    return removed;
   }
 }
-
-// 从数组创建链表
-function createLinkedList(array) {
-  if (!array || array.length === 0) return null;
-  
-  let head = null;
-  let current = null;
-  
-  // 遍历数组，为每个元素创建节点
-  for (let i = 0; i < array.length; i++) {
-    const newNode = new Node(array[i]);
-    if (!head) {
-      // 如果是第一个节点，设为头节点
-      head = newNode;
-      current = head;
-    } else {
-      // 否则，添加到链表末尾
-      current.next = newNode;
-      current = newNode;
-    }
-  }
-  
-  return head;
-}
-
-// 遍历并打印链表
-function traverseLinkedList(head) {
-  let current = head;
-  let index = 0;
-  
-  console.log("链表内容:");
-  while (current) {
-    console.log(`索引 ${index}: ${current.value}`);
-    current = current.next;
-    index++;
-  }
-}
-
-// 在链表头部插入节点
-function insertAtHead(head, value) {
-  const newNode = new Node(value);
-  newNode.next = head;
-  return newNode;
-}
-
-// 在链表尾部插入节点
-function insertAtTail(head, value) {
-  const newNode = new Node(value);
-  
-  // 处理空链表的情况
-  if (!head) return newNode;
-  
-  // 找到链表的最后一个节点
-  let current = head;
-  while (current.next) {
-    current = current.next;
-  }
-  
-  // 在末尾添加新节点
-  current.next = newNode;
-  return head;
-}
-
-// 删除链表头部节点
-function deleteHead(head) {
-  if (!head) return null;
-  
-  // 保存旧头节点的值（用于显示）
-  const oldHeadValue = head.value;
-  
-  // 将头指针更新为下一个节点
-  head = head.next;
-  console.log(`已删除头节点: ${oldHeadValue}`);
-  
-  return head;
-}
-
-// 删除链表尾部节点
-function deleteTail(head) {
-  // 处理空链表或只有一个节点的情况
-  if (!head || !head.next) {
-    if (head) console.log(`已删除唯一节点: ${head.value}`);
-    return null;
-  }
-  
-  // 找到倒数第二个节点
-  let current = head;
-  while (current.next && current.next.next) {
-    current = current.next;
-  }
-  
-  // 保存尾节点的值
-  const tailValue = current.next.value;
-  
-  // 移除尾节点
-  current.next = null;
-  console.log(`已删除尾节点: ${tailValue}`);
-  
-  return head;
-}
-
-// 在链表中查找指定值
-function search(head, targetValue) {
-  let current = head;
-  let index = 0;
-  
-  while (current) {
-    if (current.value === targetValue) {
-      console.log(`找到值 ${targetValue} 在索引 ${index} 处`);
-      return index;
-    }
-    current = current.next;
-    index++;
-  }
-  
-  console.log(`未找到值 ${targetValue}`);
-  return -1;
-}
-
-// 使用示例
-const initialArray = [10, 20, 30, 40, 50];
-console.log(`初始数组: ${initialArray}`);
-
-// 创建链表
-let head = createLinkedList(initialArray);
-traverseLinkedList(head);
-
-// 在头部插入节点
-head = insertAtHead(head, 0);
-console.log("在头部插入0后:");
-traverseLinkedList(head);
-
-// 在尾部插入节点
-head = insertAtTail(head, 99);
-console.log("在尾部插入99后:");
-traverseLinkedList(head);
-
-// 删除头节点
-head = deleteHead(head);
-traverseLinkedList(head);
-
-// 删除尾节点
-head = deleteTail(head);
-traverseLinkedList(head);
-
-// 查找节点
-search(head, 30);
-search(head, 99); // 已被删除，应该找不到
 ```
 
 </details>
@@ -450,91 +252,39 @@ search(head, 99); // 已被删除，应该找不到
 <summary><b>Java</b></summary>
 
 ```java
-class Node {
-    int value;
-    Node next;
-    
-    Node(int value) {
-        this.value = value;
-        this.next = null;
+public class MySinglyLinkedList {
+    private static class Node {
+        int val;
+        Node next;
+        Node(int val, Node next) { this.val = val; this.next = next; }
     }
-}
 
-class LinkedList {
-    Node head;
-    
-    // 创建链表
-    public void createList() {
-        head = new Node(10);
-        head.next = new Node(20);
-        head.next.next = new Node(30);
+    private final Node dummy = new Node(-1, null);
+    private int size = 0;
+
+    public int get(int index) {
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException("下标越界");
+        Node cur = dummy.next;
+        for (int i = 0; i < index; i++) cur = cur.next;
+        return cur.val;
     }
-    
-    // 遍历链表
-    public void traverse() {
-        Node current = head;
-        while (current != null) {
-            System.out.println(current.value);
-            current = current.next;
-        }
+
+    public void insertAt(int index, int val) {
+        if (index < 0 || index > size) throw new IndexOutOfBoundsException("插入位置越界");
+        Node prev = dummy;
+        for (int i = 0; i < index; i++) prev = prev.next;
+        prev.next = new Node(val, prev.next);
+        size++;
     }
-    
-    // 在头部插入节点
-    public void insertAtHead(int value) {
-        Node newNode = new Node(value);
-        newNode.next = head;
-        head = newNode;
-    }
-    
-    // 在尾部插入节点
-    public void insertAtTail(int value) {
-        Node newNode = new Node(value);
-        if (head == null) {
-            head = newNode;
-            return;
-        }
-        
-        Node current = head;
-        while (current.next != null) {
-            current = current.next;
-        }
-        current.next = newNode;
-    }
-    
-    // 删除头节点
-    public void deleteHead() {
-        if (head != null) {
-            head = head.next;
-        }
-    }
-    
-    // 删除尾节点
-    public void deleteTail() {
-        if (head == null || head.next == null) {
-            head = null;
-            return;
-        }
-        
-        Node current = head;
-        while (current.next.next != null) {
-            current = current.next;
-        }
-        current.next = null;
-    }
-    
-    // 查找节点
-    public int search(int value) {
-        Node current = head;
-        int index = 0;
-        
-        while (current != null) {
-            if (current.value == value) {
-                return index;
-            }
-            current = current.next;
-            index++;
-        }
-        return -1;
+
+    public int removeAt(int index) {
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException("删除位置越界");
+        Node prev = dummy;
+        for (int i = 0; i < index; i++) prev = prev.next;
+        int removed = prev.next.val;
+        prev.next = prev.next.next;
+        size--;
+        return removed;
     }
 }
 ```
@@ -545,195 +295,349 @@ class LinkedList {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <stdexcept>
 
-// 定义节点类
-class Node {
+class MySinglyLinkedList {
+    struct Node {
+        int val;
+        Node* next;
+        Node(int v, Node* n = nullptr) : val(v), next(n) {}
+    };
+
+    Node dummy{-1, nullptr};
+    int size = 0;
+
 public:
-    int data;
-    Node* next;
-    
-    // 构造函数
-    Node(int data) {
-        this->data = data;
-        this->next = nullptr;
+    ~MySinglyLinkedList() {
+        Node* cur = dummy.next;
+        while (cur) {
+            Node* nxt = cur->next;
+            delete cur;
+            cur = nxt;
+        }
+    }
+
+    int get(int index) const {
+        if (index < 0 || index >= size) throw std::out_of_range("Index out of bounds");
+        Node* cur = dummy.next;
+        for (int i = 0; i < index; ++i) cur = cur->next;
+        return cur->val;
+    }
+
+    void insertAt(int index, int val) {
+        if (index < 0 || index > size) throw std::out_of_range("Insert out of bounds");
+        Node* prev = &dummy;
+        for (int i = 0; i < index; ++i) prev = prev->next;
+        prev->next = new Node(val, prev->next);
+        ++size;
+    }
+
+    int removeAt(int index) {
+        if (index < 0 || index >= size) throw std::out_of_range("Delete out of bounds");
+        Node* prev = &dummy;
+        for (int i = 0; i < index; ++i) prev = prev->next;
+        Node* target = prev->next;
+        int removed = target->val;
+        prev->next = target->next;
+        delete target;
+        --size;
+        return removed;
     }
 };
+```
 
-// 单向链表类
-class SinglyLinkedList {
-private:
-    Node* head;
-    
-public:
-    // 构造函数
-    SinglyLinkedList() {
-        head = nullptr;
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "errors"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+type MySinglyLinkedList struct {
+	dummy *ListNode
+	size  int
+}
+
+func NewSinglyLinkedList() *MySinglyLinkedList {
+	return &MySinglyLinkedList{dummy: &ListNode{Val: -1}}
+}
+
+func (l *MySinglyLinkedList) InsertAt(index, val int) error {
+	if index < 0 || index > l.size {
+		return errors.New("insert index out of bounds")
+	}
+	prev := l.dummy
+	for i := 0; i < index; i++ {
+		prev = prev.Next
+	}
+	prev.Next = &ListNode{Val: val, Next: prev.Next}
+	l.size++
+	return nil
+}
+
+func (l *MySinglyLinkedList) RemoveAt(index int) (int, error) {
+	if index < 0 || index >= l.size {
+		return 0, errors.New("delete index out of bounds")
+	}
+	prev := l.dummy
+	for i := 0; i < index; i++ {
+		prev = prev.Next
+	}
+	removed := prev.Next.Val
+	prev.Next = prev.Next.Next
+	l.size--
+	return removed, nil
+}
+```
+
+</details>
+
+
+### 2、实战三指针反转与快慢指针找中点
+
+除了基础增删，链表面试题最常考的就是「三指针原地反转」和「快慢双指针」。快指针每次跨 2 步、慢指针每次跨 1 步，当快指针抵达链表末尾时，慢指针刚好稳稳停在链表正中间；如果链表里有环，快指针早晚会在环里从背后追上慢指针。
+
+#### 💻 三指针原地反转 + 快慢指针找中点与判环
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def reverse_list(head):
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    return prev
+
+
+def find_middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+
+def has_cycle(head) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+class Node {
+  constructor(val, next = null) {
+    this.val = val;
+    this.next = next;
+  }
+}
+
+// 1. 三指针原地反转链表：O(n) 时间，O(1) 空间
+function reverseList(head) {
+  let prev = null;
+  let cur = head;
+  while (cur) {
+    const next = cur.next; // ① 先存下一站
+    cur.next = prev;       // ② 调转箭头
+    prev = cur;            // ③ 双双右移
+    cur = next;
+  }
+  return prev;
+}
+
+// 2. 快慢双指针一趟找中点
+function findMiddle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}
+
+// 3. Floyd 龟兔赛跑判环
+function hasCycle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+
+// 运行演示与自测
+const n5 = new Node(5);
+const n4 = new Node(4, n5);
+const n3 = new Node(3, n4);
+const n2 = new Node(2, n3);
+const n1 = new Node(1, n2);
+const mid = findMiddle(n1);
+const revHead = reverseList(n1);
+const vals = [];
+for (let p = revHead; p; p = p.next) vals.push(p.val);
+console.log("中点值:", mid.val, "反转结果:", vals);
+
+// 构造环测试判环
+n1.next = n3;
+const cyclic = hasCycle(revHead);
+console.log("构环后判环:", cyclic);
+console.log(mid.val === 3 && vals.join(",") === "5,4,3,2,1" && cyclic ? "✅ 反转与快慢指针全部通过" : "❌ 检查实现");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+class Node<T> {
+  constructor(public val: T, public next: Node<T> | null = null) {}
+}
+
+function reverseList<T>(head: Node<T> | null): Node<T> | null {
+  let prev: Node<T> | null = null;
+  let cur = head;
+  while (cur) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+
+function findMiddle<T>(head: Node<T> | null): Node<T> | null {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow!.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}
+
+function hasCycle<T>(head: Node<T> | null): boolean {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow!.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class LinkedListPatterns {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
     }
-    
-    // 析构函数
-    ~SinglyLinkedList() {
-        Node* current = head;
-        Node* next = nullptr;
-        
-        while (current != nullptr) {
-            next = current->next;
-            delete current;
-            current = next;
+
+    public static Node reverseList(Node head) {
+        Node prev = null, cur = head;
+        while (cur != null) {
+            Node next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = next;
         }
+        return prev;
     }
-    
-    // 判断链表是否为空
-    bool isEmpty() {
-        return head == nullptr;
+
+    public static Node findMiddle(Node head) {
+        Node slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
     }
-    
-    // 在链表头部插入节点
-    void insertAtHead(int data) {
-        Node* newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-        } else {
-            newNode->next = head;
-            head = newNode;
-        }
-    }
-    
-    // 在链表尾部插入节点
-    void insertAtTail(int data) {
-        Node* newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-            return;
-        }
-        
-        Node* current = head;
-        while (current->next != nullptr) {
-            current = current->next;
-        }
-        current->next = newNode;
-    }
-    
-    // 在指定位置插入节点
-    void insertAtPosition(int data, int position) {
-        if (position < 0) {
-            std::cout << "位置无效" << std::endl;
-            return;
-        }
-        
-        if (position == 0) {
-            insertAtHead(data);
-            return;
-        }
-        
-        Node* newNode = new Node(data);
-        Node* current = head;
-        Node* previous = nullptr;
-        int count = 0;
-        
-        while (current != nullptr && count < position) {
-            previous = current;
-            current = current->next;
-            count++;
-        }
-        
-        previous->next = newNode;
-        newNode->next = current;
-    }
-    
-    // 删除第一个值为data的节点
-    void deleteNode(int data) {
-        if (isEmpty()) {
-            std::cout << "链表为空，无法删除" << std::endl;
-            return;
-        }
-        
-        if (head->data == data) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-            return;
-        }
-        
-        Node* current = head;
-        Node* previous = nullptr;
-        
-        while (current != nullptr && current->data != data) {
-            previous = current;
-            current = current->next;
-        }
-        
-        if (current != nullptr) {
-            previous->next = current->next;
-            delete current;
-        } else {
-            std::cout << "未找到要删除的元素" << std::endl;
-        }
-    }
-    
-    // 查找节点
-    bool search(int data) {
-        if (isEmpty()) {
-            return false;
-        }
-        
-        Node* current = head;
-        while (current != nullptr) {
-            if (current->data == data) {
-                return true;
-            }
-            current = current->next;
+
+    public static boolean hasCycle(Node head) {
+        Node slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) return true;
         }
         return false;
     }
-    
-    // 打印链表
-    void display() {
-        if (isEmpty()) {
-            std::cout << "链表为空" << std::endl;
-            return;
-        }
-        
-        Node* current = head;
-        while (current != nullptr) {
-            std::cout << current->data << " -> ";
-            current = current->next;
-        }
-        std::cout << "nullptr" << std::endl;
-    }
-    
-    // 获取链表长度
-    int size() {
-        int count = 0;
-        Node* current = head;
-        while (current != nullptr) {
-            count++;
-            current = current->next;
-        }
-        return count;
-    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+struct Node {
+    int val;
+    Node* next;
+    explicit Node(int v, Node* n = nullptr) : val(v), next(n) {}
 };
 
-// 使用示例
-int main() {
-    SinglyLinkedList list;
-    
-    list.insertAtTail(10);
-    list.insertAtTail(20);
-    list.insertAtTail(30);
-    list.insertAtHead(5);
-    list.display();  // 输出: 5 -> 10 -> 20 -> 30 -> nullptr
-    
-    list.insertAtPosition(15, 2);
-    list.display();  // 输出: 5 -> 10 -> 15 -> 20 -> 30 -> nullptr
-    
-    list.deleteNode(15);
-    list.display();  // 输出: 5 -> 10 -> 20 -> 30 -> nullptr
-    
-    std::cout << "查找结果: " << (list.search(20) ? "true" : "false") << std::endl;  // 输出: 查找结果: true
-    std::cout << "链表长度: " << list.size() << std::endl;                          // 输出: 链表长度: 4
-    
-    return 0;
+Node* reverseList(Node* head) {
+    Node* prev = nullptr;
+    Node* cur = head;
+    while (cur) {
+        Node* nxt = cur->next;
+        cur->next = prev;
+        prev = cur;
+        cur = nxt;
+    }
+    return prev;
+}
+
+Node* findMiddle(Node* head) {
+    Node* slow = head;
+    Node* fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    return slow;
+}
+
+bool hasCycle(Node* head) {
+    Node* slow = head;
+    Node* fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
 }
 ```
 
@@ -745,410 +649,86 @@ int main() {
 ```go
 package main
 
-import "fmt"
-
-// 定义节点结构体
-type Node struct {
-    data int
-    next *Node
+func ReverseList(head *ListNode) *ListNode {
+	var prev *ListNode
+	cur := head
+	for cur != nil {
+		next := cur.Next
+		cur.Next = prev
+		prev = cur
+		cur = next
+	}
+	return prev
 }
 
-// 单向链表结构体
-type SinglyLinkedList struct {
-    head *Node
+func FindMiddle(head *ListNode) *ListNode {
+	slow, fast := head, head
+	for fast != nil && fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next.Next
+	}
+	return slow
 }
 
-// 创建新链表
-func NewSinglyLinkedList() *SinglyLinkedList {
-    return &SinglyLinkedList{nil}
-}
-
-// 判断链表是否为空
-func (list *SinglyLinkedList) IsEmpty() bool {
-    return list.head == nil
-}
-
-// 在链表头部插入节点
-func (list *SinglyLinkedList) InsertAtHead(data int) {
-    newNode := &Node{data: data, next: nil}
-    if list.IsEmpty() {
-        list.head = newNode
-    } else {
-        newNode.next = list.head
-        list.head = newNode
-    }
-}
-
-// 在链表尾部插入节点
-func (list *SinglyLinkedList) InsertAtTail(data int) {
-    newNode := &Node{data: data, next: nil}
-    if list.IsEmpty() {
-        list.head = newNode
-        return
-    }
-    
-    current := list.head
-    for current.next != nil {
-        current = current.next
-    }
-    current.next = newNode
-}
-
-// 在指定位置插入节点
-func (list *SinglyLinkedList) InsertAtPosition(data int, position int) {
-    if position < 0 {
-        fmt.Println("位置无效")
-        return
-    }
-    
-    if position == 0 {
-        list.InsertAtHead(data)
-        return
-    }
-    
-    newNode := &Node{data: data, next: nil}
-    current := list.head
-    var previous *Node
-    count := 0
-    
-    for current != nil && count < position {
-        previous = current
-        current = current.next
-        count++
-    }
-    
-    previous.next = newNode
-    newNode.next = current
-}
-
-// 删除第一个值为data的节点
-func (list *SinglyLinkedList) Delete(data int) {
-    if list.IsEmpty() {
-        fmt.Println("链表为空，无法删除")
-        return
-    }
-    
-    if list.head.data == data {
-        list.head = list.head.next
-        return
-    }
-    
-    current := list.head
-    var previous *Node
-    
-    for current != nil && current.data != data {
-        previous = current
-        current = current.next
-    }
-    
-    if current != nil {
-        previous.next = current.next
-    } else {
-        fmt.Println("未找到要删除的元素")
-    }
-}
-
-// 查找节点
-func (list *SinglyLinkedList) Search(data int) bool {
-    if list.IsEmpty() {
-        return false
-    }
-    
-    current := list.head
-    for current != nil {
-        if current.data == data {
-            return true
-        }
-        current = current.next
-    }
-    return false
-}
-
-// 打印链表
-func (list *SinglyLinkedList) Display() {
-    if list.IsEmpty() {
-        fmt.Println("链表为空")
-        return
-    }
-    
-    current := list.head
-    for current != nil {
-        fmt.Printf("%d -> ", current.data)
-        current = current.next
-    }
-    fmt.Println("nil")
-}
-
-// 获取链表长度
-func (list *SinglyLinkedList) Size() int {
-    count := 0
-    current := list.head
-    for current != nil {
-        count++
-        current = current.next
-    }
-    return count
-}
-
-func main() {
-    list := NewSinglyLinkedList()
-    
-    list.InsertAtTail(10)
-    list.InsertAtTail(20)
-    list.InsertAtTail(30)
-    list.InsertAtHead(5)
-    list.Display()  // 输出: 5 -> 10 -> 20 -> 30 -> nil
-    
-    list.InsertAtPosition(15, 2)
-    list.Display()  // 输出: 5 -> 10 -> 15 -> 20 -> 30 -> nil
-    
-    list.Delete(15)
-    list.Display()  // 输出: 5 -> 10 -> 20 -> 30 -> nil
-    
-    fmt.Printf("查找结果: %t\n", list.Search(20))  // 输出: 查找结果: true
-    fmt.Printf("链表长度: %d\n", list.Size())     // 输出: 链表长度: 4
+func HasCycle(head *ListNode) bool {
+	slow, fast := head, head
+	for fast != nil && fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next.Next
+		if slow == fast {
+			return true
+		}
+	}
+	return false
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
+点击「运行代码」看看反转和判环断言全绿的过程，也可以点「编辑代码」把节点改成偶数个，亲自观察一下快慢指针停在哪个中点上。
 
-// 定义节点结构
-typedef struct Node {
-    int data;
-    struct Node* next;
-} Node;
+## 单向链表的衍生变种与下一步路线
 
-// 定义链表结构
-typedef struct {
-    Node* head;
-} SinglyLinkedList;
+吃透单向链表之后，你很快就会碰到它的几位进化兄弟。最直接的升级版是给每个节点多配一根往回指的 `prev` 指针，变身成支持 $O(1)$ 原地自删的 [双向链表](https://algo.codefather.cn/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)；如果把尾节点的 `next` 重新连回头节点，就能组成约瑟夫环游戏里的**循环链表**；如果在有序链表上方叠加多层随机「快车道」索引，还能进化出 Redis 有序集合底层用的 [跳表](https://algo.codefather.cn/data/advance/skipList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
 
-// 创建新链表
-SinglyLinkedList* createList() {
-    SinglyLinkedList* list = (SinglyLinkedList*)malloc(sizeof(SinglyLinkedList));
-    if (list == NULL) {
-        printf("内存分配失败\n");
-        exit(1);
-    }
-    list->head = NULL;
-    return list;
-}
+趁着手感正热，推荐你沿着这条路线继续闯关。
 
-// 判断链表是否为空
-bool isEmpty(SinglyLinkedList* list) {
-    return list->head == NULL;
-}
+第一步马上去学 [双向链表](https://algo.codefather.cn/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，彻底看透「多花一根指针」怎么换来 LRU 缓存最核心的 $O(1)$ 节点摘除能力。
 
-// 创建新节点
-Node* createNode(int data) {
-    Node* newNode = (Node*)malloc(sizeof(Node));
-    if (newNode == NULL) {
-        printf("内存分配失败\n");
-        exit(1);
-    }
-    newNode->data = data;
-    newNode->next = NULL;
-    return newNode;
-}
+第二步结合刚练过的快慢指针，系统梳理一遍 [双指针技巧](https://algo.codefather.cn/algorithms/patterns/twoPointers?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 和链表最擅长的 [归并排序](https://algo.codefather.cn/algorithms/sorting/mergeSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)（链表归并排序甚至不需要额外数组空间）。
 
-// 在链表头部插入节点
-void insertAtHead(SinglyLinkedList* list, int data) {
-    Node* newNode = createNode(data);
-    if (isEmpty(list)) {
-        list->head = newNode;
-    } else {
-        newNode->next = list->head;
-        list->head = newNode;
-    }
-}
+第三步动手刷两道下方关联的必考真题热身。先手撕 [反转链表](https://algo.codefather.cn/problems/206-reverse-linked-list?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 把三指针练成肌肉记忆，再写一遍 [合并两个有序链表](https://algo.codefather.cn/problems/21-merge-two-sorted-lists?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 体验虚拟头节点有多香。
 
-// 在链表尾部插入节点
-void insertAtTail(SinglyLinkedList* list, int data) {
-    Node* newNode = createNode(data);
-    if (isEmpty(list)) {
-        list->head = newNode;
-        return;
-    }
-    
-    Node* current = list->head;
-    while (current->next != NULL) {
-        current = current->next;
-    }
-    current->next = newNode;
-}
+## 配套 LeetCode 真题
 
-// 在指定位置插入节点
-void insertAtPosition(SinglyLinkedList* list, int data, int position) {
-    if (position < 0) {
-        printf("位置无效\n");
-        return;
-    }
-    
-    if (position == 0) {
-        insertAtHead(list, data);
-        return;
-    }
-    
-    Node* newNode = createNode(data);
-    Node* current = list->head;
-    Node* previous = NULL;
-    int count = 0;
-    
-    while (current != NULL && count < position) {
-        previous = current;
-        current = current->next;
-        count++;
-    }
-    
-    previous->next = newNode;
-    newNode->next = current;
-}
-
-// 删除第一个值为data的节点
-void deleteNode(SinglyLinkedList* list, int data) {
-    if (isEmpty(list)) {
-        printf("链表为空，无法删除\n");
-        return;
-    }
-    
-    if (list->head->data == data) {
-        Node* temp = list->head;
-        list->head = list->head->next;
-        free(temp);
-        return;
-    }
-    
-    Node* current = list->head;
-    Node* previous = NULL;
-    
-    while (current != NULL && current->data != data) {
-        previous = current;
-        current = current->next;
-    }
-    
-    if (current != NULL) {
-        previous->next = current->next;
-        free(current);
-    } else {
-        printf("未找到要删除的元素\n");
-    }
-}
-
-// 查找节点
-bool search(SinglyLinkedList* list, int data) {
-    if (isEmpty(list)) {
-        return false;
-    }
-    
-    Node* current = list->head;
-    while (current != NULL) {
-        if (current->data == data) {
-            return true;
-        }
-        current = current->next;
-    }
-    return false;
-}
-
-// 打印链表
-void display(SinglyLinkedList* list) {
-    if (isEmpty(list)) {
-        printf("链表为空\n");
-        return;
-    }
-    
-    Node* current = list->head;
-    while (current != NULL) {
-        printf("%d -> ", current->data);
-        current = current->next;
-    }
-    printf("NULL\n");
-}
-
-// 获取链表长度
-int size(SinglyLinkedList* list) {
-    int count = 0;
-    Node* current = list->head;
-    while (current != NULL) {
-        count++;
-        current = current->next;
-    }
-    return count;
-}
-
-// 释放链表内存
-void freeList(SinglyLinkedList* list) {
-    Node* current = list->head;
-    Node* next;
-    
-    while (current != NULL) {
-        next = current->next;
-        free(current);
-        current = next;
-    }
-    
-    free(list);
-}
-
-// 使用示例
-int main() {
-    SinglyLinkedList* list = createList();
-    
-    insertAtTail(list, 10);
-    insertAtTail(list, 20);
-    insertAtTail(list, 30);
-    insertAtHead(list, 5);
-    display(list);  // 输出: 5 -> 10 -> 20 -> 30 -> NULL
-    
-    insertAtPosition(list, 15, 2);
-    display(list);  // 输出: 5 -> 10 -> 15 -> 20 -> 30 -> NULL
-    
-    deleteNode(list, 15);
-    display(list);  // 输出: 5 -> 10 -> 20 -> 30 -> NULL
-    
-    printf("查找结果: %s\n", search(list, 20) ? "true" : "false");  // 输出: 查找结果: true
-    printf("链表长度: %d\n", size(list));                         // 输出: 链表长度: 4
-    
-    freeList(list);
-    return 0;
-}
-```
-
-</details>
+- [#206 反转链表](https://leetcode.cn/problems/reverse-linked-list/) (Easy)
+- [#21 合并两个有序链表](https://leetcode.cn/problems/merge-two-sorted-lists/) (Easy)
+- [#141 环形链表](https://leetcode.cn/problems/linked-list-cycle/) (Easy)
+- [#19 删除链表的倒数第 N 个结点](https://leetcode.cn/problems/remove-nth-node-from-end-of-list/) (Medium)
+- [#148 排序链表](https://leetcode.cn/problems/sort-list/) (Medium)
 
 ## 常见问题 (FAQ)
 
-**Q: 单向链表 的时间和空间复杂度分别是多少？**
+**Q: 单向链表插入和删除的时间复杂度到底是 O(1) 还是 O(n)？**
 
-单向链表 的核心时间复杂度为 O(1) / O(n)，空间复杂度为 O(n)。这一复杂度表现让它在处理中大规模数据时能够兼顾响应速度与内存占用。
+这要分两段看。如果你手里已经拿着目标位置的前驱节点引用，修改两根指针本身严格是 O(1)，头插和头删也永远是 O(1)；但如果你只知道要插到「第 k 个位置」或者删除「值为 x 的节点」，那么从头遍历寻找前驱节点这一步需要花费 O(n)，合起来整体就是 O(n)。
 
-**Q: 完全零基础的新手怎么最快学会 单向链表？**
+**Q: 为什么实际业务开发里很少有人直接用 Java 的 LinkedList，几乎清一色用 ArrayList？**
 
-零基础同学不要一上来就死记代码语法，建议先通过页面上方的白板图建立整体直觉，再去互动演示工坊里单步观察状态和变量变化，接着在浏览器自带的 JavaScript 沙盒里修改测试数据亲自运行两遍，最后顺手刷两道下方关联的 LeetCode 真题就能彻底巩固。
+因为绝大多数业务列表是读多写少或者只在尾部追加，ArrayList 的尾部追加均摊 O(1)、按索引读取 O(1)，而且连续内存让遍历速度远超链表，内存还省掉大量节点对象头和指针开销。只有在真正需要 O(1) 头部弹出或已知节点原地摘除（如手写 LRU 缓存）时，链表才有显著优势。
 
-**Q: 在什么业务或刷题场景下，应该优先选用 单向链表？**
+**Q: 如何只用一次遍历就找出单向链表的正中间节点，或者倒数第 k 个节点？**
 
-节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。在线性结构相关的刷题或工程研发中，当你遇到与 单向链表、Singly Linked List、linked 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，单向链表 往往是兼顾代码可读性与执行效率的优选方案。
+全部使用快慢双指针。找中点时让快指针每次走 2 步、慢指针走 1 步，快指针到末尾时慢指针刚好在中点；找倒数第 k 个节点时，先让快指针提前走 k 步拉开距离，再让快慢指针同步每次走 1 步，快指针抵达 null 时慢指针恰好停在倒数第 k 个节点上。
 
-**Q: 单向链表 在技术面试手写代码时最容易踩哪些坑？**
+**Q: 只给待删节点本身、不给头指针，单向链表能 O(1) 删除它吗？**
 
-面试手写时最常见的丢分点包括漏判空输入和单元素边界、循环结束条件多加或少写等号导致下标越界、以及在递归或切片拷贝中引入了隐性空间开销。建议动笔前先用三十秒口述思路与复杂度，写完后主动拿极小样例逐行走查一遍。
+只要它不是尾节点，可以通过一个巧妙的「狸猫换太子」技巧做到 O(1)：把下一个节点的值复制到当前节点，再把当前节点的 next 跳过下一个节点即可（对应 LeetCode 237）。但如果待删的是尾节点或者节点对象外部被引用着不能改值，单向链表就无能为力，必须升级成双向链表。
 
-**Q: 单向链表 在真实后端或前端软件工程中有哪些应用？**
+**Q: 给单向链表排序，为什么面试官几乎都推荐归并排序，不推荐快速排序？**
 
-作为线性结构中的基础构建模块，单向链表 的核心思想广泛隐藏在数据库索引与查询优化器、分布式缓存淘汰策略、前端渲染调度以及高并发服务端中间件里，深入理解它能帮你看懂许多开源框架底层的性能设计取舍。
-
-**Q: 学完 单向链表 之后，下一步建议关联学习哪些知识点？**
-
-你可以直接浏览本页底部推荐的关联算法卡片，把同属「线性结构」的姊妹知识点横向对比着学，再前往「算法对比」和「Hot 100 精讲」检验自己在不同约束条件下的选型能力。
+归并排序只需用快慢指针从中间拆开，合并两个有序链表时仅修改 next 指针即可完成，不仅严格保证 O(n log n) 且稳定，还省去了数组归并所需的 O(n) 辅助缓冲区；而快速排序依赖高效的双向随机访问来回交换，在单向链表上不仅代码别扭，还会丢失数组快排最大的 CPU 缓存优势。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

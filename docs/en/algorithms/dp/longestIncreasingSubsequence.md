@@ -1,108 +1,130 @@
 # Longest Increasing Subsequence (最长递增子序列（LIS）)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/longestIncreasingSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Longest Increasing Subsequence — Master both the O(n²) DP and the O(n log n) tails-array + Binary Search optimization. It runs in O(n log n) time and O(n) space, making it a staple technique for coding interviews and production systems.
+Longest Increasing Subsequence (LIS) finds the longest strictly increasing subsequence within an array—preserving relative order while allowing elements in between to be skipped.
+
+It is an interview benchmark because it showcases two distinct optimization tiers: a clean $O(n^2)$ DP defining `dp[i]` as the LIS ending at index `i`, followed by an $O(n \log n)$ Patience Sorting optimization pairing a greedy `tails` array with Binary Search.
+
+Production systems rely heavily on LIS—most famously Vue 3's virtual DOM `patchKeyedChildren` diff engine to minimize DOM node moves, alongside genome anchor alignment and multi-dimensional scheduling.
+
+Keep two intuitions sharp from the start: subsequences do not need to be contiguous, and the $O(n \log n)$ `tails` array tracks the smallest possible tail for each length—guaranteeing exact LIS length even when `tails` itself is not a valid subsequence.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n log n)` | `O(n)` | `O(n log n)` |
 
-## Finding the Longest Upward Trend
+![Longest Increasing Subsequence Whiteboard Diagram](../../../../assets/whiteboard/longestIncreasingSubsequence-en.jpg)
 
-Suppose Yupi reviews 6 months of video view counts (in ten-thousands), `[10, 9, 2, 5, 3, 7]`, and wants to pick the longest **strictly increasing subsequence**. Unlike a contiguous subarray, a subsequence may skip months as long as the remaining entries stay in chronological order, such as `[2, 3, 7]` of length `3`.
+## Extracting a Strictly Rising Growth Curve
 
-## Classic $O(n^2)$ Dynamic Programming
+Suppose you log daily difficulty scores over eight days as `[10, 9, 2, 5, 3, 7, 101, 18]` and want the longest strictly rising progression while keeping original chronological order—skipping off-days in between. Picking `2 -> 3 -> 7 -> 18` (or `2 -> 5 -> 7 -> 101`) achieves length `4`.
 
-Define `dp[i]` as the length of the longest strictly increasing subsequence **ending exactly at index `i`**, initialized to `1` everywhere. For each `i`, check every earlier `j < i`; whenever `nums[j] < nums[i]`, update `dp[i] = max(dp[i], dp[j] + 1)`.
+Separate **Subsequence** from **Subarray** immediately: subarrays must be contiguous (solvable in one $O(n)$ scan), whereas subsequences may skip arbitrary elements, creating $2^n$ subsets and calling for Dynamic Programming.
 
-| Index `i` & Value | Smaller Earlier Values | `dp[i]` | Sample Ending Subsequence |
+## Foundation Classic $O(n^2)$ Dynamic Programming
+
+The breakthrough step is anchoring the state to the **ending element**. Define `dp[i]` as **the length of the longest strictly increasing subsequence ending specifically at index `i`**. Every element starts at length `1`, and for every earlier index `j < i` with `nums[j] < nums[i]`, we can extend that subsequence by `1`:
+
+$$dp[i] = 1 + \max_{0 \le j < i,\; nums[j] < nums[i]} dp[j]$$
+
+Watch a classic beginner bug: the overall answer is **`max(dp[0..n - 1])`**, never automatically `dp[n - 1]`, because the longest subsequence may end before the final index.
+
+| Index `i` | `nums[i]` | Valid Predecessors `nums[j] < nums[i]` | `dp[i]` | Sample LIS Ending at `i` |
+| --- | --- | --- | --- | --- |
+| `0` | `10` | None | `1` | `[10]` |
+| `1` | `9` | None | `1` | `[9]` |
+| `2` | `2` | None | `1` | `[2]` |
+| `3` | `5` | `j=2 (2)` | `2` | `[2, 5]` |
+| `4` | `3` | `j=2 (2)` | `2` | `[2, 3]` |
+| `5` | `7` | `j=2, 3, 4` (best `dp=2`) | `3` | `[2, 3, 7]` |
+| `6` | `101` | `j=0..5` (best `dp=3`) | `4` | `[2, 3, 7, 101]` |
+| `7` | `18` | `j=0..5` (best `dp=3`) | `4` | `[2, 3, 7, 18]` |
+
+## Breakthrough Patience Sorting & Binary Search in $O(n \log n)$
+
+To handle `n = 100,000`, picture dealing cards onto piles on a table: place each new card `x` onto the **leftmost pile whose top card is `>= x`**, or start a new pile on the right if `x` beats every pile top.
+
+![Patience Sorting card piles & tails binary search lowering pile-2 top from 5 down to 3](../../../../assets/whiteboard/lis-tails-patience-en.jpg)
+
+The array of pile tops—**`tails`**—obeys a powerful invariant: **`tails[k]` stores the smallest possible ending value among all increasing subsequences of length `k + 1`**. Keeping `[2, 3]` instead of `[2, 5]` strictly lowers the threshold for future numbers to attach.
+
+Because `tails` always remains **strictly sorted**, [Binary Search](https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) (`lower_bound`, first index `>= x`) finds the target pile in $O(\log n)$, giving **$O(n \log n)$** total time!
+
+| Input `x` | Binary Search Action | Updated `tails` | Current LIS Length |
 | --- | --- | --- | --- |
-| `0` (`10`) | None | `1` | `[10]` |
-| `1` (`9`) | None | `1` | `[9]` |
-| `2` (`2`) | None | `1` | `[2]` |
-| `3` (`5`) | `2` | `2` | `[2, 5]` |
-| `4` (`3`) | `2` | `2` | `[2, 3]` |
-| `5` (`7`) | `2, 5, 3` | `3` | `[2, 3, 7]` |
+| `10` | Append | `[10]` | `1` |
+| `9` | Replace `10` | `[9]` | `1` |
+| `2` | Replace `9` | `[2]` | `1` |
+| `5` | Append | `[2, 5]` | `2` |
+| `3` | Replace `5` | `[2, 3]` | `2` |
+| `7` | Append | `[2, 3, 7]` | `3` |
+| `101` | Append | `[2, 3, 7, 101]` | `4` |
+| `18` | Replace `101` | `[2, 3, 7, 18]` | `4` |
 
-The overall answer is `max(dp) = 3`.
+**Critical caveat: `tails.length` is always the exact LIS length, yet `tails` itself is NOT guaranteed to be a valid subsequence!** On `[2, 5, 3, 1]`, `tails` ends as `[1, 3]`—right length `2`, invalid order since `1` appeared after `3`. Recording original pile indices `tailIdx` plus predecessor pointers `parent[i]` reconstructs a 100% genuine LIS (`[2, 3]`) still in $O(n \log n)$. For **non-decreasing** subsequences (`a <= b`), simply swap `lower_bound` (`>= x`) for `upper_bound` (`> x`).
 
-## Interview Upgrade to $O(n \log n)$ With Binary Search
+| Strategy | Time | Space | Best Use Case |
+| --- | --- | --- | --- |
+| Brute Force | $O(2^n)$ | $O(n)$ | Tiny conceptual validation only |
+| Classic 1D DP | $O(n^2)$ | $O(n)$ | Clean baseline; easy to extend to counts or weights |
+| Greedy `tails` + Binary Search | $O(n \log n)$ | $O(n)$ | Standard optimal solution & Vue 3 diff engine |
+| Coordinate Compression + BIT / SegTree | $O(n \log n)$ | $O(n)$ | Fast $O(n \log n)$ LIS counting or max-weight LIS |
 
-For `n = 100,000`, $O(n^2)$ times out. Instead, maintain a sorted array `tails` where `tails[k]` stores the **smallest possible tail value** of any increasing subsequence of length `k + 1`. Smaller tails leave more room for future elements.
+## Where LIS Powers Real-World Engineering
 
-For each `x`, if `x` exceeds the back of `tails`, append it; otherwise binary-search the first entry `>= x` and replace it with `x`. On `[10, 9, 2, 5, 3, 7]`, `tails` evolves as `[10]` -> `[9]` -> `[2]` -> `[2, 5]` -> `[2, 3]` -> `[2, 3, 7]`, giving length `3` in **$O(n \log n)$** time and $O(n)$ space.
+**Vue 3 Virtual DOM Diff (`patchKeyedChildren`)**: Vue 3 computes the $O(n \log n)$ LIS (with parent-pointer reconstruction) over old-to-new keyed child indices so nodes in the longest ordered chain stay untouched in the DOM while only out-of-order siblings move.
 
-## Common Pitfalls to Avoid
+![Vue 3 DOM diff pinning LIS nodes B, C, D stationary while moving only out-of-order node E](../../../../assets/whiteboard/lis-vue3-diff-en.jpg)
 
-In the $O(n^2)$ DP, return `max(dp)` rather than `dp[n - 1]` (consider `[1, 2, 3, 0]`). In the Binary Search method, `tails.length` always equals the LIS length, yet `tails` itself may not be a valid subsequence (e.g., `[2, 5, 1]` ends with `[1, 5]`). Finally, use lower-bound (`>= x`) for strictly increasing sequences and upper-bound (`> x`) when equal values are allowed.
+**Minimal-Move List Synchronization**: Outline editors and cross-device playlist syncers identify the largest stationary subset via LIS to transmit minimal reorder patches.
 
-## Multi-Language Implementations
+**Whole-Genome Alignment Anchors**: Bioinformatics aligners like MUMmer chain exact sequence matches into the longest colinear genome backbone using LIS.
+
+**2D Partial-Order Scheduling**: Sorting jobs by dimension 1 ascending and dimension 2 descending reduces 2D nesting (Russian Doll Envelopes, LC 354) directly to 1D $O(n \log n)$ LIS.
+
+## LIS vs. Contiguous Subarray vs. LCS vs. Fenwick Tree
+
+Longest contiguous increasing subarray needs only a single $O(n)$ scan (see [Sliding Window](https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)). [Longest Common Subsequence (LCS)](https://algo.codefather.cn/en/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) compares two strings in $O(mn)$—and remarkably reduces to $O(n \log n)$ LIS whenever one sequence has all distinct elements! When you need $O(n \log n)$ LIS counts or maximum-sum LIS, pair coordinate compression with a Fenwick or Segment Tree (compare in [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)).
+
+## Build Classic $O(n^2)$ DP, Then Upgrade to $O(n \log n)$ With Reconstruction
+
+### 1. Classic $O(n^2)$ DP With Sequence Reconstruction
+
+#### 💻 Classic O(n²) LIS DP With Path Reconstruction
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def length_of_lis(nums):
-    """
-    最长递增子序列的动态规划实现
-    :param nums: 输入数组
-    :return: 最长递增子序列的长度
-    """
-    if not nums:
-        return 0
-    
+def lis_dp(nums: list[int]) -> tuple[int, list[int]]:
     n = len(nums)
-    dp = [1] * n
-    maxans = 1
-    
-    # 计算每个位置的LIS长度
-    for i in range(1, n):
-        for j in range(i):
-            if nums[i] > nums[j]:
-                dp[i] = max(dp[i], dp[j] + 1)
-        maxans = max(maxans, dp[i])
-    
-    return maxans
-
-def get_lis(nums):
-    """
-    获取最长递增子序列（包含具体序列）
-    :param nums: 输入数组
-    :return: 包含长度和具体序列的字典
-    """
-    if not nums:
-        return {"length": 0, "sequence": []}
-    
-    n = len(nums)
+    if n == 0:
+        return 0, []
     dp = [1] * n
     prev = [-1] * n
-    
-    # 记录最大长度和对应索引
-    max_length = 1
-    max_index = 0
-    
-    # 计算dp和prev数组
+    best_len, best_end = 1, 0
+
     for i in range(1, n):
         for j in range(i):
-            if nums[i] > nums[j] and dp[j] + 1 > dp[i]:
+            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:
                 dp[i] = dp[j] + 1
                 prev[i] = j
-        
-        # 更新最大长度和索引
-        if dp[i] > max_length:
-            max_length = dp[i]
-            max_index = i
-    
-    # 重建最长递增子序列
-    sequence = []
-    curr_index = max_index
-    
-    while curr_index != -1:
-        sequence.insert(0, nums[curr_index])
-        curr_index = prev[curr_index]
-    
-    return {"length": max_length, "sequence": sequence}
+        if dp[i] > best_len:
+            best_len, best_end = dp[i], i
+
+    seq: list[int] = []
+    cur = best_end
+    while cur != -1:
+        seq.append(nums[cur])
+        cur = prev[cur]
+    seq.reverse()
+    return best_len, seq
+
+
+if __name__ == "__main__":
+    length, seq = lis_dp([10, 9, 2, 5, 3, 7, 101, 18])
+    assert length == 4 and len(seq) == 4 and all(seq[k] < seq[k + 1] for k in range(3))
 ```
 
 </details>
@@ -111,80 +133,45 @@ def get_lis(nums):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 最长递增子序列 (LIS) 的动态规划实现
- * @param {number[]} nums - 输入数组
- * @return {number} - 最长递增子序列的长度
- */
-function lengthOfLIS(nums) {
-  if (nums.length === 0) return 0;
-  
+function lisDP(nums) {
   const n = nums.length;
-  
-  // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-  const dp = new Array(n).fill(1);
-  
-  // 记录最大长度
-  let maxans = 1;
-  
-  // 计算每个位置的LIS长度
-  for (let i = 1; i < n; i++) {
-    // 检查所有前面的元素
-    for (let j = 0; j < i; j++) {
-      // 如果当前元素大于前面的元素，则可以形成更长的递增子序列
-      if (nums[i] > nums[j]) {
-        dp[i] = Math.max(dp[i], dp[j] + 1);
-      }
-    }
-    maxans = Math.max(maxans, dp[i]);
-  }
-  
-  return maxans;
-}
-
-/**
- * 获取最长递增子序列（包含具体序列）
- * @param {number[]} nums - 输入数组
- * @return {Object} - 包含长度和具体序列的对象
- */
-function getLIS(nums) {
-  if (nums.length === 0) return { length: 0, sequence: [] };
-  
-  const n = nums.length;
+  if (n === 0) return { length: 0, seq: [] };
   const dp = new Array(n).fill(1);
   const prev = new Array(n).fill(-1);
-  
-  // 记录最大长度和对应索引
-  let maxLength = 1;
-  let maxIndex = 0;
-  
-  // 计算dp和prev数组
+
+  let bestLen = 1;
+  let bestEnd = 0;
+
   for (let i = 1; i < n; i++) {
     for (let j = 0; j < i; j++) {
-      if (nums[i] > nums[j] && dp[j] + 1 > dp[i]) {
+      if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {
         dp[i] = dp[j] + 1;
         prev[i] = j;
       }
     }
-    
-    // 更新最大长度和索引
-    if (dp[i] > maxLength) {
-      maxLength = dp[i];
-      maxIndex = i;
+    if (dp[i] > bestLen) {
+      bestLen = dp[i];
+      bestEnd = i;
     }
   }
-  
-  // 重建最长递增子序列
-  const sequence = [];
-  let currIndex = maxIndex;
-  
-  while (currIndex !== -1) {
-    sequence.unshift(nums[currIndex]);
-    currIndex = prev[currIndex];
+
+  const seq = [];
+  for (let cur = bestEnd; cur !== -1; cur = prev[cur]) {
+    seq.push(nums[cur]);
   }
-  
-  return { length: maxLength, sequence };
+  seq.reverse();
+  return { length: bestLen, seq };
 }
+
+const r1 = lisDP([10, 9, 2, 5, 3, 7, 101, 18]);
+const r2 = lisDP([2, 5, 3, 1]);
+console.log("[10,9,2,5,3,7,101,18] -> 长度:", r1.length, "序列:", r1.seq);
+console.log("[2,5,3,1]             -> 长度:", r2.length, "序列:", r2.seq);
+console.log(
+  r1.length === 4 && r1.seq.length === 4 && r2.length === 2 && r2.seq[0] < r2.seq[1]
+    ? "✅ 经典 O(n²) LIS 动态规划与还原校验通过"
+    : "❌ 校验失败"
+);
 ```
 
 </details>
@@ -193,80 +180,39 @@ function getLIS(nums) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Longest Increasing Subsequence
-/**
- * 最长递增子序列 (LIS) 的动态规划实现
- * @param {number[]} nums - 输入数组
- * @return {number} - 最长递增子序列的长度
- */
-function lengthOfLIS(nums) {
-  if (nums.length === 0) return 0;
-  
-  const n = nums.length;
-  
-  // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-  const dp = new Array(n).fill(1);
-  
-  // 记录最大长度
-  let maxans = 1;
-  
-  // 计算每个位置的LIS长度
-  for (let i = 1; i < n; i++) {
-    // 检查所有前面的元素
-    for (let j = 0; j < i; j++) {
-      // 如果当前元素大于前面的元素，则可以形成更长的递增子序列
-      if (nums[i] > nums[j]) {
-        dp[i] = Math.max(dp[i], dp[j] + 1);
-      }
-    }
-    maxans = Math.max(maxans, dp[i]);
-  }
-  
-  return maxans;
+export interface LisResult {
+  length: number;
+  seq: number[];
 }
 
-/**
- * 获取最长递增子序列（包含具体序列）
- * @param {number[]} nums - 输入数组
- * @return {Object} - 包含长度和具体序列的对象
- */
-function getLIS(nums) {
-  if (nums.length === 0) return { length: 0, sequence: [] };
-  
+export function lisDP(nums: number[]): LisResult {
   const n = nums.length;
-  const dp = new Array(n).fill(1);
-  const prev = new Array(n).fill(-1);
-  
-  // 记录最大长度和对应索引
-  let maxLength = 1;
-  let maxIndex = 0;
-  
-  // 计算dp和prev数组
+  if (n === 0) return { length: 0, seq: [] };
+  const dp = new Array<number>(n).fill(1);
+  const prev = new Array<number>(n).fill(-1);
+
+  let bestLen = 1;
+  let bestEnd = 0;
+
   for (let i = 1; i < n; i++) {
     for (let j = 0; j < i; j++) {
-      if (nums[i] > nums[j] && dp[j] + 1 > dp[i]) {
+      if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {
         dp[i] = dp[j] + 1;
         prev[i] = j;
       }
     }
-    
-    // 更新最大长度和索引
-    if (dp[i] > maxLength) {
-      maxLength = dp[i];
-      maxIndex = i;
+    if (dp[i] > bestLen) {
+      bestLen = dp[i];
+      bestEnd = i;
     }
   }
-  
-  // 重建最长递增子序列
-  const sequence = [];
-  let currIndex = maxIndex;
-  
-  while (currIndex !== -1) {
-    sequence.unshift(nums[currIndex]);
-    currIndex = prev[currIndex];
+
+  const seq: number[] = [];
+  for (let cur = bestEnd; cur !== -1; cur = prev[cur]) {
+    seq.push(nums[cur]);
   }
-  
-  return { length: maxLength, sequence };
+  seq.reverse();
+  return { length: bestLen, seq };
 }
 ```
 
@@ -276,153 +222,34 @@ function getLIS(nums) {
 <summary><b>Java</b></summary>
 
 ```java
-public class LongestIncreasingSubsequence {
-    /**
-     * 最长递增子序列 (LIS) 的动态规划实现
-     * @param nums 输入数组
-     * @return 最长递增子序列的长度
-     */
-    public static int lengthOfLIS(int[] nums) {
-        if (nums == null || nums.length == 0) {
-            return 0;
-        }
-        
+import java.util.*;
+
+public class LisDP {
+    public static List<Integer> lisWithPath(int[] nums) {
         int n = nums.length;
-        
-        // dp[i]表示以nums[i]结尾的最长递增子序列的长度
+        if (n == 0) return Collections.emptyList();
         int[] dp = new int[n];
-        
-        // 初始化：每个元素自身构成长度为1的递增子序列
-        for (int i = 0; i < n; i++) {
-            dp[i] = 1;
-        }
-        
-        // 记录最大长度
-        int maxLen = 1;
-        
-        // 计算每个位置的LIS长度
-        for (int i = 1; i < n; i++) {
-            for (int j = 0; j < i; j++) {
-                if (nums[i] > nums[j]) {
-                    dp[i] = Math.max(dp[i], dp[j] + 1);
-                }
-            }
-            maxLen = Math.max(maxLen, dp[i]);
-        }
-        
-        return maxLen;
-    }
-    
-    /**
-     * 获取最长递增子序列（包含具体序列）
-     * @param nums 输入数组
-     * @return 最长递增子序列，需要手动释放
-     */
-    public static int[] getLIS(int[] nums) {
-        if (nums == null || nums.length == 0) {
-            return new int[0];
-        }
-        
-        int n = nums.length;
-        
-        // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-        int[] dp = new int[n];
-        
-        // 记录前驱节点，用于重建最长递增子序列
         int[] prev = new int[n];
-        
-        // 初始化
-        for (int i = 0; i < n; i++) {
-            dp[i] = 1;
-            prev[i] = -1;
-        }
-        
-        // 记录最大长度和对应的结束索引
-        int maxLen = 1;
-        int maxIdx = 0;
-        
-        // 计算每个位置的LIS长度和前驱节点
+        Arrays.fill(dp, 1);
+        Arrays.fill(prev, -1);
+
+        int bestLen = 1, bestEnd = 0;
         for (int i = 1; i < n; i++) {
             for (int j = 0; j < i; j++) {
-                if (nums[i] > nums[j] && dp[j] + 1 > dp[i]) {
+                if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {
                     dp[i] = dp[j] + 1;
                     prev[i] = j;
                 }
             }
-            
-            if (dp[i] > maxLen) {
-                maxLen = dp[i];
-                maxIdx = i;
+            if (dp[i] > bestLen) {
+                bestLen = dp[i];
+                bestEnd = i;
             }
         }
-        
-        // 重建最长递增子序列
-        int[] sequence = new int[maxLen];
-        int currIndex = maxIdx;
-        
-        for (int i = maxLen - 1; i >= 0; i--) {
-            sequence[i] = nums[currIndex];
-            currIndex = prev[currIndex];
-        }
-        
-        return sequence;
-    }
-    
-    /**
-     * 返回最长递增子序列的长度和序列本身
-     * @param nums 输入数组
-     * @return 长度和序列组成的数组，其中第一个元素是长度，后面的元素是序列内容
-     */
-    public static int[] getLISWithLength(int[] nums) {
-        if (nums == null || nums.length == 0) {
-            return new int[]{0};
-        }
-        
-        int[] sequence = getLIS(nums);
-        int[] result = new int[sequence.length + 1];
-        
-        result[0] = sequence.length;
-        for (int i = 0; i < sequence.length; i++) {
-            result[i + 1] = sequence[i];
-        }
-        
-        return result;
-    }
-    
-    public static void main(String[] args) {
-        int[] nums = {10, 9, 2, 5, 3, 7, 101, 18};
-        
-        int lisLength = lengthOfLIS(nums);
-        int[] lis = getLIS(nums);
-        
-        System.out.println("数组: [10, 9, 2, 5, 3, 7, 101, 18]");
-        System.out.println("最长递增子序列的长度: " + lisLength);
-        
-        System.out.print("最长递增子序列: [");
-        for (int i = 0; i < lis.length; i++) {
-            System.out.print(lis[i]);
-            if (i < lis.length - 1) {
-                System.out.print(", ");
-            }
-        }
-        System.out.println("]");
-        
-        // 另一个例子
-        int[] nums2 = {0, 1, 0, 3, 2, 3};
-        int lisLength2 = lengthOfLIS(nums2);
-        int[] lis2 = getLIS(nums2);
-        
-        System.out.println("\n数组: [0, 1, 0, 3, 2, 3]");
-        System.out.println("最长递增子序列的长度: " + lisLength2);
-        
-        System.out.print("最长递增子序列: [");
-        for (int i = 0; i < lis2.length; i++) {
-            System.out.print(lis2[i]);
-            if (i < lis2.length - 1) {
-                System.out.print(", ");
-            }
-        }
-        System.out.println("]");
+        List<Integer> seq = new ArrayList<>();
+        for (int cur = bestEnd; cur != -1; cur = prev[cur]) seq.add(nums[cur]);
+        Collections.reverse(seq);
+        return seq;
     }
 }
 ```
@@ -433,127 +260,31 @@ public class LongestIncreasingSubsequence {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
 #include <vector>
 #include <algorithm>
-using namespace std;
 
-/**
- * 最长递增子序列 (LIS) 的动态规划实现
- * @param nums 输入数组
- * @return 最长递增子序列的长度
- */
-int lengthOfLIS(const vector<int>& nums) {
-    if (nums.empty()) {
-        return 0;
-    }
-    
-    int n = nums.size();
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    vector<int> dp(n, 1);
-    
-    // 记录最大长度
-    int maxLen = 1;
-    
-    // 计算每个位置的LIS长度
-    for (int i = 1; i < n; i++) {
-        for (int j = 0; j < i; j++) {
-            if (nums[i] > nums[j]) {
-                dp[i] = max(dp[i], dp[j] + 1);
-            }
-        }
-        maxLen = max(maxLen, dp[i]);
-    }
-    
-    return maxLen;
-}
+std::vector<int> lisDP(const std::vector<int>& nums) {
+    int n = static_cast<int>(nums.size());
+    if (n == 0) return {};
+    std::vector<int> dp(n, 1), prev(n, -1);
+    int bestLen = 1, bestEnd = 0;
 
-/**
- * 获取最长递增子序列（包含具体序列）
- * @param nums 输入数组
- * @return 一个pair：<长度，序列>
- */
-pair<int, vector<int>> getLIS(const vector<int>& nums) {
-    if (nums.empty()) {
-        return {0, {}};
-    }
-    
-    int n = nums.size();
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    vector<int> dp(n, 1);
-    
-    // 记录前驱节点，用于重建最长递增子序列
-    vector<int> prev(n, -1);
-    
-    // 记录最大长度和对应的结束索引
-    int maxLen = 1;
-    int maxIdx = 0;
-    
-    // 计算每个位置的LIS长度和前驱节点
-    for (int i = 1; i < n; i++) {
-        for (int j = 0; j < i; j++) {
-            if (nums[i] > nums[j] && dp[j] + 1 > dp[i]) {
+    for (int i = 1; i < n; ++i) {
+        for (int j = 0; j < i; ++j) {
+            if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {
                 dp[i] = dp[j] + 1;
                 prev[i] = j;
             }
         }
-        
-        if (dp[i] > maxLen) {
-            maxLen = dp[i];
-            maxIdx = i;
+        if (dp[i] > bestLen) {
+            bestLen = dp[i];
+            bestEnd = i;
         }
     }
-    
-    // 重建最长递增子序列
-    vector<int> sequence;
-    for (int i = maxIdx; i != -1; i = prev[i]) {
-        sequence.push_back(nums[i]);
-    }
-    
-    // 因为是从后向前构建的，需要反转
-    reverse(sequence.begin(), sequence.end());
-    
-    return {maxLen, sequence};
-}
-
-int main() {
-    vector<int> nums = {10, 9, 2, 5, 3, 7, 101, 18};
-    
-    int lisLength = lengthOfLIS(nums);
-    auto lis = getLIS(nums);
-    
-    cout << "数组: [10, 9, 2, 5, 3, 7, 101, 18]" << endl;
-    cout << "最长递增子序列的长度: " << lisLength << endl;
-    
-    cout << "最长递增子序列: [";
-    for (size_t i = 0; i < lis.second.size(); i++) {
-        cout << lis.second[i];
-        if (i < lis.second.size() - 1) {
-            cout << ", ";
-        }
-    }
-    cout << "]" << endl;
-    
-    // 另一个例子
-    vector<int> nums2 = {0, 1, 0, 3, 2, 3};
-    int lisLength2 = lengthOfLIS(nums2);
-    auto lis2 = getLIS(nums2);
-    
-    cout << "\n数组: [0, 1, 0, 3, 2, 3]" << endl;
-    cout << "最长递增子序列的长度: " << lisLength2 << endl;
-    
-    cout << "最长递增子序列: [";
-    for (size_t i = 0; i < lis2.second.size(); i++) {
-        cout << lis2.second[i];
-        if (i < lis2.second.size() - 1) {
-            cout << ", ";
-        }
-    }
-    cout << "]" << endl;
-    
-    return 0;
+    std::vector<int> seq;
+    for (int cur = bestEnd; cur != -1; cur = prev[cur]) seq.push_back(nums[cur]);
+    std::reverse(seq.begin(), seq.end());
+    return seq;
 }
 ```
 
@@ -563,309 +294,341 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package dp
 
-import (
-    "fmt"
-)
+func LisDP(nums []int) []int {
+	n := len(nums)
+	if n == 0 {
+		return nil
+	}
+	dp := make([]int, n)
+	prev := make([]int, n)
+	for i := range dp {
+		dp[i] = 1
+		prev[i] = -1
+	}
+	bestLen, bestEnd := 1, 0
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if nums[j] < nums[i] && dp[j]+1 > dp[i] {
+				dp[i] = dp[j] + 1
+				prev[i] = j
+			}
+		}
+		if dp[i] > bestLen {
+			bestLen, bestEnd = dp[i], i
+		}
+	}
+	var seq []int
+	for cur := bestEnd; cur != -1; cur = prev[cur] {
+		seq = append(seq, nums[cur])
+	}
+	for l, r := 0, len(seq)-1; l < r; l, r = l+1, r-1 {
+		seq[l], seq[r] = seq[r], seq[l]
+	}
+	return seq
+}
+```
 
-/**
- * 最长递增子序列 (LIS) 的动态规划实现
- * @param nums 输入数组
- * @return 最长递增子序列的长度
- */
-func lengthOfLIS(nums []int) int {
-    if len(nums) == 0 {
-        return 0
+</details>
+
+
+### 2. $O(n \log n)$ Patience Sorting + Binary Search + Genuine Sequence Recovery
+
+![Counterexample (2, 5, 3, 1) proving tails=(1, 3) has right length only while parent pointers recover true (2, 3)](../../../../assets/whiteboard/lis-tails-not-sequence-en.jpg)
+
+#### 💻 O(n log n) Patience Sorting + Binary Search + Real Sequence
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+from bisect import bisect_left
+
+
+def lis_binary_search(nums: list[int]) -> tuple[int, list[int]]:
+    n = len(nums)
+    if n == 0:
+        return 0, []
+    tails: list[int] = []
+    tail_idx: list[int] = []
+    parent = [-1] * n
+
+    for i, x in enumerate(nums):
+        pos = bisect_left(tails, x)
+        if pos == len(tails):
+            tails.append(x)
+            tail_idx.append(i)
+        else:
+            tails[pos] = x
+            tail_idx[pos] = i
+        if pos > 0:
+            parent[i] = tail_idx[pos - 1]
+
+    seq: list[int] = []
+    cur = tail_idx[-1]
+    while cur != -1:
+        seq.append(nums[cur])
+        cur = parent[cur]
+    seq.reverse()
+    return len(tails), seq
+
+
+if __name__ == "__main__":
+    assert lis_binary_search([10, 9, 2, 5, 3, 7, 101, 18])[0] == 4
+    length, seq = lis_binary_search([2, 5, 3, 1])
+    assert length == 2 and seq == [2, 3]
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function lisBinarySearch(nums) {
+  const n = nums.length;
+  if (n === 0) return { length: 0, tails: [], seq: [] };
+
+  const tails = [];              // tails[k]：长度为 k+1 的最小末尾值
+  const tailIdx = [];            // tailIdx[k]：对应元素在原数组中的下标
+  const parent = new Array(n).fill(-1); // 前驱下标链，用于还原真实 LIS
+
+  for (let i = 0; i < n; i++) {
+    const x = nums[i];
+    // lower_bound：寻找第一个 >= x 的位置（非递减则改为 > x）
+    let lo = 0, hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (tails[mid] < x) lo = mid + 1;
+      else hi = mid;
     }
-    
-    n := len(nums)
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    dp := make([]int, n)
-    for i := range dp {
-        dp[i] = 1
-    }
-    
-    // 记录最大长度
-    maxLen := 1
-    
-    // 计算每个位置的LIS长度
-    for i := 1; i < n; i++ {
-        for j := 0; j < i; j++ {
-            if nums[i] > nums[j] {
-                if dp[j]+1 > dp[i] {
-                    dp[i] = dp[j] + 1
-                }
-            }
-        }
-        if dp[i] > maxLen {
-            maxLen = dp[i]
-        }
-    }
-    
-    return maxLen
+    tails[lo] = x;
+    tailIdx[lo] = i;
+    if (lo > 0) parent[i] = tailIdx[lo - 1];
+  }
+
+  // 从末位牌堆顶顺着 parent 倒推真实合法子序列
+  const seq = [];
+  for (let cur = tailIdx[tailIdx.length - 1]; cur !== -1; cur = parent[cur]) {
+    seq.push(nums[cur]);
+  }
+  seq.reverse();
+  return { length: tails.length, tails, seq };
 }
 
-/**
- * 获取最长递增子序列（包含具体序列）
- * @param nums 输入数组
- * @return 长度和序列
- */
-func getLIS(nums []int) (int, []int) {
-    if len(nums) == 0 {
-        return 0, []int{}
-    }
-    
-    n := len(nums)
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    dp := make([]int, n)
-    
-    // 记录前驱节点，用于重建最长递增子序列
-    prev := make([]int, n)
-    
-    // 初始化
-    for i := range dp {
-        dp[i] = 1
-        prev[i] = -1
-    }
-    
-    // 记录最大长度和对应的结束索引
-    maxLen := 1
-    maxIdx := 0
-    
-    // 计算每个位置的LIS长度和前驱节点
-    for i := 1; i < n; i++ {
-        for j := 0; j < i; j++ {
-            if nums[i] > nums[j] && dp[j]+1 > dp[i] {
-                dp[i] = dp[j] + 1
-                prev[i] = j
-            }
-        }
-        
-        if dp[i] > maxLen {
-            maxLen = dp[i]
-            maxIdx = i
-        }
-    }
-    
-    // 重建最长递增子序列
-    sequence := make([]int, 0, maxLen)
-    for i := maxIdx; i != -1; i = prev[i] {
-        sequence = append([]int{nums[i]}, sequence...)
-    }
-    
-    return maxLen, sequence
+const demo = lisBinarySearch([10, 9, 2, 5, 3, 7, 101, 18]);
+const trap = lisBinarySearch([2, 5, 3, 1]);
+console.log("常规例 -> 长度:", demo.length, "真实序列:", demo.seq);
+console.log("反例 [2,5,3,1] -> tails(非合法序):", trap.tails, "| 真实合法 LIS:", trap.seq);
+console.log(
+  demo.length === 4 && trap.length === 2 && trap.tails.join(",") === "1,3" && trap.seq.join(",") === "2,3"
+    ? "✅ O(n log n) 二分 LIS 与真实序列还原校验通过"
+    : "❌ 校验失败"
+);
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export interface FastLisResult {
+  length: number;
+  tails: number[];
+  seq: number[];
 }
 
-func main() {
-    nums := []int{10, 9, 2, 5, 3, 7, 101, 18}
-    
-    lisLength := lengthOfLIS(nums)
-    _, lis := getLIS(nums)
-    
-    fmt.Println("数组:", nums)
-    fmt.Println("最长递增子序列的长度:", lisLength)
-    fmt.Println("最长递增子序列:", lis)
-    
-    // 另一个例子
-    nums2 := []int{0, 1, 0, 3, 2, 3}
-    lisLength2 := lengthOfLIS(nums2)
-    _, lis2 := getLIS(nums2)
-    
-    fmt.Println("\n数组:", nums2)
-    fmt.Println("最长递增子序列的长度:", lisLength2)
-    fmt.Println("最长递增子序列:", lis2)
+export function lisBinarySearch(nums: number[]): FastLisResult {
+  const n = nums.length;
+  if (n === 0) return { length: 0, tails: [], seq: [] };
+
+  const tails: number[] = [];
+  const tailIdx: number[] = [];
+  const parent = new Array<number>(n).fill(-1);
+
+  for (let i = 0; i < n; i++) {
+    const x = nums[i];
+    let lo = 0, hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (tails[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    tails[lo] = x;
+    tailIdx[lo] = i;
+    if (lo > 0) parent[i] = tailIdx[lo - 1];
+  }
+
+  const seq: number[] = [];
+  for (let cur = tailIdx[tailIdx.length - 1]; cur !== -1; cur = parent[cur]) {
+    seq.push(nums[cur]);
+  }
+  seq.reverse();
+  return { length: tails.length, tails, seq };
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
+```java
+import java.util.*;
 
-/**
- * 最长递增子序列 (LIS) 的动态规划实现
- * @param nums 输入数组
- * @param numsSize 数组长度
- * @return 最长递增子序列的长度
- */
-int lengthOfLIS(int* nums, int numsSize) {
-    if (nums == NULL || numsSize == 0) {
-        return 0;
-    }
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    int* dp = (int*)malloc(numsSize * sizeof(int));
-    
-    // 初始化：每个元素自身构成长度为1的递增子序列
-    for (int i = 0; i < numsSize; i++) {
-        dp[i] = 1;
-    }
-    
-    // 记录最大长度
-    int maxLen = 1;
-    
-    // 计算每个位置的LIS长度
-    for (int i = 1; i < numsSize; i++) {
-        for (int j = 0; j < i; j++) {
-            if (nums[i] > nums[j]) {
-                dp[i] = (dp[i] > dp[j] + 1) ? dp[i] : (dp[j] + 1);
+public class LisBinarySearch {
+    public static List<Integer> solve(int[] nums) {
+        int n = nums.length;
+        if (n == 0) return Collections.emptyList();
+        int[] tails = new int[n];
+        int[] tailIdx = new int[n];
+        int[] parent = new int[n];
+        Arrays.fill(parent, -1);
+
+        int len = 0;
+        for (int i = 0; i < n; i++) {
+            int lo = 0, hi = len;
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if (tails[mid] < nums[i]) lo = mid + 1;
+                else hi = mid;
             }
+            tails[lo] = nums[i];
+            tailIdx[lo] = i;
+            if (lo > 0) parent[i] = tailIdx[lo - 1];
+            if (lo == len) len++;
         }
-        maxLen = (maxLen > dp[i]) ? maxLen : dp[i];
+        List<Integer> seq = new ArrayList<>();
+        for (int cur = tailIdx[len - 1]; cur != -1; cur = parent[cur]) seq.add(nums[cur]);
+        Collections.reverse(seq);
+        return seq;
     }
-    
-    free(dp);
-    return maxLen;
-}
-
-/**
- * 获取最长递增子序列（包含具体序列）
- * @param nums 输入数组
- * @param numsSize 数组长度
- * @param resultSize 输出参数，存储结果数组的长度（即LIS的长度）
- * @return 最长递增子序列，需要手动释放
- */
-int* getLIS(int* nums, int numsSize, int* resultSize) {
-    if (nums == NULL || numsSize == 0 || resultSize == NULL) {
-        *resultSize = 0;
-        return NULL;
-    }
-    
-    // dp[i]表示以nums[i]结尾的最长递增子序列的长度
-    int* dp = (int*)malloc(numsSize * sizeof(int));
-    
-    // 记录前驱节点，用于重建最长递增子序列
-    int* prev = (int*)malloc(numsSize * sizeof(int));
-    
-    // 初始化
-    for (int i = 0; i < numsSize; i++) {
-        dp[i] = 1;
-        prev[i] = -1;
-    }
-    
-    // 记录最大长度和对应的结束索引
-    int maxLen = 1;
-    int maxIdx = 0;
-    
-    // 计算每个位置的LIS长度和前驱节点
-    for (int i = 1; i < numsSize; i++) {
-        for (int j = 0; j < i; j++) {
-            if (nums[i] > nums[j] && dp[j] + 1 > dp[i]) {
-                dp[i] = dp[j] + 1;
-                prev[i] = j;
-            }
-        }
-        
-        if (dp[i] > maxLen) {
-            maxLen = dp[i];
-            maxIdx = i;
-        }
-    }
-    
-    // 分配存储结果的空间
-    int* result = (int*)malloc(maxLen * sizeof(int));
-    *resultSize = maxLen;
-    
-    // 重建最长递增子序列
-    int currIndex = maxIdx;
-    for (int i = maxLen - 1; i >= 0; i--) {
-        result[i] = nums[currIndex];
-        currIndex = prev[currIndex];
-    }
-    
-    // 释放临时内存
-    free(dp);
-    free(prev);
-    
-    return result;
-}
-
-int main() {
-    int nums[] = {10, 9, 2, 5, 3, 7, 101, 18};
-    int numsSize = sizeof(nums) / sizeof(nums[0]);
-    
-    int lisLength = lengthOfLIS(nums, numsSize);
-    
-    int resultSize;
-    int* lis = getLIS(nums, numsSize, &resultSize);
-    
-    printf("数组: [10, 9, 2, 5, 3, 7, 101, 18]\n");
-    printf("最长递增子序列的长度: %d\n", lisLength);
-    
-    printf("最长递增子序列: [");
-    for (int i = 0; i < resultSize; i++) {
-        printf("%d", lis[i]);
-        if (i < resultSize - 1) {
-            printf(", ");
-        }
-    }
-    printf("]\n");
-    
-    // 释放结果内存
-    free(lis);
-    
-    // 另一个例子
-    int nums2[] = {0, 1, 0, 3, 2, 3};
-    int numsSize2 = sizeof(nums2) / sizeof(nums2[0]);
-    
-    int lisLength2 = lengthOfLIS(nums2, numsSize2);
-    
-    int resultSize2;
-    int* lis2 = getLIS(nums2, numsSize2, &resultSize2);
-    
-    printf("\n数组: [0, 1, 0, 3, 2, 3]\n");
-    printf("最长递增子序列的长度: %d\n", lisLength2);
-    
-    printf("最长递增子序列: [");
-    for (int i = 0; i < resultSize2; i++) {
-        printf("%d", lis2[i]);
-        if (i < resultSize2 - 1) {
-            printf(", ");
-        }
-    }
-    printf("]\n");
-    
-    // 释放结果内存
-    free(lis2);
-    
-    return 0;
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+std::vector<int> lisBinarySearch(const std::vector<int>& nums) {
+    int n = static_cast<int>(nums.size());
+    if (n == 0) return {};
+    std::vector<int> tails, tailIdx, parent(n, -1);
+
+    for (int i = 0; i < n; ++i) {
+        auto it = std::lower_bound(tails.begin(), tails.end(), nums[i]);
+        int pos = static_cast<int>(it - tails.begin());
+        if (it == tails.end()) {
+            tails.push_back(nums[i]);
+            tailIdx.push_back(i);
+        } else {
+            *it = nums[i];
+            tailIdx[pos] = i;
+        }
+        if (pos > 0) parent[i] = tailIdx[pos - 1];
+    }
+
+    std::vector<int> seq;
+    for (int cur = tailIdx.back(); cur != -1; cur = parent[cur]) {
+        seq.push_back(nums[cur]);
+    }
+    std::reverse(seq.begin(), seq.end());
+    return seq;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package dp
+
+import "sort"
+
+func LisBinarySearch(nums []int) []int {
+	n := len(nums)
+	if n == 0 {
+		return nil
+	}
+	var tails, tailIdx []int
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	for i, x := range nums {
+		pos := sort.SearchInts(tails, x)
+		if pos == len(tails) {
+			tails = append(tails, x)
+			tailIdx = append(tailIdx, i)
+		} else {
+			tails[pos] = x
+			tailIdx[pos] = i
+		}
+		if pos > 0 {
+			parent[i] = tailIdx[pos-1]
+		}
+	}
+	var seq []int
+	for cur := tailIdx[len(tailIdx)-1]; cur != -1; cur = parent[cur] {
+		seq = append(seq, nums[cur])
+	}
+	for l, r := 0, len(seq)-1; l < r; l, r = l+1, r-1 {
+		seq[l], seq[r] = seq[r], seq[l]
+	}
+	return seq
+}
+```
+
+</details>
+
+
+## High-Yield Variants & What to Learn Next
+
+Top interview variations include **Russian Doll Envelopes (LC 354)** (sort width ascending, height descending to prevent equal-width chaining, then run $O(n \log n)$ LIS on heights), **Number of LIS (LC 673)** (maintain parallel `count[i]`), and **Minimum Removals to Make Mountain Array (LC 1671)** (left-to-right LIS plus right-to-left LIS).
+
+Next steps:
+
+1. Implement both $O(n^2)$ and $O(n \log n)$ solutions on [Longest Increasing Subsequence](https://algo.codefather.cn/en/problems/300-longest-increasing-subsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. Move to 2D two-sequence DP with [Longest Common Subsequence (LCS)](https://algo.codefather.cn/en/algorithms/dp/longestCommonSubsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Sharpen `lower_bound` / `upper_bound` precision in [Binary Search](https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#300 Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/) (Medium)
+- [#354 Russian Doll Envelopes](https://leetcode.com/problems/russian-doll-envelopes/) (Hard)
+- [#673 Number of Longest Increasing Subsequence](https://leetcode.com/problems/number-of-longest-increasing-subsequence/) (Medium)
+- [#646 Maximum Length of Pair Chain](https://leetcode.com/problems/maximum-length-of-pair-chain/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Longest Increasing Subsequence?**
+**Q: Why is the tails array in the O(n log n) LIS algorithm guaranteed to stay strictly sorted?**
 
-Longest Increasing Subsequence operates in O(n log n) time and O(n) space.
+By contradiction: if some length-(k+1) sequence ended at tails[k] <= tails[k-1], dropping its final element would yield a valid length-k increasing subsequence ending strictly below tails[k-1], contradicting tails[k-1]'s minimality. Hence tails is strictly increasing.
 
-**Q: What is the fastest way for beginners to master Longest Increasing Subsequence?**
+**Q: If O(n log n) is faster, why should I still know the classic O(n²) DP solution?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Yes — interviewers love seeing the progression from O(n²) DP to O(n log n), and variants like counting all LIS paths (LC 673) or maximum-sum increasing subsequence extend naturally from O(n²) DP in just a few lines.
 
-**Q: When should I choose Longest Increasing Subsequence over alternatives?**
+**Q: Can you still reconstruct an actual valid LIS in O(n log n) time?**
 
-Master both the O(n²) DP and the O(n log n) tails-array + Binary Search optimization. Inside Dynamic Programming workflows, reach for Longest Increasing Subsequence whenever you see 最长递增子序列（LIS）, Longest Increasing Subsequence, longestIncreasingSubsequence requirements or when a brute-force solution hits latency or timeout limits.
+Yes! Store the original index of each pile top in tailIdx[k] and link each element i to parent[i] = tailIdx[pos - 1] upon placement. Backtracking from tailIdx[len - 1] takes O(n), keeping total time O(n log n).
 
-**Q: What are the most common interview pitfalls with Longest Increasing Subsequence?**
+**Q: How does LIS accelerate Longest Common Subsequence (LCS) from O(mn) to O(n log n)?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+When sequence A contains all distinct elements, map each element of A to its index, replace matching elements in B with those indices, and run O(n log n) LIS on the resulting index list.
 
-**Q: Where is Longest Increasing Subsequence actually used in real-world software engineering?**
+**Q: In Russian Doll Envelopes (LC 354), what goes wrong if equal widths are sorted by height ascending instead of descending?**
 
-As a core building block of Dynamic Programming, Longest Increasing Subsequence powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Longest Increasing Subsequence?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Dynamic Programming, then test your selection intuition in our Comparisons and Hot 100 sections.
+Sorting [3, 4] before [3, 5] lets LIS on heights [4, 5] pick both even though equal width 3 cannot nest. Reversing height order to [5, 4] forces strict LIS to pick at most one envelope per width.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

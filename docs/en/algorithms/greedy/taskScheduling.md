@@ -1,107 +1,117 @@
 # Task Scheduler (任务调度器)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/greedy/taskScheduling?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/greedy/taskScheduling?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/greedy/taskScheduling?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/greedy/taskScheduling?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Task Scheduler — Schedule cooldown-constrained tasks by framing idle slots around the most frequent task in O(n). It runs in O(n) time and O(1) space, making it a staple technique for coding interviews and production systems.
+Task Scheduler (LC 621) solves the minimum-time scheduling problem where identical tasks must be separated by at least n cooldown intervals. It pairs two complementary greedy approaches: a closed-form idle-slot formula running in O(N) time and O(1) space, and a Max-Heap plus cooldown-queue simulator that generates the exact tick-by-tick execution schedule.
+
+This pattern powers OS CPU scheduling, rate-limited multi-domain web crawlers, notification cooldown throttling, and multi-tenant inference queues.
+
+Anchor on one visual intuition: the most frequent task builds a rigid frame of (maxFreq - 1) cooldown buckets of width (n + 1) plus a final tail of tied top-frequency tasks, and every other task simply fills the idle gaps until either gaps remain or total task count takes over.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Greedy Algorithms | `O(n)` | `O(1)` | `O(n)` |
 
-## Start with a Single-Core CPU Queue
+![Task Scheduler Whiteboard Diagram](../../../../assets/whiteboard/taskScheduling-en.jpg)
 
-Imagine a single-core server running one background task per second on a batch like `["A", "A", "A", "B", "B", "B"]`. To protect downstream services, identical tasks must wait through a **cooldown of `n = 2` seconds** between runs. During those cooldown slots, the CPU can either run other distinct tasks or sit idle. What is the shortest total time to finish everything?
+## Scheduling Cooldown-Constrained Tasks Without Wasting Cycles
 
-## Why Tick-by-Tick Simulation Is Unnecessary
+Imagine a single-core GPU render worker facing 6 jobs `['A', 'A', 'A', 'B', 'B', 'B']`. Running the same job type back to back causes hot cache contention, so identical jobs must be separated by a cooldown of `n = 2` intervals. During cooldown, the worker can run a different job—or sit `idle`. What is the minimum total intervals needed to finish every job?
 
-You could build a max-heap plus a cooldown queue and simulate every single second. While that works, it takes extra code and slows down when `n` is large. A clean greedy framing finds the exact minimum time in one `O(n)` pass with arithmetic alone.
+Running all `A`s first and then all `B`s wastes 14 intervals. Interleaving `B` inside `A`'s cooldown slots produces `A → B → idle → A → B → idle → A → B` in just **8 intervals**.
 
-## Frame the Schedule Around the Most Frequent Task
+The guiding greedy principle is unmistakable: **always prioritize whichever remaining task has the highest frequency**, because it is the bottleneck most likely to force trailing `idle` slots at the end.
 
-The bottleneck is always the task appearing the most times; call its frequency `maxCount`, and let `maxKinds` be how many distinct tasks tie for `maxCount`.
+## Deriving the O(N) Cooldown-Bucket Formula
 
-Build a frame of `maxCount - 1` full rounds, each of width `n + 1` (one slot for the top task plus `n` cooldown slots). The final round needs no trailing cooldown: just place all `maxKinds` tied top tasks at the tail. That skeleton spans `(maxCount - 1) * (n + 1) + maxKinds` slots.
+When you only need the minimum total time, you do not even need a heap. Let $\text{maxFreq}$ be the highest frequency among all tasks, and $\text{maxCount}$ be how many distinct tasks tie at $\text{maxFreq}$.
 
-Now drop all less frequent tasks into the empty cooldown slots. What if there are so many other tasks that they overflow every idle slot? You simply stretch the rounds wider; since plenty of varied tasks exist, the CPU never idles for a single second, so total time simply equals `tasks.length`.
+![Comparing idle-slot cooldown frames vs. overflowing buckets widened to zero idle slots](../../../../assets/whiteboard/taskScheduling-slot-overflow-en.jpg)
 
-Combining both regimes gives the exact answer:
-`Math.max(tasks.length, (maxCount - 1) * (n + 1) + maxKinds)`.
+Treat the top-frequency task `A` as structural pillars. The first $\text{maxFreq} - 1$ executions each require `n` trailing slots, creating $\text{maxFreq} - 1$ buckets of width `n + 1`, followed by one final row holding all $\text{maxCount}$ tied top-frequency tasks with no trailing cooldown needed:
 
-## Hand Trace on `["A", "A", "A", "B", "B", "B"]` with `n = 2`
+$$T_{\text{frame}} = (\text{maxFreq} - 1) \times (n + 1) + \text{maxCount}$$
 
-Both `A` and `B` appear `3` times, so `maxCount = 3` and `maxKinds = 2`.
+For `['A','A','A','B','B','B']` and `n = 2`, that yields $(3 - 1) \times (2 + 1) + 2 = 8$.
 
-```text
-Round 1:  A  B  idle
-Round 2:  A  B  idle
-Round 3:  A  B
-```
+What if you have many extra distinct tasks—say `['A','A','A','B','B','B','C','D','E','F']` (10 tasks, `n = 2`)—so the frame size `8` is *smaller* than the total task count `10`? Once every idle slot is filled, leftover tasks simply widen the existing rows to `[A, B, C, E]` and `[A, B, D, F]`. Widening rows increases the distance between identical tasks beyond `n`, requiring **zero idle slots**, so total time equals `tasks.length = 10`.
 
-Formula: `(3 - 1) * (2 + 1) + 2 = 8`. Comparing against `tasks.length = 6` gives `8` seconds. Adding two `C` tasks fills the two idle slots with zero extra time; adding five distinct tasks eliminates all idle time and bumps the answer to `tasks.length = 11`. Runtime is `O(n)` with `O(1)` space (26 letter buckets).
+Combining both regimes gives one remarkably clean closed-form formula:
 
-## When to Reach for It
+$$\text{ans} = \max\Big(N,\ (\text{maxFreq} - 1) \times (n + 1) + \text{maxCount}\Big)$$
 
-This directly solves LeetCode 621 (Task Scheduler) and helps estimate lower-bound throughput for rate-limited workers and cooldown-aware job queues.
+## Simulating Exact Schedules With a Max-Heap and Cooldown Queue
 
-## Common Coding Pitfalls
+When a real system must output the *concrete tick-by-tick schedule* (or support heterogeneous per-task cooldowns), pair a **Max-Heap** (ordered by remaining count) with a **FIFO cooldown queue** storing `(task, remaining, unlockTime)`.
 
-Never hardcode the tail count to `1` when several tasks tie for `maxCount`, and never drop `Math.max(tasks.length, formula)` or `n = 0` cases will undercount. If you need the actual execution order too, use a max-heap paired with a cooldown queue.
+![Max-Heap dispatch cycle paired with a FIFO cooldown queue unlocking tasks at t + n + 1](../../../../assets/whiteboard/taskScheduling-heap-cooldown-en.jpg)
 
-## Multi-Language Implementations
+At each tick `t`: (1) move any ready task whose `unlockTime === t` from the queue back into the Max-Heap; (2) pop the highest-remaining task from the heap, run it, and if copies remain push it into the cooldown queue with `unlockTime = t + n + 1` (or log `idle` if the heap is empty); (3) advance `t` until both structures empty.
+
+Tracing `['A', 'A', 'A', 'B', 'B', 'C']` with `n = 2` (formula predicts $\max(6, 2 \times 3 + 1) = 7$):
+
+| Tick `t` | Unlocked | Max-Heap Before Pick | Executed | Cooldown Queue |
+| --- | --- | --- | --- | --- |
+| `1` | None | `A:3, B:2, C:1` | `A` | `(A:2, t=4)` |
+| `2` | None | `B:2, C:1` | `B` | `(A:2, 4), (B:1, 5)` |
+| `3` | None | `C:1` | `C` | `(A:2, 4), (B:1, 5)` |
+| `4` | `A:2` | `A:2` | `A` | `(B:1, 5), (A:1, 7)` |
+| `5` | `B:1` | `B:1` | `B` | `(A:1, 7)` |
+| `6` | None | Empty | `idle` | `(A:1, 7)` |
+| `7` | `A:1` | `A:1` | `A` | Empty (Done) |
+
+| Approach | Data Structures | Time | Space | Produces Schedule? |
+| --- | --- | --- | --- | --- |
+| Cooldown-Bucket Math | 26-slot frequency array | $O(N)$ | $O(1)$ | Count only |
+| Max-Heap + Cooldown Queue | [Priority Queue](https://algo.codefather.cn/en/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) + Queue | $O(T \log |\Sigma|)$ | $O(|\Sigma|)$ | Full tick-by-tick order |
+
+## Where Cooldown Scheduling Powers Real-World Engineering
+
+**Polite multi-domain web crawlers and external API dispatchers** face per-domain rate limits; prioritizing whichever domain has the deepest pending queue while interleaving other hosts during cooldown saturates bandwidth without triggering bans.
+
+**Notification and SMS throttling pipelines** enforce quiet periods per user or template, interleaving other accounts during cooldown to minimize total delivery time.
+
+**OS CPU thermal-throttling and accelerator schedulers** interleave heterogeneous workloads to avoid stalls on hot execution units.
+
+**Multi-tenant batch and AI inference queues** spread bursty requests from heavy tenants across interleaved slots so lock contention and cache thrashing drop sharply.
+
+## Task Scheduler vs. Activity Selection
+
+Unlike [Activity Selection](https://algo.codefather.cn/en/algorithms/greedy/activitySelection?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)—which fixes start/end timestamps and *discards* conflicting intervals—Task Scheduler must execute **100% of jobs**, minimizing forced `idle` overhead instead. Choose the $O(N)$ formula for fast lower-bound capacity estimates, and the [Binary Heap](https://algo.codefather.cn/en/data/tree/binary-heap?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) + [Queue](https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) simulator whenever you need the actual execution plan.
+
+## Hands-On From Closed-Form Formula to Heap Schedule Simulator
+
+Implement the $O(N)$ formula first, then build the complete Max-Heap + Cooldown Queue scheduler that verifies cooldown compliance and matches the formula across every test case.
+
+### 1. O(N) Cooldown-Bucket Formula (LC 621)
+
+Count frequencies in one sweep, compute `maxFreq` and `maxCount`, and return `Math.max(tasks.length, (maxFreq - 1) * (n + 1) + maxCount)`.
+
+#### 💻 Cooldown-Bucket Closed-Form Formula (LC 621 · O(N) / O(1))
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-# 任务调度问题 - 核心逻辑
-def task_scheduler(tasks):
-    """
-    解决任务调度问题
+from collections import Counter
+from typing import List
 
-    参数:
-        tasks: 任务列表，每个任务是一个包含 'processingTime'、'deadline' 和 'priority' 键的字典。
-
-    返回:
-        包含调度结果和统计信息的字典
-    """
+def least_interval(tasks: List[str], n: int) -> int:
     if not tasks:
-        return {
-            "scheduled_tasks": [],
-            "total_delay": 0,
-            "max_delay": 0,
-            "average_delay": 0
-        }
+        return 0
+    if n == 0:
+        return len(tasks)
+    counts = Counter(tasks)
+    max_freq = max(counts.values())
+    max_count = sum(1 for c in counts.values() if c == max_freq)
+    frame_len = (max_freq - 1) * (n + 1) + max_count
+    return max(len(tasks), frame_len)
 
-    # 1. 按截止时间、优先级、处理时间排序
-    sorted_tasks = sorted(tasks, key=lambda t: (t['deadline'], -t['priority'], t['processingTime']))
-
-    scheduled_tasks = []
-    current_time = 0
-    total_delay = 0
-    max_delay = 0
-
-    # 2. 遍历排序后的任务
-    for task in sorted_tasks:
-        scheduled_tasks.append(task)
-        
-        # 3. 计算完成时间和延迟
-        completion_time = current_time + task['processingTime']
-        delay = max(0, completion_time - task['deadline'])
-        
-        # 4. 更新统计信息
-        total_delay += delay
-        max_delay = max(max_delay, delay)
-        current_time = completion_time
-
-    # 5. 计算平均延迟
-    average_delay = total_delay / len(scheduled_tasks) if scheduled_tasks else 0
-
-    return {
-        "scheduled_tasks": scheduled_tasks,
-        "total_delay": total_delay,
-        "max_delay": max_delay, 
-        "average_delay": average_delay
-    }
+if __name__ == "__main__":
+    assert least_interval(["A", "A", "A", "B", "B", "B"], 2) == 8
+    assert least_interval(["A", "A", "A", "B", "B", "B", "C", "D", "E", "F"], 2) == 10
+    assert least_interval(["A", "A", "A", "A", "A", "A", "B", "C", "D", "E", "F", "G"], 2) == 16
+    print("✅ Python 任务调度器公式自测通过")
 ```
 
 </details>
@@ -110,55 +120,44 @@ def task_scheduler(tasks):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 任务调度问题 - 核心逻辑 (无可视化步骤)
- * @param {Array<Object>} tasks - 任务列表 [{processingTime, deadline, priority}, ...]
- * @returns {Object} 调度结果、延迟信息等
- */
-function taskScheduler(tasks) {
-  if (!tasks || tasks.length === 0) {
-    return { scheduledTasks: [], totalDelay: 0, maxDelay: 0, averageDelay: 0 };
+// LC 621 任务调度器：O(N) 闭式公式求最短总时间片
+function leastInterval(tasks, n) {
+  if (!tasks.length) return 0;
+  if (n === 0) return tasks.length;
+
+  const freq = new Map();
+  let maxFreq = 0;
+  for (const t of tasks) {
+    const c = (freq.get(t) || 0) + 1;
+    freq.set(t, c);
+    if (c > maxFreq) maxFreq = c;
   }
 
-  // 1. 按截止时间、优先级、处理时间排序
-  const sortedTasks = [...tasks].sort((a, b) => {
-    if (a.deadline !== b.deadline) {
-      return a.deadline - b.deadline; // EDD策略
-    } else if (a.priority !== b.priority) {
-      return b.priority - a.priority; // 高优先级优先
-    } else {
-      return a.processingTime - b.processingTime; // SPT策略
-    }
-  });
-
-  // 2. 按排序结果执行任务
-  const scheduledTasks = [];
-  let currentTime = 0;
-  let totalDelay = 0;
-  let maxDelay = 0;
-
-  // 3. 遍历排序后的任务
-  for (let i = 0; i < sortedTasks.length; i++) {
-    const task = sortedTasks[i];
-    scheduledTasks.push(task);
-    
-    // 4. 计算完成时间和延迟
-    const completionTime = currentTime + task.processingTime;
-    const delay = Math.max(0, completionTime - task.deadline);
-    
-    // 5. 更新统计信息
-    totalDelay += delay;
-    maxDelay = Math.max(maxDelay, delay);
-    currentTime = completionTime;
+  // 统计并列达到最高频次的任务种类数
+  let maxCount = 0;
+  for (const c of freq.values()) {
+    if (c === maxFreq) maxCount++;
   }
 
-  return {
-    scheduledTasks,
-    totalDelay,
-    maxDelay,
-    averageDelay: totalDelay / scheduledTasks.length
-  };
+  // (maxFreq - 1) 排宽度为 (n + 1) 的冷却桶 + 收官排 maxCount 个并列最高频任务
+  const frameLen = (maxFreq - 1) * (n + 1) + maxCount;
+  return Math.max(tasks.length, frameLen);
 }
+
+// 自测验证
+console.assert(leastInterval(["A", "A", "A", "B", "B", "B"], 2) === 8, "经典带空转样例应返回 8");
+console.assert(leastInterval(["A", "A", "A", "B", "B", "B"], 0) === 6, "n=0 应直接返回任务数 6");
+console.assert(
+  leastInterval(["A", "A", "A", "B", "B", "B", "C", "D", "E", "F"], 2) === 10,
+  "空槽填满溢出应返回任务总数 10"
+);
+console.assert(
+  leastInterval(["A", "A", "A", "A", "A", "A", "B", "C", "D", "E", "F", "G"], 2) === 16,
+  "LC 621 官方案例应返回 16"
+);
+console.assert(leastInterval(["X"], 5) === 1, "单任务无需冷却应返回 1");
+
+console.log("✅ 任务调度器 O(N) 闭式公式自测全部通过！");
 ```
 
 </details>
@@ -167,55 +166,344 @@ function taskScheduler(tasks) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Task Scheduler
-/**
- * 任务调度问题 - 核心逻辑 (无可视化步骤)
- * @param {Array<Object>} tasks - 任务列表 [{processingTime, deadline, priority}, ...]
- * @returns {Object} 调度结果、延迟信息等
- */
-function taskScheduler(tasks) {
-  if (!tasks || tasks.length === 0) {
-    return { scheduledTasks: [], totalDelay: 0, maxDelay: 0, averageDelay: 0 };
+export function leastInterval(tasks: string[], n: number): number {
+  if (tasks.length === 0) return 0;
+  if (n === 0) return tasks.length;
+
+  const freq = new Map<string, number>();
+  let maxFreq = 0;
+  for (const t of tasks) {
+    const c = (freq.get(t) ?? 0) + 1;
+    freq.set(t, c);
+    if (c > maxFreq) maxFreq = c;
   }
 
-  // 1. 按截止时间、优先级、处理时间排序
-  const sortedTasks = [...tasks].sort((a, b) => {
-    if (a.deadline !== b.deadline) {
-      return a.deadline - b.deadline; // EDD策略
-    } else if (a.priority !== b.priority) {
-      return b.priority - a.priority; // 高优先级优先
-    } else {
-      return a.processingTime - b.processingTime; // SPT策略
+  let maxCount = 0;
+  for (const c of freq.values()) {
+    if (c === maxFreq) maxCount++;
+  }
+
+  const frameLen = (maxFreq - 1) * (n + 1) + maxCount;
+  return Math.max(tasks.length, frameLen);
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class TaskSchedulerFormula {
+    public static int leastInterval(char[] tasks, int n) {
+        if (tasks.length == 0) return 0;
+        if (n == 0) return tasks.length;
+
+        int[] freq = new int[26];
+        int maxFreq = 0;
+        for (char c : tasks) {
+            int f = ++freq[c - 'A'];
+            if (f > maxFreq) maxFreq = f;
+        }
+        int maxCount = 0;
+        for (int f : freq) {
+            if (f == maxFreq) maxCount++;
+        }
+        int frameLen = (maxFreq - 1) * (n + 1) + maxCount;
+        return Math.max(tasks.length, frameLen);
     }
-  });
+}
+```
 
-  // 2. 按排序结果执行任务
-  const scheduledTasks = [];
-  let currentTime = 0;
-  let totalDelay = 0;
-  let maxDelay = 0;
+</details>
 
-  // 3. 遍历排序后的任务
-  for (let i = 0; i < sortedTasks.length; i++) {
-    const task = sortedTasks[i];
-    scheduledTasks.push(task);
-    
-    // 4. 计算完成时间和延迟
-    const completionTime = currentTime + task.processingTime;
-    const delay = Math.max(0, completionTime - task.deadline);
-    
-    // 5. 更新统计信息
-    totalDelay += delay;
-    maxDelay = Math.max(maxDelay, delay);
-    currentTime = completionTime;
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <vector>
+using namespace std;
+
+int leastInterval(const vector<char>& tasks, int n) {
+    if (tasks.empty()) return 0;
+    if (n == 0) return static_cast<int>(tasks.size());
+
+    array<int, 26> freq{};
+    int maxFreq = 0;
+    for (char c : tasks) {
+        maxFreq = max(maxFreq, ++freq[c - 'A']);
+    }
+    int maxCount = 0;
+    for (int f : freq) {
+        if (f == maxFreq) ++maxCount;
+    }
+    int frameLen = (maxFreq - 1) * (n + 1) + maxCount;
+    return max(static_cast<int>(tasks.size()), frameLen);
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package greedy
+
+func LeastInterval(tasks []byte, n int) int {
+	if len(tasks) == 0 {
+		return 0
+	}
+	if n == 0 {
+		return len(tasks)
+	}
+	var freq [26]int
+	maxFreq := 0
+	for _, ch := range tasks {
+		freq[ch-'A']++
+		if freq[ch-'A'] > maxFreq {
+			maxFreq = freq[ch-'A']
+		}
+	}
+	maxCount := 0
+	for _, f := range freq {
+		if f == maxFreq {
+			maxCount++
+		}
+	}
+	frameLen := (maxFreq-1)*(n+1) + maxCount
+	if len(tasks) > frameLen {
+		return len(tasks)
+	}
+	return frameLen
+}
+```
+
+</details>
+
+
+### 2. Production Max-Heap + Cooldown Queue Scheduler
+
+Generate the concrete execution sequence and verify automatically that every repeated task maintains a gap of at least `n + 1` ticks.
+
+#### 💻 Production Scheduler — Max-Heap + Cooldown Queue Simulation
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+import heapq
+from collections import Counter, deque
+from typing import List, Tuple
+
+def simulate_schedule(tasks: List[str], n: int) -> Tuple[int, List[str]]:
+    # Python heapq 为小根堆，用负数存剩余次数实现大根堆
+    heap = [(-cnt, name) for name, cnt in Counter(tasks).items()]
+    heapq.heapify(heap)
+    cooldown = deque()  # (unlock_time, neg_remain, name)
+    timeline: List[str] = []
+    time = 0
+
+    while heap or cooldown:
+        time += 1
+        if cooldown and cooldown[0][0] == time:
+            _, neg_rem, name = cooldown.popleft()
+            heapq.heappush(heap, (neg_rem, name))
+        if heap:
+            neg_rem, name = heapq.heappop(heap)
+            timeline.append(name)
+            if neg_rem + 1 < 0:
+                cooldown.append((time + n + 1, neg_rem + 1, name))
+        else:
+            timeline.append("idle")
+    return time, timeline
+
+if __name__ == "__main__":
+    ticks, seq = simulate_schedule(["A", "A", "A", "B", "B", "C"], 2)
+    assert ticks == 7 and len(seq) == 7
+    print("✅ Python 任务调度模拟自测通过:", " -> ".join(seq))
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 大根堆（按剩余执行次数降序，同次数按名称字典序稳定排序）
+class MaxTaskHeap {
+  constructor() { this.a = []; }
+  get size() { return this.a.length; }
+  _better(x, y) {
+    return x.remain !== y.remain ? x.remain > y.remain : x.name < y.name;
   }
+  push(item) {
+    this.a.push(item);
+    let i = this.a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!this._better(this.a[i], this.a[p])) break;
+      [this.a[i], this.a[p]] = [this.a[p], this.a[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const top = this.a[0];
+    const last = this.a.pop();
+    if (this.a.length > 0) {
+      this.a[0] = last;
+      let i = 0;
+      const n = this.a.length;
+      while (true) {
+        let best = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < n && this._better(this.a[l], this.a[best])) best = l;
+        if (r < n && this._better(this.a[r], this.a[best])) best = r;
+        if (best === i) break;
+        [this.a[i], this.a[best]] = [this.a[best], this.a[i]];
+        i = best;
+      }
+    }
+    return top;
+  }
+}
 
-  return {
-    scheduledTasks,
-    totalDelay,
-    maxDelay,
-    averageDelay: totalDelay / scheduledTasks.length
+// 模拟真实调度器：输出逐拍任务序列与总时间片
+function simulateSchedule(tasks, n) {
+  const freq = new Map();
+  for (const t of tasks) freq.set(t, (freq.get(t) || 0) + 1);
+
+  const heap = new MaxTaskHeap();
+  for (const [name, remain] of freq.entries()) heap.push({ name, remain });
+
+  const cooldown = []; // 元素: { name, remain, unlockTime }
+  let head = 0;        // 用头指针实现 O(1) 出队，避免 shift() 带来 O(n) 搬移
+  const timeline = [];
+  let time = 0;
+
+  while (heap.size > 0 || head < cooldown.length) {
+    time++;
+    // 1. 检查冷却队列队头是否刚好在当前时刻解冻
+    if (head < cooldown.length && cooldown[head].unlockTime === time) {
+      const ready = cooldown[head++];
+      heap.push({ name: ready.name, remain: ready.remain });
+    }
+    // 2. 优先派发剩余次数最多的就绪任务，否则记录 idle
+    if (heap.size > 0) {
+      const cur = heap.pop();
+      timeline.push(cur.name);
+      if (cur.remain - 1 > 0) {
+        cooldown.push({ name: cur.name, remain: cur.remain - 1, unlockTime: time + n + 1 });
+      }
+    } else {
+      timeline.push("idle");
+    }
+  }
+  return { totalTicks: time, timeline };
+}
+
+// 校验排程序列是否 100% 满足冷却间距规则
+function verifyCooldown(timeline, n) {
+  const lastSeen = new Map();
+  for (let i = 0; i < timeline.length; i++) {
+    const t = timeline[i];
+    if (t === "idle") continue;
+    if (lastSeen.has(t) && i - lastSeen.get(t) <= n) return false;
+    lastSeen.set(t, i);
+  }
+  return true;
+}
+
+// 自测验证
+const s1 = simulateSchedule(["A", "A", "A", "B", "B", "B"], 2);
+console.assert(s1.totalTicks === 8 && verifyCooldown(s1.timeline, 2), "6 任务带空转模拟失败");
+
+const s2 = simulateSchedule(["A", "A", "A", "B", "B", "C"], 2);
+console.assert(s2.totalTicks === 7 && verifyCooldown(s2.timeline, 2), "正文推演样例模拟失败");
+
+const s3 = simulateSchedule(["A", "A", "A", "B", "B", "B", "C", "D", "E", "F"], 2);
+console.assert(s3.totalTicks === 10 && !s3.timeline.includes("idle") && verifyCooldown(s3.timeline, 2), "无空转溢出模拟失败");
+
+console.log("✅ 大根堆 + 冷却队列调度模拟自测通过！排程:", s2.timeline.join(" -> "));
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+interface HeapItem {
+  name: string;
+  remain: number;
+}
+interface CooldownItem extends HeapItem {
+  unlockTime: number;
+}
+
+export function simulateSchedule(
+  tasks: string[],
+  n: number
+): { totalTicks: number; timeline: string[] } {
+  const freq = new Map<string, number>();
+  for (const t of tasks) freq.set(t, (freq.get(t) ?? 0) + 1);
+
+  const heap: HeapItem[] = [];
+  const better = (x: HeapItem, y: HeapItem) =>
+    x.remain !== y.remain ? x.remain > y.remain : x.name < y.name;
+
+  const push = (item: HeapItem) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!better(heap[i], heap[p])) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]];
+      i = p;
+    }
   };
+  const pop = (): HeapItem => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let best = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && better(heap[l], heap[best])) best = l;
+        if (r < heap.length && better(heap[r], heap[best])) best = r;
+        if (best === i) break;
+        [heap[i], heap[best]] = [heap[best], heap[i]];
+        i = best;
+      }
+    }
+    return top;
+  };
+
+  for (const [name, remain] of freq) push({ name, remain });
+  const cooldown: CooldownItem[] = [];
+  let head = 0;
+  const timeline: string[] = [];
+  let time = 0;
+
+  while (heap.length > 0 || head < cooldown.length) {
+    time++;
+    if (head < cooldown.length && cooldown[head].unlockTime === time) {
+      const ready = cooldown[head++];
+      push({ name: ready.name, remain: ready.remain });
+    }
+    if (heap.length > 0) {
+      const cur = pop();
+      timeline.push(cur.name);
+      if (cur.remain - 1 > 0) {
+        cooldown.push({ name: cur.name, remain: cur.remain - 1, unlockTime: time + n + 1 });
+      }
+    } else {
+      timeline.push("idle");
+    }
+  }
+  return { totalTicks: time, timeline };
 }
 ```
 
@@ -227,102 +515,40 @@ function taskScheduler(tasks) {
 ```java
 import java.util.*;
 
-class Task {
-    String name;
-    int processingTime;
-    int deadline;
-    int priority;
-    
-    public Task(String name, int processingTime, int deadline, int priority) {
-        this.name = name;
-        this.processingTime = processingTime;
-        this.deadline = deadline;
-        this.priority = priority;
-    }
-    
-    @Override
-    public String toString() {
-        return name + " (PT:" + processingTime + ", DL:" + deadline + ", P:" + priority + ")";
-    }
-}
+public class TaskSchedulerSimulator {
+    record ReadyTask(String name, int remain) {}
+    record CooldownTask(String name, int remain, int unlockTime) {}
 
-class ScheduleResult {
-    List<Task> scheduledTasks;
-    int totalDelay;
-    int maxDelay;
-    double averageDelay;
-    
-    public ScheduleResult(List<Task> scheduledTasks, int totalDelay, int maxDelay, double averageDelay) {
-        this.scheduledTasks = scheduledTasks;
-        this.totalDelay = totalDelay;
-        this.maxDelay = maxDelay;
-        this.averageDelay = averageDelay;
-    }
-}
+    public static List<String> simulate(String[] tasks, int n) {
+        Map<String, Integer> freq = new HashMap<>();
+        for (String t : tasks) freq.merge(t, 1, Integer::sum);
 
-public class TaskScheduler {
-    public static ScheduleResult scheduleTasks(List<Task> tasks) {
-        if (tasks == null || tasks.isEmpty()) {
-            return new ScheduleResult(new ArrayList<>(), 0, 0, 0.0);
-        }
-        
-        // 1. 按截止时间、优先级、处理时间排序
-        List<Task> sortedTasks = new ArrayList<>(tasks);
-        Collections.sort(sortedTasks, (a, b) -> {
-            if (a.deadline != b.deadline) {
-                return a.deadline - b.deadline; // EDD策略
-            } else if (a.priority != b.priority) {
-                return b.priority - a.priority; // 高优先级优先
-            } else {
-                return a.processingTime - b.processingTime; // SPT策略
-            }
-        });
-        
-        // 2. 按排序结果执行任务
-        List<Task> scheduledTasks = new ArrayList<>();
-        int currentTime = 0;
-        int totalDelay = 0;
-        int maxDelay = 0;
-        
-        // 3. 遍历排序后的任务
-        for (Task task : sortedTasks) {
-            scheduledTasks.add(task);
-            
-            // 4. 计算完成时间和延迟
-            int completionTime = currentTime + task.processingTime;
-            int delay = Math.max(0, completionTime - task.deadline);
-            
-            // 5. 更新统计信息
-            totalDelay += delay;
-            maxDelay = Math.max(maxDelay, delay);
-            currentTime = completionTime;
-        }
-        
-        // 6. 计算平均延迟
-        double averageDelay = scheduledTasks.isEmpty() ? 0 : (double) totalDelay / scheduledTasks.size();
-        
-        return new ScheduleResult(scheduledTasks, totalDelay, maxDelay, averageDelay);
-    }
-    
-    public static void main(String[] args) {
-        List<Task> tasks = Arrays.asList(
-            new Task("任务A", 5, 15, 3),
-            new Task("任务B", 7, 22, 2),
-            new Task("任务C", 3, 18, 1),
-            new Task("任务D", 8, 23, 4),
-            new Task("任务E", 6, 15, 5)
+        PriorityQueue<ReadyTask> maxHeap = new PriorityQueue<>((a, b) ->
+            a.remain != b.remain ? Integer.compare(b.remain, a.remain) : a.name.compareTo(b.name)
         );
-        
-        ScheduleResult result = scheduleTasks(tasks);
-        
-        System.out.println("调度顺序:");
-        for (Task task : result.scheduledTasks) {
-            System.out.println(task);
+        for (var e : freq.entrySet()) maxHeap.offer(new ReadyTask(e.getKey(), e.getValue()));
+
+        Deque<CooldownTask> cooldown = new ArrayDeque<>();
+        List<String> timeline = new ArrayList<>();
+        int time = 0;
+
+        while (!maxHeap.isEmpty() || !cooldown.isEmpty()) {
+            time++;
+            if (!cooldown.isEmpty() && cooldown.peekFirst().unlockTime == time) {
+                CooldownTask ready = cooldown.pollFirst();
+                maxHeap.offer(new ReadyTask(ready.name, ready.remain));
+            }
+            if (!maxHeap.isEmpty()) {
+                ReadyTask cur = maxHeap.poll();
+                timeline.add(cur.name);
+                if (cur.remain - 1 > 0) {
+                    cooldown.offerLast(new CooldownTask(cur.name, cur.remain - 1, time + n + 1));
+                }
+            } else {
+                timeline.add("idle");
+            }
         }
-        
-        System.out.println("\n总延迟: " + result.totalDelay);
-        System.out.println("最大延迟: " + result.maxDelay);
-        System.out.println("平均延迟: " + result.averageDelay);
+        return timeline;
     }
 }
 ```
@@ -333,97 +559,56 @@ public class TaskScheduler {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-#include <vector>
-#include <algorithm>
+#include <queue>
 #include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
 
-// 任务结构体
-struct Task {
-    std::string name;
-    int processingTime;
-    int deadline;
-    int priority;
-    
-    Task(std::string n, int pt, int dl, int p) : 
-        name(n), processingTime(pt), deadline(dl), priority(p) {}
-};
-
-// 调度结果结构体
-struct ScheduleResult {
-    std::vector<Task> scheduledTasks;
-    int totalDelay;
-    int maxDelay;
-    double averageDelay;
-};
-
-// 任务调度器
-ScheduleResult scheduleTasks(const std::vector<Task>& tasks) {
-    if (tasks.empty()) {
-        return {std::vector<Task>(), 0, 0, 0.0};
+struct ReadyTask {
+    string name;
+    int remain;
+    bool operator<(const ReadyTask& o) const {
+        return remain != o.remain ? remain < o.remain : name > o.name;
     }
-    
-    // 1. 按截止时间、优先级、处理时间排序
-    std::vector<Task> sortedTasks = tasks;
-    std::sort(sortedTasks.begin(), sortedTasks.end(), [](const Task& a, const Task& b) {
-        if (a.deadline != b.deadline) {
-            return a.deadline < b.deadline; // EDD策略
-        } else if (a.priority != b.priority) {
-            return a.priority > b.priority; // 高优先级优先
-        } else {
-            return a.processingTime < b.processingTime; // SPT策略
+};
+
+struct CooldownTask {
+    string name;
+    int remain;
+    int unlockTime;
+};
+
+vector<string> simulateSchedule(const vector<string>& tasks, int n) {
+    unordered_map<string, int> freq;
+    for (const auto& t : tasks) ++freq[t];
+
+    priority_queue<ReadyTask> maxHeap;
+    for (const auto& [name, cnt] : freq) maxHeap.push({name, cnt});
+
+    queue<CooldownTask> cooldown;
+    vector<string> timeline;
+    int time = 0;
+
+    while (!maxHeap.empty() || !cooldown.empty()) {
+        ++time;
+        if (!cooldown.empty() && cooldown.front().unlockTime == time) {
+            auto ready = cooldown.front();
+            cooldown.pop();
+            maxHeap.push({ready.name, ready.remain});
         }
-    });
-    
-    // 2. 按排序结果执行任务
-    std::vector<Task> scheduledTasks;
-    int currentTime = 0;
-    int totalDelay = 0;
-    int maxDelay = 0;
-    
-    // 3. 遍历排序后的任务
-    for (const Task& task : sortedTasks) {
-        scheduledTasks.push_back(task);
-        
-        // 4. 计算完成时间和延迟
-        int completionTime = currentTime + task.processingTime;
-        int delay = std::max(0, completionTime - task.deadline);
-        
-        // 5. 更新统计信息
-        totalDelay += delay;
-        maxDelay = std::max(maxDelay, delay);
-        currentTime = completionTime;
+        if (!maxHeap.empty()) {
+            auto cur = maxHeap.top();
+            maxHeap.pop();
+            timeline.push_back(cur.name);
+            if (cur.remain - 1 > 0) {
+                cooldown.push({cur.name, cur.remain - 1, time + n + 1});
+            }
+        } else {
+            timeline.push_back("idle");
+        }
     }
-    
-    // 6. 计算平均延迟
-    double averageDelay = scheduledTasks.empty() ? 0.0 : static_cast<double>(totalDelay) / scheduledTasks.size();
-    
-    return {scheduledTasks, totalDelay, maxDelay, averageDelay};
-}
-
-int main() {
-    std::vector<Task> tasks = {
-        Task("任务A", 5, 15, 3),
-        Task("任务B", 7, 22, 2),
-        Task("任务C", 3, 18, 1),
-        Task("任务D", 8, 23, 4),
-        Task("任务E", 6, 15, 5)
-    };
-    
-    ScheduleResult result = scheduleTasks(tasks);
-    
-    std::cout << "调度顺序:\n";
-    for (const Task& task : result.scheduledTasks) {
-        std::cout << task.name << " (PT:" << task.processingTime 
-                  << ", DL:" << task.deadline 
-                  << ", P:" << task.priority << ")\n";
-    }
-    
-    std::cout << "\n总延迟: " << result.totalDelay << std::endl;
-    std::cout << "最大延迟: " << result.maxDelay << std::endl;
-    std::cout << "平均延迟: " << result.averageDelay << std::endl;
-    
-    return 0;
+    return timeline;
 }
 ```
 
@@ -433,283 +618,117 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package greedy
 
-import (
-    "fmt"
-    "math"
-    "sort"
-)
+import "container/heap"
 
-// 任务结构
-type Task struct {
-    Name          string
-    ProcessingTime int
-    Deadline      int
-    Priority      int
+type readyTask struct {
+	name   string
+	remain int
 }
 
-// 调度结果结构
-type ScheduleResult struct {
-    ScheduledTasks []Task
-    TotalDelay     int
-    MaxDelay       int
-    AverageDelay   float64
+type maxTaskHeap []readyTask
+
+func (h maxTaskHeap) Len() int { return len(h) }
+func (h maxTaskHeap) Less(i, j int) bool {
+	if h[i].remain != h[j].remain {
+		return h[i].remain > h[j].remain
+	}
+	return h[i].name < h[j].name
+}
+func (h maxTaskHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *maxTaskHeap) Push(x any)   { *h = append(*h, x.(readyTask)) }
+func (h *maxTaskHeap) Pop() any {
+	old := *h
+	item := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return item
 }
 
-// 任务调度函数
-func scheduleTasks(tasks []Task) ScheduleResult {
-    if len(tasks) == 0 {
-        return ScheduleResult{
-            ScheduledTasks: []Task{},
-            TotalDelay:     0,
-            MaxDelay:       0,
-            AverageDelay:   0,
-        }
-    }
-    
-    // 1. 复制任务列表
-    sortedTasks := make([]Task, len(tasks))
-    copy(sortedTasks, tasks)
-    
-    // 2. 按截止时间、优先级、处理时间排序
-    sort.Slice(sortedTasks, func(i, j int) bool {
-        if sortedTasks[i].Deadline != sortedTasks[j].Deadline {
-            return sortedTasks[i].Deadline < sortedTasks[j].Deadline // EDD策略
-        } else if sortedTasks[i].Priority != sortedTasks[j].Priority {
-            return sortedTasks[i].Priority > sortedTasks[j].Priority // 高优先级优先
-        } 
-        return sortedTasks[i].ProcessingTime < sortedTasks[j].ProcessingTime // SPT策略
-    })
-    
-    // 3. 按排序结果执行任务
-    scheduledTasks := []Task{}
-    currentTime := 0
-    totalDelay := 0
-    maxDelay := 0
-    
-    // 4. 遍历排序后的任务
-    for _, task := range sortedTasks {
-        scheduledTasks = append(scheduledTasks, task)
-        
-        // 5. 计算完成时间和延迟
-        completionTime := currentTime + task.ProcessingTime
-        delay := int(math.Max(0, float64(completionTime - task.Deadline)))
-        
-        // 6. 更新统计信息
-        totalDelay += delay
-        maxDelay = int(math.Max(float64(maxDelay), float64(delay)))
-        currentTime = completionTime
-    }
-    
-    // 7. 计算平均延迟
-    averageDelay := 0.0
-    if len(scheduledTasks) > 0 {
-        averageDelay = float64(totalDelay) / float64(len(scheduledTasks))
-    }
-    
-    return ScheduleResult{
-        ScheduledTasks: scheduledTasks,
-        TotalDelay:     totalDelay,
-        MaxDelay:       maxDelay,
-        AverageDelay:   averageDelay,
-    }
+type cooldownTask struct {
+	name       string
+	remain     int
+	unlockTime int
 }
 
-func main() {
-    tasks := []Task{
-        {"任务A", 5, 15, 3},
-        {"任务B", 7, 22, 2},
-        {"任务C", 3, 18, 1},
-        {"任务D", 8, 23, 4},
-        {"任务E", 6, 15, 5},
-    }
-    
-    result := scheduleTasks(tasks)
-    
-    fmt.Println("调度顺序:")
-    for _, task := range result.ScheduledTasks {
-        fmt.Printf("%s (PT:%d, DL:%d, P:%d)\n", 
-            task.Name, task.ProcessingTime, task.Deadline, task.Priority)
-    }
-    
-    fmt.Printf("\n总延迟: %d\n", result.TotalDelay)
-    fmt.Printf("最大延迟: %d\n", result.MaxDelay)
-    fmt.Printf("平均延迟: %.2f\n", result.AverageDelay)
+func SimulateSchedule(tasks []string, n int) []string {
+	freq := make(map[string]int)
+	for _, t := range tasks {
+		freq[t]++
+	}
+	h := &maxTaskHeap{}
+	heap.Init(h)
+	for name, cnt := range freq {
+		heap.Push(h, readyTask{name: name, remain: cnt})
+	}
+	var cooldown []cooldownTask
+	head := 0
+	var timeline []string
+	time := 0
+
+	for h.Len() > 0 || head < len(cooldown) {
+		time++
+		if head < len(cooldown) && cooldown[head].unlockTime == time {
+			ready := cooldown[head]
+			head++
+			heap.Push(h, readyTask{name: ready.name, remain: ready.remain})
+		}
+		if h.Len() > 0 {
+			cur := heap.Pop(h).(readyTask)
+			timeline = append(timeline, cur.name)
+			if cur.remain-1 > 0 {
+				cooldown = append(cooldown, cooldownTask{
+					name:       cur.name,
+					remain:     cur.remain - 1,
+					unlockTime: time + n + 1,
+				})
+			}
+		} else {
+			timeline = append(timeline, "idle")
+		}
+	}
+	return timeline
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+## Classic Variations and What to Learn Next
 
-#define MAX_NAME_LENGTH 50
+This exact greedy frame solves **Reorganize String (LC 767)** (`n = 1` with zero idle allowed: feasible iff $\text{maxFreq} \le \lceil N / 2 \rceil$), **Rearrange String k Distance Apart (LC 358)** (fail immediately if the heap empties while the cooldown queue is non-empty), and **Maximum Number of Weeks for Which You Can Work (LC 1953)**.
 
-// 任务结构体
-typedef struct {
-    char name[MAX_NAME_LENGTH];
-    int processingTime;
-    int deadline;
-    int priority;
-} Task;
+Contrast this Max-Heap greedy against Min-Heap [Huffman Coding](https://algo.codefather.cn/en/algorithms/greedy/huffmanCoding?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), move ahead to [Minimum Spanning Tree (Greedy)](https://algo.codefather.cn/en/algorithms/greedy/minimumSpanningTree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and sharpen heap fluency on [Top K Frequent Elements (LC 347)](https://algo.codefather.cn/en/problems/347-top-k-frequent-elements?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Merge k Sorted Lists (LC 23)](https://algo.codefather.cn/en/problems/23-merge-k-sorted-lists?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-// 调度结果结构体
-typedef struct {
-    Task* scheduledTasks;
-    int taskCount;
-    int totalDelay;
-    int maxDelay;
-    float averageDelay;
-} ScheduleResult;
+## Curated LeetCode Practice
 
-// 比较函数，用于排序任务
-int compareTasks(const void* a, const void* b) {
-    Task* taskA = (Task*)a;
-    Task* taskB = (Task*)b;
-    
-    // 首先按截止时间比较
-    if (taskA->deadline != taskB->deadline) {
-        return taskA->deadline - taskB->deadline; // EDD策略
-    }
-    // 截止时间相同，则按优先级比较（高优先级优先，所以是逆序）
-    else if (taskA->priority != taskB->priority) {
-        return taskB->priority - taskA->priority;
-    }
-    // 截止时间和优先级都相同，则按处理时间比较
-    else {
-        return taskA->processingTime - taskB->processingTime; // SPT策略
-    }
-}
-
-// 任务调度函数
-ScheduleResult scheduleTasks(Task* tasks, int taskCount) {
-    ScheduleResult result;
-    
-    // 初始化结果
-    result.taskCount = taskCount;
-    result.totalDelay = 0;
-    result.maxDelay = 0;
-    result.averageDelay = 0.0f;
-    
-    // 如果没有任务，直接返回
-    if (taskCount == 0) {
-        result.scheduledTasks = NULL;
-        return result;
-    }
-    
-    // 分配内存来存储调度后的任务
-    result.scheduledTasks = (Task*)malloc(taskCount * sizeof(Task));
-    if (!result.scheduledTasks) {
-        printf("内存分配失败\n");
-        exit(1);
-    }
-    
-    // 复制任务数组以进行排序
-    memcpy(result.scheduledTasks, tasks, taskCount * sizeof(Task));
-    
-    // 1. 按截止时间、优先级和处理时间排序
-    qsort(result.scheduledTasks, taskCount, sizeof(Task), compareTasks);
-    
-    // 2. 按排序结果执行任务
-    int currentTime = 0;
-    
-    // 3. 遍历排序后的任务
-    for (int i = 0; i < taskCount; i++) {
-        // 4. 计算完成时间和延迟
-        int completionTime = currentTime + result.scheduledTasks[i].processingTime;
-        int delay = completionTime - result.scheduledTasks[i].deadline;
-        if (delay < 0) delay = 0; // 如果完成时间早于截止时间，则延迟为0
-        
-        // 5. 更新统计信息
-        result.totalDelay += delay;
-        if (delay > result.maxDelay) {
-            result.maxDelay = delay;
-        }
-        currentTime = completionTime;
-    }
-    
-    // 6. 计算平均延迟
-    result.averageDelay = (float)result.totalDelay / taskCount;
-    
-    return result;
-}
-
-// 释放调度结果中分配的内存
-void freeScheduleResult(ScheduleResult* result) {
-    if (result->scheduledTasks) {
-        free(result->scheduledTasks);
-        result->scheduledTasks = NULL;
-    }
-}
-
-int main() {
-    // 定义示例任务
-    Task tasks[] = {
-        {"任务A", 5, 15, 3},
-        {"任务B", 7, 22, 2},
-        {"任务C", 3, 18, 1},
-        {"任务D", 8, 23, 4},
-        {"任务E", 6, 15, 5}
-    };
-    int taskCount = sizeof(tasks) / sizeof(tasks[0]);
-    
-    // 调度任务
-    ScheduleResult result = scheduleTasks(tasks, taskCount);
-    
-    // 输出调度结果
-    printf("调度顺序:\n");
-    for (int i = 0; i < result.taskCount; i++) {
-        printf("%s (PT:%d, DL:%d, P:%d)\n", 
-               result.scheduledTasks[i].name,
-               result.scheduledTasks[i].processingTime,
-               result.scheduledTasks[i].deadline,
-               result.scheduledTasks[i].priority);
-    }
-    
-    printf("\n总延迟: %d\n", result.totalDelay);
-    printf("最大延迟: %d\n", result.maxDelay);
-    printf("平均延迟: %.2f\n", result.averageDelay);
-    
-    // 释放内存
-    freeScheduleResult(&result);
-    
-    return 0;
-}
-```
-
-</details>
+- [#621 Task Scheduler](https://leetcode.com/problems/task-scheduler/) (Medium)
+- [#767 Reorganize String](https://leetcode.com/problems/reorganize-string/) (Medium)
+- [#358 Rearrange String k Distance Apart](https://leetcode.com/problems/rearrange-string-k-distance-apart/) (Hard)
+- [#1834 Single-Threaded CPU](https://leetcode.com/problems/single-threaded-cpu/) (Medium)
+- [#1953 Maximum Number of Weeks for Which You Can Work](https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/) (Medium)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Task Scheduler?**
+**Q: Why does greedily executing the task with the highest remaining count always minimize total time?**
 
-Task Scheduler operates in O(n) time and O(1) space.
+Idle cycles only appear when a high-frequency task outlasts all other types and gets stuck waiting alone on cooldown. Always draining the largest remaining pile balances task counts as fast as possible and minimizes trailing idle slots.
 
-**Q: What is the fastest way for beginners to master Task Scheduler?**
+**Q: Why does the Task Scheduler formula depend only on maxFreq and maxCount, ignoring the second-most-frequent task?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Any task with frequency <= maxFreq - 1 fits at most once per bucket across the first (maxFreq - 1) rows without ever colliding with itself—it strictly helps fill idle gaps or widens buckets until total time hits N.
 
-**Q: When should I choose Task Scheduler over alternatives?**
+**Q: Does the formula still work if tasks must be executed strictly in their original input order?**
 
-Schedule cooldown-constrained tasks by framing idle slots around the most frequent task in O(n). Inside Greedy Algorithms workflows, reach for Task Scheduler whenever you see 任务调度器, Task Scheduler, taskScheduling requirements or when a brute-force solution hits latency or timeout limits.
+No! When input order is fixed (LC 2365 Task Scheduler II), simply track each task's earliest allowed tick in a HashMap and advance cur = Math.max(cur + 1, nextReady[task]) sequentially in O(N).
 
-**Q: What are the most common interview pitfalls with Task Scheduler?**
+**Q: In the heap simulator, what if cooldown n = 100,000 with only 10 tasks—won't ticking one by one time out?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Yes—add a 1-line fast-forward: whenever the Max-Heap is empty while the cooldown queue is non-empty, jump time directly to cooldownQueue[0].unlockTime, cutting runtime to O(N log k) independent of n.
 
-**Q: Where is Task Scheduler actually used in real-world software engineering?**
+**Q: Does the formula still hold when more than n + 1 distinct tasks tie for maxFreq (maxCount > n + 1)?**
 
-As a core building block of Greedy Algorithms, Task Scheduler powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Task Scheduler?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Greedy Algorithms, then test your selection intuition in our Comparisons and Hot 100 sections.
+Yes! When maxCount > n + 1, total tasks N >= maxFreq * maxCount strictly exceeds (maxFreq - 1) * (n + 1) + maxCount, so Math.max(N, frame) automatically selects N with zero idle slots.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

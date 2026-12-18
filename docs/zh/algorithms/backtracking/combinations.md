@@ -1,78 +1,123 @@
 # 组合与组合总和 (Combinations & Combination Sum)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/backtracking/combinations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-组合与组合总和（Combinations & Combination Sum），靠 startIndex 避免回头选出重复组合，加上排序剪枝高效解决组合总和 I/II/III。它的典型时间复杂度为 O(C(n,k) · k)，空间复杂度为 O(k)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
+组合与组合总和是从候选集合中按规则挑选若干元素、且不区分元素先后顺序的经典回溯算法家族。它靠一个只往右推进的 startIndex 指针彻底杜绝回头挑出顺序颠倒的重复集合，再结合剩余个数上界和排序后的目标值截断大幅削减无效分支。
+
+它的核心优势是用极简的递归骨架同时覆盖定长选 k 个、可重复凑目标和与去重凑目标和三大高频题型；主要局限在于组合数量 C(n, k) 在大规模输入下依然呈指数级增长，只适合需要输出具体方案的场景。
+
+日常开发中的电商优惠券凑单、财务零散发票自动核销、云计算容器规格拼装和参数组合测试，背后都能见到它的影子。新手学组合问题时，最先要刻进脑海的直觉就是「强制按单调递增下标往后选，就能让每个无序组合在决策树里只拥有唯一的合法路径」。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 回溯算法 | `O(C(n,k) · k)` | `O(k)` | `O(C(n,k) · k)` |
 
-## 选礼盒的小烦恼
+![组合与组合总和 Whiteboard Diagram](../../../../assets/whiteboard/combinations-zh.jpg)
 
-鱼皮在社区搞福利抽奖，桌上有 4 件不同的周边奖品，编号分别是 `1、2、3、4`。现在要从中挑 2 件装进礼盒寄给粉丝。
+## 给黑客松挑队友认清组合
 
-仔细想想，这跟刚才的全排列有个大区别。礼盒里装了 `[1, 2]` 和装了 `[2, 1]`，粉丝拆开拿到的是完全一样的两件东西，先后顺序压根不重要。这种「不看顺序、只看选了谁」的挑法，就是「组合」。
+鱼皮组织了一场周末黑客松活动，手里有编号 `1, 2, 3, 4` 共 4 位报名同学，打算挑 2 个人组成一支小队。
 
-如果再给每件商品标上价格，问怎么挑出几件刚好凑满 100 元（甚至允许同款买多件），就自然延伸成了面试特别爱考的「组合总和」。
+想一想这和排座位有什么本质差别？把 1 号和 2 号分在一队，跟把 2 号和 1 号分在一队，其实是完全同一支队伍，根本不分谁先谁后。所以从 4 个人里选 2 个人，一共只有 `[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]` 这 6 种组合，数量记作组合数 $C(4, 2) = 6$。
 
-## 为什么不能照搬全排列
+如果直接照搬全排列的代码，每层都从 `1` 扫到 `4`，程序就会傻傻地把 `[1, 2]` 和 `[2, 1]` 全都吐出来，答案直接多出一倍。
 
-如果你拿全排列的 `used` 数组来写组合，程序一定会老老实实把 `[1, 2]` 和 `[2, 1]` 全都跑出来。
+破解办法干净得令人拍案叫绝，既然组合不在乎顺序，我们就人为立一条死规矩，**队伍成员必须按编号从小到大依次挑人**。一旦这一步挑了编号 `i`，下一层只能从 `i + 1` 及之后的人里继续挑，绝不回头看前面已经路过的人。靠这根不断右移的 `startIndex` 指针，每一个无序组合就只剩一条唯一的合法生成路径。
 
-很多同学第一反应是，跑出来之后塞进哈希集合去重不就行了？千万别这么干！不仅浪费大量算力把重复方案全走了一遍，去重本身还得排序、拼字符串，又慢又臃肿。
+## 靠起始下标和上界剪枝砍掉废分支
 
-## 一个下标杜绝回头选
+把 `startIndex` 加进回溯模板之后，代码已经能保证不重不漏了，可认真看一眼决策树，你会发现里面依然藏着不少白跑一趟的死胡同。
 
-想让 `[2, 1]` 从根源上压根不被生成出来，办法简单得让人拍手，加一个参数 `startIndex` 就够了。
+![剩余所需个数 need 决定组合循环最大合法起点 i <= n - need + 1](../../../../assets/whiteboard/combinations-upper-bound-zh.jpg)
 
-规矩只有一条，**选过当前位置的元素后，下一层只能往它右边挑，绝对不许回头看左边**。
+比如现在要从 `1..4` 里选 3 个人（也就是 $C(4, 3)$）。站在根节点时 `path` 还是空的，一共还需要再凑齐 `3` 个人。如果外层循环傻傻走到 `i = 3`，就算把后面的 `3` 和 `4` 全部打包收进来，加起来也只有 2 个人，怎么都凑不够 3 个！走到 `i = 4` 就更荒唐了，后面压根没人了。
 
-具体来说，如果每个元素最多只能用一次（普通组合），这一层选了下标 `i`，下一层递归就传 `i + 1`。如果题目允许同一个元素无限次重复使用（比如组合总和里用无限个硬币凑金额），下一层递归就传 `i`，意思是可以继续选自己，但依然不许回头选前面下标比 `i` 小的元素。
+所以每层循环完全没必要一直跑到 `n`。我们来算一笔简单的账，当前已经选了 `path.length` 个，还差 `need = k - path.length` 个才能交卷。既然剩下的元素必须从区间 `[i, n]` 里凑齐，这个区间里的候选总个数 `n - i + 1` 就必须大于等于 `need`。
 
-顺手还能加一招提速绝活，叫做「剪枝」。比如求从 `n` 个数里选 `k` 个，如果剩下的数字全部拿上都不够凑齐 `k` 个，循环就可以提前停掉。在组合总和里，先把数组从小到大排序，一旦发现当前数字已经超过了剩下的目标和，后面的数字肯定更大，直接 `break` 砍掉整片无用分支。
+把不等式移项整理一下，就能得出组合回溯最值钱的一行**上界剪枝公式**。
 
-## 拿四个数走一遍
+$$i \le n - (k - \text{path.length}) + 1$$
 
-拿 `[1, 2, 3, 4]` 挑 `k = 2` 个数字，看看 `startIndex` 是怎么干活的。
+只要循环变量 `i` 超过这个天花板，直接停手退出，连递归门都不用进。拿 $C(4, 2)$ 现场走一遍慢动作推演，感受一下 `startIndex` 和上界剪枝怎么默契配合。
 
-1. 根层 `startIndex = 0`，先选 `1`，下一层从下标 `1`（数字 `2`）往后挑，依次得到 `[1, 2]`、`[1, 3]`、`[1, 4]`。
-2. 退回根层改选 `2`，下一层从下标 `2`（数字 `3`）往后挑，天然避开了前面的 `1`，直接得到 `[2, 3]`、`[2, 4]`。
-3. 退回根层改选 `3`，下一层只剩 `4`，得到 `[3, 4]`。
-4. 轮到选 `4` 时，后面还剩 0 个元素，加上 `4` 自己也凑不够 2 个，剪枝条件直接拦住，压根不用再往下走！
+| 步骤 | 当前 `startIndex` | 已选 `path` | 还需个数 `need` | 剪枝上界 `4 - need + 1` | 本层实际尝试与结果 |
+| --- | --- | --- | --- | --- | --- |
+| 第 1 步 | `1` | `[]` | `2` | `3` | 仅尝试 `i = 1, 2, 3`，直接跳过废分支 `i = 4` |
+| 第 2 步 | `2` | `[1]` | `1` | `4` | 依次选 `2, 3, 4`，收获 `[1, 2], [1, 3], [1, 4]` |
+| 第 3 步 | `3` | `[2]` | `1` | `4` | 依次选 `3, 4`，收获 `[2, 3], [2, 4]` |
+| 第 4 步 | `4` | `[3]` | `1` | `4` | 选 `4`，收获 `[3, 4]`，全部收工 |
 
-一共正好 6 组答案，一组重复都没有，连多余的试探都被剪得干干净净。
+在 $C(4, 2)$ 这种小数据里，上界剪枝只帮我们省了 1 条废枝。可一旦规模变成从 20 个里选 10 个，这条一行公式能帮程序一口气砍掉超过一半的无效递归调用！
 
-## 哪些题能直接套
+## 组合总和里的重复元素与排序剪枝
 
-面试刷题时，LC 77（组合）、LC 39（组合总和）、LC 40（带重复数字的组合总和 II）用的全都是这套骨架。
+面试里光考定长选 $k$ 个（LC 77）往往只是热身，面试官紧接着就会把问题升级成**组合总和家族**，给你一个候选价格数组 `candidates` 和目标金额 `target`，找出所有加起来刚好等于 `target` 的组合。
 
-在业务开发里，电商凑单满减组合计算、从候选人池子里挑出固定人数拼小队、或者选出几项优惠券叠加测试，也都是标准的组合问题。
+![组合总和 II 排序后同层去重跳过相邻相等数并在超出 remain 时整体 break 截断](../../../../assets/whiteboard/combinations-sum-prune-zh.jpg)
 
-## 写代码容易踩的坑
+这个家族其实只围绕两个开关变化，摸透之后所有变体全都能秒杀。
 
-第一个坑是把下一层传 `i` 还是传 `i + 1` 搞混。记住一句口诀就行，同一个数能反复用就传 `i`，每个数只能用一次就传 `i + 1`。
+第一个开关决定**同一个数字能不能反复拿**。在组合总和 I（LC 39）里，数字允许无限次重复使用（就像买同款商品可以买多件），那递归进入下一层时，传给 `startIndex` 的就保持当前下标 `i`（不再推进到 `i + 1`）。这样既能反复挑选当前数字，又绝不回头去碰 `0..i-1`，照样不会出现 `[2, 3]` 和 `[3, 2]` 这种重复组合。
 
-第二个坑是在做数量剪枝时把边界算差了 1。假设还需要选 `need = k - path.length` 个数，循环上限应该停在 `n - need`（1 基编号则是 `n - need + 1`），最好拿 `n = 4, k = 2` 这种极小数据代进去心算验证一下。
+第二个开关处理**原数组自带重复数字且每个位置只能用一次**（LC 40）。跟全排列去重一脉相承，先给 `candidates` 升序排序，再在同一层循环里加上树层去重判断 `if (i > start && candidates[i] === candidates[i - 1]) continue`。这里连 `used` 数组都省掉了，因为 `i > start` 本身就精准标记了「你正在同一树层横向往右看第二个相同数字」，而竖着往深处递归时新一层从 `i = start` 开始，合法的重复元素依然能被顺利选进同一条组合里。
 
-第三个坑出现在候选数组本身有重复数字的时候（像 `[1, 1, 2]` 凑目标 3）。必须先给数组排序，并在循环里加一句判断，只要 `i > startIndex` 且 `nums[i] === nums[i - 1]` 就跳过，避免同一层用两个一模一样的 `1` 拼出两份重复方案。
+排序还顺手送给我们一把威力巨大的剪枝利器。当剩余目标值 `remain` 已经小于当前数字 `candidates[i]` 时，既然数组已经按从小到大排好序，后面所有数字肯定只会更大、绝不可能凑出 `remain`，所以直接用 `break` 截断整层剩余循环！
 
-## 多语言参考实现
+| 题型变体 | 下一层起始下标 | 关键剪枝条件 | 时间复杂度上界 |
+| --- | --- | --- | --- |
+| 经典定长组合 $C(n, k)$ | `i + 1` | `i <= n - (k - path.length) + 1` | $O(C(n, k) \cdot k)$ |
+| 组合总和 I（可复选） | `i` | 排序后 `candidates[i] > remain` 立刻 `break` | 取决于目标值与最小候选比值 $O(S)$ |
+| 组合总和 II（含重单选） | `i + 1` | 排序后 `> remain` `break` + `i > start` 树层去重 | $O(2^n \cdot n)$ 最坏，剪枝后远小 |
+
+## 真实工程里组合回溯都在干什么
+
+组合与组合总和的业务落地比很多人想象得更接地气，下面四个企业级场景几乎天天都在跑这套算法。
+
+电商购物车凑单和优惠券最优叠算就是最贴身的例子。用户在结算页勾选了五六张可用满减券或凑单小商品，定价引擎需要在满足「券互斥规则」的前提下，用组合总和加剩余额度剪枝找出「实付金额最低且刚好跨过满 300 门槛」的组合方案，让凑单推荐又快又准。
+
+企业财务对账和发票自动核销也离不开它。做 ToB 业务时，客户经常合并打过来一笔 18,450 元的对公回款，却没在备注里写清到底结了哪几张历史应收单。财务中台会把该客户名下待核销的十几张零散发票按金额排序，跑一遍带容差剪枝的组合总和，自动帮财务同学匹配出金额严丝合缝的发票清单。
+
+云计算与容器编排里的资源规格拼装同样如此。当用户申请一份特定配额的离线计算集群时，调度器需要从几种标准机型模板里挑选可复用的组合凑出目标核数与内存，借助排序后超额即 `break` 的组合总和策略，可以在几毫秒内给出成本最低的机型清单。
+
+质量保障团队做兼容性矩阵测试时，也会用定长组合生成测试用例。比如一个前端页面要适配操作系统、浏览器、网络环境和登录态等参数，全量笛卡尔积太庞大，测试工具会提取核心两两因子组合（Pairwise Testing），靠组合算法把几千条用例压到几十条就能覆盖绝大多数兼容缺陷。
+
+## 组合、排列与背包 DP 怎么分清
+
+刷题时最容易犯的选择困难症有两个。
+
+第一是把组合和 [全排列](https://algo.codefather.cn/algorithms/backtracking/generatePermutations?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 混着写。记住一句铁律就行，只要题目说 `[1, 2]` 和 `[2, 1]` 算同一种方案，立刻用 `startIndex` 往右单调推进；只有题目明确区分先后次序时，才从 `0` 重新扫描配合 `used` 数组。
+
+第二是分不清「组合总和回溯」和动态规划里的 [0-1 背包](https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)、[完全背包](https://algo.codefather.cn/algorithms/dp/unboundedKnapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。它们其实就像一枚硬币的两面。如果你需要把**所有具体的元素组合清单**一条条打印返回，只能老老实实走回溯枚举；可如果题目只问你「一共能凑出**多少种方案**」或者「**最少需要几枚硬币**」，压根不需要具体名单，那用动态规划把重叠子问题合并掉能把指数时间直接压成多项式时间，千万别拿回溯去硬扛。
+
+## 动手实现定长剪枝组合与去重组合总和
+
+接下来我们通过两份递进代码把组合家族的核心技巧全部敲实。第一份写出带数量上界剪枝的经典 $C(n, k)$，顺带对比加剪枝前后访问节点数的差距；第二份直接攻克排序剪枝加树层去重的组合总和 II（LC 40）。
+
+### 1、带上界剪枝的定长组合（LC 77）
+
+留意循环条件 `i <= n - (k - path.length) + 1`，这行表达式把所有「后面剩的人全加上都凑不够 $k$ 个」的废枝全部拦在了递归门外。切到 JavaScript 标签页点击运行，你可以直接看到开启剪枝前后递归调用次数的直观对比。
+
+#### 💻 带上界剪枝的组合枚举（LC 77）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
 def combine(n: int, k: int) -> list[list[int]]:
-    res, path = [], []
-    def backtrack(start: int):
+    res: list[list[int]] = []
+    path: list[int] = []
+
+    def backtrack(start: int) -> None:
         if len(path) == k:
-            res.append(path[:])
+            res.append(path.copy())
             return
-        for i in range(start, n - (k - len(path)) + 2):
+        # 剩余所需个数决定最大合法起点
+        upper = n - (k - len(path)) + 1
+        for i in range(start, upper + 1):
             path.append(i)
             backtrack(i + 1)
             path.pop()
+
     backtrack(1)
     return res
 ```
@@ -83,24 +128,43 @@ def combine(n: int, k: int) -> list[list[int]]:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-function combine(n, k) {
+function combine(n, k, enablePrune = true) {
   const res = [];
   const path = [];
+  let visitedNodes = 0;
+
   function backtrack(start) {
+    visitedNodes++;
     if (path.length === k) {
-      res.push([...path]);
+      res.push(path.slice());
       return;
     }
-    // 剪枝：剩余数字个数必须够凑齐 k 个
-    for (let i = start; i <= n - (k - path.length) + 1; i++) {
+    // 还差 need = k - path.length 个，起点最晚只能到 n - need + 1
+    const upper = enablePrune ? n - (k - path.length) + 1 : n;
+    for (let i = start; i <= upper; i++) {
       path.push(i);
       backtrack(i + 1);
       path.pop();
     }
   }
+
   backtrack(1);
-  return res;
+  return { res, visitedNodes };
 }
+
+const rSmall = combine(4, 2, true);
+const rNoPrune = combine(6, 3, false);
+const rPruned = combine(6, 3, true);
+
+console.log("C(4, 2) 全部组合:", JSON.stringify(rSmall.res));
+console.log("C(6, 3) 节点访问对比 -> 未剪枝:", rNoPrune.visitedNodes, "次 vs 剪枝后:", rPruned.visitedNodes, "次");
+
+const ok =
+  rSmall.res.length === 6 &&
+  rPruned.res.length === 20 &&
+  JSON.stringify(rNoPrune.res) === JSON.stringify(rPruned.res) &&
+  rPruned.visitedNodes < rNoPrune.visitedNodes;
+console.log(ok ? "✅ 上界剪枝组合枚举自测全部通过" : "❌ 校验失败");
 ```
 
 </details>
@@ -112,15 +176,21 @@ function combine(n, k) {
 export function combine(n: number, k: number): number[][] {
   const res: number[][] = [];
   const path: number[] = [];
-  const dfs = (start: number) => {
-    if (path.length === k) { res.push([...path]); return; }
-    for (let i = start; i <= n - (k - path.length) + 1; i++) {
+
+  function backtrack(start: number): void {
+    if (path.length === k) {
+      res.push([...path]);
+      return;
+    }
+    const upper = n - (k - path.length) + 1;
+    for (let i = start; i <= upper; i++) {
       path.push(i);
-      dfs(i + 1);
+      backtrack(i + 1);
       path.pop();
     }
-  };
-  dfs(1);
+  }
+
+  backtrack(1);
   return res;
 }
 ```
@@ -133,17 +203,23 @@ export function combine(n: number, k: number): number[][] {
 ```java
 import java.util.*;
 
-public class Combinations {
+public class CombinationsPruned {
     public static List<List<Integer>> combine(int n, int k) {
         List<List<Integer>> res = new ArrayList<>();
-        backtrack(n, k, 1, new ArrayList<>(), res);
+        List<Integer> path = new ArrayList<>();
+        backtrack(1, n, k, path, res);
         return res;
     }
-    private static void backtrack(int n, int k, int start, List<Integer> path, List<List<Integer>> res) {
-        if (path.size() == k) { res.add(new ArrayList<>(path)); return; }
-        for (int i = start; i <= n - (k - path.size()) + 1; i++) {
+
+    private static void backtrack(int start, int n, int k, List<Integer> path, List<List<Integer>> res) {
+        if (path.size() == k) {
+            res.add(new ArrayList<>(path));
+            return;
+        }
+        int upper = n - (k - path.size()) + 1;
+        for (int i = start; i <= upper; i++) {
             path.add(i);
-            backtrack(n, k, i + 1, path, res);
+            backtrack(i + 1, n, k, path, res);
             path.remove(path.size() - 1);
         }
     }
@@ -158,21 +234,30 @@ public class Combinations {
 ```cpp
 #include <vector>
 
-void dfsCombine(int n, int k, int start, std::vector<int>& path, std::vector<std::vector<int>>& res) {
-    if ((int)path.size() == k) { res.push_back(path); return; }
-    for (int i = start; i <= n - (k - (int)path.size()) + 1; ++i) {
-        path.push_back(i);
-        dfsCombine(n, k, i + 1, path, res);
-        path.pop_back();
+class CombinationsPruned {
+public:
+    std::vector<std::vector<int>> combine(int n, int k) {
+        std::vector<std::vector<int>> res;
+        std::vector<int> path;
+        backtrack(1, n, k, path, res);
+        return res;
     }
-}
 
-std::vector<std::vector<int>> combine(int n, int k) {
-    std::vector<std::vector<int>> res;
-    std::vector<int> path;
-    dfsCombine(n, k, 1, path, res);
-    return res;
-}
+private:
+    void backtrack(int start, int n, int k, std::vector<int>& path,
+                   std::vector<std::vector<int>>& res) {
+        if (static_cast<int>(path.size()) == k) {
+            res.push_back(path);
+            return;
+        }
+        int upper = n - (k - static_cast<int>(path.size())) + 1;
+        for (int i = start; i <= upper; ++i) {
+            path.push_back(i);
+            backtrack(i + 1, n, k, path, res);
+            path.pop_back();
+        }
+    }
+};
 ```
 
 </details>
@@ -181,61 +266,311 @@ std::vector<std::vector<int>> combine(int n, int k) {
 <summary><b>Go</b></summary>
 
 ```go
-package backtrack
+package backtracking
 
 func Combine(n, k int) [][]int {
 	var res [][]int
-	var path []int
-	var dfs func(start int)
-	dfs = func(start int) {
+	path := make([]int, 0, k)
+
+	var backtrack func(start int)
+	backtrack = func(start int) {
 		if len(path) == k {
-			cp := append([]int(nil), path...)
-			res = append(res, cp)
+			snap := make([]int, k)
+			copy(snap, path)
+			res = append(res, snap)
 			return
 		}
-		for i := start; i <= n-(k-len(path))+1; i++ {
+		upper := n - (k - len(path)) + 1
+		for i := start; i <= upper; i++ {
 			path = append(path, i)
-			dfs(i + 1)
+			backtrack(i + 1)
 			path = path[:len(path)-1]
 		}
 	}
-	dfs(1)
+
+	backtrack(1)
 	return res
 }
 ```
 
 </details>
 
+
+搞定定长组合后，把「凑够 $k$ 个元素」换成「凑够目标金额 `target`」，同时放进可能包含重复数字的候选数组，就是大厂面试出镜率极高的组合总和 II。
+
+### 2、排序剪枝与树层去重组合总和 II（LC 40）
+
+这段代码把组合回溯最精华的三招揉在了一起，排序、`candidates[i] > remain` 直接 `break` 截断，以及 `i > start && candidates[i] === candidates[i - 1]` 树层去重。每一行都短小精悍，建议在下面亲自点运行并试着修改 `target` 观察输出变化。
+
+#### 💻 排序剪枝与树层去重组合总和 II（LC 40）
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def combination_sum2(candidates: list[int], target: int) -> list[list[int]]:
+    sorted_nums = sorted(candidates)
+    res: list[list[int]] = []
+    path: list[int] = []
+
+    def backtrack(start: int, remain: int) -> None:
+        if remain == 0:
+            res.append(path.copy())
+            return
+        for i in range(start, len(sorted_nums)):
+            if sorted_nums[i] > remain:
+                break
+            if i > start and sorted_nums[i] == sorted_nums[i - 1]:
+                continue
+            path.append(sorted_nums[i])
+            backtrack(i + 1, remain - sorted_nums[i])
+            path.pop()
+
+    backtrack(0, target)
+    return res
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function combinationSum2(candidates, target) {
+  const sorted = candidates.slice().sort((a, b) => a - b);
+  const res = [];
+  const path = [];
+
+  function backtrack(start, remain) {
+    if (remain === 0) {
+      res.push(path.slice());
+      return;
+    }
+    for (let i = start; i < sorted.length; i++) {
+      // 排序后只要当前数大于剩余目标，后续全部更大，直接截断整层
+      if (sorted[i] > remain) break;
+      // 同层遇到相同数值直接跳过，避免重复组合
+      if (i > start && sorted[i] === sorted[i - 1]) continue;
+
+      path.push(sorted[i]);
+      backtrack(i + 1, remain - sorted[i]);
+      path.pop();
+    }
+  }
+
+  backtrack(0, target);
+  return res;
+}
+
+const r1 = combinationSum2([10, 1, 2, 7, 6, 1, 5], 8);
+const r2 = combinationSum2([2, 5, 2, 1, 2], 5);
+
+console.log("目标 8 的去重组合:", JSON.stringify(r1));
+console.log("目标 5 的去重组合:", JSON.stringify(r2));
+
+const ok =
+  JSON.stringify(r1) === "[[1,1,6],[1,2,5],[1,7],[2,6]]" &&
+  JSON.stringify(r2) === "[[1,2,2],[5]]";
+console.log(ok ? "✅ 组合总和 II 剪枝与去重自测全部通过" : "❌ 校验失败");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function combinationSum2(candidates: number[], target: number): number[][] {
+  const sorted = [...candidates].sort((a, b) => a - b);
+  const res: number[][] = [];
+  const path: number[] = [];
+
+  function backtrack(start: number, remain: number): void {
+    if (remain === 0) {
+      res.push([...path]);
+      return;
+    }
+    for (let i = start; i < sorted.length; i++) {
+      if (sorted[i] > remain) break;
+      if (i > start && sorted[i] === sorted[i - 1]) continue;
+      path.push(sorted[i]);
+      backtrack(i + 1, remain - sorted[i]);
+      path.pop();
+    }
+  }
+
+  backtrack(0, target);
+  return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class CombinationSumDedup {
+    public static List<List<Integer>> combinationSum2(int[] candidates, int target) {
+        int[] sorted = candidates.clone();
+        Arrays.sort(sorted);
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        backtrack(sorted, 0, target, path, res);
+        return res;
+    }
+
+    private static void backtrack(int[] nums, int start, int remain, List<Integer> path, List<List<Integer>> res) {
+        if (remain == 0) {
+            res.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = start; i < nums.length; i++) {
+            if (nums[i] > remain) break;
+            if (i > start && nums[i] == nums[i - 1]) continue;
+            path.add(nums[i]);
+            backtrack(nums, i + 1, remain - nums[i], path, res);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+class CombinationSumDedup {
+public:
+    std::vector<std::vector<int>> combinationSum2(std::vector<int> candidates, int target) {
+        std::sort(candidates.begin(), candidates.end());
+        std::vector<std::vector<int>> res;
+        std::vector<int> path;
+        backtrack(candidates, 0, target, path, res);
+        return res;
+    }
+
+private:
+    void backtrack(const std::vector<int>& nums, size_t start, int remain,
+                   std::vector<int>& path, std::vector<std::vector<int>>& res) {
+        if (remain == 0) {
+            res.push_back(path);
+            return;
+        }
+        for (size_t i = start; i < nums.size(); ++i) {
+            if (nums[i] > remain) break;
+            if (i > start && nums[i] == nums[i - 1]) continue;
+            path.push_back(nums[i]);
+            backtrack(nums, i + 1, remain - nums[i], path, res);
+            path.pop_back();
+        }
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package backtracking
+
+import "sort"
+
+func CombinationSum2(candidates []int, target int) [][]int {
+	sorted := make([]int, len(candidates))
+	copy(sorted, candidates)
+	sort.Ints(sorted)
+
+	var res [][]int
+	path := make([]int, 0)
+
+	var backtrack func(start, remain int)
+	backtrack = func(start, remain int) {
+		if remain == 0 {
+			snap := make([]int, len(path))
+			copy(snap, path)
+			res = append(res, snap)
+			return
+		}
+		for i := start; i < len(sorted); i++ {
+			if sorted[i] > remain {
+				break
+			}
+			if i > start && sorted[i] == sorted[i-1] {
+				continue
+			}
+			path = append(path, sorted[i])
+			backtrack(i+1, remain-sorted[i])
+			path = path[:len(path)-1]
+		}
+	}
+
+	backtrack(0, target)
+	return res
+}
+```
+
+</details>
+
+
+## 组合家族的常见变种
+
+顺着这套骨架往下延展，还有三道非常经典的变种题值得顺手打通。
+
+第一种是**多组候选池依次选一个**，比如经典的 [电话号码的字母组合](https://algo.codefather.cn/problems/17-letter-combinations-of-a-phone-number?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。每一层面对的候选集合各不相同（第 0 层是数字 `2` 对应的 `abc`，第 1 层是数字 `3` 对应的 `def`），连 `startIndex` 都不用纠结，直接按层号 `index` 取对应字母串循环就行。
+
+第二种是**带合法性约束的括号生成**，比如 [括号生成](https://algo.codefather.cn/problems/22-generate-parentheses?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。本质上是在 $2n$ 个位置里组合左括号和右括号，加上两条铁打的剪枝规矩，左括号数量不超过 $n$，右括号数量在任何时刻都不能超过已放的左括号，决策树上所有非法前缀立刻蒸发。
+
+第三种是**定长且定和的组合总和 III（LC 216）**，从 `1..9` 里挑 `k` 个互不相同的数字凑出 `n`，恰好把「数量上界剪枝」和「剩余金额剪枝」合二为一。
+
+## 学完组合后推荐继续学什么
+
+组合和子集几乎是双胞胎兄弟，趁着 `startIndex` 和树层去重的手感正热，推荐按下面三步顺势往下走。
+
+第一步马上学习 [子集与去重子集](https://algo.codefather.cn/algorithms/backtracking/subsets?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，你会惊讶地发现只要把组合代码里的收集时机挪到递归入口处，整棵树瞬间就能吐出全部 $2^n$ 个子集。
+
+第二步进阶到 [分割回文串](https://algo.codefather.cn/algorithms/backtracking/palindromePartitioning?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，体验如何把「挑数组元素」的组合思维无缝迁移到「挑字符串切割缝隙」上。
+
+第三步去刷两道站内精选高频题验收成果，先拿下 [组合总和](https://algo.codefather.cn/problems/39-combination-sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 巩固可复选回溯与排序剪枝，再顺手做完 [电话号码的字母组合](https://algo.codefather.cn/problems/17-letter-combinations-of-a-phone-number?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 拓宽多集合回溯视野。
+
 ## 配套 LeetCode 真题
 
 - [#77 组合](https://leetcode.cn/problems/combinations/) (Medium)
 - [#39 组合总和](https://leetcode.cn/problems/combination-sum/) (Medium)
+- [#40 组合总和 II](https://leetcode.cn/problems/combination-sum-ii/) (Medium)
+- [#216 组合总和 III](https://leetcode.cn/problems/combination-sum-iii/) (Medium)
+- [#17 电话号码的字母组合](https://leetcode.cn/problems/letter-combinations-of-a-phone-number/) (Medium)
 
 ## 常见问题 (FAQ)
 
-**Q: 组合与组合总和 的时间和空间复杂度分别是多少？**
+**Q: 组合回溯里的上界剪枝公式 i <= n - (k - path.length) + 1 总是记不住，有没有直观推法？**
 
-组合与组合总和 的核心时间复杂度为 O(C(n,k) · k)，空间复杂度为 O(k)。这一复杂度表现让它在处理中大规模数据时能够兼顾响应速度与内存占用。
+用一句大白话现场推就行，还差 need = k - path.length 个名额，那么从当前位置 i 数到末尾 n 至少得够 need 个人，也就是 n - i + 1 >= need。把 i 移到不等式右边，立刻就得到 i <= n - need + 1，永远不会背错符号。
 
-**Q: 完全零基础的新手怎么最快学会 组合与组合总和？**
+**Q: 为什么组合总和 II 去重不需要 used 数组，只靠 i > start 就够了？**
 
-零基础同学不要一上来就死记代码语法，建议先通过页面上方的白板图建立整体直觉，再去互动演示工坊里单步观察状态和变量变化，接着在浏览器自带的 JavaScript 沙盒里修改测试数据亲自运行两遍，最后顺手刷两道下方关联的 LeetCode 真题就能彻底巩固。
+因为组合递归总是把 startIndex 严格向右推到 i + 1。在当前这一层递归里，循环起点 start 正好是上一层选完之后紧接着的第一个合法候选，因此 i === start 代表竖向进入下一层树枝，而只要 i > start，就说明前一个元素 candidates[i - 1] 刚在同一层试完并回溯完毕，直接跳过即可。
 
-**Q: 在什么业务或刷题场景下，应该优先选用 组合与组合总和？**
+**Q: 组合总和里如果候选数组可能包含 0 或负数，排序加 break 剪枝还能用吗？**
 
-靠 startIndex 避免回头选出重复组合，加上排序剪枝高效解决组合总和 I/II/III。在回溯算法相关的刷题或工程研发中，当你遇到与 组合与组合总和、Combinations & Combination Sum、combinations 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，组合与组合总和 往往是兼顾代码可读性与执行效率的优选方案。
+不能直接照搬。如果允许重复选且包含 0，会陷入无限加 0 的死循环；如果包含负数，当前和超过 target 后后面加个负数还能再拉回来，提前 break 会漏掉正解。标准组合总和题都默认候选数组全为正整数，工程里遇到含负数需求必须先做好符号约束或改用搜索上限控制。
 
-**Q: 组合与组合总和 在技术面试手写代码时最容易踩哪些坑？**
+**Q: 遇到「凑出目标和」的面试题，怎么一眼判断该用回溯还是动态规划？**
 
-面试手写时最常见的丢分点包括漏判空输入和单元素边界、循环结束条件多加或少写等号导致下标越界、以及在递归或切片拷贝中引入了隐性空间开销。建议动笔前先用三十秒口述思路与复杂度，写完后主动拿极小样例逐行走查一遍。
+看题目要什么返回值就行。如果要求输出「所有具体方案列表」（比如返回二维数组），必须用回溯；如果只问「能不能凑出」「一共有多少种凑法」或者「最少用几个数」，且数值范围可控，首选 0-1 背包或完全背包动态规划，效率高出好几个数量级。
 
-**Q: 组合与组合总和 在真实后端或前端软件工程中有哪些应用？**
+**Q: 组合数 C(n, k) 的时间复杂度怎么估算才准确？**
 
-作为回溯算法中的基础构建模块，组合与组合总和 的核心思想广泛隐藏在数据库索引与查询优化器、分布式缓存淘汰策略、前端渲染调度以及高并发服务端中间件里，深入理解它能帮你看懂许多开源框架底层的性能设计取舍。
-
-**Q: 学完 组合与组合总和 之后，下一步建议关联学习哪些知识点？**
-
-你可以直接浏览本页底部推荐的关联算法卡片，把同属「回溯算法」的姊妹知识点横向对比着学，再前往「算法对比」和「Hot 100 精讲」检验自己在不同约束条件下的选型能力。
+合法叶子节点共有 C(n, k) 个，每个叶子需要 O(k) 时间拷贝长度为 k 的路径，因此结果拷贝开销是 O(C(n, k) · k)。加上上界剪枝后，每个内部节点都会至少通向一个合法叶子，整棵树的总访问节点数严格被叶子数乘以常数压住，因此总时间复杂度就是 O(C(n, k) · k)。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

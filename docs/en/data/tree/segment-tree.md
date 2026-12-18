@@ -1,81 +1,132 @@
 # Segment Tree (线段树)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Segment Tree — Recursive interval binary tree with lazy propagation for O(log n) dynamic range queries and range updates. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(4n). Experiment directly in the interactive sandbox below.
+A Segment Tree is a binary tree built by recursively bisecting an array interval so every node caches an aggregate (sum, min, max, or gcd) over its subrange [l, r]. Paired with Lazy Propagation, it handles both arbitrary range updates and arbitrary range queries on changing data in strict O(log n).
+
+Real-time observability dashboards, hotel/flight inventory reservations, dynamic game leaderboards, and sweep-line computational geometry all rely on Segment Trees.
+
+Start with two core intuitions: decomposing any query range into at most O(log n) pre-computed blocks, and sticking a lazy note on a parent range so bulk updates defer child work until needed.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(4n)` | `O(log n)` |
 
-## Fast Updates and Fast Range Queries
+![Segment Tree Whiteboard Diagram](../../../../assets/whiteboard/segment-tree-en.jpg)
 
-During a live sales event, Yupi tracks real-time revenue across 100,000 stores. Analysts keep querying the total revenue from store 100 through store 5,000 while individual store totals change every millisecond.
+## Understanding Segment Trees Through Hierarchical Revenue Reports
 
-A plain array updates in `O(1)` but sums a range in `O(n)`. A prefix-sum array answers range sums in `O(1)` but updating the first store forces every entry after it to be rebuilt.
+If an array never changes, a [Prefix Sum](https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) answers range sums in $O(1)$ and a [Sparse Table](https://algo.codefather.cn/en/data/advance/sparseTable?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) answers range min/max in $O(1)$. Yet real dashboards constantly mutate: a single day's revenue gets corrected, or a promotion adds +50 across an entire two-week window. With a static prefix sum, changing one slot forces recomputing the entire suffix in $O(n)$.
 
-**A Segment Tree breaks this deadlock by handling both range queries and updates in `O(log n)` time.**
+A **Segment Tree** organizes the array like a company's hierarchical roll-up (Country -> Region -> Province -> City). It recursively splits `[0, n - 1]` in half until leaves represent single elements, caching each interval's aggregate (`sum`, `min`, `max`, or `gcd`) inside every internal node.
 
-## Divide and Summarize
+## Why Range Queries Finish in O(log n) — and Why We Allocate 4n
 
-Think of cutting the array in half recursively. Each tree node stores the precomputed summary (sum, minimum, or maximum) of its assigned range. The root covers the whole array, its left child covers the first half, its right child covers the second half, and each leaf holds a single element.
+Querying any range `[L, R]` from the root follows three crisp rules for the current node covering `[l, r]`:
 
-Any range query breaks into at most a handful of precomputed tree nodes, and any point update only refreshes the single root-to-leaf path above that element.
+![Segment Tree query (1..4) combining minimal disjoint covered blocks in O(log n)](../../../../assets/whiteboard/segment-tree-query-split-en.jpg)
 
-## Step-by-Step Trace
+1. **Fully inside** (`L <= l && r <= R`): return the cached aggregate immediately without descending further.
+2. **Disjoint** (`r < L || l > R`): return the identity value (`0` for sum, `-Infinity` for max).
+3. **Partial overlap**: recurse into left `[l, mid]` and right `[mid + 1, r]` and merge their results.
 
-Take the tiny array `[2, 5, 1, 4]` (indices 0 to 3).
+At most two boundary nodes per level split further, so any query visits fewer than $4 \log_2 n$ nodes—strict **$O(\log n)$**.
 
-1. **Build**: Leaves store `[0,0]=2`, `[1,1]=5`, `[2,2]=1`, `[3,3]=4`. Parents combine them into `[0,1]=7` and `[2,3]=5`. The root `[0,3]` holds `12`.
-2. **Query `[1, 3]`**: Start at root `[0,3]`. On the left, `[0,1]` partially overlaps, so descend to leaf `[1,1]` and take `5`. On the right, `[2,3]` sits completely inside `[1,3]`, so return `5` right away without descending further. Sum them to get `10`.
-3. **Update index `2` from `1` to `6`**: Update leaf `[2,2]` to `6`, then walk up to refresh `[2,3]` to `10` and root `[0,3]` to `17`. The entire left half remains untouched.
+Why allocate `4 * n` slots instead of `2 * n`? When $n$ is a power of 2, the tree is full and needs `2n - 1` slots. Whenever $n$ exceeds a power of 2 (e.g., $n = 9$), an extra sparse bottom level doubles index positions up toward `4n` under heap-style `2p` / `2p + 1` indexing. Allocating `4 * n` guarantees zero out-of-bounds bugs for every $n$.
 
-## Real-World Uses and Pitfalls
+## Lazy Propagation: Turning Range Updates Into O(log n)
 
-Segment Trees show up in real-time analytics dashboards, game collision queries, and time-series aggregation engines because they support any associative merge operation (sum, min, max, GCD).
+Point updates simply adjust one leaf and bubble up (`pushUp`) in $O(\log n)$. Bulk range updates (like adding `+5` across 50,000 indices) would degrade to $O(n)$ if we touched every leaf right away.
 
-Watch out for two classic bugs. When storing the tree in a flat array, allocate `4 * n` slots instead of `2 * n` to prevent out-of-bounds indexing on non-power-of-two lengths. Also, if you need range updates (like adding `+10` to every store in a range), attach Lazy Propagation so updates stay `O(log n)` instead of cascading down to every leaf.
+![Lazy Propagation stamping +5 on (0..3) and pushing down on demand to (0..1) and (2..3)](../../../../assets/whiteboard/segment-tree-lazy-tag-en.jpg)
 
-## Multi-Language Implementations
+**Lazy Propagation** fixes this like putting a sticky note on a department manager's door: when `[l, r]` lies completely inside the update range, update that node's sum by `(r - l + 1) * delta`, add `delta` to `lazy[p]`, and return immediately without touching children. Later, whenever a query or update actually needs to split into those children, call `pushDown(p, l, r)` to apply the sticky note one level down and reset `lazy[p] = 0`.
+
+| Operation | Underlying Mechanics | Complexity |
+| --- | --- | --- |
+| `build` | Post-order bottom-up merge | $O(n)$ |
+| `pointUpdate` | Update leaf and pull aggregates up (`pushUp`) | $O(\log n)$ |
+| `rangeAdd` | Stamp `lazy` on full overlap; `pushDown` on split | $O(\log n)$ |
+| `rangeQuery` | Combine at most $O(\log n)$ disjoint covered blocks | $O(\log n)$ |
+| Space | 1-indexed `tree` + `lazy` arrays | $O(4n)$ |
+
+## Where Segment Trees Power Real-World Engineering
+
+1. **Hotel & Flight Inventory Reservations**: Check whether the minimum remaining rooms over a 14-day stay is `>= 1`, then decrement the entire date range in $O(\log n)$.
+2. **Real-Time Observability Dashboards**: Query arbitrary rolling window `max` latency or `sum` throughput while fresh metric buckets stream in continuously.
+3. **Dynamic Game Leaderboards**: Count active players or peak scores inside arbitrary rating bands as scores mutate every second.
+4. **Sweep-Line Geometry**: Maintain active vertical union coverage while sweeping across thousands of overlapping rectangles to compute total union area or skylines.
+
+## Choosing Between Range-Query Structures
+
+For static arrays, pick [Prefix Sum](https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) ($O(1)$ sum) or [Sparse Table](https://algo.codefather.cn/en/data/advance/sparseTable?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) ($O(1)$ min/max). For dynamic point updates + prefix/range sums, a [Fenwick Tree (BIT)](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) wins on code brevity (15 lines), memory ($O(n)$), and speed. Whenever you need dynamic range `min/max`, range assignment, or custom monoid merges, a Segment Tree is unmatched—see [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On Implementation: Lazy Segment Tree
+
+Watch two critical details inside `pushDown`: multiply `tag` by each child's exact subrange length (`mid - l + 1` for left, `r - mid` for right), and always clear `lazy[p] = 0` right after pushing down so updates are never double-counted.
+
+#### 💻 Lazy Propagation Segment Tree (Range Add & Range Sum)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-class SegmentTree:
-    def __init__(self, nums: list[int]):
+class LazySegmentTree:
+    def __init__(self, nums):
         self.n = len(nums)
         self.tree = [0] * (4 * self.n)
-        if self.n:
-            self._build(nums, 1, 0, self.n - 1)
+        self.lazy = [0] * (4 * self.n)
+        if self.n > 0:
+            self._build(1, 0, self.n - 1, nums)
 
-    def _build(self, a: list[int], u: int, l: int, r: int) -> None:
+    def _build(self, p: int, l: int, r: int, nums):
         if l == r:
-            self.tree[u] = a[l]
+            self.tree[p] = nums[l]
             return
-        m = (l + r) // 2
-        self._build(a, u * 2, l, m)
-        self._build(a, u * 2 + 1, m + 1, r)
-        self.tree[u] = self.tree[u * 2] + self.tree[u * 2 + 1]
+        mid = (l + r) // 2
+        self._build(p * 2, l, mid, nums)
+        self._build(p * 2 + 1, mid + 1, r, nums)
+        self.tree[p] = self.tree[p * 2] + self.tree[p * 2 + 1]
 
-    def update(self, idx: int, val: int, u: int = 1, l: int = 0, r: int | None = None) -> None:
-        if r is None: r = self.n - 1
-        if l == r:
-            self.tree[u] = val
+    def _push_down(self, p: int, l: int, r: int):
+        tag = self.lazy[p]
+        if tag == 0:
             return
-        m = (l + r) // 2
-        if idx <= m: self.update(idx, val, u * 2, l, m)
-        else: self.update(idx, val, u * 2 + 1, m + 1, r)
-        self.tree[u] = self.tree[u * 2] + self.tree[u * 2 + 1]
+        mid = (l + r) // 2
+        self.tree[p * 2] += (mid - l + 1) * tag
+        self.lazy[p * 2] += tag
+        self.tree[p * 2 + 1] += (r - mid) * tag
+        self.lazy[p * 2 + 1] += tag
+        self.lazy[p] = 0
 
-    def query(self, ql: int, qr: int, u: int = 1, l: int = 0, r: int | None = None) -> int:
-        if r is None: r = self.n - 1
-        if ql <= l and r <= qr:
-            return self.tree[u]
-        m, s = (l + r) // 2, 0
-        if ql <= m: s += self.query(ql, qr, u * 2, l, m)
-        if qr > m: s += self.query(ql, qr, u * 2 + 1, m + 1, r)
-        return s
+    def range_add(self, L: int, R: int, delta: int, p: int = 1, l: int = 0, r: int = None):
+        if r is None:
+            r = self.n - 1
+        if L <= l and r <= R:
+            self.tree[p] += (r - l + 1) * delta
+            self.lazy[p] += delta
+            return
+        self._push_down(p, l, r)
+        mid = (l + r) // 2
+        if L <= mid:
+            self.range_add(L, R, delta, p * 2, l, mid)
+        if R > mid:
+            self.range_add(L, R, delta, p * 2 + 1, mid + 1, r)
+        self.tree[p] = self.tree[p * 2] + self.tree[p * 2 + 1]
+
+    def range_query(self, L: int, R: int, p: int = 1, l: int = 0, r: int = None) -> int:
+        if r is None:
+            r = self.n - 1
+        if L <= l and r <= R:
+            return self.tree[p]
+        self._push_down(p, l, r)
+        mid = (l + r) // 2
+        total = 0
+        if L <= mid:
+            total += self.range_query(L, R, p * 2, l, mid)
+        if R > mid:
+            total += self.range_query(L, R, p * 2 + 1, mid + 1, r)
+        return total
 ```
 
 </details>
@@ -84,35 +135,73 @@ class SegmentTree:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-class SegmentTree {
+class LazySegmentTree {
   constructor(nums) {
     this.n = nums.length;
     this.tree = new Array(4 * this.n).fill(0);
-    if (this.n > 0) this._build(nums, 1, 0, this.n - 1);
+    this.lazy = new Array(4 * this.n).fill(0);
+    if (this.n > 0) this._build(1, 0, this.n - 1, nums);
   }
-  _build(nums, node, l, r) {
-    if (l === r) { this.tree[node] = nums[l]; return; }
-    const mid = (l + r) >> 1;
-    this._build(nums, node * 2, l, mid);
-    this._build(nums, node * 2 + 1, mid + 1, r);
-    this.tree[node] = this.tree[node * 2] + this.tree[node * 2 + 1];
+
+  _build(p, l, r, nums) {
+    if (l === r) {
+      this.tree[p] = nums[l];
+      return;
+    }
+    const mid = l + ((r - l) >> 1);
+    this._build(p << 1, l, mid, nums);
+    this._build((p << 1) | 1, mid + 1, r, nums);
+    this.tree[p] = this.tree[p << 1] + this.tree[(p << 1) | 1];
   }
-  update(idx, val, node = 1, l = 0, r = this.n - 1) {
-    if (l === r) { this.tree[node] = val; return; }
-    const mid = (l + r) >> 1;
-    if (idx <= mid) this.update(idx, val, node * 2, l, mid);
-    else this.update(idx, val, node * 2 + 1, mid + 1, r);
-    this.tree[node] = this.tree[node * 2] + this.tree[node * 2 + 1];
+
+  // 把当前门上的懒惰便签下传一层给左右儿子，并清零自身标记
+  _pushDown(p, l, r) {
+    const tag = this.lazy[p];
+    if (tag === 0) return;
+    const mid = l + ((r - l) >> 1);
+    const left = p << 1;
+    const right = left | 1;
+    this.tree[left] += (mid - l + 1) * tag;
+    this.lazy[left] += tag;
+    this.tree[right] += (r - mid) * tag;
+    this.lazy[right] += tag;
+    this.lazy[p] = 0;
   }
-  query(ql, qr, node = 1, l = 0, r = this.n - 1) {
-    if (ql <= l && r <= qr) return this.tree[node];
-    const mid = (l + r) >> 1;
+
+  // O(log n) 给闭区间 [L, R] 每个元素加上 delta
+  rangeAdd(L, R, delta, p = 1, l = 0, r = this.n - 1) {
+    if (L <= l && r <= R) {
+      this.tree[p] += (r - l + 1) * delta;
+      this.lazy[p] += delta;
+      return;
+    }
+    this._pushDown(p, l, r);
+    const mid = l + ((r - l) >> 1);
+    if (L <= mid) this.rangeAdd(L, R, delta, p << 1, l, mid);
+    if (R > mid) this.rangeAdd(L, R, delta, (p << 1) | 1, mid + 1, r);
+    this.tree[p] = this.tree[p << 1] + this.tree[(p << 1) | 1];
+  }
+
+  // O(log n) 查询闭区间 [L, R] 总和
+  rangeQuery(L, R, p = 1, l = 0, r = this.n - 1) {
+    if (L <= l && r <= R) return this.tree[p];
+    this._pushDown(p, l, r);
+    const mid = l + ((r - l) >> 1);
     let sum = 0;
-    if (ql <= mid) sum += this.query(ql, qr, node * 2, l, mid);
-    if (qr > mid) sum += this.query(ql, qr, node * 2 + 1, mid + 1, r);
+    if (L <= mid) sum += this.rangeQuery(L, R, p << 1, l, mid);
+    if (R > mid) sum += this.rangeQuery(L, R, (p << 1) | 1, mid + 1, r);
     return sum;
   }
 }
+
+// 运行演示与自测
+const st = new LazySegmentTree([2, 4, 5, 7, 1, 3]);
+console.log("初始区间 [1, 4] 和:", st.rangeQuery(1, 4)); // 4+5+7+1 = 17
+st.rangeAdd(0, 3, 5); // 数组逻辑上变为 [7, 9, 10, 12, 1, 3]
+const q1 = st.rangeQuery(1, 4); // 9+10+12+1 = 32
+const q2 = st.rangeQuery(0, 5); // 42
+console.log("对 [0, 3] 批量加 5 后，查询 [1, 4] =", q1, "全局 [0, 5] =", q2);
+console.log(q1 === 32 && q2 === 42 ? "✅ 懒惰标记线段树区间修改与查询全部通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -121,34 +210,60 @@ class SegmentTree {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-export class SegmentTree {
+class LazySegmentTree {
   private n: number;
   private tree: number[];
+  private lazy: number[];
+
   constructor(nums: number[]) {
     this.n = nums.length;
-    this.tree = new Array(4 * this.n).fill(0);
-    if (this.n > 0) this.build(nums, 1, 0, this.n - 1);
+    this.tree = new Array<number>(4 * this.n).fill(0);
+    this.lazy = new Array<number>(4 * this.n).fill(0);
+    if (this.n > 0) this.build(1, 0, this.n - 1, nums);
   }
-  private build(a: number[], u: number, l: number, r: number): void {
-    if (l === r) { this.tree[u] = a[l]; return; }
-    const m = (l + r) >> 1;
-    this.build(a, u * 2, l, m);
-    this.build(a, u * 2 + 1, m + 1, r);
-    this.tree[u] = this.tree[u * 2] + this.tree[u * 2 + 1];
+
+  private build(p: number, l: number, r: number, nums: number[]): void {
+    if (l === r) {
+      this.tree[p] = nums[l];
+      return;
+    }
+    const mid = l + ((r - l) >> 1);
+    this.build(p << 1, l, mid, nums);
+    this.build((p << 1) | 1, mid + 1, r, nums);
+    this.tree[p] = this.tree[p << 1] + this.tree[(p << 1) | 1];
   }
-  update(idx: number, val: number, u = 1, l = 0, r = this.n - 1): void {
-    if (l === r) { this.tree[u] = val; return; }
-    const m = (l + r) >> 1;
-    if (idx <= m) this.update(idx, val, u * 2, l, m);
-    else this.update(idx, val, u * 2 + 1, m + 1, r);
-    this.tree[u] = this.tree[u * 2] + this.tree[u * 2 + 1];
+
+  private pushDown(p: number, l: number, r: number): void {
+    const tag = this.lazy[p];
+    if (tag === 0) return;
+    const mid = l + ((r - l) >> 1);
+    this.tree[p << 1] += (mid - l + 1) * tag;
+    this.lazy[p << 1] += tag;
+    this.tree[(p << 1) | 1] += (r - mid) * tag;
+    this.lazy[(p << 1) | 1] += tag;
+    this.lazy[p] = 0;
   }
-  query(ql: number, qr: number, u = 1, l = 0, r = this.n - 1): number {
-    if (ql <= l && r <= qr) return this.tree[u];
-    const m = (l + r) >> 1;
+
+  rangeAdd(L: number, R: number, delta: number, p = 1, l = 0, r = this.n - 1): void {
+    if (L <= l && r <= R) {
+      this.tree[p] += (r - l + 1) * delta;
+      this.lazy[p] += delta;
+      return;
+    }
+    this.pushDown(p, l, r);
+    const mid = l + ((r - l) >> 1);
+    if (L <= mid) this.rangeAdd(L, R, delta, p << 1, l, mid);
+    if (R > mid) this.rangeAdd(L, R, delta, (p << 1) | 1, mid + 1, r);
+    this.tree[p] = this.tree[p << 1] + this.tree[(p << 1) | 1];
+  }
+
+  rangeQuery(L: number, R: number, p = 1, l = 0, r = this.n - 1): number {
+    if (L <= l && r <= R) return this.tree[p];
+    this.pushDown(p, l, r);
+    const mid = l + ((r - l) >> 1);
     let sum = 0;
-    if (ql <= m) sum += this.query(ql, qr, u * 2, l, m);
-    if (qr > m) sum += this.query(ql, qr, u * 2 + 1, m + 1, r);
+    if (L <= mid) sum += this.rangeQuery(L, R, p << 1, l, mid);
+    if (R > mid) sum += this.rangeQuery(L, R, (p << 1) | 1, mid + 1, r);
     return sum;
   }
 }
@@ -160,36 +275,65 @@ export class SegmentTree {
 <summary><b>Java</b></summary>
 
 ```java
-public class SegmentTree {
+public class LazySegmentTree {
     private final int n;
-    private final int[] tree;
+    private final long[] tree;
+    private final long[] lazy;
 
-    public SegmentTree(int[] nums) {
-        n = nums.length;
-        tree = new int[4 * n];
-        if (n > 0) build(nums, 1, 0, n - 1);
+    public LazySegmentTree(int[] nums) {
+        this.n = nums.length;
+        this.tree = new long[4 * n];
+        this.lazy = new long[4 * n];
+        if (n > 0) build(1, 0, n - 1, nums);
     }
-    private void build(int[] a, int u, int l, int r) {
-        if (l == r) { tree[u] = a[l]; return; }
-        int m = (l + r) >>> 1;
-        build(a, u * 2, l, m);
-        build(a, u * 2 + 1, m + 1, r);
-        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+
+    private void build(int p, int l, int r, int[] nums) {
+        if (l == r) { tree[p] = nums[l]; return; }
+        int mid = l + ((r - l) >> 1);
+        build(p << 1, l, mid, nums);
+        build((p << 1) | 1, mid + 1, r, nums);
+        tree[p] = tree[p << 1] + tree[(p << 1) | 1];
     }
-    public void update(int idx, int val) { update(1, 0, n - 1, idx, val); }
-    private void update(int u, int l, int r, int idx, int val) {
-        if (l == r) { tree[u] = val; return; }
-        int m = (l + r) >>> 1;
-        if (idx <= m) update(u * 2, l, m, idx, val);
-        else update(u * 2 + 1, m + 1, r, idx, val);
-        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+
+    private void pushDown(int p, int l, int r) {
+        long tag = lazy[p];
+        if (tag == 0) return;
+        int mid = l + ((r - l) >> 1);
+        tree[p << 1] += (mid - l + 1L) * tag;
+        lazy[p << 1] += tag;
+        tree[(p << 1) | 1] += (r - mid) * tag;
+        lazy[(p << 1) | 1] += tag;
+        lazy[p] = 0;
     }
-    public int query(int ql, int qr) { return query(1, 0, n - 1, ql, qr); }
-    private int query(int u, int l, int r, int ql, int qr) {
-        if (ql <= l && r <= qr) return tree[u];
-        int m = (l + r) >>> 1, sum = 0;
-        if (ql <= m) sum += query(u * 2, l, m, ql, qr);
-        if (qr > m) sum += query(u * 2 + 1, m + 1, r, ql, qr);
+
+    public void rangeAdd(int L, int R, long delta) {
+        rangeAdd(L, R, delta, 1, 0, n - 1);
+    }
+
+    private void rangeAdd(int L, int R, long delta, int p, int l, int r) {
+        if (L <= l && r <= R) {
+            tree[p] += (r - l + 1L) * delta;
+            lazy[p] += delta;
+            return;
+        }
+        pushDown(p, l, r);
+        int mid = l + ((r - l) >> 1);
+        if (L <= mid) rangeAdd(L, R, delta, p << 1, l, mid);
+        if (R > mid) rangeAdd(L, R, delta, (p << 1) | 1, mid + 1, r);
+        tree[p] = tree[p << 1] + tree[(p << 1) | 1];
+    }
+
+    public long rangeQuery(int L, int R) {
+        return rangeQuery(L, R, 1, 0, n - 1);
+    }
+
+    private long rangeQuery(int L, int R, int p, int l, int r) {
+        if (L <= l && r <= R) return tree[p];
+        pushDown(p, l, r);
+        int mid = l + ((r - l) >> 1);
+        long sum = 0;
+        if (L <= mid) sum += rangeQuery(L, R, p << 1, l, mid);
+        if (R > mid) sum += rangeQuery(L, R, (p << 1) | 1, mid + 1, r);
         return sum;
     }
 }
@@ -203,36 +347,60 @@ public class SegmentTree {
 ```cpp
 #include <vector>
 
-class SegmentTree {
+class LazySegmentTree {
     int n;
-    std::vector<int> tree;
-    void build(const std::vector<int>& a, int u, int l, int r) {
-        if (l == r) { tree[u] = a[l]; return; }
-        int m = (l + r) / 2;
-        build(a, u * 2, l, m);
-        build(a, u * 2 + 1, m + 1, r);
-        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+    std::vector<long long> tree, lazy;
+
+    void build(int p, int l, int r, const std::vector<int>& nums) {
+        if (l == r) { tree[p] = nums[l]; return; }
+        int mid = l + ((r - l) >> 1);
+        build(p << 1, l, mid, nums);
+        build((p << 1) | 1, mid + 1, r, nums);
+        tree[p] = tree[p << 1] + tree[(p << 1) | 1];
     }
-    void upd(int u, int l, int r, int idx, int val) {
-        if (l == r) { tree[u] = val; return; }
-        int m = (l + r) / 2;
-        if (idx <= m) upd(u * 2, l, m, idx, val);
-        else upd(u * 2 + 1, m + 1, r, idx, val);
-        tree[u] = tree[u * 2] + tree[u * 2 + 1];
+
+    void pushDown(int p, int l, int r) {
+        long long tag = lazy[p];
+        if (!tag) return;
+        int mid = l + ((r - l) >> 1);
+        tree[p << 1] += 1LL * (mid - l + 1) * tag;
+        lazy[p << 1] += tag;
+        tree[(p << 1) | 1] += 1LL * (r - mid) * tag;
+        lazy[(p << 1) | 1] += tag;
+        lazy[p] = 0;
     }
-    int qry(int u, int l, int r, int ql, int qr) const {
-        if (ql <= l && r <= qr) return tree[u];
-        int m = (l + r) / 2, sum = 0;
-        if (ql <= m) sum += qry(u * 2, l, m, ql, qr);
-        if (qr > m) sum += qry(u * 2 + 1, m + 1, r, ql, qr);
+
+    void rangeAdd(int L, int R, long long delta, int p, int l, int r) {
+        if (L <= l && r <= R) {
+            tree[p] += 1LL * (r - l + 1) * delta;
+            lazy[p] += delta;
+            return;
+        }
+        pushDown(p, l, r);
+        int mid = l + ((r - l) >> 1);
+        if (L <= mid) rangeAdd(L, R, delta, p << 1, l, mid);
+        if (R > mid) rangeAdd(L, R, delta, (p << 1) | 1, mid + 1, r);
+        tree[p] = tree[p << 1] + tree[(p << 1) | 1];
+    }
+
+    long long rangeQuery(int L, int R, int p, int l, int r) {
+        if (L <= l && r <= R) return tree[p];
+        pushDown(p, l, r);
+        int mid = l + ((r - l) >> 1);
+        long long sum = 0;
+        if (L <= mid) sum += rangeQuery(L, R, p << 1, l, mid);
+        if (R > mid) sum += rangeQuery(L, R, (p << 1) | 1, mid + 1, r);
         return sum;
     }
+
 public:
-    explicit SegmentTree(const std::vector<int>& a) : n((int)a.size()), tree(4 * n, 0) {
-        if (n) build(a, 1, 0, n - 1);
+    explicit LazySegmentTree(const std::vector<int>& nums)
+        : n((int)nums.size()), tree(4 * n, 0), lazy(4 * n, 0) {
+        if (n > 0) build(1, 0, n - 1, nums);
     }
-    void update(int idx, int val) { upd(1, 0, n - 1, idx, val); }
-    int query(int ql, int qr) const { return qry(1, 0, n - 1, ql, qr); }
+
+    void rangeAdd(int L, int R, long long delta) { rangeAdd(L, R, delta, 1, 0, n - 1); }
+    long long rangeQuery(int L, int R) { return rangeQuery(L, R, 1, 0, n - 1); }
 };
 ```
 
@@ -242,59 +410,130 @@ public:
 <summary><b>Go</b></summary>
 
 ```go
-package tree
+package main
 
-type SegmentTree struct {
+type LazySegmentTree struct {
 	n    int
-	tree []int
+	tree []int64
+	lazy []int64
 }
 
-func NewSegmentTree(nums []int) *SegmentTree {
-	st := &SegmentTree{n: len(nums), tree: make([]int, 4*len(nums))}
-	var build func(u, l, r int)
-	build = func(u, l, r int) {
-		if l == r { st.tree[u] = nums[l]; return }
-		m := (l + r) / 2
-		build(u*2, l, m)
-		build(u*2+1, m+1, r)
-		st.tree[u] = st.tree[u*2] + st.tree[u*2+1]
+func NewLazySegmentTree(nums []int) *LazySegmentTree {
+	n := len(nums)
+	st := &LazySegmentTree{
+		n:    n,
+		tree: make([]int64, 4*n),
+		lazy: make([]int64, 4*n),
 	}
-	if st.n > 0 { build(1, 0, st.n-1) }
+	if n > 0 {
+		st.build(1, 0, n-1, nums)
+	}
 	return st
+}
+
+func (st *LazySegmentTree) build(p, l, r int, nums []int) {
+	if l == r {
+		st.tree[p] = int64(nums[l])
+		return
+	}
+	mid := l + (r-l)>>1
+	st.build(p<<1, l, mid, nums)
+	st.build(p<<1|1, mid+1, r, nums)
+	st.tree[p] = st.tree[p<<1] + st.tree[p<<1|1]
+}
+
+func (st *LazySegmentTree) pushDown(p, l, r int) {
+	tag := st.lazy[p]
+	if tag == 0 {
+		return
+	}
+	mid := l + (r-l)>>1
+	st.tree[p<<1] += int64(mid-l+1) * tag
+	st.lazy[p<<1] += tag
+	st.tree[p<<1|1] += int64(r-mid) * tag
+	st.lazy[p<<1|1] += tag
+	st.lazy[p] = 0
+}
+
+func (st *LazySegmentTree) RangeAdd(L, R int, delta int64) {
+	st.rangeAdd(L, R, delta, 1, 0, st.n-1)
+}
+
+func (st *LazySegmentTree) rangeAdd(L, R int, delta int64, p, l, r int) {
+	if L <= l && r <= R {
+		st.tree[p] += int64(r-l+1) * delta
+		st.lazy[p] += delta
+		return
+	}
+	st.pushDown(p, l, r)
+	mid := l + (r-l)>>1
+	if L <= mid {
+		st.rangeAdd(L, R, delta, p<<1, l, mid)
+	}
+	if R > mid {
+		st.rangeAdd(L, R, delta, p<<1|1, mid+1, r)
+	}
+	st.tree[p] = st.tree[p<<1] + st.tree[p<<1|1]
+}
+
+func (st *LazySegmentTree) RangeQuery(L, R int) int64 {
+	return st.rangeQuery(L, R, 1, 0, st.n-1)
+}
+
+func (st *LazySegmentTree) rangeQuery(L, R, p, l, r int) int64 {
+	if L <= l && r <= R {
+		return st.tree[p]
+	}
+	st.pushDown(p, l, r)
+	mid := l + (r-l)>>1
+	var sum int64
+	if L <= mid {
+		sum += st.rangeQuery(L, R, p<<1, l, mid)
+	}
+	if R > mid {
+		sum += st.rangeQuery(L, R, p<<1|1, mid+1, r)
+	}
+	return sum
 }
 ```
 
 </details>
 
+
+## Variants & What to Learn Next
+
+Three powerful extensions appear in systems and competitive programming: **Dynamic Segment Trees** (allocate child pointers on demand for coordinate ranges up to $10^9$), **Order-Statistic (Weight) Segment Trees** (query Kth smallest dynamically), and **Persistent Segment Trees** (copy only $O(\log n)$ path nodes per update to query historical versions).
+
+Next, study its leaner sibling [Fenwick Tree (BIT)](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), compare them side by side in [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and practice range intuition on [Subarray Sum Equals K](https://algo.codefather.cn/en/problems/560-subarray-sum-equals-k?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Sliding Window Maximum](https://algo.codefather.cn/en/problems/239-sliding-window-maximum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
 ## Curated LeetCode Practice
 
 - [#307 Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/) (Medium)
+- [#732 My Calendar III](https://leetcode.com/problems/my-calendar-iii/) (Hard)
+- [#315 Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) (Hard)
+- [#218 The Skyline Problem](https://leetcode.com/problems/the-skyline-problem/) (Hard)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Segment Tree?**
+**Q: How do Segment Trees and Fenwick Trees differ, and which should I code in an interview?**
 
-Segment Tree operates in O(log n) time and O(4n) space.
+For point updates + range sums or inversion counting, pick a Fenwick Tree—15 lines, half the memory, and nearly bug-proof. For dynamic range min/max, range assignment, or mixed range ops, go straight to a Segment Tree.
 
-**Q: What is the fastest way for beginners to master Segment Tree?**
+**Q: When should pushDown run in a Lazy Segment Tree, and can deferred updates ever be missed?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Follow one invariant: call pushDown(p, l, r) immediately before descending into children during either rangeUpdate or rangeQuery. Every visited child is then guaranteed to have all pending ancestor updates applied.
 
-**Q: When should I choose Segment Tree over alternatives?**
+**Q: What if index coordinates span 1 to 10^9 so a 4n array overflows RAM?**
 
-Recursive interval binary tree with lazy propagation for O(log n) dynamic range queries and range updates. Inside Tree Data Structures workflows, reach for Segment Tree whenever you see 线段树, Segment Tree, segment-tree requirements or when a brute-force solution hits latency or timeout limits.
+Either coordinate-compress offline queries into dense 1..M indices, or switch to a pointer-based Dynamic Segment Tree that allocates nodes on demand—creating at most ~30 nodes per update even over [1, 10^9].
 
-**Q: What are the most common interview pitfalls with Segment Tree?**
+**Q: Why does building a Segment Tree take O(n) instead of O(n log n)?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Bottom-up build visits each of the < 2n tree nodes exactly once and merges its two children in O(1), summing to strict O(n) total work.
 
-**Q: Where is Segment Tree actually used in real-world software engineering?**
+**Q: Can a Segment Tree support both range multiplication and range addition lazily?**
 
-As a core building block of Tree Data Structures, Segment Tree powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Segment Tree?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Tree Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+Yes—maintain both mul (default 1) and add (default 0) lazy tags with a strict multiply-first convention: applying parent (m, a) transforms a child's state via sum = sum*m + len*a, mul *= m, and add = add*m + a.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

@@ -1,103 +1,139 @@
 # Modular Inverse (模逆元)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Modular Inverse — Perform division under modulo using Fermat's Little Theorem or Extended Euclidean Algorithm in O(log m). It runs in O(log m) time and O(1) space, making it a staple technique for coding interviews and production systems.
+The Modular Multiplicative Inverse is the integer substitute for division under modulo arithmetic: finding $x$ such that $a \cdot x \equiv 1 \pmod m$ lets you safely replace dividing by $a$ with multiplying by $x \bmod m$.
+
+An inverse exists if and only if $a$ and $m$ are coprime ($\gcd(a, m) = 1$). When $m$ is prime, Fermat's Little Theorem computes it in $O(\log m)$ via binary exponentiation; when $m$ is composite (such as RSA's $\varphi(N)$), Extended GCD is required; and batch inverses for $1..n$ or factorials run in linear $O(n)$ time.
+
+In production systems, modular inverses power RSA private keys, elliptic-curve cryptography slopes, Reed-Solomon erasure coding in distributed storage, and $O(1)$ combinatorics $C(n, k) \bmod (10^9 + 7)$. The #1 beginner intuition is simple: modulo preserves addition, subtraction, and multiplication, never raw division—multiply by the inverse instead.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Number Theory | `O(log m)` | `O(1)` | `O(log m)` |
 
-## Why Division Breaks Under Modulo
+![Modular Inverse Whiteboard Diagram](../../../../assets/whiteboard/modularInverse-en.jpg)
 
-Suppose Yupi needs to compute a binomial coefficient modulo `7`, like $\binom{5}{2} \bmod 7 = \frac{5!}{2! \cdot 3!} \bmod 7$. Addition, subtraction, and multiplication play nicely with modulo at every intermediate step, yet division breaks immediately.
+## Why Direct Division Breaks Under Modulo Arithmetic
 
-Take `(12 / 3) % 7 = 4`. If you take modulo first, `(12 % 7) / (3 % 7)` becomes `5 / 3`, which is not even an integer. When numerators are huge factorials like $100000!$, you cannot keep the exact numerator before dividing.
+Addition, subtraction, and multiplication all play nicely with modulo: you can reduce intermediate results modulo $10^9 + 7$ at every step and get the exact right answer. The moment you hit division—such as $C(n, k) = \frac{n!}{k!(n-k)!}$—taking modulo on numerator and denominator separately collapses completely!
 
-## Turning Division Into Multiplication
+Test a tiny concrete counterexample: `(12 / 4) % 5 = 3`, yet `(12 % 5) / (4 % 5) = 2 / 4 = 0.5`, which is not even an integer!
 
-In ordinary arithmetic, dividing by `3` is identical to multiplying by its reciprocal $\frac{1}{3}$ because $3 \times \frac{1}{3} = 1$.
+To divide safely inside modulo arithmetic, we find an integer **multiplicative substitute** $x$ (called the **Modular Multiplicative Inverse**, written $a^{-1}$) such that:
 
-The **modular inverse** of `a` modulo `m` is an integer `x` satisfying $(a \times x) \bmod m = 1$.
+$$a \cdot x \equiv 1 \pmod m$$
 
-**Once you know `x`, dividing by `a` modulo `m` simply becomes multiplying by `x` modulo `m`.**
+Once you have $a^{-1}$, dividing by $a$ modulo $m$ becomes simply multiplying by $a^{-1}$ modulo $m$! Back to our example: modulo `5`, `4 * 4 = 16 ≡ 1 (mod 5)`, so $4^{-1} = 4$. Thus `((12 % 5) * 4) % 5 = 8 % 5 = 3`—an exact match!
 
-Two $O(\log m)$ methods find it reliably:
-1. **Fermat's Little Theorem (when `m` is prime and `a % m != 0`)**: $a^{m-1} \equiv 1 \pmod m$, so $x = a^{m-2} \bmod m$, computed cleanly with Fast Power. This handles standard interview moduli like $10^9 + 7$.
-2. **Extended Euclidean Algorithm (any `m` coprime to `a`)**: Solve $ax + my = 1$ directly whenever $\gcd(a, m) = 1$.
+**Existence condition**: $a \cdot x \equiv 1 \pmod m$ is equivalent to the Bézout equation $a \cdot x + m \cdot y = 1$. By Bézout's Identity from [Euclidean GCD](https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), an inverse exists **if and only if $\gcd(a, m) = 1$** ($a$ and $m$ are coprime). For instance, `2` has no inverse modulo `6` because `2x % 6` is always even (`0, 2, 4`) and can never equal `1`.
 
-## Hand Trace for (12 / 3) mod 7
+## Two Core Methods for a Single Modular Inverse
 
-Since `m = 7` is prime, the inverse of `a = 3` is $3^{7-2} \bmod 7 = 3^5 \bmod 7$:
-- $3^1 \bmod 7 = 3$
-- $3^2 \bmod 7 = 9 \bmod 7 = 2$
-- $3^4 \bmod 7 = 2^2 \bmod 7 = 4$
-- $3^5 \bmod 7 = (4 \times 3) \bmod 7 = 5$
+![Decision fork for single modular inverse: verify gcd(a, m) == 1, use Fermat for prime m or exgcd for composite m](../../../../assets/whiteboard/modularInverse-fermat-vs-exgcd-en.jpg)
 
-Check: $3 \times 5 = 15 \equiv 1 \pmod 7$. Now replace `/ 3` with `* 5`: `(12 % 7) * 5 % 7 = 5 * 5 % 7 = 25 % 7 = 4`, matching `12 / 3 = 4`!
+### Method 1 Fermat's Little Theorem (Prime Moduli Only)
 
-## Where It Helps and Pitfalls
+Whenever modulus $p$ is **prime** (such as $10^9 + 7$ or $998244353$) and $p \nmid a$, Fermat's Little Theorem guarantees:
 
-Modular inverses show up in combinatorics, modular probability expectations, and RSA decryption keys.
+$$a^{p-1} \equiv 1 \pmod p \implies a^{-1} \equiv a^{p-2} \pmod p$$
 
-Watch three traps: never apply Fermat's formula when `m` is composite, remember an inverse only exists when $\gcd(a, m) = 1$, and always normalize potentially negative Extended GCD results with `(x % m + m) % m`.
+One call to `modPow(a, p - 2, p)` from [Binary Exponentiation](https://algo.codefather.cn/en/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) computes it in $O(\log p)$ time and $O(1)$ space. **Critical trap**: never apply Fermat's formula when $m$ is composite—it silently returns wrong answers!
 
-## Multi-Language Implementations
+### Method 2 Extended Euclidean Algorithm (Any Coprime Modulus)
+
+When $m$ is composite (such as `m = 10` or RSA's even totient $\varphi(N) = (p-1)(q-1)$), run `exgcd(a, m)` to solve $ax + my = g$. If $g \neq 1$, no inverse exists; if $g = 1$, normalize the possibly negative `x` via `((x % m) + m) % m` to obtain the exact inverse in $O(\log m)$.
+
+| Target | Modulus & Coprimality | Fermat Result | Extended GCD Result | Check |
+| --- | --- | --- | --- | --- |
+| $3^{-1} \bmod 11$ | Prime `11`, `gcd(3, 11) = 1` | $3^9 \bmod 11 = 4$ | `3*4 + 11*(-1) = 1` → `4` | `3 * 4 = 12 ≡ 1 (mod 11)` |
+| $3^{-1} \bmod 10$ | Composite `10`, `gcd(3, 10) = 1` | $3^8 \bmod 10 = 1$ (**WRONG!**) | `3*(-3) + 10*1 = 1` → `7` | `3 * 7 = 21 ≡ 1 (mod 10)` |
+| $2^{-1} \bmod 6$ | `gcd(2, 6) = 2 != 1` | Invalid | Detects `g = 2 != 1` (no inverse) | Even mod 6 is never 1 |
+
+## Linear O(n) Batch Inverses and O(1) Combinatorics
+
+Calling Fermat $n$ times to invert `1..n` modulo prime $p$ costs $O(n \log p)$. Two classic linear tricks bring it down to **$O(n)$**!
+
+![Forward fact() pass, a single modPow at invFact(n), and a backward O(n) cascade enabling O(1) nCr queries](../../../../assets/whiteboard/modularInverse-comb-batch-en.jpg)
+
+### Linear Recurrence for inv[1..n]
+
+Divide prime $p$ by $i$: let $k = \lfloor p / i \rfloor$ and $r = p \bmod i$ ($1 \le r < i$), so $k \cdot i + r = p \equiv 0 \pmod p$. Multiplying both sides by $i^{-1} \cdot r^{-1} \pmod p$ yields $k \cdot r^{-1} + i^{-1} \equiv 0 \pmod p$, and adding $p$ keeps it non-negative:
+
+$$\text{inv}[i] = \left(p - \left\lfloor \frac{p}{i} \right\rfloor\right) \times \text{inv}[p \bmod i] \bmod p$$
+
+Because $p \bmod i < i$, `inv[p % i]` is already computed! Starting from `inv[1] = 1`, a single loop fills `inv[1..n]` in strict $O(n)$.
+
+### Single-Fast-Power Factorial Inverse Cascade for O(1) nCr
+
+For high-volume combinatorics $C(n, k) \bmod (10^9 + 7)$:
+1. Build factorials forward: `fact[i] = fact[i - 1] * i % MOD` in $O(n)$.
+2. Run **just ONE** `modPow` at the top: `invFact[n] = modPow(fact[n], MOD - 2, MOD)`.
+3. Walk backward: `invFact[i - 1] = invFact[i] * i % MOD` (since $\frac{1}{(i-1)!} = \frac{1}{i!} \cdot i$).
+
+Every $C(n, k)$ query then executes in strict **$O(1)$**:
+
+$$C(n, k) \bmod p = \text{fact}[n] \times \text{invFact}[k] \bmod p \times \text{invFact}[n - k] \bmod p$$
+
+## Four Production Engineering Use Cases
+
+1. **RSA Private Key Computation**: Since $\varphi(N) = (p-1)(q-1)$ is always even (composite), OpenSSL strictly uses Extended GCD to compute $d \equiv e^{-1} \pmod{\varphi(N)}$.
+2. **Elliptic Curve Cryptography (ECC / secp256k1 / Ed25519)**: Point addition over prime field $\mathbb{F}_p$ computes slope $\lambda = (y_2 - y_1)(x_2 - x_1)^{-1} \bmod p$ via modular inverse (accelerated via Montgomery batch inversion in TLS and blockchains).
+3. **Reed-Solomon Erasure Coding & Shamir Secret Sharing**: Distributed storage engines (Ceph, HDFS, MinIO) invert finite-field coding matrices to rebuild lost disk shards, and Shamir threshold recovery performs Lagrange interpolation using modular inverses.
+4. **Combinatorics $C(n, k) \bmod (10^9 + 7)$ & Exact Rational Probabilities**: Online judges and statistical backends output exact rational answers $P / Q$ as $P \cdot Q^{-1} \bmod (10^9 + 7)$ rather than error-prone floating-point approximations.
+
+## Comparing All Three Modular Inverse Methods
+
+| Method | Modulus Requirement | Time Complexity | Space | Best Use Case |
+| --- | --- | --- | --- | --- |
+| Fermat + Fast Power | Prime modulus $p$ only | $O(\log p)$ per query | $O(1)$ | Single inverse mod $10^9+7$ or $998244353$ |
+| Extended GCD (`exgcd`) | Any coprime $m$ ($\gcd(a,m)=1$) | $O(\log m)$ per query | $O(\log m)$ | Composite moduli (RSA $\varphi(N)$) & existence checks |
+| Linear `inv[]` Recurrence | Prime modulus $p$ | $O(n)$ for all `1..n` | $O(n)$ | Dense inverse lookups over `1..n` |
+| Factorial `invFact[]` Cascade | Prime $p$ with $n < p$ | $O(n + \log p)$ build, $O(1)$ query | $O(n)$ | Massive $C(n, k) \bmod p$ combinatorics queries |
+
+## Build Single-Value Inverses, Then Upgrade to Linear Batch Combinatorics
+
+Let's implement both layers cleanly across 6 languages.
+
+### 1. Start With Fermat and Extended GCD Single Inverses
+
+Notice how JavaScript uses `BigInt` to prevent intermediate product precision loss on $10^9 + 7$, while `modInvExgcd` explicitly verifies `g === 1` and normalizes negative `x` via `((x % m) + m) % m`.
+
+#### 💻 Single Modular Inverse via Fermat & Extended GCD
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def mod_inverse(a, m):
-    """
-    使用扩展欧几里得算法计算模逆元
-    
-    Args:
-        a: 需要求模逆元的数
-        m: 模数
-        
-    Returns:
-        模逆元，如果不存在则返回None
-    """
-    # 确保a为正数
-    a = a % m
-    
-    # 检查是否能计算模逆元
-    if m <= 1:
-        return None
-    
-    # 使用扩展欧几里得算法
-    gcd, x, y = extended_gcd(a, m)
-    
-    # 如果不互质，模逆元不存在
-    if gcd != 1:
-        return None
-    
-    # 计算模逆元并确保结果为正数
-    return (x % m + m) % m
-
-def extended_gcd(a, b):
-    """
-    扩展欧几里得算法，计算gcd和贝祖系数
-    
-    Args:
-        a: 第一个整数
-        b: 第二个整数
-        
-    Returns:
-        (gcd, x, y) 满足 ax + by = gcd
-    """
+def mod_inv_fermat(a: int, p: int) -> int | None:
+    """Prime modulus p only."""
+    a %= p
     if a == 0:
-        return b, 0, 1
-    
-    gcd, x1, y1 = extended_gcd(b % a, a)
-    x = y1 - (b // a) * x1
-    y = x1
-    
-    return gcd, x, y
+        return None
+    return pow(a, p - 2, p)
 
-# Python可以使用pow()函数的第三个参数直接计算模逆元
-# 如: pow(a, -1, m) 等价于mod_inverse(a, m)
+
+def exgcd(a: int, b: int) -> tuple[int, int, int]:
+    if b == 0:
+        return a, 1, 0
+    g, x1, y1 = exgcd(b, a % b)
+    return g, y1, x1 - (a // b) * y1
+
+
+def mod_inv_exgcd(a: int, m: int) -> int | None:
+    """Works for any coprime modulus m (including composite RSA phi(N))."""
+    g, x, _ = exgcd(a % m, m)
+    if g != 1:
+        return None
+    return x % m
+
+
+if __name__ == "__main__":
+    assert mod_inv_fermat(3, 11) == 4
+    assert mod_inv_exgcd(3, 10) == 7
+    assert mod_inv_exgcd(17, 3120) == 2753
+    assert mod_inv_exgcd(2, 6) is None
+    print("OK:", mod_inv_fermat(3, 11), mod_inv_exgcd(17, 3120))
 ```
 
 </details>
@@ -106,60 +142,56 @@ def extended_gcd(a, b):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 使用扩展欧几里得算法计算模逆元
- * @param {number} a - 需要求模逆元的数
- * @param {number} m - 模数
- * @returns {number|null} - 模逆元，如果不存在则返回null
- */
-function modInverse(a, b) {
-  // 确保a为正数
-  a = ((a % m) + m) % m;
-  
-  // 检查是否能计算模逆元
-  if (m <= 1) return null;
-  
-  // 使用扩展欧几里得算法
-  const { gcd, x } = extendedGcd(a, m);
-  
-  // 如果不互质，模逆元不存在
-  if (gcd !== 1) return null;
-  
-  // 计算模逆元并确保结果为正数
-  return (x % m + m) % m;
+function modPow(base, exp, mod) {
+  let b = ((BigInt(base) % BigInt(mod)) + BigInt(mod)) % BigInt(mod);
+  let e = BigInt(exp);
+  const m = BigInt(mod);
+  if (m === 1n) return 0n;
+  let ans = 1n;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) ans = (ans * b) % m;
+    b = (b * b) % m;
+    e >>= 1n;
+  }
+  return ans;
 }
 
-/**
- * 扩展欧几里得算法
- * @param {number} a - 第一个整数
- * @param {number} b - 第二个整数
- * @returns {Object} - 返回{gcd, x, y}，满足ax + by = gcd
- */
-function extendedGcd(a, b) {
-  let x = 1, y = 0;
-  let x1 = 0, y1 = 1;
-  let q, temp;
-  
-  while (b !== 0) {
-    q = Math.floor(a / b);
-    
-    // 更新贝祖系数
-    temp = x;
-    x = x1;
-    x1 = temp - q * x1;
-    
-    temp = y;
-    y = y1;
-    y1 = temp - q * y1;
-    
-    // 更新a和b
-    temp = a;
-    a = b;
-    b = temp % b;
-  }
-  
-  return { gcd: a, x, y };
+// 方法一：费马小定理（仅当 p 为质数且 p 不整除 a 时有效）
+function modInvFermat(a, p) {
+  const A = ((BigInt(a) % BigInt(p)) + BigInt(p)) % BigInt(p);
+  if (A === 0n) return null;
+  return modPow(A, BigInt(p) - 2n, BigInt(p));
 }
+
+// 方法二：扩展欧几里得（支持任意互质模数 m，含合数模数如 RSA 的 phi(N)）
+function exgcdBig(a, b) {
+  if (b === 0n) return [a, 1n, 0n];
+  const [g, x1, y1] = exgcdBig(b, a % b);
+  return [g, y1, x1 - (a / b) * y1];
+}
+
+function modInvExgcd(a, m) {
+  const M = BigInt(m);
+  const A = ((BigInt(a) % M) + M) % M;
+  const [g, x] = exgcdBig(A, M);
+  if (g !== 1n) return null; // 不互质，逆元不存在
+  return ((x % M) + M) % M;
+}
+
+const invPrime = modInvFermat(3, 11);
+const invComp = modInvExgcd(3, 10);
+const invRsa = modInvExgcd(17, 3120); // 经典迷你 RSA：e=17, phi(N)=3120 -> d=2753
+const invNone = modInvExgcd(2, 6);
+console.log("3^-1 mod 11 (Fermat) =", invPrime.toString());
+console.log("3^-1 mod 10 (exgcd)  =", invComp.toString());
+console.log("RSA 17^-1 mod 3120   =", invRsa.toString(), "| 2^-1 mod 6 =", invNone);
+const ok =
+  invPrime === 4n &&
+  invComp === 7n &&
+  invRsa === 2753n &&
+  (17n * invRsa) % 3120n === 1n &&
+  invNone === null;
+console.log(ok ? "✅ 费马小定理与扩展欧几里得单点求逆元自测通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -168,60 +200,35 @@ function extendedGcd(a, b) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Modular Inverse
-/**
- * 使用扩展欧几里得算法计算模逆元
- * @param {number} a - 需要求模逆元的数
- * @param {number} m - 模数
- * @returns {number|null} - 模逆元，如果不存在则返回null
- */
-function modInverse(a, b) {
-  // 确保a为正数
-  a = ((a % m) + m) % m;
-  
-  // 检查是否能计算模逆元
-  if (m <= 1) return null;
-  
-  // 使用扩展欧几里得算法
-  const { gcd, x } = extendedGcd(a, m);
-  
-  // 如果不互质，模逆元不存在
-  if (gcd !== 1) return null;
-  
-  // 计算模逆元并确保结果为正数
-  return (x % m + m) % m;
+function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
+  let b = ((base % mod) + mod) % mod;
+  let e = exp;
+  let ans = 1n;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) ans = (ans * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return ans;
 }
 
-/**
- * 扩展欧几里得算法
- * @param {number} a - 第一个整数
- * @param {number} b - 第二个整数
- * @returns {Object} - 返回{gcd, x, y}，满足ax + by = gcd
- */
-function extendedGcd(a, b) {
-  let x = 1, y = 0;
-  let x1 = 0, y1 = 1;
-  let q, temp;
-  
-  while (b !== 0) {
-    q = Math.floor(a / b);
-    
-    // 更新贝祖系数
-    temp = x;
-    x = x1;
-    x1 = temp - q * x1;
-    
-    temp = y;
-    y = y1;
-    y1 = temp - q * y1;
-    
-    // 更新a和b
-    temp = a;
-    a = b;
-    b = temp % b;
-  }
-  
-  return { gcd: a, x, y };
+export function modInvFermat(a: bigint, p: bigint): bigint | null {
+  const A = ((a % p) + p) % p;
+  if (A === 0n) return null;
+  return modPow(A, p - 2n, p);
+}
+
+function exgcdBig(a: bigint, b: bigint): [bigint, bigint, bigint] {
+  if (b === 0n) return [a, 1n, 0n];
+  const [g, x1, y1] = exgcdBig(b, a % b);
+  return [g, y1, x1 - (a / b) * y1];
+}
+
+export function modInvExgcd(a: bigint, m: bigint): bigint | null {
+  const A = ((a % m) + m) % m;
+  const [g, x] = exgcdBig(A, m);
+  if (g !== 1n) return null;
+  return ((x % m) + m) % m;
 }
 ```
 
@@ -231,67 +238,33 @@ function extendedGcd(a, b) {
 <summary><b>Java</b></summary>
 
 ```java
-/**
- * 使用扩展欧几里得算法计算模逆元
- * 
- * @param a 需要求模逆元的数
- * @param m 模数
- * @return 模逆元，如果不存在则返回-1
- */
-public static int modInverse(int a, int m) {
-    // 确保a为正数
-    a = ((a % m) + m) % m;
-    
-    // 检查是否能计算模逆元
-    if (m <= 1) {
-        return -1;
+public class ModularInverse {
+    public static long modPow(long base, long exp, long mod) {
+        long b = ((base % mod) + mod) % mod;
+        long ans = 1;
+        while (exp > 0) {
+            if ((exp & 1L) == 1L) ans = (ans * b) % mod;
+            b = (b * b) % mod;
+            exp >>= 1;
+        }
+        return ans;
     }
-    
-    // 使用扩展欧几里得算法
-    int[] result = extendedGcd(a, m);
-    int gcd = result[0];
-    int x = result[1];
-    
-    // 如果不互质，模逆元不存在
-    if (gcd != 1) {
-        return -1;
-    }
-    
-    // 计算模逆元并确保结果为正数
-    return (x % m + m) % m;
-}
 
-/**
- * 扩展欧几里得算法
- * 
- * @param a 第一个整数
- * @param b 第二个整数
- * @return 返回数组[gcd, x, y]，满足ax + by = gcd
- */
-public static int[] extendedGcd(int a, int b) {
-    int x = 1, y = 0;
-    int x1 = 0, y1 = 1;
-    int q, temp;
-    
-    while (b != 0) {
-        q = a / b;
-        
-        // 更新贝祖系数
-        temp = x;
-        x = x1;
-        x1 = temp - q * x1;
-        
-        temp = y;
-        y = y1;
-        y1 = temp - q * y1;
-        
-        // 更新a和b
-        temp = a;
-        a = b;
-        b = temp % b;
+    public static long modInvFermat(long a, long p) {
+        return modPow(a, p - 2, p);
     }
-    
-    return new int[] {a, x, y};
+
+    private static long[] exgcd(long a, long b) {
+        if (b == 0) return new long[]{a, 1, 0};
+        long[] sub = exgcd(b, a % b);
+        return new long[]{sub[0], sub[2], sub[1] - (a / b) * sub[2]};
+    }
+
+    public static long modInvExgcd(long a, long m) {
+        long[] res = exgcd(((a % m) + m) % m, m);
+        if (res[0] != 1) return -1; // 无解返回 -1
+        return ((res[1] % m) + m) % m;
+    }
 }
 ```
 
@@ -301,130 +274,34 @@ public static int[] extendedGcd(int a, int b) {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-#include <stdexcept>
+#include <optional>
+#include <tuple>
 
-// 使用扩展欧几里得算法计算模逆元
-int modInverseExtGCD(int a, int m) {
-    if (m == 1) return 0;
-    
-    int m0 = m, y = 0, x = 1;
-    
-    while (a > 1) {
-        int q = a / m;
-        int t = m;
-        
-        m = a % m;
-        a = t;
-        t = y;
-        
-        y = x - q * y;
-        x = t;
+long long modPow(long long base, long long exp, long long mod) {
+    long long b = ((base % mod) + mod) % mod;
+    long long ans = 1;
+    while (exp > 0) {
+        if (exp & 1LL) ans = static_cast<long long>((__int128)ans * b % mod);
+        b = static_cast<long long>((__int128)b * b % mod);
+        exp >>= 1;
     }
-    
-    // 确保结果为正数
-    return x < 0 ? x + m0 : x;
+    return ans;
 }
 
-// 快速幂计算 (base^exponent) % modulus
-int fastPowerMod(int base, int exponent, int modulus) {
-    long long result = 1;
-    long long b = base % modulus;
-    
-    while (exponent > 0) {
-        if (exponent & 1) {
-            result = (result * b) % modulus;
-        }
-        
-        exponent >>= 1;
-        b = (b * b) % modulus;
-    }
-    
-    return static_cast<int>(result);
+long long modInvFermat(long long a, long long p) {
+    return modPow(a, p - 2, p);
 }
 
-// 计算最大公约数
-int gcd(int a, int b) {
-    while (b != 0) {
-        int t = b;
-        b = a % b;
-        a = t;
-    }
-    return a;
+std::tuple<long long, long long, long long> exgcd(long long a, long long b) {
+    if (b == 0) return {a, 1, 0};
+    auto [g, x1, y1] = exgcd(b, a % b);
+    return {g, y1, x1 - (a / b) * y1};
 }
 
-// 使用费马小定理计算模逆元（仅适用于m为质数）
-int modInverseFermat(int a, int m) {
-    if (m == 1) return 0;
-    
-    // 检查a和m是否互质
-    if (gcd(a, m) != 1) {
-        throw std::invalid_argument("Modular inverse does not exist");
-    }
-    
-    // 使用快速幂计算a^(m-2) mod m
-    return fastPowerMod(a, m - 2, m);
-}
-
-// 计算欧拉函数φ(n)
-int eulerPhi(int n) {
-    int result = n;
-    
-    // 找出n的所有质因子，并应用欧拉函数性质
-    for (int i = 2; i * i <= n; i++) {
-        if (n % i == 0) {
-            while (n % i == 0) {
-                n /= i;
-            }
-            result -= result / i;
-        }
-    }
-    
-    if (n > 1) {
-        result -= result / n;
-    }
-    
-    return result;
-}
-
-// 使用欧拉定理计算模逆元（适用于a与m互质）
-int modInverseEuler(int a, int m) {
-    if (m == 1) return 0;
-    
-    // 检查a和m是否互质
-    if (gcd(a, m) != 1) {
-        throw std::invalid_argument("Modular inverse does not exist");
-    }
-    
-    // 计算欧拉函数φ(m)
-    int phi = eulerPhi(m);
-    
-    // 使用快速幂计算a^(φ(m)-1) mod m
-    return fastPowerMod(a, phi - 1, m);
-}
-
-int main() {
-    int a = 23;
-    int m = 89;
-    
-    try {
-        int invExtGCD = modInverseExtGCD(a, m);
-        int invFermat = modInverseFermat(a, m);
-        int invEuler = modInverseEuler(a, m);
-        
-        std::cout << a << "的模" << m << "逆元（扩展欧几里得）: " << invExtGCD << std::endl;
-        std::cout << a << "的模" << m << "逆元（费马小定理）: " << invFermat << std::endl;
-        std::cout << a << "的模" << m << "逆元（欧拉定理）: " << invEuler << std::endl;
-        
-        // 验证结果
-        std::cout << "验证: (" << a << " * " << invExtGCD << ") % " << m << " = " 
-                  << (a * invExtGCD) % m << std::endl;
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
-    }
-    
-    return 0;
+std::optional<long long> modInvExgcd(long long a, long long m) {
+    auto [g, x, y] = exgcd(((a % m) + m) % m, m);
+    if (g != 1) return std::nullopt;
+    return ((x % m) + m) % m;
 }
 ```
 
@@ -434,150 +311,409 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package mathalgo
 
-import (
-    "fmt"
-    "errors"
-)
-
-// 使用扩展欧几里得算法计算模逆元
-func modInverseExtGCD(a, m int) (int, error) {
-    if m == 1 {
-        return 0, nil
-    }
-    
-    m0, x, y := m, 1, 0
-    
-    for a > 1 {
-        q := a / m
-        t := m
-        
-        m = a % m
-        a = t
-        t = y
-        
-        y = x - q * y
-        x = t
-    }
-    
-    // 确保结果为正数
-    if x < 0 {
-        x += m0
-    }
-    
-    return x, nil
+func modPow64(base, exp, mod int64) int64 {
+	b := ((base % mod) + mod) % mod
+	var ans int64 = 1
+	for exp > 0 {
+		if exp&1 == 1 {
+			ans = (ans * b) % mod
+		}
+		b = (b * b) % mod
+		exp >>= 1
+	}
+	return ans
 }
 
-// 快速幂计算 (base^exponent) % modulus
-func fastPowerMod(base, exponent, modulus int) int {
-    result := 1
-    base = base % modulus
-    
-    for exponent > 0 {
-        if exponent & 1 == 1 {
-            result = (result * base) % modulus
-        }
-        
-        exponent >>= 1
-        base = (base * base) % modulus
-    }
-    
-    return result
+func ModInvFermat(a, p int64) int64 {
+	return modPow64(a, p-2, p)
 }
 
-// 计算最大公约数
-func gcd(a, b int) int {
-    for b != 0 {
-        t := b
-        b = a % b
-        a = t
-    }
-    return a
+func exgcd64(a, b int64) (int64, int64, int64) {
+	if b == 0 {
+		return a, 1, 0
+	}
+	g, x1, y1 := exgcd64(b, a%b)
+	return g, y1, x1 - (a/b)*y1
 }
 
-// 使用费马小定理计算模逆元（仅适用于m为质数）
-func modInverseFermat(a, m int) (int, error) {
-    if m == 1 {
-        return 0, nil
-    }
-    
-    // 检查a和m是否互质
-    if gcd(a, m) != 1 {
-        return 0, errors.New("Modular inverse does not exist")
-    }
-    
-    // 使用快速幂计算a^(m-2) mod m
-    return fastPowerMod(a, m - 2, m), nil
-}
-
-// 计算欧拉函数φ(n)
-func eulerPhi(n int) int {
-    result := n
-    
-    // 找出n的所有质因子，并应用欧拉函数性质
-    for i := 2; i * i <= n; i++ {
-        if n % i == 0 {
-            for n % i == 0 {
-                n /= i
-            }
-            result -= result / i
-        }
-    }
-    
-    if n > 1 {
-        result -= result / n
-    }
-    
-    return result
-}
-
-// 使用欧拉定理计算模逆元（适用于a与m互质）
-func modInverseEuler(a, m int) (int, error) {
-    if m == 1 {
-        return 0, nil
-    }
-    
-    // 检查a和m是否互质
-    if gcd(a, m) != 1 {
-        return 0, errors.New("Modular inverse does not exist")
-    }
-    
-    // 计算欧拉函数φ(m)
-    phi := eulerPhi(m)
-    
-    // 使用快速幂计算a^(φ(m)-1) mod m
-    return fastPowerMod(a, phi - 1, m), nil
+func ModInvExgcd(a, m int64) (int64, bool) {
+	g, x, _ := exgcd64(((a%m)+m)%m, m)
+	if g != 1 {
+		return 0, false
+	}
+	return ((x % m) + m) % m, true
 }
 ```
 
 </details>
 
+
+### 2. Upgrade to O(n) Batch Inverses and O(1) nCr Table
+
+Combine the linear `inv[1..n]` recurrence with the backward factorial-inverse cascade to answer arbitrary $C(n, k) \bmod (10^9 + 7)$ queries in strict $O(1)$:
+
+#### 💻 Linear O(n) Batch Inverses & O(1) Combinatorics Mod 10^9+7
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+MOD = 10**9 + 7
+
+
+def batch_mod_inv(n: int, p: int = MOD) -> list[int]:
+    inv = [0] * (n + 1)
+    if n >= 1:
+        inv[1] = 1
+    for i in range(2, n + 1):
+        inv[i] = (p - p // i) * inv[p % i] % p
+    return inv
+
+
+class CombTable:
+    def __init__(self, max_n: int, mod: int = MOD):
+        self.mod = mod
+        self.fact = [1] * (max_n + 1)
+        for i in range(1, max_n + 1):
+            self.fact[i] = self.fact[i - 1] * i % mod
+        self.inv_fact = [1] * (max_n + 1)
+        self.inv_fact[max_n] = pow(self.fact[max_n], mod - 2, mod)
+        for i in range(max_n, 0, -1):
+            self.inv_fact[i - 1] = self.inv_fact[i] * i % mod
+
+    def ncr(self, n: int, k: int) -> int:
+        if k < 0 or k > n:
+            return 0
+        return self.fact[n] * self.inv_fact[k] % self.mod * self.inv_fact[n - k] % self.mod
+
+
+if __name__ == "__main__":
+    inv11 = batch_mod_inv(10, 11)
+    assert all((i * inv11[i]) % 11 == 1 for i in range(1, 11))
+    comb = CombTable(100)
+    assert comb.ncr(10, 3) == 120
+    assert comb.ncr(100, 50) == 538992043
+    print("OK:", comb.ncr(10, 3), comb.ncr(100, 50))
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+const MOD = 1000000007n;
+
+function modPow(base, exp, mod = MOD) {
+  let b = base % mod;
+  let e = exp;
+  let ans = 1n;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) ans = (ans * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return ans;
+}
+
+// 1) 线性 O(n) 递推求 1..n 全部模逆元（p 为质数）
+function batchModInv(n, p = MOD) {
+  const inv = new Array(n + 1).fill(0n);
+  inv[1] = 1n;
+  for (let i = 2; i <= n; i++) {
+    const bi = BigInt(i);
+    inv[i] = ((p - p / bi) * inv[Number(p % bi)]) % p;
+  }
+  return inv;
+}
+
+// 2) 阶乘 + 倒推阶乘逆元，支持 O(1) 查询任意组合数 C(n, k) mod MOD
+class CombTable {
+  constructor(maxN, mod = MOD) {
+    this.mod = mod;
+    this.fact = new Array(maxN + 1).fill(1n);
+    this.invFact = new Array(maxN + 1).fill(1n);
+    for (let i = 1; i <= maxN; i++) {
+      this.fact[i] = (this.fact[i - 1] * BigInt(i)) % mod;
+    }
+    // 仅调用 1 次快速幂，随后倒推全表
+    this.invFact[maxN] = modPow(this.fact[maxN], mod - 2n, mod);
+    for (let i = maxN; i >= 1; i--) {
+      this.invFact[i - 1] = (this.invFact[i] * BigInt(i)) % mod;
+    }
+  }
+
+  nCr(n, k) {
+    if (k < 0 || k > n) return 0n;
+    return (((this.fact[n] * this.invFact[k]) % this.mod) * this.invFact[n - k]) % this.mod;
+  }
+}
+
+const inv10 = batchModInv(10, 11n);
+const comb = new CombTable(100);
+console.log("模 11 下 1..10 逆元:", inv10.slice(1).map((v) => v.toString()));
+console.log("C(10, 3) =", comb.nCr(10, 3).toString(), "| C(100, 50) mod 1e9+7 =", comb.nCr(100, 50).toString());
+const batchOk = inv10.slice(1).every((v, idx) => (BigInt(idx + 1) * v) % 11n === 1n);
+const ok =
+  batchOk &&
+  comb.nCr(10, 3) === 120n &&
+  comb.nCr(10, 0) === 1n &&
+  comb.nCr(5, 8) === 0n &&
+  comb.nCr(100, 50) === 538992043n;
+console.log(ok ? "✅ 线性批量逆元与 O(1) 组合数表自测通过" : "❌ 检查实现");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+const MOD = 1000000007n;
+
+function modPow(base: bigint, exp: bigint, mod = MOD): bigint {
+  let b = base % mod;
+  let e = exp;
+  let ans = 1n;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) ans = (ans * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return ans;
+}
+
+export function batchModInv(n: number, p = MOD): bigint[] {
+  const inv = new Array<bigint>(n + 1).fill(0n);
+  inv[1] = 1n;
+  for (let i = 2; i <= n; i++) {
+    const bi = BigInt(i);
+    inv[i] = ((p - p / bi) * inv[Number(p % bi)]) % p;
+  }
+  return inv;
+}
+
+export class CombTable {
+  private fact: bigint[];
+  private invFact: bigint[];
+
+  constructor(maxN: number, private readonly mod = MOD) {
+    this.fact = new Array<bigint>(maxN + 1).fill(1n);
+    this.invFact = new Array<bigint>(maxN + 1).fill(1n);
+    for (let i = 1; i <= maxN; i++) {
+      this.fact[i] = (this.fact[i - 1] * BigInt(i)) % mod;
+    }
+    this.invFact[maxN] = modPow(this.fact[maxN], mod - 2n, mod);
+    for (let i = maxN; i >= 1; i--) {
+      this.invFact[i - 1] = (this.invFact[i] * BigInt(i)) % mod;
+    }
+  }
+
+  nCr(n: number, k: number): bigint {
+    if (k < 0 || k > n) return 0n;
+    return (((this.fact[n] * this.invFact[k]) % this.mod) * this.invFact[n - k]) % this.mod;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class CombTable {
+    private static final long MOD = 1_000_000_007L;
+    private final long[] fact;
+    private final long[] invFact;
+
+    public static long[] batchModInv(int n, long p) {
+        long[] inv = new long[n + 1];
+        if (n >= 1) inv[1] = 1;
+        for (int i = 2; i <= n; i++) {
+            inv[i] = (p - p / i) * inv[(int) (p % i)] % p;
+        }
+        return inv;
+    }
+
+    private static long modPow(long b, long e) {
+        long ans = 1;
+        b %= MOD;
+        while (e > 0) {
+            if ((e & 1L) == 1L) ans = (ans * b) % MOD;
+            b = (b * b) % MOD;
+            e >>= 1;
+        }
+        return ans;
+    }
+
+    public CombTable(int maxN) {
+        fact = new long[maxN + 1];
+        invFact = new long[maxN + 1];
+        fact[0] = 1;
+        for (int i = 1; i <= maxN; i++) fact[i] = fact[i - 1] * i % MOD;
+        invFact[maxN] = modPow(fact[maxN], MOD - 2);
+        for (int i = maxN; i >= 1; i--) invFact[i - 1] = invFact[i] * i % MOD;
+    }
+
+    public long nCr(int n, int k) {
+        if (k < 0 || k > n) return 0;
+        return fact[n] * invFact[k] % MOD * invFact[n - k] % MOD;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+constexpr long long MOD = 1'000'000'007LL;
+
+std::vector<long long> batchModInv(int n, long long p = MOD) {
+    std::vector<long long> inv(n + 1, 0);
+    if (n >= 1) inv[1] = 1;
+    for (int i = 2; i <= n; ++i) {
+        inv[i] = (p - p / i) * inv[p % i] % p;
+    }
+    return inv;
+}
+
+long long modPow(long long b, long long e, long long mod = MOD) {
+    long long ans = 1;
+    b %= mod;
+    while (e > 0) {
+        if (e & 1LL) ans = ans * b % mod;
+        b = b * b % mod;
+        e >>= 1;
+    }
+    return ans;
+}
+
+struct CombTable {
+    std::vector<long long> fact, invFact;
+    explicit CombTable(int maxN) : fact(maxN + 1, 1), invFact(maxN + 1, 1) {
+        for (int i = 1; i <= maxN; ++i) fact[i] = fact[i - 1] * i % MOD;
+        invFact[maxN] = modPow(fact[maxN], MOD - 2);
+        for (int i = maxN; i >= 1; --i) invFact[i - 1] = invFact[i] * i % MOD;
+    }
+    long long nCr(int n, int k) const {
+        if (k < 0 || k > n) return 0;
+        return fact[n] * invFact[k] % MOD * invFact[n - k] % MOD;
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package mathalgo
+
+const modComb int64 = 1_000_000_007
+
+func BatchModInv(n int, p int64) []int64 {
+	inv := make([]int64, n+1)
+	if n >= 1 {
+		inv[1] = 1
+	}
+	for i := 2; i <= n; i++ {
+		inv[i] = (p - p/int64(i)) * inv[int(p%int64(i))] % p
+	}
+	return inv
+}
+
+func modPowComb(b, e int64) int64 {
+	var ans int64 = 1
+	b %= modComb
+	for e > 0 {
+		if e&1 == 1 {
+			ans = (ans * b) % modComb
+		}
+		b = (b * b) % modComb
+		e >>= 1
+	}
+	return ans
+}
+
+type CombTable struct {
+	fact    []int64
+	invFact []int64
+}
+
+func NewCombTable(maxN int) *CombTable {
+	fact := make([]int64, maxN+1)
+	invFact := make([]int64, maxN+1)
+	fact[0] = 1
+	for i := 1; i <= maxN; i++ {
+		fact[i] = fact[i-1] * int64(i) % modComb
+	}
+	invFact[maxN] = modPowComb(fact[maxN], modComb-2)
+	for i := maxN; i >= 1; i-- {
+		invFact[i-1] = invFact[i] * int64(i) % modComb
+	}
+	return &CombTable{fact: fact, invFact: invFact}
+}
+
+func (c *CombTable) NCr(n, k int) int64 {
+	if k < 0 || k > n {
+		return 0
+	}
+	return c.fact[n] * c.invFact[k] % modComb * c.invFact[n-k] % modComb
+}
+```
+
+</details>
+
+
+## Variants and Advanced Techniques
+
+- **Montgomery's Batch Inversion Trick**: To invert $n$ arbitrary values $a_1, \dots, a_n$ modulo prime $p$ using only **one** `modPow`, compute prefix products $s_i = a_1 \cdots a_i \bmod p$, invert $s_n^{-1}$ once, and peel back $a_i^{-1} = s_{i-1} \cdot s_i^{-1}$ in $O(n + \log p)$—widely used in ECC and ZK-SNARK provers.
+- **Lucas's Theorem**: Handles $C(n, k) \bmod p$ when $n \ge p$ (where $n! \equiv 0 \pmod p$ breaks direct factorial inverses) by decomposing $n$ and $k$ in base $p$.
+- **Prefix × Suffix Product Fallback**: Contrast with [Product of Array Except Self](https://algo.codefather.cn/en/problems/238-product-of-array-except-self?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)—when `0` appears and no inverse exists, prefix × suffix products dodge division entirely.
+
+## What to Learn Next
+
+1. Review the unified number-theory pillar: [Euclidean GCD](https://algo.codefather.cn/en/algorithms/number-theory/gcd?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), [Binary Exponentiation](https://algo.codefather.cn/en/algorithms/number-theory/fastPower?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and [Euler Linear Sieve](https://algo.codefather.cn/en/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. Connect modular arithmetic to [Rabin-Karp Rolling Hash](https://algo.codefather.cn/en/algorithms/string-matching/rabinKarp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Grid Path DP](https://algo.codefather.cn/en/algorithms/dp/gridDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Solve [Unique Paths](https://algo.codefather.cn/en/problems/62-unique-paths?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Pascal's Triangle](https://algo.codefather.cn/en/problems/118-pascals-triangle?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) via combinatorics + modular inverse, then tackle LC 1622 and LC 1916 below.
+
+## Curated LeetCode Practice
+
+- [#62 Unique Paths](https://leetcode.com/problems/unique-paths/) (Medium)
+- [#1622 Fancy Sequence](https://leetcode.com/problems/fancy-sequence/) (Hard)
+- [#1916 Count Ways to Build Rooms in an Ant Colony](https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/) (Hard)
+- [#1830 Minimum Number of Operations to Make String Sorted](https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/) (Hard)
+- [#2338 Count the Number of Ideal Arrays](https://leetcode.com/problems/count-the-number-of-ideal-arrays/) (Hard)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Modular Inverse?**
+**Q: Why can't (a / b) % m be evaluated as ((a % m) / (b % m)) % m?**
 
-Modular Inverse operates in O(log m) time and O(1) space.
+Modulo discards multiples of m; addition, subtraction, and multiplication preserve multiples of m, whereas dividing by b breaks them into fractions. For example, (12 / 4) % 5 = 3, yet (12 % 5) / (4 % 5) = 0.5.
 
-**Q: What is the fastest way for beginners to master Modular Inverse?**
+**Q: What is the difference between Fermat's Little Theorem and Extended GCD for modular inverses?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Fermat's modPow(a, p - 2, p) is a concise one-liner requiring a prime modulus p; Extended GCD handles any coprime composite modulus (such as RSA's phi(N)) and explicitly reports when no inverse exists.
 
-**Q: When should I choose Modular Inverse over alternatives?**
+**Q: Why are factorial modular inverses preferred over Pascal's Triangle DP for large C(n, k) mod (10^9 + 7)?**
 
-Perform division under modulo using Fermat's Little Theorem or Extended Euclidean Algorithm in O(log m). Inside Number Theory workflows, reach for Modular Inverse whenever you see 模逆元, Modular Inverse, modularInverse requirements or when a brute-force solution hits latency or timeout limits.
+Pascal's Triangle DP takes O(n²) time and memory (breaking past n ~ 5000), whereas factorial + inverse-factorial tables take O(n) time/space and handle n = 10^6 with O(1) queries.
 
-**Q: What are the most common interview pitfalls with Modular Inverse?**
+**Q: What if the prime modulus p is smaller than n in C(n, k) mod p?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+When n >= p, n! is divisible by p so fact[n] ≡ 0 has no inverse. Switch to Lucas's Theorem: C(n, k) ≡ C(n % p, k % p) * C(n // p, k // p) (mod p), querying factorials only up to p - 1.
 
-**Q: Where is Modular Inverse actually used in real-world software engineering?**
+**Q: How can you invert an array of n arbitrary integers modulo prime p using only one fast power call?**
 
-As a core building block of Number Theory, Modular Inverse powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Modular Inverse?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Number Theory, then test your selection intuition in our Comparisons and Hot 100 sections.
+Use Montgomery's batch inversion: build prefix products s[i], invert s[n] once via modPow, then sweep backward extracting invA[i] = invS * s[i - 1] % p and updating invS = invS * a[i] % p in O(n + log p).
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

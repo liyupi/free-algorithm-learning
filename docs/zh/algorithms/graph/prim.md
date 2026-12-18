@@ -1,118 +1,173 @@
 # Prim 最小生成树 (Prim's MST)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Prim 最小生成树（Prim's MST），从一个起点出发，每次把距离已选集合最近的顶点拉进来，稠密图最小生成树经典解法。它的典型时间复杂度为 O(E log V)，空间复杂度为 O(V)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
+Prim 算法是一套「以顶点为中心」向外滚雪球扩张的最小生成树（MST）贪心算法。它从任意一个起点出发，每轮都挑出「距离当前已通网集合最近」的那座外部顶点拉进领地，并顺手用新顶点的邻居边刷新剩余未入网顶点的最低接入代价，重复 $V - 1$ 轮就覆盖整张连通图。
+
+它最大的工程价值在于拥有两套各擅胜场的版本。面对稠密图甚至完全图时，朴素数组扫描版只需 $O(V^2)$ 时间与 $O(V)$ 额外空间，完全免去了把上百万条边造出来再排序的开销；面对稀疏图时，配合二叉最小堆就能跑出 $O(E \log V)$。
+
+电路板（PCB）稠密焊盘布线、点云几何完全图互联、流媒体源站分发树搭建以及物联网传感器自组网，背后经常首选 Prim 算法。
+
+初学者最先记住的核心直觉是「别把 Prim 和 Dijkstra 混成一回事」。Dijkstra 记的是每个点到「单一起点」的累计总路程，而 Prim 记的是每个点到「整片已选树领地」的最短单条桥边，改一行更新公式就决定了一棵树是求最短路还是求总造价最小。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 图论算法 | `O(E log V)` | `O(V)` | `O(E log V)` |
 
-## 滚雪球铺通整个山区
+![Prim 最小生成树 Whiteboard Diagram](../../../../assets/whiteboard/prim-zh.jpg)
 
-还是刚才鱼皮帮 4 个村庄 `A`、`B`、`C`、`D` 拉宽带的问题。Kruskal 的做法是满地图挑最便宜的边，施工初期可能会东拉一段、西拉一段，最后才拼成一整张网。
+## 从总部机房往外滚雪球式通网
 
-现在施工队换了个施工习惯，想从 `A` 村大本营出发，把「已经通网的村庄」当成大本营地盘，每次只从「已通网」连向「未通网」的所有直连线路里，挑最便宜的那一条往外扩，把新村庄拉进阵营。
+还是鱼厂给园区 `5` 栋办公楼（`0` 到 `4` 号）拉光纤省总造价的老任务。前面学过的 [Kruskal 最小生成树](https://algo.codefather.cn/algorithms/graph/kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 喜欢先把全园区的报价单统一排序、到处开花拼接成森林，最终合龙成一棵树。
 
-这种像滚雪球一样从单个起点逐步吞并全图的最小生成树做法，就是 Prim 算法。
+**Prim 算法**换了一种截然不同、极其有领地感的施工方式。它先拍板选 `0` 号总部机房当起点，把 `0` 号放进「已通网领地」$S$，其余 `4` 栋楼留在「待通网区」$V \setminus S$。
 
-## 手算一遍滚雪球扩张
+接下来每一轮只干两件事。第一件，站在已通网领地 $S$ 的边界往外看，找出哪栋未通网的大楼能用**最便宜的一根单条光纤**连进领地，直接把这栋楼拉进 $S$。第二件，顺手看一眼刚入伙的这栋新楼附近有哪些更近的邻居，刷新其他未通网大楼接入整片领地的最低报价 `minEdge[v]`。
 
-我们拿一张 4 村 5 边的图来演练，线路造价分别是 `A - B (4)`、`A - C (2)`、`B - C (1)`、`B - D (5)`、`C - D (3)`。
+就这么像滚雪球一样一轮吞进一栋楼，滚满 `V` 轮后，一棵严丝合缝、总造价全局最小的生成树就铺设完毕了。
 
-从 `A` 村大本营起步，初始已通网集合 `inMST = {A}`，累计花费 0。
+同样靠**割性质（Cut Property）**撑腰，每一轮把全图划分成「已入网领地 $S$」和「未入网区 $V \setminus S$」，挑出来的恰恰是横跨这个割的最轻边，所以每一步选中的桥边在数学上都铁定属于某棵全局最小生成树。
 
-1. 第 1 轮，从 `{A}` 出发往外看，直连未通网村庄的线路有 `A - B (4)` 和 `A - C (2)`。最便宜的是 `A - C (2)`，把 `C` 拉进阵营！此时 `inMST = {A, C}`，总花费 2。
-2. 刚拉进来的 `C` 带来了新选择！从 `C` 出发有一条 `C - B (1)`，比之前从 `A` 连过去的 `4` 便宜太多了，还新解锁了 `C - D (3)`。
-3. 第 2 轮，对比所有从 `{A, C}` 跨向未通网 `{B, D}` 的线路（`A - B (4)`、`C - B (1)`、`C - D (3)`），最便宜的是 `C - B (1)`！把 `B` 拉进阵营，此时 `inMST = {A, C, B}`，总花费 `2 + 1 = 3`。
-4. 第 3 轮，只剩 `D` 还没通网，连向 `D` 的跨界线路有 `C - D (3)` 和 `B - D (5)`，挑便宜的 `C - D (3)`，把 `D` 拉进来，总花费 `3 + 3 = 6`！
+## 一行代码分清 Prim 和 Dijkstra
 
-4 个村全部并入阵营，最终选出的最小生成树由 `A - C`、`C - B`、`C - D` 组成，总造价 6。
+很多同学学完 [Dijkstra 最短路径](https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 再看 Prim，直呼两份代码长得几乎一模一样，一不小心就在面试白板上写混了。
 
-## 和最短路的核心区别
+![三节点三角图对照：Dijkstra 累加起点路程得总权 10，Prim 仅比单条桥边得总权 7](../../../../assets/whiteboard/prim-vs-dijkstra-relax-zh.jpg)
 
-很多新手写完代码都会愣一下，Prim 和 Dijkstra 怎么长得 95% 一模一样，都是拿一个最小堆每次弹最小值出来？
+其实两者的核心差别精准浓缩在**松弛更新那一行代码**上。
 
-其实两者的核心差异只藏在一行更新公式里，记住这句话就再也不会混。
+- **Dijkstra** 维护的是 `dist[v]`（从固定起点 `start` 一路走到 `v` 的**累计路径总和**），所以松弛公式是 `if (dist[u] + w < dist[v]) dist[v] = dist[u] + w`。
+- **Prim** 维护的是 `minEdge[v]`（顶点 `v` 连向**当前整棵已选树任意顶点**的最短**单条边权**），所以松弛公式直接是 `if (w < minEdge[v]) minEdge[v] = w`，根本不累加 `minEdge[u]`！
 
-- **Dijkstra** 算的是「从固定起点 `A` 到当前点的**总累计路程**」，入堆比较的是 `dist[u] + w`。
-- **Prim** 算的是「把当前点接入已通网大本营所需的**单条新边造价**」，入堆比较的仅仅是 `w`。
+咱们用一张最迷你、只有 `3` 个顶点的三角形图彻底把这层窗户纸捅破。假设无向边为 `0-1` 权值 `5`、`0-2` 权值 `5`、`1-2` 权值 `2`，都从 `0` 号点出发。
 
-你看刚才算 `D` 时，如果用 Dijkstra，走 `A -> C -> D` 的距离是 `2 + 3 = 5`；而 Prim 根本不管 `A` 到 `C` 之前花了多少钱，只看把 `D` 接上大本营这一根线只要 `3`！
+如果跑 **Dijkstra** 求单源最短路树，`0` 到 `1` 最短是 `5`，`0` 到 `2` 直达是 `5`（经 `1` 绕路要 `5 + 2 = 7` 更远），所以 Dijkstra 会选 `0-1` 和 `0-2`，整棵树边权之和高达 `10`。
 
-## 两种生成树怎么选
+如果跑 **Prim** 求最小生成树，先收下 `0-1 (5)` 后，领地扩大成 `{0, 1}`；此时 `2` 号点连进领地有两条路可选，连 `0` 要花 `5`，连 `1` 只需要花 `2`！Prim 毫不犹豫用 `2` 刷新了 `minEdge[2]`，收下 `1-2 (2)`，整棵树总造价只要 `5 + 2 = 7`！你看，最短路树只管每个点离起点近，最小生成树只管全网总花销省，两者本质南辕北辙。
 
-Prim 有两种常见写法。如果图非常稠密（几乎任意两点之间都有边，边数接近 $V^2$），直接用邻接矩阵加普通数组循环找最小边，复杂度是 $O(V^2)$，完全不依赖堆，比需要给 $V^2$ 条边排序的 Kruskal 快得多。如果是稀疏图，配上最小堆和邻接表，复杂度是 $O(E \log V)$，和 Kruskal 旗鼓相当。
+## 手算五栋办公楼的滚雪球扩张过程
 
-## 写代码要注意什么
+我们拿和 Kruskal 同一张 `5` 节点图从 `0` 号楼出发走一遍 Prim，边为 `(0,1,2)`、`(0,2,5)`、`(0,3,8)`、`(1,2,4)`、`(1,4,6)`、`(2,3,3)`、`(3,4,7)`。记录每个未访问节点的最低接入价 `minEdge[v]` 与对应对接楼号 `parent[v]`。
 
-用最小堆实现 Prim 时，同一个未通网节点可能会因为多条边被放进堆里好几次（比如 `B` 先以 4 入堆，后来又以 1 入堆）。**每次从堆顶弹出节点 `u` 时，第一件事必须是检查 `inMST[u]`**，如果它早就通网了就直接跳过，千万不能把过期的旧边重复算进总造价里。
+| 轮次 | 选入领地的新楼 | 接入桥边与费用 | 新楼刷新后的 `minEdge[0..4]` | 当前领地集合 $S$ | 累计造价 |
+| --- | --- | --- | --- | --- | --- |
+| 初始 | 无 | 令 `minEdge[0] = 0` | `[0, ∞, ∞, ∞, ∞]` | `∅` | `0` |
+| 第 1 轮 | `0` | 起点无桥边（`0`） | `[✓, 2(0), 5(0), 8(0), ∞]` | `{0}` | `0` |
+| 第 2 轮 | `1` | 桥 `0-1`（`2`） | `[✓, ✓, 4(1), 8(0), 6(1)]` | `{0, 1}` | `2` |
+| 第 3 轮 | `2` | 桥 `1-2`（`4`） | `[✓, ✓, ✓, 3(2), 6(1)]` | `{0, 1, 2}` | `6` |
+| 第 4 轮 | `3` | 桥 `2-3`（`3`） | `[✓, ✓, ✓, ✓, 6(1)]` | `{0, 1, 2, 3}` | `9` |
+| 第 5 轮 | `4` | 桥 `1-4`（`6`） | `[✓, ✓, ✓, ✓, ✓]` | `{0, 1, 2, 3, 4}` | `15` |
 
-另外和 Kruskal 一样，循环结束后记得检查拉进阵营的节点总数是不是等于 $V$，防止遇到不连通的图误以为已经建树成功。
+盯紧第 `2` 轮和第 `3` 轮的报价刷新。`0` 号刚把 `2` 号的接入价报成 `5`，下一轮 `1` 号一入伙立刻把 `2` 号报价压低到 `4`；`2` 号一入伙又把 `3` 号的接入价从 `8` 狠狠砍到 `3`。整趟滚完总造价照样精准锁定 `15`，跟 Kruskal 殊途同归！
 
-## 多语言参考实现
+## 稠密图数组版 $O(V^2)$ 与稀疏图堆优化版 $O(E \log V)$ 怎么选
+
+Prim 有一项极其关键、却经常被教材一笔带过的工程分岔路口，也就是**什么时候直接用裸循环 $O(V^2)$，什么时候才值得上二叉最小堆 $O(E \log V)$**？
+
+![稠密完全图用数组扫描免建边 O(V²) 领先 vs 稀疏大图用邻接表加最小堆 O(E log V) 领先](../../../../assets/whiteboard/prim-dense-vs-heap-zh.jpg)
+
+我们先看**稠密图（甚至完全图）**，比如 LeetCode 1584 给你 `1000` 个平面坐标点，要求任意两点间都能连线，总边数高达 $E \approx 50$ 万条。
+
+- 如果硬套 Kruskal 或堆版 Prim，你得先把 `50` 万条边全塞进数组或堆里，排序或堆维护耗时高达 $O(V^2 \log V)$，还要额外吞掉几十兆内存存边。
+- 如果改写**数组扫描版 Prim**，每轮只扫一遍长度为 `V = 1000` 的 `minEdge` 数组挑最小值，再用新入网节点实时算一遍到其余 `V` 个点的曼哈顿距离更新 `minEdge`。总操作数精准压在 $V^2 = 100$ 万次纯数组访问，**完全不用建邻接表、不用建边列表、不用堆，空间只要区区 $O(V)$**，实测速度能把 Kruskal 甩出好几条街！
+
+反过来，如果面对的是 `10` 万个城市、`30` 万条公路的**稀疏图**，$V^2$ 会飙到百亿直接超时，这时改用[邻接表](https://algo.codefather.cn/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)搭配[优先队列](https://algo.codefather.cn/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)的堆优化 Prim，就能把时间复杂度稳稳按在 $O((V + E) \log V)$。
+
+| 最小生成树实现方案 | 时间复杂度 | 辅助空间（不含图） | 最佳发力场景 |
+| --- | --- | --- | --- |
+| Prim 数组版（隐式/邻接矩阵） | $O(V^2)$ | $O(V)$ | 稠密图、完全图、平面坐标点全连通（$E \approx V^2$） |
+| Prim 二叉堆版（邻接表） | $O(E \log V)$ | $O(V + E)$ | 中大型稀疏图、按顶点流式展开领地 |
+| Prim 斐波那契堆（理论界） | $O(E + V \log V)$ | $O(V)$ | 学术理论下界（因指针常数极大，工程极少采用） |
+| [Kruskal 并查集版](https://algo.codefather.cn/algorithms/graph/kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O(E \log E)$ | $O(V)$ | 稀疏图、直接输入边列表、需要 K 聚类或森林支持 |
+
+## 真实工程里 Prim 都在干什么
+
+因为天生具备「从单根领地向外扩张」和「稠密全图免建边 $O(V^2)$」两项绝技，Prim 在不少硬核工业场景里比 Kruskal 更顺手。
+
+第一个典型阵地是**电子设计自动化（EDA）与印刷电路板（PCB）稠密引脚布线**。一块芯片模组上同网络编号的几百个焊盘在二维平面上两两皆可拉线，构成隐式完全图。布线器在生成初步曼哈顿最小生成树（Rectilinear MST）估算走线长度时，用 $O(V^2)$ 隐式数组版 Prim 连边对象都不用分配，直接用 $O(V)$ 内存微秒级算出最优线长。
+
+第二个大厂落地是**音视频直播与分布式缓存的源站组播分发树**。当一套内容分发网络需要从核心推流源站出发，动态拉起一棵覆盖所有边缘节点的低延迟转发树时，Prim 从源站顶点启动、逐个吸收距离当前分发树最近的边缘节点，整个生长顺序和真实业务拓扑的上线过程完全一致。
+
+第三个场景是**物联网无线传感器网络（WSN）自组网**。野外布设的温湿度或安防传感器依赖有限电池供电，它们以基站网关为起点，每次优先吸收信号衰减最小（传输能耗最低）的周边节点加入主干网，以此最大限度延长整片传感器集群的续航寿命。
+
+第四个有趣的应用在**游戏随机地牢与地形渐进扩张**。当开放世界游戏希望从玩家出生点出发，像树根蔓延一样向外逐格打通连通的走廊房间（Randomized Prim 迷宫），算法维护出生点边界上的候选墙列表并随机抽墙破壁，能营造出比 Kruskal 更有「由中心辐射」感的岔路结构。
+
+## Prim 和 Kruskal 实战对比怎么拿捏
+
+写项目或面试遇到最小生成树题，先瞄一眼顶点数 $V$ 和边数 $E$ 的比例，再看题目给的数据结构，三秒就能拍板。输入是二维点坐标或者邻接矩阵、图很稠密，闭眼写 `25` 行的数组版 Prim，不排序、不建边、零 GC 压力；输入是稀疏的 `edges = [[u, v, w], ...]` 边列表，直接写并查集 Kruskal 最清爽。更详尽的差异与面试追问清单，欢迎对照阅读 [Prim vs Kruskal 深度对比](https://algo.codefather.cn/compare/prim-vs-kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+## 动手实现稠密图数组版与稀疏图二叉堆版
+
+下面两段递进式六语言代码工坊把 Prim 最值钱的两个版本一次配齐。第一段写超短超快的稠密图 $O(V^2)$ 数组版（顺带演示直接在坐标点上零边数组求解的隐式技巧）；第二段升级成带自建二叉最小堆与懒删除的稀疏图 $O(E \log V)$ 工程版。
+
+### 1、稠密图 $O(V^2)$ 数组版 Prim（还原准确树边并检测断连）
+
+写数组版 Prim 时盯紧一处边界判断，如果某轮扫描完所有未访问节点，发现最小的 `minEdge[u]` 依然等于无穷大 `INF`，说明剩下的节点和当前树彻底断开了，原图不连通，立刻提前返回不连通标记即可。
+
+#### 💻 稠密图 O(V²) 数组扫描版 Prim（含隐式全图零建边验证）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-import heapq
+INF = 10**9
 
-class PrimMST:
-    # 图类
-    class Graph:
-        def __init__(self, V):
-            self.V = V  # 顶点数
-            self.adj = [[] for _ in range(V)]  # 邻接表
-        
-        # 添加边（无向图）
-        def add_edge(self, src, dest, weight):
-            self.adj[src].append((dest, weight))
-            self.adj[dest].append((src, weight))
-        
-        # Prim算法实现
-        def prim_mst(self):
-            # 记录每个顶点的父节点（用于构建MST）
-            parent = [-1] * self.V
-            # 记录每个顶点的最小权重边
-            key = [float('inf')] * self.V
-            # 记录顶点是否已加入MST
-            in_mst = [False] * self.V
-            
-            # 选择顶点0作为起始点
-            key[0] = 0
-            
-            # 创建优先队列
-            pq = [(0, 0)]  # (权重, 顶点ID)
-            
-            # 主循环，构建MST
-            while pq:
-                # 从优先队列中取出权重最小的顶点
-                weight, u = heapq.heappop(pq)
-                
-                # 如果已经处理过，则跳过
-                if in_mst[u]:
-                    continue
-                
-                # 将顶点加入MST
-                in_mst[u] = True
-                
-                # 更新相邻顶点的最小权重
-                for v, w in self.adj[u]:
-                    # 如果v未加入MST，且权重更小
-                    if not in_mst[v] and w < key[v]:
-                        # 更新v的最小权重和父节点
-                        key[v] = w
-                        parent[v] = u
-                        heapq.heappush(pq, (key[v], v))
-            
-            # 打印最小生成树
-            print("最小生成树的边：")
-            total_weight = 0
-            for i in range(1, self.V):
-                print(f"{parent[i]} - {i}\t权重: {key[i]}")
-                total_weight += key[i]
-            print(f"最小生成树总权重: {total_weight}")
+def prim_dense(n: int, matrix: list[list[int]]) -> tuple[bool, int, list[tuple[int, int, int]]]:
+    min_edge = [INF] * n
+    parent = [-1] * n
+    visited = [False] * n
+    min_edge[0] = 0
+    total = 0
+    mst: list[tuple[int, int, int]] = []
+
+    for _ in range(n):
+        u = -1
+        for i in range(n):
+            if not visited[i] and (u == -1 or min_edge[i] < min_edge[u]):
+                u = i
+        if u == -1 or min_edge[u] == INF:
+            return False, -1, []
+        visited[u] = True
+        total += min_edge[u]
+        if parent[u] != -1:
+            mst.append((parent[u], u, min_edge[u]))
+        for v in range(n):
+            if not visited[v] and matrix[u][v] < min_edge[v]:
+                min_edge[v] = matrix[u][v]
+                parent[v] = u
+    return True, total, mst
+
+
+def min_cost_connect_points(points: list[tuple[int, int]]) -> int:
+    n = len(points)
+    min_edge = [INF] * n
+    visited = [False] * n
+    min_edge[0] = 0
+    total = 0
+    for _ in range(n):
+        u = min((i for i in range(n) if not visited[i]), key=lambda i: min_edge[i])
+        visited[u] = True
+        total += min_edge[u]
+        ux, uy = points[u]
+        for v in range(n):
+            if not visited[v]:
+                d = abs(ux - points[v][0]) + abs(uy - points[v][1])
+                if d < min_edge[v]:
+                    min_edge[v] = d
+    return total
+
+
+if __name__ == "__main__":
+    mat = [
+        [0, 2, 5, 8, INF],
+        [2, 0, 4, INF, 6],
+        [5, 4, 0, 3, INF],
+        [8, INF, 3, 0, 7],
+        [INF, 6, INF, 7, 0],
+    ]
+    ok, cost, edges = prim_dense(5, mat)
+    assert ok and cost == 15 and len(edges) == 4
+    assert min_cost_connect_points([(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)]) == 20
 ```
 
 </details>
@@ -121,70 +176,89 @@ class PrimMST:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-function prim(graph, startNode) {
-  const weights = {};    // 存储每个顶点的最小权重
-  const parent = {};     // 存储每个顶点的父节点
-  const included = {};   // 记录顶点是否已被包含在MST中
-  
-  // 初始化
-  for (const node in graph) {
-    weights[node] = Infinity;
-    parent[node] = null;
-    included[node] = false;
-  }
-  weights[startNode] = 0;
-  
-  // 主循环
-  for (let i = 0; i < Object.keys(graph).length; i++) {
-    // 找到权重最小的未包含顶点
-    const minNode = findMinWeightNode(weights, included);
-    if (minNode === null) break;
-    
-    // 将顶点加入MST
-    included[minNode] = true;
-    
-    // 更新邻居顶点的权重
-    const neighbors = graph[minNode];
-    for (const neighbor in neighbors) {
-      const weight = neighbors[neighbor];
-      
-      // 如果邻居未被包含且权重更小，则更新
-      if (!included[neighbor] && weight < weights[neighbor]) {
-        weights[neighbor] = weight;
-        parent[neighbor] = minNode;
+function primDense(n, matrix) {
+  const INF = 1e9;
+  const minEdge = new Array(n).fill(INF);
+  const parent = new Array(n).fill(-1);
+  const visited = new Array(n).fill(false);
+
+  minEdge[0] = 0;
+  let totalCost = 0;
+  const mstEdges = [];
+
+  for (let round = 0; round < n; round++) {
+    // 1. 线性扫描找到距离当前树最近的未访问顶点
+    let u = -1;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && (u === -1 || minEdge[i] < minEdge[u])) {
+        u = i;
+      }
+    }
+    if (u === -1 || minEdge[u] === INF) {
+      return { connected: false, totalCost: -1, mstEdges: [] };
+    }
+
+    visited[u] = true;
+    totalCost += minEdge[u];
+    if (parent[u] !== -1) mstEdges.push([parent[u], u, minEdge[u]]);
+
+    // 2. 用新入网顶点 u 刷新所有外部顶点的最低接入桥价
+    for (let v = 0; v < n; v++) {
+      const w = matrix[u][v];
+      if (!visited[v] && w < minEdge[v]) {
+        minEdge[v] = w;
+        parent[v] = u;
       }
     }
   }
-  
-  // 构建MST边集
-  const mstEdges = [];
-  for (const node in parent) {
-    if (parent[node] !== null) {
-      mstEdges.push({
-        from: parseInt(parent[node]),
-        to: parseInt(node),
-        weight: weights[node]
-      });
-    }
-  }
-  
-  return mstEdges;
+  return { connected: true, totalCost, mstEdges };
 }
 
-// 辅助函数：找到未包含顶点中权重最小的顶点
-function findMinWeightNode(weights, included) {
-  let minWeight = Infinity;
-  let minNode = null;
-  
-  for (const node in weights) {
-    if (!included[node] && weights[node] < minWeight) {
-      minWeight = weights[node];
-      minNode = node;
+// 隐式完全图 Prim（如 LC 1584）：不建边、不建矩阵，O(V) 空间解决平面点连通
+function minCostConnectPoints(points) {
+  const n = points.length;
+  const minEdge = new Array(n).fill(Infinity);
+  const visited = new Array(n).fill(false);
+  minEdge[0] = 0;
+  let total = 0;
+
+  for (let round = 0; round < n; round++) {
+    let u = -1;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && (u === -1 || minEdge[i] < minEdge[u])) u = i;
+    }
+    visited[u] = true;
+    total += minEdge[u];
+    const [ux, uy] = points[u];
+    for (let v = 0; v < n; v++) {
+      if (!visited[v]) {
+        const d = Math.abs(ux - points[v][0]) + Math.abs(uy - points[v][1]);
+        if (d < minEdge[v]) minEdge[v] = d;
+      }
     }
   }
-  
-  return minNode;
+  return total;
 }
+
+const INF = 1e9;
+const mat = [
+  [0, 2, 5, 8, INF],
+  [2, 0, 4, INF, 6],
+  [5, 4, 0, 3, INF],
+  [8, INF, 3, 0, 7],
+  [INF, 6, INF, 7, 0],
+];
+const res = primDense(5, mat);
+if (!res.connected || res.totalCost !== 15 || res.mstEdges.length !== 4) {
+  throw new Error("Dense Prim mismatch");
+}
+
+const ptsCost = minCostConnectPoints([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]);
+if (ptsCost !== 20) throw new Error("Expected LC 1584 sample cost 20, got " + ptsCost);
+
+console.log("稠密图 Prim 总造价:", res.totalCost, "| 树边:", JSON.stringify(res.mstEdges));
+console.log("平面坐标点隐式 Prim 最小连接费用:", ptsCost);
+console.log("✅ prim-dense self-check passed");
 ```
 
 </details>
@@ -193,70 +267,364 @@ function findMinWeightNode(weights, included) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Prim's MST
-function prim(graph, startNode) {
-  const weights = {};    // 存储每个顶点的最小权重
-  const parent = {};     // 存储每个顶点的父节点
-  const included = {};   // 记录顶点是否已被包含在MST中
-  
-  // 初始化
-  for (const node in graph) {
-    weights[node] = Infinity;
-    parent[node] = null;
-    included[node] = false;
-  }
-  weights[startNode] = 0;
-  
-  // 主循环
-  for (let i = 0; i < Object.keys(graph).length; i++) {
-    // 找到权重最小的未包含顶点
-    const minNode = findMinWeightNode(weights, included);
-    if (minNode === null) break;
-    
-    // 将顶点加入MST
-    included[minNode] = true;
-    
-    // 更新邻居顶点的权重
-    const neighbors = graph[minNode];
-    for (const neighbor in neighbors) {
-      const weight = neighbors[neighbor];
-      
-      // 如果邻居未被包含且权重更小，则更新
-      if (!included[neighbor] && weight < weights[neighbor]) {
-        weights[neighbor] = weight;
-        parent[neighbor] = minNode;
+export function primDense(
+  n: number,
+  matrix: number[][]
+): { connected: boolean; totalCost: number; mstEdges: Array<[number, number, number]> } {
+  const INF = 1e9;
+  const minEdge = new Array<number>(n).fill(INF);
+  const parent = new Array<number>(n).fill(-1);
+  const visited = new Array<boolean>(n).fill(false);
+
+  minEdge[0] = 0;
+  let totalCost = 0;
+  const mstEdges: Array<[number, number, number]> = [];
+
+  for (let round = 0; round < n; round++) {
+    let u = -1;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && (u === -1 || minEdge[i] < minEdge[u])) u = i;
+    }
+    if (u === -1 || minEdge[u] === INF) {
+      return { connected: false, totalCost: -1, mstEdges: [] };
+    }
+    visited[u] = true;
+    totalCost += minEdge[u];
+    if (parent[u] !== -1) mstEdges.push([parent[u], u, minEdge[u]]);
+
+    for (let v = 0; v < n; v++) {
+      if (!visited[v] && matrix[u][v] < minEdge[v]) {
+        minEdge[v] = matrix[u][v];
+        parent[v] = u;
       }
     }
   }
-  
-  // 构建MST边集
+  return { connected: true, totalCost, mstEdges };
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.Arrays;
+
+public class PrimDense {
+    static final int INF = 1_000_000_000;
+
+    public static int mstCost(int n, int[][] matrix) {
+        int[] minEdge = new int[n];
+        boolean[] visited = new boolean[n];
+        Arrays.fill(minEdge, INF);
+        minEdge[0] = 0;
+        int total = 0;
+
+        for (int round = 0; round < n; round++) {
+            int u = -1;
+            for (int i = 0; i < n; i++) {
+                if (!visited[i] && (u == -1 || minEdge[i] < minEdge[u])) u = i;
+            }
+            if (u == -1 || minEdge[u] == INF) return -1;
+            visited[u] = true;
+            total += minEdge[u];
+            for (int v = 0; v < n; v++) {
+                if (!visited[v] && matrix[u][v] < minEdge[v]) {
+                    minEdge[v] = matrix[u][v];
+                }
+            }
+        }
+        return total;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+#include <cmath>
+
+int primDense(int n, const std::vector<std::vector<int>>& matrix) {
+    const int INF = 1e9;
+    std::vector<int> minEdge(n, INF);
+    std::vector<bool> visited(n, false);
+    minEdge[0] = 0;
+    int total = 0;
+
+    for (int round = 0; round < n; ++round) {
+        int u = -1;
+        for (int i = 0; i < n; ++i) {
+            if (!visited[i] && (u == -1 || minEdge[i] < minEdge[u])) u = i;
+        }
+        if (u == -1 || minEdge[u] == INF) return -1;
+        visited[u] = true;
+        total += minEdge[u];
+        for (int v = 0; v < n; ++v) {
+            if (!visited[v] && matrix[u][v] < minEdge[v]) {
+                minEdge[v] = matrix[u][v];
+            }
+        }
+    }
+    return total;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package graph
+
+func PrimDense(n int, matrix [][]int) (int, bool) {
+	const inf = 1_000_000_000
+	minEdge := make([]int, n)
+	visited := make([]bool, n)
+	for i := range minEdge {
+		minEdge[i] = inf
+	}
+	minEdge[0] = 0
+	total := 0
+
+	for round := 0; round < n; round++ {
+		u := -1
+		for i := 0; i < n; i++ {
+			if !visited[i] && (u == -1 || minEdge[i] < minEdge[u]) {
+				u = i
+			}
+		}
+		if u == -1 || minEdge[u] == inf {
+			return -1, false
+		}
+		visited[u] = true
+		total += minEdge[u]
+		for v := 0; v < n; v++ {
+			if !visited[v] && matrix[u][v] < minEdge[v] {
+				minEdge[v] = matrix[u][v]
+			}
+		}
+	}
+	return total, true
+}
+```
+
+</details>
+
+
+### 2、稀疏图 $O(E \log V)$ 二叉最小堆版 Prim（邻接表 + 懒删除）
+
+写堆优化 Prim 时切记**千万不要在入堆时就把邻居标成 `visited`**，因为同一个未入网节点后面可能被另一条更便宜的桥边抢先拉进树里！正确姿势是**只有当顶点从堆顶弹出时**，先检查 `if (visited[u]) continue`，确认没入过网再正式标记 `visited[u] = true` 并累加桥边权值。
+
+#### 💻 稀疏图 O(E log V) 二叉最小堆版 Prim（邻接表 + 懒删除）
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+import heapq
+
+def prim_heap(n: int, edges: list[tuple[int, int, int]]) -> tuple[bool, int, list[tuple[int, int, int]]]:
+    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+        adj[v].append((u, w))
+
+    visited = [False] * n
+    best = [10**9] * n
+    best[0] = 0
+    pq: list[tuple[int, int, int]] = [(0, 0, -1)]
+    total = 0
+    picked = 0
+    mst: list[tuple[int, int, int]] = []
+
+    while pq and picked < n:
+        w, u, frm = heapq.heappop(pq)
+        if visited[u]:
+            continue
+        visited[u] = True
+        picked += 1
+        total += w
+        if frm != -1:
+            mst.append((frm, u, w))
+        for v, nw in adj[u]:
+            if not visited[v] and nw < best[v]:
+                best[v] = nw
+                heapq.heappush(pq, (nw, v, u))
+
+    connected = picked == n
+    return connected, (total if connected else -1), mst
+
+
+if __name__ == "__main__":
+    ok, cost, _ = prim_heap(3, [(0, 1, 5), (0, 2, 5), (1, 2, 2)])
+    assert ok and cost == 7
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function primHeap(n, edges) {
+  const adj = Array.from({ length: n }, () => []);
+  for (const [u, v, w] of edges) {
+    adj[u].push([v, w]);
+    adj[v].push([u, w]);
+  }
+
+  const heap = [];
+  const push = (item) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[i][0] < heap[p][0]) {
+        [heap[i], heap[p]] = [heap[p], heap[i]];
+        i = p;
+      } else break;
+    }
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let s = i;
+        const l = i * 2 + 1;
+        const r = i * 2 + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+
+  const visited = new Array(n).fill(false);
+  const bestBridge = new Array(n).fill(Infinity);
+  bestBridge[0] = 0;
+  // 堆元素格式: [边权 w, 当前顶点 u, 来源父节点 from]
+  push([0, 0, -1]);
+
+  let totalCost = 0;
+  let pickedNodes = 0;
   const mstEdges = [];
-  for (const node in parent) {
-    if (parent[node] !== null) {
-      mstEdges.push({
-        from: parseInt(parent[node]),
-        to: parseInt(node),
-        weight: weights[node]
-      });
+
+  while (heap.length > 0 && pickedNodes < n) {
+    const [w, u, from] = pop();
+    if (visited[u]) continue; // 懒删除：出堆时才标记并跳过已入树顶点
+
+    visited[u] = true;
+    pickedNodes++;
+    totalCost += w;
+    if (from !== -1) mstEdges.push([from, u, w]);
+
+    for (const [v, nw] of adj[u]) {
+      if (!visited[v] && nw < bestBridge[v]) {
+        bestBridge[v] = nw;
+        push([nw, v, u]);
+      }
     }
   }
-  
-  return mstEdges;
+
+  const connected = pickedNodes === n;
+  return { connected, totalCost: connected ? totalCost : -1, mstEdges };
 }
 
-// 辅助函数：找到未包含顶点中权重最小的顶点
-function findMinWeightNode(weights, included) {
-  let minWeight = Infinity;
-  let minNode = null;
-  
-  for (const node in weights) {
-    if (!included[node] && weights[node] < minWeight) {
-      minWeight = weights[node];
-      minNode = node;
+// 对比三角形图：0-1(5), 0-2(5), 1-2(2) -> MST 必须选 0-1(5) + 1-2(2) = 7（而非 Dijkstra 的 10）
+const tri = primHeap(3, [[0, 1, 5], [0, 2, 5], [1, 2, 2]]);
+if (!tri.connected || tri.totalCost !== 7) throw new Error("Triangle MST should be 7");
+
+const campus = primHeap(5, [
+  [0, 1, 2], [0, 2, 5], [0, 3, 8],
+  [1, 2, 4], [1, 4, 6], [2, 3, 3], [3, 4, 7],
+]);
+if (!campus.connected || campus.totalCost !== 15) throw new Error("Campus MST should be 15");
+
+console.log("三角形图 Prim MST 造价:", tri.totalCost, "| 边:", JSON.stringify(tri.mstEdges));
+console.log("五栋楼堆优化 Prim 总造价:", campus.totalCost, "| 边:", JSON.stringify(campus.mstEdges));
+console.log("✅ prim-heap self-check passed");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function primHeap(
+  n: number,
+  edges: Array<[number, number, number]>
+): { connected: boolean; totalCost: number; mstEdges: Array<[number, number, number]> } {
+  const adj: Array<Array<[number, number]>> = Array.from({ length: n }, () => []);
+  for (const [u, v, w] of edges) {
+    adj[u].push([v, w]);
+    adj[v].push([u, w]);
+  }
+
+  const pq: Array<[number, number, number]> = [];
+  const push = (item: [number, number, number]) => {
+    pq.push(item);
+    let i = pq.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (pq[i][0] < pq[p][0]) { [pq[i], pq[p]] = [pq[p], pq[i]]; i = p; }
+      else break;
+    }
+  };
+  const pop = (): [number, number, number] => {
+    const top = pq[0];
+    const last = pq.pop()!;
+    if (pq.length) {
+      pq[0] = last;
+      let i = 0;
+      while (true) {
+        let s = i;
+        const l = i * 2 + 1, r = i * 2 + 2;
+        if (l < pq.length && pq[l][0] < pq[s][0]) s = l;
+        if (r < pq.length && pq[r][0] < pq[s][0]) s = r;
+        if (s === i) break;
+        [pq[i], pq[s]] = [pq[s], pq[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+
+  const visited = new Array<boolean>(n).fill(false);
+  const best = new Array<number>(n).fill(Infinity);
+  best[0] = 0;
+  push([0, 0, -1]);
+
+  let totalCost = 0, picked = 0;
+  const mstEdges: Array<[number, number, number]> = [];
+  while (pq.length > 0 && picked < n) {
+    const [w, u, from] = pop();
+    if (visited[u]) continue;
+    visited[u] = true;
+    picked++;
+    totalCost += w;
+    if (from !== -1) mstEdges.push([from, u, w]);
+    for (const [v, nw] of adj[u]) {
+      if (!visited[v] && nw < best[v]) {
+        best[v] = nw;
+        push([nw, v, u]);
+      }
     }
   }
-  
-  return minNode;
+  const connected = picked === n;
+  return { connected, totalCost: connected ? totalCost : -1, mstEdges };
 }
 ```
 
@@ -268,114 +636,40 @@ function findMinWeightNode(weights, included) {
 ```java
 import java.util.*;
 
-public class PrimMST {
-    // 图的边类
-    static class Edge {
-        int src, dest, weight;
-        
-        public Edge(int src, int dest, int weight) {
-            this.src = src;
-            this.dest = dest;
-            this.weight = weight;
+public class PrimHeap {
+    public static int mstCost(int n, int[][] edges) {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(new int[]{e[1], e[2]});
+            adj.get(e[1]).add(new int[]{e[0], e[2]});
         }
-    }
-    
-    // 顶点类，用于优先队列
-    static class Vertex implements Comparable<Vertex> {
-        int id;
-        int key; // 最小权重
-        
-        public Vertex(int id, int key) {
-            this.id = id;
-            this.key = key;
-        }
-        
-        @Override
-        public int compareTo(Vertex other) {
-            return Integer.compare(this.key, other.key);
-        }
-    }
-    
-    // 图类
-    static class Graph {
-        int V; // 顶点数
-        List<List<Edge>> adj; // 邻接表
-        
-        public Graph(int V) {
-            this.V = V;
-            adj = new ArrayList<>(V);
-            for (int i = 0; i < V; i++) {
-                adj.add(new ArrayList<>());
-            }
-        }
-        
-        // 添加边（无向图）
-        public void addEdge(int src, int dest, int weight) {
-            Edge edge1 = new Edge(src, dest, weight);
-            Edge edge2 = new Edge(dest, src, weight);
-            adj.get(src).add(edge1);
-            adj.get(dest).add(edge2);
-        }
-        
-        // Prim算法实现
-        public void primMST() {
-            // 记录每个顶点的父节点（用于构建MST）
-            int[] parent = new int[V];
-            // 记录每个顶点的最小权重边
-            int[] key = new int[V];
-            // 记录顶点是否已加入MST
-            boolean[] inMST = new boolean[V];
-            
-            // 初始化
-            for (int i = 0; i < V; i++) {
-                key[i] = Integer.MAX_VALUE;
-                inMST[i] = false;
-            }
-            
-            // 选择顶点0作为起始点
-            key[0] = 0;
-            parent[0] = -1; // 0是根节点
-            
-            // 创建优先队列
-            PriorityQueue<Vertex> pq = new PriorityQueue<>();
-            pq.add(new Vertex(0, 0));
-            
-            // 主循环，构建MST
-            while (!pq.isEmpty()) {
-                // 从优先队列中取出权重最小的顶点
-                int u = pq.poll().id;
-                
-                // 如果已经处理过，则跳过
-                if (inMST[u])
-                    continue;
-                
-                // 将顶点加入MST
-                inMST[u] = true;
-                
-                // 更新相邻顶点的最小权重
-                for (Edge e : adj.get(u)) {
-                    int v = e.dest;
-                    int weight = e.weight;
-                    
-                    // 如果v未加入MST，且权重更小
-                    if (!inMST[v] && weight < key[v]) {
-                        // 更新v的最小权重和父节点
-                        key[v] = weight;
-                        parent[v] = u;
-                        pq.add(new Vertex(v, key[v]));
-                    }
+
+        boolean[] visited = new boolean[n];
+        int[] best = new int[n];
+        Arrays.fill(best, Integer.MAX_VALUE);
+        best[0] = 0;
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, 0});
+
+        int total = 0, picked = 0;
+        while (!pq.isEmpty() && picked < n) {
+            int[] top = pq.poll();
+            int w = top[0], u = top[1];
+            if (visited[u]) continue;
+            visited[u] = true;
+            picked++;
+            total += w;
+            for (int[] nb : adj.get(u)) {
+                int v = nb[0], nw = nb[1];
+                if (!visited[v] && nw < best[v]) {
+                    best[v] = nw;
+                    pq.offer(new int[]{nw, v});
                 }
             }
-            
-            // 打印最小生成树
-            System.out.println("最小生成树的边：");
-            int totalWeight = 0;
-            for (int i = 1; i < V; i++) {
-                System.out.println(parent[i] + " - " + i + "\t权重: " + key[i]);
-                totalWeight += key[i];
-            }
-            System.out.println("最小生成树总权重: " + totalWeight);
         }
+        return picked == n ? total : -1;
     }
 }
 ```
@@ -386,103 +680,41 @@ public class PrimMST {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
 #include <vector>
 #include <queue>
+#include <tuple>
 #include <limits>
 
-class PrimMST {
-private:
-    // 边结构
-    struct Edge {
-        int dest;
-        int weight;
-        
-        Edge(int d, int w) : dest(d), weight(w) {}
-    };
-    
-    // 顶点结构，用于优先队列
-    struct Vertex {
-        int id;
-        int key; // 最小权重
-        
-        Vertex(int i, int k) : id(i), key(k) {}
-        
-        // 重载小于运算符用于优先队列
-        bool operator<(const Vertex& other) const {
-            // 注意：priority_queue默认是最大堆，所以这里反向比较
-            return key > other.key;
-        }
-    };
-    
-    int V; // 顶点数
-    std::vector<std::vector<Edge>> adj; // 邻接表
-    
-public:
-    PrimMST(int vertices) : V(vertices) {
-        adj.resize(V);
+int primHeap(int n, const std::vector<std::tuple<int, int, int>>& edges) {
+    std::vector<std::vector<std::pair<int, int>>> adj(n);
+    for (auto [u, v, w] : edges) {
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
     }
-    
-    // 添加边（无向图）
-    void addEdge(int src, int dest, int weight) {
-        adj[src].push_back(Edge(dest, weight));
-        adj[dest].push_back(Edge(src, weight));
-    }
-    
-    // Prim算法实现
-    void primMST() {
-        // 记录每个顶点的父节点
-        std::vector<int> parent(V, -1);
-        // 记录每个顶点的最小权重边
-        std::vector<int> key(V, std::numeric_limits<int>::max());
-        // 记录顶点是否已加入MST
-        std::vector<bool> inMST(V, false);
-        
-        // 选择顶点0作为起始点
-        key[0] = 0;
-        
-        // 创建优先队列
-        std::priority_queue<Vertex> pq;
-        pq.push(Vertex(0, 0));
-        
-        // 主循环，构建MST
-        while (!pq.empty()) {
-            // 从优先队列中取出权重最小的顶点
-            int u = pq.top().id;
-            pq.pop();
-            
-            // 如果已经处理过，则跳过
-            if (inMST[u])
-                continue;
-            
-            // 将顶点加入MST
-            inMST[u] = true;
-            
-            // 更新相邻顶点的最小权重
-            for (const Edge& e : adj[u]) {
-                int v = e.dest;
-                int weight = e.weight;
-                
-                // 如果v未加入MST，且权重更小
-                if (!inMST[v] && weight < key[v]) {
-                    // 更新v的最小权重和父节点
-                    key[v] = weight;
-                    parent[v] = u;
-                    pq.push(Vertex(v, key[v]));
-                }
+
+    const int INF = std::numeric_limits<int>::max();
+    std::vector<bool> visited(n, false);
+    std::vector<int> best(n, INF);
+    std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>, std::greater<>> pq;
+
+    best[0] = 0;
+    pq.push({0, 0});
+    int total = 0, picked = 0;
+    while (!pq.empty() && picked < n) {
+        auto [w, u] = pq.top(); pq.pop();
+        if (visited[u]) continue;
+        visited[u] = true;
+        picked++;
+        total += w;
+        for (auto [v, nw] : adj[u]) {
+            if (!visited[v] && nw < best[v]) {
+                best[v] = nw;
+                pq.push({nw, v});
             }
         }
-        
-        // 打印最小生成树
-        std::cout << "最小生成树的边：" << std::endl;
-        int totalWeight = 0;
-        for (int i = 1; i < V; i++) {
-            std::cout << parent[i] << " - " << i << "\t权重: " << key[i] << std::endl;
-            totalWeight += key[i];
-        }
-        std::cout << "最小生成树总权重: " << totalWeight << std::endl;
     }
-};
+    return picked == n ? total : -1;
+}
 ```
 
 </details>
@@ -491,200 +723,113 @@ public:
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package graph
 
-import (
-    "container/heap"
-    "fmt"
-)
+import "container/heap"
 
-// 边结构
-type Edge struct {
-    dest   int
-    weight int
+type pEdge struct{ w, v int }
+type pHeap []pEdge
+
+func (h pHeap) Len() int           { return len(h) }
+func (h pHeap) Less(i, j int) bool { return h[i].w < h[j].w }
+func (h pHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *pHeap) Push(x any)        { *h = append(*h, x.(pEdge)) }
+func (h *pHeap) Pop() any {
+	old := *h
+	item := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return item
 }
 
-// 顶点结构，用于优先队列
-type Vertex struct {
-    id   int
-    key  int // 最小权重
-    index int // 用于堆操作
-}
+func PrimHeap(n int, edges [][3]int) (int, bool) {
+	adj := make([][]pEdge, n)
+	for _, e := range edges {
+		adj[e[0]] = append(adj[e[0]], pEdge{e[2], e[1]})
+		adj[e[1]] = append(adj[e[1]], pEdge{e[2], e[0]})
+	}
 
-// 优先队列实现
-type PriorityQueue []*Vertex
+	const inf = 1 << 30
+	visited := make([]bool, n)
+	best := make([]int, n)
+	for i := range best {
+		best[i] = inf
+	}
+	best[0] = 0
+	pq := &pHeap{{0, 0}}
+	heap.Init(pq)
 
-func (pq PriorityQueue) Len() int { return len(pq) }
-
-func (pq PriorityQueue) Less(i, j int) bool {
-    return pq[i].key < pq[j].key
-}
-
-func (pq PriorityQueue) Swap(i, j int) {
-    pq[i], pq[j] = pq[j], pq[i]
-    pq[i].index = i
-    pq[j].index = j
-}
-
-func (pq *PriorityQueue) Push(x interface{}) {
-    n := len(*pq)
-    item := x.(*Vertex)
-    item.index = n
-    *pq = append(*pq, item)
-}
-
-func (pq *PriorityQueue) Pop() interface{} {
-    old := *pq
-    n := len(old)
-    item := old[n-1]
-    old[n-1] = nil
-    item.index = -1
-    *pq = old[0 : n-1]
-    return item
-}
-
-// 图结构
-type Graph struct {
-    V   int              // 顶点数
-    adj [][]Edge         // 邻接表
-}
-
-// 创建图
-func NewGraph(V int) *Graph {
-    adj := make([][]Edge, V)
-    for i := range adj {
-        adj[i] = []Edge{}
-    }
-    return &Graph{V: V, adj: adj}
-}
-
-// 添加边
-func (g *Graph) AddEdge(src, dest, weight int) {
-    g.adj[src] = append(g.adj[src], Edge{dest: dest, weight: weight})
-    g.adj[dest] = append(g.adj[dest], Edge{dest: src, weight: weight})
-}
-
-// Prim算法实现
-func (g *Graph) PrimMST() {
-    // 记录每个顶点的父节点
-    parent := make([]int, g.V)
-    // 记录每个顶点的最小权重边
-    key := make([]int, g.V)
-    // 记录顶点是否已加入MST
-    inMST := make([]bool, g.V)
-    
-    // 初始化
-    for i := 0; i < g.V; i++ {
-        key[i] = int(^uint(0) >> 1) // 最大整数
-        inMST[i] = false
-    }
-    
-    // 选择顶点0作为起始点
-    key[0] = 0
-    parent[0] = -1 // 0是根节点
-    
-    // 创建优先队列
-    pq := make(PriorityQueue, 0)
-    vertexMap := make(map[int]*Vertex) // 用于追踪顶点在队列中的位置
-    
-    // 添加起始顶点
-    v := &Vertex{id: 0, key: 0}
-    heap.Push(&pq, v)
-    vertexMap[0] = v
-    
-    // 主循环，构建MST
-    for len(pq) > 0 {
-        // 从优先队列中取出权重最小的顶点
-        u := heap.Pop(&pq).(*Vertex).id
-        
-        // 如果已经处理过，则跳过
-        if inMST[u] {
-            continue
-        }
-        
-        // 将顶点加入MST
-        inMST[u] = true
-        
-        // 更新相邻顶点的最小权重
-        for _, e := range g.adj[u] {
-            v := e.dest
-            weight := e.weight
-            
-            // 如果v未加入MST，且权重更小
-            if !inMST[v] && weight < key[v] {
-                // 更新v的最小权重和父节点
-                key[v] = weight
-                parent[v] = u
-                
-                // 优先队列更新
-                vertex, exists := vertexMap[v]
-                if exists {
-                    vertex.key = weight
-                    heap.Fix(&pq, vertex.index)
-                } else {
-                    vertex = &Vertex{id: v, key: weight}
-                    heap.Push(&pq, vertex)
-                    vertexMap[v] = vertex
-                }
-            }
-        }
-    }
-    
-    // 打印最小生成树
-    fmt.Println("最小生成树的边：")
-    totalWeight := 0
-    for i := 1; i < g.V; i++ {
-        fmt.Printf("%d - %d\t权重: %d\n", parent[i], i, key[i])
-        totalWeight += key[i]
-    }
-    fmt.Printf("最小生成树总权重: %d\n", totalWeight)
-}
-
-func main() {
-    // 创建图实例
-    graph := NewGraph(5)
-    
-    // 添加边 (从0开始编号，对应A-E)
-    graph.AddEdge(0, 1, 2)  // A-B
-    graph.AddEdge(0, 2, 3)  // A-C
-    graph.AddEdge(1, 2, 1)  // B-C
-    graph.AddEdge(1, 3, 4)  // B-D
-    graph.AddEdge(2, 3, 5)  // C-D
-    graph.AddEdge(2, 4, 6)  // C-E
-    graph.AddEdge(3, 4, 7)  // D-E
-    
-    // 执行Prim算法
-    graph.PrimMST()
+	total, picked := 0, 0
+	for pq.Len() > 0 && picked < n {
+		cur := heap.Pop(pq).(pEdge)
+		if visited[cur.v] {
+			continue
+		}
+		visited[cur.v] = true
+		picked++
+		total += cur.w
+		for _, nb := range adj[cur.v] {
+			if !visited[nb.v] && nb.w < best[nb.v] {
+				best[nb.v] = nb.w
+				heap.Push(pq, pEdge{nb.w, nb.v})
+			}
+		}
+	}
+	if picked != n {
+		return -1, false
+	}
+	return total, true
 }
 ```
 
 </details>
 
+
+## 常见变形题与下一步学习路线
+
+吃透 Prim 的两个核心版本后，几个常见衍生套路瞬间就能融会贯通。
+
+第一种是**隐式完全图零建边 Prim**，正如 LeetCode 1584 所示，面对坐标点数组 `points`，压根不要开 `n × n` 矩阵，每次新节点 `u` 入网后直接拿 `Math.abs(x1 - x2) + Math.abs(y1 - y2)` 现算现更新 `minEdge[v]`，把空间复杂度彻底压成 $O(V)$！
+
+第二种是**最大生成树 Prim**，把找最小 `minEdge` 改成找最大 `maxEdge`（或最大堆），同样能在 $O(V^2)$ 或 $O(E \log V)$ 内求得总权重最大的生成树。第三种是**随机化 Prim 迷宫生成**，把「挑权值最小的边界边」改成「随机挑一条跨越已打通区域与未打通区域的墙体」，瞬间产出自然多分支的游戏地牢。
+
+趁热推荐你按这条路径把图论专题彻底串联起来。
+
+1. 回头对比 [Kruskal 最小生成树](https://algo.codefather.cn/algorithms/graph/kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 和 [Prim vs Kruskal 深度对比](https://algo.codefather.cn/compare/prim-vs-kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，建立根据稀疏度一眼选算法的条件反射。
+2. 再和 [Dijkstra 最短路径](https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 对照那一行松弛公式，保证面试手撕绝不串台。
+3. 动手用刚学会的 $O(V^2)$ 隐式 Prim 刷一遍下方关联的 **LeetCode 1584（连接所有点的最小费用）**，亲眼看看跑分如何轻松超过绝大多数建边排序提交！
+
+## 配套 LeetCode 真题
+
+- [#1584 连接所有点的最小费用](https://leetcode.cn/problems/min-cost-to-connect-all-points/) (Medium)
+- [#1135 最低成本联通所有城市](https://leetcode.cn/problems/connecting-cities-with-minimum-cost/) (Medium)
+- [#1168 水资源分配优化](https://leetcode.cn/problems/optimize-water-distribution-in-a-village/) (Hard)
+- [#1489 找到最小生成树里的关键边和伪关键边](https://leetcode.cn/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/) (Hard)
+
 ## 常见问题 (FAQ)
 
-**Q: Prim 最小生成树 的时间和空间复杂度分别是多少？**
+**Q: Prim 算法和 Dijkstra 算法代码长得那么像，为什么 Dijkstra 不能处理负权边，Prim 却可以？**
 
-Prim 最小生成树 的核心时间复杂度为 O(E log V)，空间复杂度为 O(V)。这一复杂度表现让它在处理中大规模数据时能够兼顾响应速度与内存占用。
+核心原因在于是否「累加路径长度」。Dijkstra 一旦确认了顶点 u 的最短路，后续如果出现负权边，可能通过绕远路让已确定的距离继续变小，打破贪心前提；而 Prim 找的是覆盖全部 V 个顶点的树，树绝不允许成环，且每次都在全部横跨 (S, V\S) 的边里挑权值最小的一条，即便边权是负数，最负（最小）的那条横跨边依然严格满足割性质，所以 Prim 完全兼容负权边。
 
-**Q: 完全零基础的新手怎么最快学会 Prim 最小生成树？**
+**Q: 用 Prim 算法怎么判断一张图是不是连通图？如果不连通怎么求最小生成森林？**
 
-零基础同学不要一上来就死记代码语法，建议先通过页面上方的白板图建立整体直觉，再去互动演示工坊里单步观察状态和变量变化，接着在浏览器自带的 JavaScript 沙盒里修改测试数据亲自运行两遍，最后顺手刷两道下方关联的 LeetCode 真题就能彻底巩固。
+从单一顶点跑 Prim 时，只要统计拉入树的顶点数 count 是否等于 V（或在数组版里发现本轮最小的 minEdge 还是 INF）就能立刻确认图不连通。如果想给不连通的图求最小生成森林，只需要在外层套一个循环，对所有尚未 visited 的顶点分别启动一次 Prim，把每个连通块各自的 MST 合并起来即可。
 
-**Q: 在什么业务或刷题场景下，应该优先选用 Prim 最小生成树？**
+**Q: 堆优化版 Prim 在稀疏图上比 Kruskal 更快吗？两者在工程上怎么取舍？**
 
-从一个起点出发，每次把距离已选集合最近的顶点拉进来，稠密图最小生成树经典解法。在图论算法相关的刷题或工程研发中，当你遇到与 Prim 最小生成树、Prim's MST、prim 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，Prim 最小生成树 往往是兼顾代码可读性与执行效率的优选方案。
+两者渐进复杂度相近（O(E log V) 对比 O(E log E)），但在稀疏图且原始输入是边列表时，Kruskal 往往跑得略快一点，因为连续数组快排的 CPU 缓存局部性远好于邻接表加二叉堆的随机跳转；而如果图本身已经以邻接表形式常驻内存，或者只需要在局部连通块里从某个起点展开，堆优化 Prim 可以省去重新提取和排序全部边表的步骤。
 
-**Q: Prim 最小生成树 在技术面试手写代码时最容易踩哪些坑？**
+**Q: 为什么堆优化版 Prim 配合懒删除，最坏情况下堆里的元素个数可能超过 V？**
 
-面试手写时最常见的丢分点包括漏判空输入和单元素边界、循环结束条件多加或少写等号导致下标越界、以及在递归或切片拷贝中引入了隐性空间开销。建议动笔前先用三十秒口述思路与复杂度，写完后主动拿极小样例逐行走查一遍。
+因为同一个未访问顶点 v 在被弹出前，可能会通过多条不同邻边发现越来越便宜的接入价，每刷新一次就往堆里压一条新记录，最多每条边触发一次入堆，因此堆大小上限是 O(E)。由于 E <= V² 且 log(E) = O(log V)，单次堆操作依然严格保持 O(log V)，总时间复杂度不受影响。
 
-**Q: Prim 最小生成树 在真实后端或前端软件工程中有哪些应用？**
+**Q: Prim 算法可以用在有向图上求「最小树形图」吗？**
 
-作为图论算法中的基础构建模块，Prim 最小生成树 的核心思想广泛隐藏在数据库索引与查询优化器、分布式缓存淘汰策略、前端渲染调度以及高并发服务端中间件里，深入理解它能帮你看懂许多开源框架底层的性能设计取舍。
+不能！无向图的割性质依赖每条边都可以双向通行，而在有向图里，贪心选一条局部最轻的入边可能会堵死下游节点或者形成有向环，导致全局次优甚至无解。有向图的最小生成树（学名最小树形图）需要使用专门的朱-刘算法（Edmonds / Chu-Liu Algorithm）来破环重赋权求解。
 
-**Q: 学完 Prim 最小生成树 之后，下一步建议关联学习哪些知识点？**
+**Q: 斐波那契堆能把 Prim 的理论复杂度降到 O(E + V log V)，为什么面试和工程几乎没人写？**
 
-你可以直接浏览本页底部推荐的关联算法卡片，把同属「图论算法」的姊妹知识点横向对比着学，再前往「算法对比」和「Hot 100 精讲」检验自己在不同约束条件下的选型能力。
+斐波那契堆依赖大量双向循环链表和父子指针维护级联剪枝，代码长达数百行且内存碎片极严重，频繁触发 CPU 缓存未命中。在真实硬件上，除非图极其庞大且极其稠密，否则普通数组版 O(V²) 或紧凑二叉堆/四叉堆版的实际运行速度常常吊打斐波那契堆。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

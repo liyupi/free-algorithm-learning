@@ -1,44 +1,67 @@
 # Trie (Prefix Tree) (字典树（Trie / 前缀树）)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Trie (Prefix Tree) — Share common string prefixes along tree edges for O(L) autocomplete, spell-check, and word search. Typical complexities: Access O(L), Search O(L), Insert O(L), Delete O(L), Space O(N·Σ). Experiment directly in the interactive sandbox below.
+A Trie (Prefix Tree) is a specialized search tree for strings that merges shared starting characters along common root-to-node paths, placing one character per edge. Looking up or prefix-matching a word of length L always takes strict O(L) time—completely independent of whether the dictionary stores 1,000 or 10 million words.
+
+Tries and their compressed variants power search-bar autocomplete, IDE suggestions, content moderation filters, HTTP router trees, and IP longest-prefix routing.
+
+Remember two core ideas first: shared prefixes reuse tree branches, and an explicit isEnd flag distinguishes a complete word from a mere prefix.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(L)` | `O(N·Σ)` | `O(L)` |
 
-## Instant Search Autocomplete
+![Trie (Prefix Tree) Whiteboard Diagram](../../../../assets/whiteboard/trie-en.jpg)
 
-When Yupi built a search bar for a developer portal, typing `py` needed to suggest `python`, `pytorch`, and `pydantic` within milliseconds.
+## Understanding Tries Through Search-Bar Autocomplete
 
-Scanning an array of 100,000 terms on every keystroke wastes CPU, and a standard hash table only answers exact full-word lookups. Hashing `py` tells you nothing about words that merely start with `py`.
+Type just `re` into a search bar and suggestions like `redis`, `react`, and `red-black-tree` pop up instantly. Scanning an array of 100,000 terms on every keystroke falls apart under traffic, while a [Hash Table](https://algo.codefather.cn/en/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) can only match whole keys—hashing `"re"` tells you nothing about `"redis"`.
 
-**A Trie (prefix tree) solves this by storing words character by character so shared prefixes merge into a single path.**
+A **Trie** (pronounced "try," from re**trie**val)—also called a **Prefix Tree**—solves prefix search by merging shared starting letters onto shared tree branches. Storing `app`, `apple`, `apt`, `bat`, and `bar` creates one shared path `root -> a -> p`, then branches into `p` (`app` -> `apple`) and `t` (`apt`). Every word starting with `ap` sits neatly inside that single subtree.
 
-## Sharing Every Prefix
+## Two Core Mechanics to Lock In
 
-A Trie starts with an empty root node. Each edge beneath it represents one character, and walking from the root down to any node spells out a prefix.
+First, **characters live on transitions (edges), while nodes act as routing hubs**. The root represents the empty string `""`. For lowercase English letters (`a`–`z`), each node can hold a fixed 26-slot child array indexed by `ch.charCodeAt(0) - 97` for direct $O(1)$ jumps; for Unicode or Chinese text, swap the array for a `Map` / hash map.
 
-Every node also carries a boolean flag `isEnd`. If your dictionary contains `apple` but not `app`, walking `a -> p -> p` still reaches a valid node, so `isEnd` lets you distinguish a stored word from a mere prefix.
+![Shared Trie path illustrating startsWith('app') vs search('app') via isEnd flag](../../../../assets/whiteboard/trie-prefix-sharing-en.jpg)
 
-## Step-by-Step Trace
+Second, **never forget the `isEnd` marker**. If you insert only `"apple"`, the path `a -> p -> p` exists—so `startsWith("app")` returns `true`, while `search("app")` must return `false` because the second `p` node still has `isEnd = false`. Only inserting `"app"` explicitly flips that node's `isEnd` to `true`.
 
-Let us insert `cat`, `car`, and `dog` into an empty Trie.
+## Time vs. Space Trade-Offs
 
-1. Insert `cat`. Create the chain `root -> c -> a -> t` and mark `t.isEnd = true`.
-2. Insert `car`. Reuse the existing `c` and `a` nodes, branch off a new `r` under `a`, and mark `r.isEnd = true`.
-3. Insert `dog`. Start a fresh branch `root -> d -> o -> g` and mark `g.isEnd = true`.
+Let $L$ be word length and $\Sigma$ be alphabet size:
 
-When a user types `ca`, you take just two hops (`c`, then `a`) and gather the words in that subtree to return `cat` and `car`. Lookup takes `O(L)` time for a word of length `L`, completely independent of whether the dictionary holds 100 words or 10 million.
+| Operation | Underlying Mechanics | Time Complexity |
+| --- | --- | --- |
+| `insert(word)` | Walk/create $L$ character edges; mark final `isEnd = true` | $O(L)$ |
+| `search(word)` | Walk $L$ edges and verify final node has `isEnd === true` | $O(L)$ |
+| `startsWith(prefix)` | Walk $L$ edges without hitting a missing branch | $O(L)$ |
+| `autocomplete(prefix)` | Walk $L$ edges, then DFS subtree to gather `isEnd` words | $O(L + K)$ |
+| `delete(word)` | Unset `isEnd` and prune childless tail nodes bottom-up | $O(L)$ |
 
-## Real-World Uses and Pitfalls
+**Lookup speed depends strictly on word length $L$—whether the dictionary holds 1,000 or 100 million words, checking a 10-letter word takes at most 10 hops.**
 
-Tries power search autocomplete, spell checkers, profanity filters (often extended into Aho-Corasick), and IP longest-prefix routing tables.
+The main trade-off is memory overhead when sparse 26-slot pointer arrays leave most slots empty. Production systems mitigate this by storing children in hash maps for sparse nodes or collapsing single-child chains into a **Compressed Trie (Radix Tree)**.
 
-The biggest engineering pitfall is memory bloat. Allocating a fixed array of 26 slots per node works for lowercase ASCII, yet blows up immediately if you support Unicode or Chinese characters. In production, store children in a hash map or compress single-child chains into a Radix Tree.
+## Where Tries Power Real-World Engineering
 
-## Multi-Language Implementations
+1. **Search Autocomplete & Spell Checkers**: Walk $O(L)$ to the prefix node and return pre-cached Top-10 trending queries right off that node in milliseconds.
+2. **Content Moderation & Sensitive-Word Filtering**: Combine a Trie of tens of thousands of banned phrases with [KMP](https://algo.codefather.cn/en/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)-style failure links (**Aho-Corasick Automaton**) to scan an entire post in one linear pass.
+3. **IP Longest-Prefix Routing**: Routers store binary CIDR prefixes in a 0/1 bitwise Trie so network hardware selects the most specific forwarding interface at line speed.
+4. **Web Framework HTTP Routers**: Go frameworks like Gin and Echo index URL patterns such as `/api/v1/users/:id` inside a Radix Tree for fast zero-regex route dispatch.
+
+![Search bar autocomplete traversing O(L) to prefix node then collecting subtree words](../../../../assets/whiteboard/trie-autocomplete-en.jpg)
+
+## Trie vs. Hash Map
+
+For exact whole-word membership checks (deduplication, username existence), a [Hash Table](https://algo.codefather.cn/en/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) uses less memory and runs with better cache locality. Reach for a Trie whenever you need prefix queries, autocomplete, lexicographical enumeration, or early pruning inside backtracking grids like [Word Search](https://algo.codefather.cn/en/algorithms/backtracking/wordSearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning). Compare every dimension in [Trie vs. Hash Map](https://algo.codefather.cn/en/compare/trie-vs-hash-map?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On Implementation: Trie with Autocomplete
+
+Notice one subtle detail inside `_collect`: hitting `node.isEnd === true` adds the word to results without returning early, because longer valid words (like `"apple"` beneath `"app"`) may continue deeper down the same branch.
+
+#### 💻 Trie with Insert, Search, StartsWith & Autocomplete
 
 <details open>
 <summary><b>Python</b></summary>
@@ -46,96 +69,48 @@ The biggest engineering pitfall is memory bloat. Allocating a fixed array of 26 
 ```python
 class TrieNode:
     def __init__(self):
-        # 子节点，使用字典实现
         self.children = {}
-        # 标记该节点是否为某个单词的结尾
-        self.is_end_of_word = False
+        self.is_end = False
 
 class Trie:
     def __init__(self):
-        """初始化Trie树"""
         self.root = TrieNode()
-    
-    def insert(self, word):
-        """向Trie树中插入单词"""
-        current = self.root
-        
+
+    def insert(self, word: str) -> None:
+        cur = self.root
         for ch in word:
-            # 如果当前字符的节点不存在，创建一个新节点
-            if ch not in current.children:
-                current.children[ch] = TrieNode()
-            
-            # 移动到下一个节点
-            current = current.children[ch]
-        
-        # 标记单词结束
-        current.is_end_of_word = True
-    
-    def search(self, word):
-        """查找Trie树中是否存在完整单词"""
-        node = self._search_prefix(word)
-        
-        # 节点存在且是单词结尾
-        return node is not None and node.is_end_of_word
-    
-    def starts_with(self, prefix):
-        """查找Trie树中是否存在指定前缀"""
-        # 只需要节点存在即可
-        return self._search_prefix(prefix) is not None
-    
-    def _search_prefix(self, prefix):
-        """查找前缀对应的节点"""
-        current = self.root
-        
-        for ch in prefix:
-            # 如果当前字符的节点不存在，返回None
-            if ch not in current.children:
+            cur = cur.children.setdefault(ch, TrieNode())
+        cur.is_end = True
+
+    def _walk(self, text: str):
+        cur = self.root
+        for ch in text:
+            if ch not in cur.children:
                 return None
-            
-            current = current.children[ch]
-        
-        return current
-    
-    def delete(self, word):
-        """从Trie树中删除单词"""
-        self._delete(self.root, word, 0)
-    
-    def _delete(self, current, word, index):
-        # 已经处理完所有字符
-        if index == len(word):
-            # 如果不是单词结尾，单词不存在
-            if not current.is_end_of_word:
-                return False
-            
-            # 取消标记单词结尾
-            current.is_end_of_word = False
-            
-            # 如果节点没有子节点，可以删除
-            return self._has_no_children(current)
-        
-        ch = word[index]
-        
-        # 如果字符对应的节点不存在，单词不存在
-        if ch not in current.children:
-            return False
-        
-        child = current.children[ch]
-        
-        # 递归删除子节点
-        should_delete_child = self._delete(child, word, index + 1)
-        
-        # 如果子节点应该被删除
-        if should_delete_child:
-            del current.children[ch]
-            
-            # 如果当前节点不是单词结尾且没有其他子节点，则它也可以被删除
-            return not current.is_end_of_word and self._has_no_children(current)
-        
-        return False
-    
-    def _has_no_children(self, node):
-        """检查节点是否没有子节点"""
-        return len(node.children) == 0
+            cur = cur.children[ch]
+        return cur
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None
+
+    def autocomplete(self, prefix: str, limit: int = 5):
+        start = self._walk(prefix)
+        if not start:
+            return []
+        res = []
+        def dfs(node: TrieNode, path: str):
+            if len(res) >= limit:
+                return
+            if node.is_end:
+                res.append(path)
+            for ch in sorted(node.children):
+                dfs(node.children[ch], path + ch)
+        dfs(start, prefix)
+        return res
 ```
 
 </details>
@@ -144,169 +119,78 @@ class Trie:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// Trie树节点类
 class TrieNode {
   constructor() {
-    this.children = {}; // 子节点映射，键为字符，值为子节点
-    this.isEndOfWord = false; // 标记是否是单词的结尾
+    this.children = new Map(); // 用 Map 同时兼容英文、数字与中文字符
+    this.isEnd = false;
   }
 }
 
-// Trie树类实现
 class Trie {
   constructor() {
-    this.root = new TrieNode(); // 初始化根节点
+    this.root = new TrieNode();
   }
 
-  // 插入单词到Trie树
+  // O(L) 插入完整单词
   insert(word) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始插入单词: "${word}"`);
-    
-    // 逐个字符遍历并创建或更新节点
-    for (let i = 0; i < word.length; i++) {
-      const char = word[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，创建新节点
-      if (!current.children[char]) {
-        console.log(`  创建字符 '${char}' 的新节点`); // 红色节点
-        current.children[char] = new TrieNode();
-      } else {
-        console.log(`  字符 '${char}' 的节点已存在，继续遍历`); // 亮蓝色节点
-      }
-      
-      // 移动到子节点
-      current = current.children[char];
+    let cur = this.root;
+    for (const ch of word) {
+      if (!cur.children.has(ch)) cur.children.set(ch, new TrieNode());
+      cur = cur.children.get(ch);
     }
-    
-    // 标记当前节点为单词结束
-    current.isEndOfWord = true;
-    console.log(`  标记单词 "${word}" 的结束节点`); // 绿色节点
-    console.log(`完成插入单词 "${word}"`);
+    cur.isEnd = true;
   }
 
-  // 在Trie树中查找单词
+  _walk(str) {
+    let cur = this.root;
+    for (const ch of str) {
+      if (!cur.children.has(ch)) return null;
+      cur = cur.children.get(ch);
+    }
+    return cur;
+  }
+
+  // O(L) 精确查找：必须路径完整且 isEnd 为 true
   search(word) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始搜索单词: "${word}"`);
-    
-    // 逐个字符遍历
-    for (let i = 0; i < word.length; i++) {
-      const char = word[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，单词不在树中
-      if (!current.children[char]) {
-        console.log(`  字符 '${char}' 的节点不存在，搜索失败`);
-        return false;
-      }
-      
-      console.log(`  找到字符 '${char}' 的节点，继续搜索`); // 橙色节点
-      
-      // 移动到子节点
-      current = current.children[char];
-    }
-    
-    // 检查是否到达单词末尾（节点标记为单词结束）
-    const found = current.isEndOfWord;
-    console.log(`  检查 "${word}" 是否是完整单词: ${found ? "是" : "否"}`);
-    console.log(`${found ? "成功找到" : "未找到"}单词 "${word}"${!found ? "（路径存在但未标记为单词结束）" : ""}`);
-    
-    return found;
+    const node = this._walk(word);
+    return node !== null && node.isEnd;
   }
 
-  // 检查前缀是否存在
+  // O(L) 判断前缀是否存在
   startsWith(prefix) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始检查前缀: "${prefix}"`);
-    
-    // 逐个字符遍历
-    for (let i = 0; i < prefix.length; i++) {
-      const char = prefix[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，前缀不在树中
-      if (!current.children[char]) {
-        console.log(`  字符 '${char}' 的节点不存在，前缀不存在`);
-        return false;
-      }
-      
-      console.log(`  找到字符 '${char}' 的节点，继续检查`); // 亮蓝色节点
-      
-      // 移动到子节点
-      current = current.children[char];
-    }
-    
-    // 所有字符都找到，前缀存在
-    console.log(`  前缀 "${prefix}" 存在`);
-    return true;
+    return this._walk(prefix) !== null;
   }
-  
-  // 获取所有以特定前缀开始的单词
-  getWordsWithPrefix(prefix) {
-    const result = [];
-    let current = this.root;
-    
-    // 先找到前缀的最后一个节点
-    for (let i = 0; i < prefix.length; i++) {
-      const char = prefix[i];
-      if (!current.children[char]) {
-        return result; // 前缀不存在
+
+  // O(L + K) 自动补全：定位前缀节点后 DFS 收集候选词
+  autocomplete(prefix, limit = 5) {
+    const startNode = this._walk(prefix);
+    if (!startNode) return [];
+    const results = [];
+    const dfs = (node, path) => {
+      if (results.length >= limit) return;
+      if (node.isEnd) results.push(path);
+      // 按字典序遍历分支
+      for (const ch of [...node.children.keys()].sort()) {
+        dfs(node.children.get(ch), path + ch);
       }
-      current = current.children[char];
-    }
-    
-    // 使用DFS收集所有单词
-    this._collectWords(current, prefix, result);
-    return result;
-  }
-  
-  // 辅助方法：从特定节点开始，收集所有单词
-  _collectWords(node, prefix, result) {
-    // 如果当前节点是单词结尾，添加到结果
-    if (node.isEndOfWord) {
-      result.push(prefix);
-    }
-    
-    // 继续递归所有子节点
-    for (const char in node.children) {
-      this._collectWords(node.children[char], prefix + char, result);
-    }
+    };
+    dfs(startNode, prefix);
+    return results;
   }
 }
 
-// 使用示例
+// 运行演示与自测
 const trie = new Trie();
-
-// 插入单词
-console.log("===== 插入单词 =====");
-trie.insert("apple");
-trie.insert("application");
-trie.insert("banana");
-
-// 查找单词
-console.log("\n===== 查找单词 =====");
-console.log("search('apple'):", trie.search("apple")); // 输出: true
-console.log("search('app'):", trie.search("app"));     // 输出: false (app不是完整单词)
-console.log("search('orange'):", trie.search("orange")); // 输出: false
-
-// 前缀查找
-console.log("\n===== 前缀查找 =====");
-console.log("startsWith('app'):", trie.startsWith("app")); // 输出: true
-console.log("startsWith('ban'):", trie.startsWith("ban")); // 输出: true
-console.log("startsWith('ora'):", trie.startsWith("ora")); // 输出: false
-
-// 获取所有以特定前缀开始的单词
-console.log("\n===== 获取前缀单词 =====");
-const wordsWithApp = trie.getWordsWithPrefix("app");
-console.log("getWordsWithPrefix('app'):", wordsWithApp); // 输出: ["apple", "application"]
+["apple", "app", "apt", "bat", "bar", "apply"].forEach((w) => trie.insert(w));
+console.log("search('app'):", trie.search("app"), "search('ap'):", trie.search("ap"));
+console.log("startsWith('ap'):", trie.startsWith("ap"));
+const tips = trie.autocomplete("ap", 5);
+console.log("输入 'ap' 联想补全:", tips);
+console.log(
+  trie.search("app") && !trie.search("ap") && trie.startsWith("ap") && JSON.stringify(tips) === '["app","apple","apply","apt"]'
+    ? "✅ 字典树精确匹配与前缀自动补全全部通过"
+    : "❌ 检查实现"
+);
 ```
 
 </details>
@@ -315,170 +199,57 @@ console.log("getWordsWithPrefix('app'):", wordsWithApp); // 输出: ["apple", "a
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Trie (Prefix Tree)
-// Trie树节点类
 class TrieNode {
-  constructor() {
-    this.children = {}; // 子节点映射，键为字符，值为子节点
-    this.isEndOfWord = false; // 标记是否是单词的结尾
-  }
+  children = new Map<string, TrieNode>();
+  isEnd = false;
 }
 
-// Trie树类实现
 class Trie {
-  constructor() {
-    this.root = new TrieNode(); // 初始化根节点
+  private root = new TrieNode();
+
+  insert(word: string): void {
+    let cur = this.root;
+    for (const ch of word) {
+      if (!cur.children.has(ch)) cur.children.set(ch, new TrieNode());
+      cur = cur.children.get(ch)!;
+    }
+    cur.isEnd = true;
   }
 
-  // 插入单词到Trie树
-  insert(word) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始插入单词: "${word}"`);
-    
-    // 逐个字符遍历并创建或更新节点
-    for (let i = 0; i < word.length; i++) {
-      const char = word[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，创建新节点
-      if (!current.children[char]) {
-        console.log(`  创建字符 '${char}' 的新节点`); // 红色节点
-        current.children[char] = new TrieNode();
-      } else {
-        console.log(`  字符 '${char}' 的节点已存在，继续遍历`); // 亮蓝色节点
-      }
-      
-      // 移动到子节点
-      current = current.children[char];
+  private walk(str: string): TrieNode | null {
+    let cur = this.root;
+    for (const ch of str) {
+      const next = cur.children.get(ch);
+      if (!next) return null;
+      cur = next;
     }
-    
-    // 标记当前节点为单词结束
-    current.isEndOfWord = true;
-    console.log(`  标记单词 "${word}" 的结束节点`); // 绿色节点
-    console.log(`完成插入单词 "${word}"`);
+    return cur;
   }
 
-  // 在Trie树中查找单词
-  search(word) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始搜索单词: "${word}"`);
-    
-    // 逐个字符遍历
-    for (let i = 0; i < word.length; i++) {
-      const char = word[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，单词不在树中
-      if (!current.children[char]) {
-        console.log(`  字符 '${char}' 的节点不存在，搜索失败`);
-        return false;
-      }
-      
-      console.log(`  找到字符 '${char}' 的节点，继续搜索`); // 橙色节点
-      
-      // 移动到子节点
-      current = current.children[char];
-    }
-    
-    // 检查是否到达单词末尾（节点标记为单词结束）
-    const found = current.isEndOfWord;
-    console.log(`  检查 "${word}" 是否是完整单词: ${found ? "是" : "否"}`);
-    console.log(`${found ? "成功找到" : "未找到"}单词 "${word}"${!found ? "（路径存在但未标记为单词结束）" : ""}`);
-    
-    return found;
+  search(word: string): boolean {
+    const node = this.walk(word);
+    return node !== null && node.isEnd;
   }
 
-  // 检查前缀是否存在
-  startsWith(prefix) {
-    let current = this.root;
-    let path = "";
-    
-    console.log(`开始检查前缀: "${prefix}"`);
-    
-    // 逐个字符遍历
-    for (let i = 0; i < prefix.length; i++) {
-      const char = prefix[i];
-      path += char;
-      
-      // 如果字符对应的节点不存在，前缀不在树中
-      if (!current.children[char]) {
-        console.log(`  字符 '${char}' 的节点不存在，前缀不存在`);
-        return false;
-      }
-      
-      console.log(`  找到字符 '${char}' 的节点，继续检查`); // 亮蓝色节点
-      
-      // 移动到子节点
-      current = current.children[char];
-    }
-    
-    // 所有字符都找到，前缀存在
-    console.log(`  前缀 "${prefix}" 存在`);
-    return true;
+  startsWith(prefix: string): boolean {
+    return this.walk(prefix) !== null;
   }
-  
-  // 获取所有以特定前缀开始的单词
-  getWordsWithPrefix(prefix) {
-    const result = [];
-    let current = this.root;
-    
-    // 先找到前缀的最后一个节点
-    for (let i = 0; i < prefix.length; i++) {
-      const char = prefix[i];
-      if (!current.children[char]) {
-        return result; // 前缀不存在
+
+  autocomplete(prefix: string, limit = 5): string[] {
+    const start = this.walk(prefix);
+    if (!start) return [];
+    const res: string[] = [];
+    const dfs = (node: TrieNode, path: string) => {
+      if (res.length >= limit) return;
+      if (node.isEnd) res.push(path);
+      for (const ch of [...node.children.keys()].sort()) {
+        dfs(node.children.get(ch)!, path + ch);
       }
-      current = current.children[char];
-    }
-    
-    // 使用DFS收集所有单词
-    this._collectWords(current, prefix, result);
-    return result;
-  }
-  
-  // 辅助方法：从特定节点开始，收集所有单词
-  _collectWords(node, prefix, result) {
-    // 如果当前节点是单词结尾，添加到结果
-    if (node.isEndOfWord) {
-      result.push(prefix);
-    }
-    
-    // 继续递归所有子节点
-    for (const char in node.children) {
-      this._collectWords(node.children[char], prefix + char, result);
-    }
+    };
+    dfs(start, prefix);
+    return res;
   }
 }
-
-// 使用示例
-const trie = new Trie();
-
-// 插入单词
-console.log("===== 插入单词 =====");
-trie.insert("apple");
-trie.insert("application");
-trie.insert("banana");
-
-// 查找单词
-console.log("\n===== 查找单词 =====");
-console.log("search('apple'):", trie.search("apple")); // 输出: true
-console.log("search('app'):", trie.search("app"));     // 输出: false (app不是完整单词)
-console.log("search('orange'):", trie.search("orange")); // 输出: false
-
-// 前缀查找
-console.log("\n===== 前缀查找 =====");
-console.log("startsWith('app'):", trie.startsWith("app")); // 输出: true
-console.log("startsWith('ban'):", trie.startsWith("ban")); // 输出: true
-console.log("startsWith('ora'):", trie.startsWith("ora")); // 输出: false
-
-// 获取所有以特定前缀开始的单词
-console.log("\n===== 获取前缀单词 =====");
-const wordsWithApp = trie.getWordsWithPrefix("app");
-console.log("getWordsWithPrefix('app'):", wordsWithApp); // 输出: ["apple", "application"]
 ```
 
 </details>
@@ -487,131 +258,57 @@ console.log("getWordsWithPrefix('app'):", wordsWithApp); // 输出: ["apple", "a
 <summary><b>Java</b></summary>
 
 ```java
-class Trie {
-    private TrieNode root;
+import java.util.*;
 
-    // Trie树的节点结构
-    class TrieNode {
-        // 子节点，使用数组实现（假设只包含小写字母a-z）
-        private TrieNode[] children;
-        // 标记该节点是否为某个单词的结尾
-        private boolean isEndOfWord;
-
-        public TrieNode() {
-            children = new TrieNode[26]; // 26个英文字母
-            isEndOfWord = false;
-        }
+public class Trie {
+    static class Node {
+        Map<Character, Node> children = new TreeMap<>();
+        boolean isEnd;
     }
 
-    /** 初始化Trie树 */
-    public Trie() {
-        root = new TrieNode();
-    }
-    
-    /** 向Trie树中插入单词 */
+    private final Node root = new Node();
+
     public void insert(String word) {
-        TrieNode current = root;
-        
-        for (int i = 0; i < word.length(); i++) {
-            char ch = word.charAt(i);
-            int index = ch - 'a'; // 将字符转换为索引
-            
-            // 如果当前字符的节点不存在，创建一个新节点
-            if (current.children[index] == null) {
-                current.children[index] = new TrieNode();
-            }
-            
-            // 移动到下一个节点
-            current = current.children[index];
+        Node cur = root;
+        for (char ch : word.toCharArray()) {
+            cur = cur.children.computeIfAbsent(ch, k -> new Node());
         }
-        
-        // 标记单词结束
-        current.isEndOfWord = true;
+        cur.isEnd = true;
     }
-    
-    /** 查找Trie树中是否存在完整单词 */
+
+    private Node walk(String s) {
+        Node cur = root;
+        for (char ch : s.toCharArray()) {
+            cur = cur.children.get(ch);
+            if (cur == null) return null;
+        }
+        return cur;
+    }
+
     public boolean search(String word) {
-        TrieNode node = searchPrefix(word);
-        
-        // 节点存在且是单词结尾
-        return node != null && node.isEndOfWord;
+        Node node = walk(word);
+        return node != null && node.isEnd;
     }
-    
-    /** 查找Trie树中是否存在指定前缀 */
+
     public boolean startsWith(String prefix) {
-        // 只需要节点存在即可
-        return searchPrefix(prefix) != null;
+        return walk(prefix) != null;
     }
-    
-    /** 查找前缀对应的节点 */
-    private TrieNode searchPrefix(String prefix) {
-        TrieNode current = root;
-        
-        for (int i = 0; i < prefix.length(); i++) {
-            char ch = prefix.charAt(i);
-            int index = ch - 'a';
-            
-            // 如果当前字符的节点不存在，返回null
-            if (current.children[index] == null) {
-                return null;
-            }
-            
-            current = current.children[index];
-        }
-        
-        return current;
+
+    public List<String> autocomplete(String prefix, int limit) {
+        List<String> res = new ArrayList<>();
+        Node start = walk(prefix);
+        if (start != null) dfs(start, new StringBuilder(prefix), limit, res);
+        return res;
     }
-    
-    /** 从Trie树中删除单词（较复杂的操作） */
-    public void delete(String word) {
-        delete(root, word, 0);
-    }
-    
-    private boolean delete(TrieNode current, String word, int index) {
-        // 已经处理完所有字符
-        if (index == word.length()) {
-            // 如果不是单词结尾，单词不存在
-            if (!current.isEndOfWord) {
-                return false;
-            }
-            
-            // 取消标记单词结尾
-            current.isEndOfWord = false;
-            
-            // 如果节点没有子节点，可以删除
-            return hasNoChildren(current);
+
+    private void dfs(Node node, StringBuilder path, int limit, List<String> res) {
+        if (res.size() >= limit) return;
+        if (node.isEnd) res.add(path.toString());
+        for (Map.Entry<Character, Node> e : node.children.entrySet()) {
+            path.append(e.getKey());
+            dfs(e.getValue(), path, limit, res);
+            path.deleteCharAt(path.length() - 1);
         }
-        
-        char ch = word.charAt(index);
-        int childIndex = ch - 'a';
-        TrieNode child = current.children[childIndex];
-        
-        // 如果字符对应的节点不存在，单词不存在
-        if (child == null) {
-            return false;
-        }
-        
-        // 递归删除子节点
-        boolean shouldDeleteChild = delete(child, word, index + 1);
-        
-        // 如果子节点应该被删除
-        if (shouldDeleteChild) {
-            current.children[childIndex] = null;
-            
-            // 如果当前节点不是单词结尾且没有其他子节点，则它也可以被删除
-            return !current.isEndOfWord && hasNoChildren(current);
-        }
-        
-        return false;
-    }
-    
-    private boolean hasNoChildren(TrieNode node) {
-        for (TrieNode child : node.children) {
-            if (child != null) {
-                return false;
-            }
-        }
-        return true;
     }
 }
 ```
@@ -622,134 +319,64 @@ class Trie {
 <summary><b>C++</b></summary>
 
 ```cpp
+#include <map>
 #include <string>
-#include <unordered_map>
+#include <vector>
+
+struct TrieNode {
+    std::map<char, TrieNode*> children;
+    bool isEnd = false;
+};
 
 class Trie {
-private:
-    // Trie树的节点结构
-    struct TrieNode {
-        // 子节点，使用unordered_map实现
-        std::unordered_map<char, TrieNode*> children;
-        // 标记该节点是否为某个单词的结尾
-        bool isEndOfWord;
+    TrieNode* root = new TrieNode();
 
-        TrieNode() : isEndOfWord(false) {}
-        
-        // 析构函数，释放所有子节点的内存
-        ~TrieNode() {
-            for (auto& pair : children) {
-                delete pair.second;
-            }
+    TrieNode* walk(const std::string& s) const {
+        TrieNode* cur = root;
+        for (char ch : s) {
+            auto it = cur->children.find(ch);
+            if (it == cur->children.end()) return nullptr;
+            cur = it->second;
         }
-    };
-
-    TrieNode* root;
-
-    // 查找前缀对应的节点
-    TrieNode* searchPrefix(const std::string& prefix) {
-        TrieNode* current = root;
-        
-        for (char ch : prefix) {
-            auto it = current->children.find(ch);
-            if (it == current->children.end()) {
-                return nullptr;
-            }
-            current = it->second;
-        }
-        
-        return current;
+        return cur;
     }
 
-    // 从Trie树中删除单词（递归辅助函数）
-    bool deleteHelper(TrieNode* current, const std::string& word, size_t index) {
-        // 已经处理完所有字符
-        if (index == word.length()) {
-            // 如果不是单词结尾，单词不存在
-            if (!current->isEndOfWord) {
-                return false;
-            }
-            
-            // 取消标记单词结尾
-            current->isEndOfWord = false;
-            
-            // 如果节点没有子节点，可以删除
-            return current->children.empty();
+    void dfs(TrieNode* node, std::string& path, int limit, std::vector<std::string>& res) const {
+        if ((int)res.size() >= limit) return;
+        if (node->isEnd) res.push_back(path);
+        for (auto& [ch, child] : node->children) {
+            path.push_back(ch);
+            dfs(child, path, limit, res);
+            path.pop_back();
         }
-        
-        char ch = word[index];
-        auto it = current->children.find(ch);
-        
-        // 如果字符对应的节点不存在，单词不存在
-        if (it == current->children.end()) {
-            return false;
-        }
-        
-        TrieNode* child = it->second;
-        
-        // 递归删除子节点
-        bool shouldDeleteChild = deleteHelper(child, word, index + 1);
-        
-        // 如果子节点应该被删除
-        if (shouldDeleteChild) {
-            delete child;
-            current->children.erase(ch);
-            
-            // 如果当前节点不是单词结尾且没有其他子节点，则它也可以被删除
-            return !current->isEndOfWord && current->children.empty();
-        }
-        
-        return false;
     }
 
 public:
-    // 初始化Trie树
-    Trie() {
-        root = new TrieNode();
-    }
-    
-    // 析构函数，释放所有节点的内存
-    ~Trie() {
-        delete root;
-    }
-    
-    // 向Trie树中插入单词
     void insert(const std::string& word) {
-        TrieNode* current = root;
-        
+        TrieNode* cur = root;
         for (char ch : word) {
-            // 如果当前字符的节点不存在，创建一个新节点
-            if (current->children.find(ch) == current->children.end()) {
-                current->children[ch] = new TrieNode();
-            }
-            
-            // 移动到下一个节点
-            current = current->children[ch];
+            if (!cur->children.count(ch)) cur->children[ch] = new TrieNode();
+            cur = cur->children[ch];
         }
-        
-        // 标记单词结束
-        current->isEndOfWord = true;
+        cur->isEnd = true;
     }
-    
-    // 查找Trie树中是否存在完整单词
-    bool search(const std::string& word) {
-        TrieNode* node = searchPrefix(word);
-        
-        // 节点存在且是单词结尾
-        return node != nullptr && node->isEndOfWord;
+
+    bool search(const std::string& word) const {
+        TrieNode* node = walk(word);
+        return node && node->isEnd;
     }
-    
-    // 查找Trie树中是否存在指定前缀
-    bool startsWith(const std::string& prefix) {
-        // 只需要节点存在即可
-        return searchPrefix(prefix) != nullptr;
+
+    bool startsWith(const std::string& prefix) const {
+        return walk(prefix) != nullptr;
     }
-    
-    // 从Trie树中删除单词
-    void remove(const std::string& word) {
-        if (!word.empty()) {
-            deleteHelper(root, word, 0);
-        }
+
+    std::vector<std::string> autocomplete(const std::string& prefix, int limit = 5) const {
+        std::vector<std::string> res;
+        TrieNode* start = walk(prefix);
+        if (!start) return res;
+        std::string path = prefix;
+        dfs(start, path, limit, res);
+        return res;
     }
 };
 ```
@@ -760,153 +387,120 @@ public:
 <summary><b>Go</b></summary>
 
 ```go
-package trie
+package main
 
-// TrieNode 表示Trie树中的节点
+import "sort"
+
 type TrieNode struct {
-    // 子节点，使用map实现
-    Children map[rune]*TrieNode
-    // 标记该节点是否为某个单词的结尾
-    IsEndOfWord bool
+	children map[rune]*TrieNode
+	isEnd    bool
 }
 
-// Trie 表示前缀树数据结构
 type Trie struct {
-    Root *TrieNode
+	root *TrieNode
 }
 
-// NewTrie 创建一个新的Trie树
 func NewTrie() *Trie {
-    return &Trie{
-        Root: &TrieNode{
-            Children:    make(map[rune]*TrieNode),
-            IsEndOfWord: false,
-        },
-    }
+	return &Trie{root: &TrieNode{children: make(map[rune]*TrieNode)}}
 }
 
-// Insert 向Trie树中插入单词
 func (t *Trie) Insert(word string) {
-    current := t.Root
-
-    for _, ch := range word {
-        // 如果当前字符的节点不存在，创建一个新节点
-        if _, exists := current.Children[ch]; !exists {
-            current.Children[ch] = &TrieNode{
-                Children:    make(map[rune]*TrieNode),
-                IsEndOfWord: false,
-            }
-        }
-
-        // 移动到下一个节点
-        current = current.Children[ch]
-    }
-
-    // 标记单词结束
-    current.IsEndOfWord = true
+	cur := t.root
+	for _, ch := range word {
+		if cur.children[ch] == nil {
+			cur.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
+		}
+		cur = cur.children[ch]
+	}
+	cur.isEnd = true
 }
 
-// Search 查找Trie树中是否存在完整单词
+func (t *Trie) walk(s string) *TrieNode {
+	cur := t.root
+	for _, ch := range s {
+		next, ok := cur.children[ch]
+		if !ok {
+			return nil
+		}
+		cur = next
+	}
+	return cur
+}
+
 func (t *Trie) Search(word string) bool {
-    node := t.searchPrefix(word)
-
-    // 节点存在且是单词结尾
-    return node != nil && node.IsEndOfWord
+	node := t.walk(word)
+	return node != nil && node.isEnd
 }
 
-// StartsWith 查找Trie树中是否存在指定前缀
 func (t *Trie) StartsWith(prefix string) bool {
-    // 只需要节点存在即可
-    return t.searchPrefix(prefix) != nil
+	return t.walk(prefix) != nil
 }
 
-// searchPrefix 查找前缀对应的节点
-func (t *Trie) searchPrefix(prefix string) *TrieNode {
-    current := t.Root
-
-    for _, ch := range prefix {
-        // 如果当前字符的节点不存在，返回nil
-        if _, exists := current.Children[ch]; !exists {
-            return nil
-        }
-
-        current = current.Children[ch]
-    }
-
-    return current
-}
-
-// Delete 从Trie树中删除单词
-func (t *Trie) Delete(word string) bool {
-    return t.delete(t.Root, []rune(word), 0)
-}
-
-// delete 递归删除单词的辅助函数
-func (t *Trie) delete(current *TrieNode, word []rune, index int) bool {
-    // 已经处理完所有字符
-    if index == len(word) {
-        // 如果不是单词结尾，单词不存在
-        if !current.IsEndOfWord {
-            return false
-        }
-
-        // 取消标记单词结尾
-        current.IsEndOfWord = false
-
-        // 如果节点没有子节点，可以删除
-        return len(current.Children) == 0
-    }
-
-    ch := word[index]
-
-    // 如果字符对应的节点不存在，单词不存在
-    child, exists := current.Children[ch]
-    if !exists {
-        return false
-    }
-
-    // 递归删除子节点
-    shouldDeleteChild := t.delete(child, word, index+1)
-
-    // 如果子节点应该被删除
-    if shouldDeleteChild {
-        delete(current.Children, ch)
-
-        // 如果当前节点不是单词结尾且没有其他子节点，则它也可以被删除
-        return !current.IsEndOfWord && len(current.Children) == 0
-    }
-
-    return false
+func (t *Trie) Autocomplete(prefix string, limit int) []string {
+	start := t.walk(prefix)
+	if start == nil {
+		return nil
+	}
+	var res []string
+	var dfs func(*TrieNode, string)
+	dfs = func(node *TrieNode, path string) {
+		if len(res) >= limit {
+			return
+		}
+		if node.isEnd {
+			res = append(res, path)
+		}
+		keys := make([]rune, 0, len(node.children))
+		for k := range node.children {
+			keys = append(keys, k)
+		}
+		sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
+		for _, k := range keys {
+			dfs(node.children[k], path+string(k))
+		}
+	}
+	dfs(start, prefix)
+	return res
 }
 ```
 
 </details>
 
+
+## Variants & What to Learn Next
+
+Three high-value variants grow straight out of a standard Trie: **Radix Trees** (compressed single-child chains used in Redis Rax and Go Gin), **0/1 Bitwise Tries** (greedily picking opposite bits from MSB to LSB to solve Maximum XOR Pair in $O(n \log V)$), and **Aho-Corasick** (multi-pattern streaming text search).
+
+Next, read [Trie vs. Hash Map](https://algo.codefather.cn/en/compare/trie-vs-hash-map?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and practice directly on [Implement Trie (Prefix Tree)](https://algo.codefather.cn/en/problems/208-implement-trie-prefix-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Word Search](https://algo.codefather.cn/en/problems/79-word-search?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#208 Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/) (Medium)
+- [#79 Word Search](https://leetcode.com/problems/word-search/) (Medium)
+- [#139 Word Break](https://leetcode.com/problems/word-break/) (Medium)
+- [#212 Word Search II](https://leetcode.com/problems/word-search-ii/) (Hard)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Trie (Prefix Tree)?**
+**Q: How is 'Trie' pronounced, and why is it called a Prefix Tree?**
 
-Trie (Prefix Tree) operates in O(L) time and O(N·Σ) space.
+Coined from 'retrieval', it is commonly pronounced 'try' to distinguish it from 'tree'. It is called a Prefix Tree because all descendants of any node share the exact prefix along the path from the root.
 
-**Q: What is the fastest way for beginners to master Trie (Prefix Tree)?**
+**Q: Hashing a string also takes O(L)—when does a Trie beat a Hash Table?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Hash tables handle only exact lookups; Tries unlock prefix search, autocomplete, sorted traversal, longest-prefix matching, and early backtracking pruning with zero hash collisions or rehash spikes.
 
-**Q: When should I choose Trie (Prefix Tree) over alternatives?**
+**Q: Should a Trie node store its children in a fixed 26-element array or a Hash Map?**
 
-Share common string prefixes along tree edges for O(L) autocomplete, spell-check, and word search. Inside Tree Data Structures workflows, reach for Trie (Prefix Tree) whenever you see 字典树（Trie / 前缀树）, Trie (Prefix Tree), trie requirements or when a brute-force solution hits latency or timeout limits.
+For lowercase-English interview problems, a 26-element array is fastest and cleanest. In production with Unicode or sparse branching, use a Hash Map—or upgrade to a Radix Tree / Double-Array Trie.
 
-**Q: What are the most common interview pitfalls with Trie (Prefix Tree)?**
+**Q: What is a 0/1 Bitwise Trie and what problems does it solve?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+A 0/1 Trie inserts fixed-width binary representations of integers from MSB to LSB. To maximize XOR with a target number, greedily pick the opposite bit at each level in O(32) time.
 
-**Q: Where is Trie (Prefix Tree) actually used in real-world software engineering?**
+**Q: Why do production keyword filters upgrade a Trie into an Aho-Corasick automaton?**
 
-As a core building block of Tree Data Structures, Trie (Prefix Tree) powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Trie (Prefix Tree)?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Tree Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+A plain Trie restarts from the root at every text offset. Aho-Corasick adds KMP-like failure links across Trie nodes so the text scanner never backtracks, matching tens of thousands of patterns in one O(text + matches) pass.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

@@ -1,80 +1,103 @@
 # Queue (队列)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Queue — First-In First-Out (FIFO) container powering BFS level-order traversal and task queues. Typical complexities: Access O(1) front, Search O(n), Insert O(1), Delete O(1), Space O(n). Experiment directly in the interactive sandbox below.
+A Queue is a linear data structure enforcing First-In, First-Out (FIFO) fairness: new items always enter at the rear (enqueue) and leave from the front (dequeue), both in O(1) time.
+
+Queues power message brokers (Kafka, RabbitMQ), thread-pool task buffers, network packet pipelines, print spoolers, and Breadth-First Search (BFS).
+
+The #1 pitfall for beginners is faking a queue with plain array shift() or pop(0), which silently degrades dequeue to O(n). Mastering true O(1) linked or circular queues unlocks real performance.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
-## A Bubble-Tea Checkout Line
+![Queue Whiteboard Diagram](../../../../assets/whiteboard/queue-en.jpg)
 
-A Queue works like a checkout line: **First-In, First-Out (FIFO)**. Newcomers join at the rear (`enqueue`) and leave from the front (`dequeue`) in $O(1)$.
+## Understanding Queues Through a Coffee Shop Line
 
-## Step-by-Step Head-Pointer Trace
+Picture a single-lane rope line at a busy coffee counter. New customers always join at the back (`rear`), and the barista always serves whoever has been waiting longest at the front (`front`).
 
-Starting with `q = ["Task-1", "Task-2", "Task-3"]` and `head = 0`, push `"Task-4"` and dequeue using `q[head++]`:
+A **Queue** implements that exact **FIFO (First-In, First-Out)** fairness rule: `enqueue` appends at the rear, while `dequeue` and `peek` operate at the front—all in $O(1)$ time.
 
-| Step | Action | `head` | Output |
-| --- | --- | --- | --- |
-| Enqueue | Append `"Task-4"` | `0` | — |
-| Dequeue 1 | Read `q[0]`, `head++` | `1` | `"Task-1"` |
-| Dequeue 2 | Read `q[1]`, `head++` | `2` | `"Task-2"` |
-| Dequeue 3–4 | Read `q[2]`, `q[3]` | `4` (done) | `"Task-3"`, `"Task-4"` |
+## The Hidden O(n) Trap of Array shift()
 
-## Watch Out for `Array.shift()` in JavaScript
+A classic beginner mistake in JavaScript or Python is faking a queue with `arr.push()` and `arr.shift()` (or `list.pop(0)`). Removing index `0` from a plain contiguous array forces every remaining element to shift left one slot—turning every single dequeue into $O(n)$ and turning a linear BFS over 100,000 nodes into a slow $O(n^2)$ timeout.
 
-Calling `Array.shift()` in JS (or `list.pop(0)` in Python) shifts every remaining item left in $O(n)$, degrading BFS to $O(V^2)$! Using a `head` cursor, a ring buffer, or Python's `collections.deque` keeps every dequeue strictly $O(1)$.
+![Array shift() O(n) shifting trap vs O(1) linked queue pointer advance](../../../../assets/whiteboard/queue-shift-trap-en.jpg)
 
-## Multi-Language Implementations
+Real $O(1)$ queues take one of two routes: a **Linked Queue** with `head` and `tail` pointers (zero shifting, unbounded growth) or a **Circular Array Queue** advancing indices via modulo arithmetic (zero shifting plus top CPU cache locality—covered in depth in [Circular Queue](https://algo.codefather.cn/en/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)).
+
+| Operation | True Queue Mechanics (Linked / Circular) | Time Complexity |
+| --- | --- | --- |
+| `enqueue(x)` | Append at `tail` and advance rear pointer | $O(1)$ |
+| `dequeue()` | Remove `head` element and advance front pointer | $O(1)$ |
+| `peek()` | Inspect `head` element without removal | $O(1)$ |
+| `isEmpty()` | Check whether count equals 0 | $O(1)$ |
+| Search middle item | Scan sequentially from front to rear | $O(n)$ |
+| Anti-pattern `arr.shift()` | Pop index 0 and shift all remaining elements | $O(n)$ (avoid!) |
+
+## Real-World Engineering Applications
+
+Message brokers like **Kafka, RabbitMQ, and RocketMQ** place durable FIFO queues between traffic spikes and databases, absorbing sudden bursts in $O(1)$ while downstream workers drain messages at a safe steady pace.
+
+Thread pools (Java `ThreadPoolExecutor`) and Go buffered `channel`s queue incoming jobs whenever workers are saturated. In algorithms, queues drive [Breadth-First Search (BFS)](https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), guaranteeing shortest unweighted paths by expanding nodes strictly layer by layer.
+
+![BFS ripples outward level-by-level using a FIFO queue](../../../../assets/whiteboard/bfs-en.jpg)
+
+OS network buffers, disk I/O schedulers, and printer spoolers also rely on FIFO queues to ensure fairness without starvation.
+
+## Queue vs. Stack and Deque
+
+Swapping a [Stack](https://algo.codefather.cn/en/data/linear/stack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) for a Queue transforms DFS into BFS overnight. Review full trade-offs in [Stack vs. Queue](https://algo.codefather.cn/en/compare/stack-vs-queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [BFS vs. DFS](https://algo.codefather.cn/en/compare/bfs-vs-dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning). Whenever you need $O(1)$ additions or removals at *both* ends, upgrade to a [Deque](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On: True O(1) Linked Queue & Two-Stack Queue
+
+### 1. O(1) Linked Queue With Head & Tail Pointers
+
+Watch the two edge cases: inserting into an empty queue sets both `head` and `tail` to the new node, and dequeuing the final node resets `tail` back to `null`.
+
+#### 💻 True O(1) Linked Queue
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-# 使用列表实现队列
-class Queue:
+class QNode:
+    def __init__(self, val):
+        self.val = val
+        self.next = None
+
+
+class LinkedQueue:
     def __init__(self):
-        self.items = []
-    
-    # 入队操作 - O(1)
-    def enqueue(self, item):
-        self.items.append(item)
-    
-    # 出队操作 - O(n)，因为需要移动列表中的所有元素
+        self.head = None
+        self.tail = None
+        self.size = 0
+
+    def enqueue(self, val) -> None:
+        node = QNode(val)
+        if not self.tail:
+            self.head = self.tail = node
+        else:
+            self.tail.next = node
+            self.tail = node
+        self.size += 1
+
     def dequeue(self):
-        if self.is_empty():
-            return "队列为空"
-        return self.items.pop(0)
-    
-    # 查看队首元素而不移除 - O(1)
-    def front(self):
-        if self.is_empty():
-            return "队列为空"
-        return self.items[0]
-    
-    # 检查队列是否为空 - O(1)
-    def is_empty(self):
-        return len(self.items) == 0
-    
-    # 获取队列的大小 - O(1)
-    def size(self):
-        return len(self.items)
-    
-    # 清空队列 - O(1)
-    def clear(self):
-        self.items = []
-        
-# 使用例子
-queue = Queue()
-queue.enqueue("编")
-queue.enqueue("程")
-queue.enqueue("导")
-print("队首元素:", queue.front())  # 输出: 队首元素: 编
-print("出队:", queue.dequeue())  # 输出: 出队: 编
-print("是否为空:", queue.is_empty())  # 输出: 是否为空: False
-print("队列大小:", queue.size())  # 输出: 队列大小: 2
+        if not self.head:
+            raise IndexError("空队列无法出队")
+        val = self.head.val
+        self.head = self.head.next
+        if not self.head:
+            self.tail = None
+        self.size -= 1
+        return val
+
+    def peek(self):
+        if not self.head:
+            raise IndexError("空队列无法查看队头")
+        return self.head.val
 ```
 
 </details>
@@ -83,59 +106,64 @@ print("队列大小:", queue.size())  # 输出: 队列大小: 2
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 使用数组实现队列
-class Queue {
-  constructor() {
-    this.items = [];
-  }
-  
-  // 入队操作 - O(1)
-  enqueue(element) {
-    this.items.push(element);
-  }
-  
-  // 出队操作 - O(1)
-  dequeue() {
-    if (this.isEmpty()) {
-      return "队列为空";
-    }
-    return this.items.shift();
-  }
-  
-  // 查看队首元素而不移除 - O(1)
-  front() {
-    if (this.isEmpty()) {
-      return "队列为空";
-    }
-    return this.items[0];
-  }
-  
-  // 检查队列是否为空 - O(1)
-  isEmpty() {
-    return this.items.length === 0;
-  }
-  
-  // 获取队列的大小 - O(1)
-  size() {
-    return this.items.length;
-  }
-  
-  // 清空队列 - O(1)
-  clear() {
-    this.items = [];
+class QNode {
+  constructor(val) {
+    this.val = val;
+    this.next = null;
   }
 }
 
-// 使用例子
-const queue = new Queue();
-queue.enqueue("编");
-queue.enqueue("程");
-queue.enqueue("导");
-queue.enqueue("航");
-console.log("队首元素:", queue.front()); // 输出: 队首元素: 编
-console.log("出队:", queue.dequeue()); // 输出: 出队: 编
-console.log("是否为空:", queue.isEmpty()); // 输出: 是否为空: false
-console.log("队列大小:", queue.size()); // 输出: 队列大小: 2
+class LinkedQueue {
+  constructor() {
+    this.head = null;
+    this.tail = null;
+    this.size = 0;
+  }
+
+  // O(1) 队尾入队
+  enqueue(val) {
+    const node = new QNode(val);
+    if (!this.tail) {
+      this.head = this.tail = node;
+    } else {
+      this.tail.next = node;
+      this.tail = node;
+    }
+    this.size++;
+  }
+
+  // O(1) 队头出队，彻底告别 arr.shift() 的 O(n) 搬移
+  dequeue() {
+    if (!this.head) throw new Error("空队列无法出队");
+    const val = this.head.val;
+    this.head = this.head.next;
+    if (!this.head) this.tail = null; // 删掉最后一个节点时同步重置 tail
+    this.size--;
+    return val;
+  }
+
+  peek() {
+    if (!this.head) throw new Error("空队列无法查看队头");
+    return this.head.val;
+  }
+
+  isEmpty() {
+    return this.size === 0;
+  }
+}
+
+// 运行演示与自测
+const q = new LinkedQueue();
+q.enqueue("订单A");
+q.enqueue("订单B");
+q.enqueue("订单C");
+const first = q.dequeue();
+const second = q.dequeue();
+q.enqueue("订单D");
+const third = q.dequeue();
+const fourth = q.dequeue();
+console.log("依次出队:", [first, second, third, fourth], "已空:", q.isEmpty());
+console.log(first === "订单A" && fourth === "订单D" && q.isEmpty() ? "✅ O(1) 链式队列运行通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -144,60 +172,41 @@ console.log("队列大小:", queue.size()); // 输出: 队列大小: 2
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Queue
-// 使用数组实现队列
-class Queue {
-  constructor() {
-    this.items = [];
-  }
-  
-  // 入队操作 - O(1)
-  enqueue(element) {
-    this.items.push(element);
-  }
-  
-  // 出队操作 - O(1)
-  dequeue() {
-    if (this.isEmpty()) {
-      return "队列为空";
-    }
-    return this.items.shift();
-  }
-  
-  // 查看队首元素而不移除 - O(1)
-  front() {
-    if (this.isEmpty()) {
-      return "队列为空";
-    }
-    return this.items[0];
-  }
-  
-  // 检查队列是否为空 - O(1)
-  isEmpty() {
-    return this.items.length === 0;
-  }
-  
-  // 获取队列的大小 - O(1)
-  size() {
-    return this.items.length;
-  }
-  
-  // 清空队列 - O(1)
-  clear() {
-    this.items = [];
-  }
+class QNode<T> {
+  public next: QNode<T> | null = null;
+  constructor(public val: T) {}
 }
 
-// 使用例子
-const queue = new Queue();
-queue.enqueue("编");
-queue.enqueue("程");
-queue.enqueue("导");
-queue.enqueue("航");
-console.log("队首元素:", queue.front()); // 输出: 队首元素: 编
-console.log("出队:", queue.dequeue()); // 输出: 出队: 编
-console.log("是否为空:", queue.isEmpty()); // 输出: 是否为空: false
-console.log("队列大小:", queue.size()); // 输出: 队列大小: 2
+class LinkedQueue<T> {
+  private head: QNode<T> | null = null;
+  private tail: QNode<T> | null = null;
+  public size = 0;
+
+  enqueue(val: T): void {
+    const node = new QNode<T>(val);
+    if (!this.tail) {
+      this.head = this.tail = node;
+    } else {
+      this.tail.next = node;
+      this.tail = node;
+    }
+    this.size++;
+  }
+
+  dequeue(): T {
+    if (!this.head) throw new Error("Queue is empty");
+    const val = this.head.val;
+    this.head = this.head.next;
+    if (!this.head) this.tail = null;
+    this.size--;
+    return val;
+  }
+
+  peek(): T {
+    if (!this.head) throw new Error("Queue is empty");
+    return this.head.val;
+  }
+}
 ```
 
 </details>
@@ -206,98 +215,39 @@ console.log("队列大小:", queue.size()); // 输出: 队列大小: 2
 <summary><b>Java</b></summary>
 
 ```java
-import java.util.NoSuchElementException;
-
-// 使用数组实现队列
-public class Queue<T> {
-    private Object[] elements;
-    private int front = 0;
-    private int rear = -1;
-    private int size = 0;
-    private static final int DEFAULT_CAPACITY = 10;
-    
-    public Queue() {
-        elements = new Object[DEFAULT_CAPACITY];
+public class LinkedQueue<T> {
+    private static class Node<T> {
+        T val;
+        Node<T> next;
+        Node(T val) { this.val = val; }
     }
-    
-    // 入队操作 - O(1)，考虑扩容则为均摊O(1)
-    public void enqueue(T element) {
-        ensureCapacity();
-        rear = (rear + 1) % elements.length;
-        elements[rear] = element;
+
+    private Node<T> head, tail;
+    private int size = 0;
+
+    public void enqueue(T val) {
+        Node<T> node = new Node<>(val);
+        if (tail == null) {
+            head = tail = node;
+        } else {
+            tail.next = node;
+            tail = node;
+        }
         size++;
     }
-    
-    // 出队操作 - O(1)
-    @SuppressWarnings("unchecked")
-    public T dequeue() {
-        if (isEmpty()) {
-            throw new NoSuchElementException("队列为空");
-        }
-        T element = (T) elements[front];
-        elements[front] = null;
-        front = (front + 1) % elements.length;
-        size--;
-        return element;
-    }
-    
-    // 查看队首元素而不移除 - O(1)
-    @SuppressWarnings("unchecked")
-    public T front() {
-        if (isEmpty()) {
-            throw new NoSuchElementException("队列为空");
-        }
-        return (T) elements[front];
-    }
-    
-    // 检查队列是否为空 - O(1)
-    public boolean isEmpty() {
-        return size == 0;
-    }
-    
-    // 获取队列的大小 - O(1)
-    public int size() {
-        return size;
-    }
-    
-    // 清空队列 - O(n)
-    public void clear() {
-        for (int i = 0; i < elements.length; i++) {
-            elements[i] = null;
-        }
-        front = 0;
-        rear = -1;
-        size = 0;
-    }
-    
-    // 确保容量足够，如果不够则扩容
-    private void ensureCapacity() {
-        if (size == elements.length) {
-            int newCapacity = elements.length * 2;
-            Object[] newElements = new Object[newCapacity];
-            
-            for (int i = 0; i < size; i++) {
-                newElements[i] = elements[(front + i) % elements.length];
-            }
-            
-            elements = newElements;
-            front = 0;
-            rear = size - 1;
-        }
-    }
-}
 
-// 使用例子
-class QueueExample {
-    public static void main(String[] args) {
-        Queue<String> queue = new Queue<>();
-        queue.enqueue("编");
-        queue.enqueue("程");
-        queue.enqueue("导");
-        System.out.println("队首元素: " + queue.front()); // 输出: 队首元素: 编
-        System.out.println("出队: " + queue.dequeue()); // 输出: 出队: 编
-        System.out.println("队列大小: " + queue.size()); // 输出: 队列大小: 2
-        System.out.println("是否为空: " + queue.isEmpty()); // 输出: 是否为空: false
+    public T dequeue() {
+        if (head == null) throw new IllegalStateException("Queue is empty");
+        T val = head.val;
+        head = head.next;
+        if (head == null) tail = null;
+        size--;
+        return val;
+    }
+
+    public T peek() {
+        if (head == null) throw new IllegalStateException("Queue is empty");
+        return head.val;
     }
 }
 ```
@@ -308,64 +258,49 @@ class QueueExample {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-#include <vector>
 #include <stdexcept>
 
 template <typename T>
-class Queue {
-private:
-    std::vector<T> items;
-    
-public:
-    // 入队
-    void enqueue(T item) {
-        items.push_back(item);
-    }
-    
-    // 出队
-    T dequeue() {
-        if (isEmpty()) {
-            throw std::runtime_error("队列为空");
-        }
-        T item = items.front();
-        items.erase(items.begin());
-        return item;
-    }
-    
-    // 查看队头
-    T front() {
-        if (isEmpty()) {
-            throw std::runtime_error("队列为空");
-        }
-        return items.front();
-    }
-    
-    // 判断队列是否为空
-    bool isEmpty() {
-        return items.empty();
-    }
-    
-    // 获取队列大小
-    size_t size() {
-        return items.size();
-    }
-};
+class LinkedQueue {
+    struct Node {
+        T val;
+        Node* next = nullptr;
+        explicit Node(const T& v) : val(v) {}
+    };
 
-int main() {
-    Queue<int> queue;
-    
-    queue.enqueue(10);
-    queue.enqueue(20);
-    queue.enqueue(30);
-    
-    std::cout << "队头元素: " << queue.front() << std::endl; // 输出: 10
-    std::cout << "出队的元素: " << queue.dequeue() << std::endl; // 输出: 10
-    std::cout << "队列大小: " << queue.size() << std::endl; // 输出: 2
-    std::cout << "队列是否为空: " << (queue.isEmpty() ? "是" : "否") << std::endl; // 输出: 否
-    
-    return 0;
-}
+    Node* head = nullptr;
+    Node* tail = nullptr;
+    int count = 0;
+
+public:
+    ~LinkedQueue() {
+        while (head) dequeue();
+    }
+
+    void enqueue(const T& val) {
+        Node* node = new Node(val);
+        if (!tail) {
+            head = tail = node;
+        } else {
+            tail->next = node;
+            tail = node;
+        }
+        ++count;
+    }
+
+    T dequeue() {
+        if (!head) throw std::underflow_error("Queue is empty");
+        Node* old = head;
+        T val = old->val;
+        head = head->next;
+        if (!head) tail = nullptr;
+        delete old;
+        --count;
+        return val;
+    }
+
+    bool empty() const { return count == 0; }
+};
 ```
 
 </details>
@@ -376,196 +311,322 @@ int main() {
 ```go
 package main
 
-import (
-    "errors"
-    "fmt"
-)
+import "errors"
 
-// Queue 结构体
-type Queue struct {
-    items []interface{}
+type qNode struct {
+	val  int
+	next *qNode
 }
 
-// 创建新队列
-func NewQueue() *Queue {
-    return &Queue{
-        items: []interface{}{},
+type LinkedQueue struct {
+	head *qNode
+	tail *qNode
+	size int
+}
+
+func (q *LinkedQueue) Enqueue(val int) {
+	node := &qNode{val: val}
+	if q.tail == nil {
+		q.head = node
+		q.tail = node
+	} else {
+		q.tail.next = node
+		q.tail = node
+	}
+	q.size++
+}
+
+func (q *LinkedQueue) Dequeue() (int, error) {
+	if q.head == nil {
+		return 0, errors.New("queue is empty")
+	}
+	val := q.head.val
+	q.head = q.head.next
+	if q.head == nil {
+		q.tail = nil
+	}
+	q.size--
+	return val, nil
+}
+```
+
+</details>
+
+
+### 2. Classic Interview Design: Queue Using Two Stacks (LC 232)
+
+Push incoming items onto `inStack`. When `outStack` is empty on a dequeue or peek, pour every item from `inStack` into `outStack`—reversing LIFO twice produces FIFO order! Because each element moves across the two stacks at most once, every operation achieves **amortized $O(1)$** time.
+
+![Two-stack lazy pour turning LIFO twice into amortized O(1) FIFO](../../../../assets/whiteboard/queue-two-stacks-en.jpg)
+
+#### 💻 Classic Interview: Amortized O(1) Queue via Two Stacks
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+class MyQueueByStacks:
+    def __init__(self):
+        self.in_stack = []
+        self.out_stack = []
+
+    def _pour_if_needed(self) -> None:
+        if not self.out_stack:
+            while self.in_stack:
+                self.out_stack.append(self.in_stack.pop())
+
+    def enqueue(self, val) -> None:
+        self.in_stack.append(val)
+
+    def dequeue(self):
+        self._pour_if_needed()
+        if not self.out_stack:
+            raise IndexError("队列为空")
+        return self.out_stack.pop()
+
+    def peek(self):
+        self._pour_if_needed()
+        return self.out_stack[-1]
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+class MyQueueByStacks {
+  constructor() {
+    this.inStack = [];  // 专管入队
+    this.outStack = []; // 专管出队
+  }
+
+  // 仅当 outStack 为空时，一次性把 inStack 全倒过去，保证 FIFO 顺序与均摊 O(1)
+  _pourIfNeeded() {
+    if (this.outStack.length === 0) {
+      while (this.inStack.length > 0) {
+        this.outStack.push(this.inStack.pop());
+      }
     }
+  }
+
+  enqueue(val) {
+    this.inStack.push(val);
+  }
+
+  dequeue() {
+    this._pourIfNeeded();
+    if (this.outStack.length === 0) throw new Error("队列为空");
+    return this.outStack.pop();
+  }
+
+  peek() {
+    this._pourIfNeeded();
+    return this.outStack[this.outStack.length - 1];
+  }
+
+  isEmpty() {
+    return this.inStack.length === 0 && this.outStack.length === 0;
+  }
 }
 
-// Enqueue 入队
-func (q *Queue) Enqueue(item interface{}) {
-    q.items = append(q.items, item)
-}
+// 运行演示与自测（交叉入队出队检验保序能力）
+const q = new MyQueueByStacks();
+q.enqueue(1);
+q.enqueue(2);
+const a = q.dequeue(); // 触发倒栈，弹出 1
+q.enqueue(3);          // 3 留在 inStack，绝不能提前压到 outStack 里的 2 上面
+const b = q.dequeue(); // 弹出 2
+const c = q.dequeue(); // outStack 空了再倒 3，弹出 3
+console.log("交叉出队顺序:", [a, b, c], "已空:", q.isEmpty());
+console.log(a === 1 && b === 2 && c === 3 && q.isEmpty() ? "✅ 双栈队列保序测试通过" : "❌ 检查实现");
+```
 
-// Dequeue 出队
-func (q *Queue) Dequeue() (interface{}, error) {
-    if q.IsEmpty() {
-        return nil, errors.New("队列为空")
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+class MyQueueByStacks<T> {
+  private inStack: T[] = [];
+  private outStack: T[] = [];
+
+  private pourIfNeeded(): void {
+    if (this.outStack.length === 0) {
+      while (this.inStack.length > 0) {
+        this.outStack.push(this.inStack.pop() as T);
+      }
     }
-    
-    item := q.items[0]
-    q.items = q.items[1:]
-    return item, nil
-}
+  }
 
-// Front 查看队头
-func (q *Queue) Front() (interface{}, error) {
-    if q.IsEmpty() {
-        return nil, errors.New("队列为空")
-    }
-    
-    return q.items[0], nil
-}
+  enqueue(val: T): void {
+    this.inStack.push(val);
+  }
 
-// IsEmpty 判断队列是否为空
-func (q *Queue) IsEmpty() bool {
-    return len(q.items) == 0
-}
+  dequeue(): T {
+    this.pourIfNeeded();
+    if (this.outStack.length === 0) throw new Error("Queue is empty");
+    return this.outStack.pop() as T;
+  }
 
-// Size 获取队列大小
-func (q *Queue) Size() int {
-    return len(q.items)
-}
-
-func main() {
-    queue := NewQueue()
-    
-    queue.Enqueue(10)
-    queue.Enqueue(20)
-    queue.Enqueue(30)
-    
-    front, _ := queue.Front()
-    fmt.Println("队头元素:", front) // 输出: 10
-    
-    dequeued, _ := queue.Dequeue()
-    fmt.Println("出队的元素:", dequeued) // 输出: 10
-    
-    fmt.Println("队列大小:", queue.Size()) // 输出: 2
-    fmt.Println("队列是否为空:", queue.IsEmpty()) // 输出: false
+  peek(): T {
+    this.pourIfNeeded();
+    return this.outStack[this.outStack.length - 1];
+  }
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
 
-#define MAX_SIZE 100
+public class MyQueueByStacks {
+    private final Deque<Integer> inStack = new ArrayDeque<>();
+    private final Deque<Integer> outStack = new ArrayDeque<>();
 
-typedef struct {
-    int items[MAX_SIZE];
-    int front;
-    int rear;
-    int size;
-} Queue;
-
-// 初始化队列
-void initialize(Queue *queue) {
-    queue->front = 0;
-    queue->rear = 0;
-    queue->size = 0;
-}
-
-// 判断队列是否为空
-bool isEmpty(Queue *queue) {
-    return queue->size == 0;
-}
-
-// 判断队列是否已满
-bool isFull(Queue *queue) {
-    return queue->size == MAX_SIZE;
-}
-
-// 获取队列大小
-int size(Queue *queue) {
-    return queue->size;
-}
-
-// 入队
-void enqueue(Queue *queue, int item) {
-    if (isFull(queue)) {
-        printf("队列已满，无法入队\n");
-        return;
+    private void pourIfNeeded() {
+        if (outStack.isEmpty()) {
+            while (!inStack.isEmpty()) outStack.push(inStack.pop());
+        }
     }
-    
-    queue->items[queue->rear] = item;
-    queue->rear = (queue->rear + 1) % MAX_SIZE; // 循环队列
-    queue->size++;
-}
 
-// 出队
-int dequeue(Queue *queue) {
-    if (isEmpty(queue)) {
-        printf("队列为空，无法出队\n");
-        return -1;
+    public void enqueue(int val) {
+        inStack.push(val);
     }
-    
-    int item = queue->items[queue->front];
-    queue->front = (queue->front + 1) % MAX_SIZE; // 循环队列
-    queue->size--;
-    return item;
-}
 
-// 查看队头元素
-int front(Queue *queue) {
-    if (isEmpty(queue)) {
-        printf("队列为空，无法查看队头\n");
-        return -1;
+    public int dequeue() {
+        pourIfNeeded();
+        return outStack.pop();
     }
-    
-    return queue->items[queue->front];
-}
 
-int main() {
-    Queue queue;
-    initialize(&queue);
-    
-    enqueue(&queue, 10);
-    enqueue(&queue, 20);
-    enqueue(&queue, 30);
-    
-    printf("队头元素: %d\n", front(&queue)); // 输出: 10
-    printf("出队的元素: %d\n", dequeue(&queue)); // 输出: 10
-    printf("队列大小: %d\n", size(&queue)); // 输出: 2
-    printf("队列是否为空: %s\n", isEmpty(&queue) ? "是" : "否"); // 输出: 否
-    
-    return 0;
+    public int peek() {
+        pourIfNeeded();
+        return outStack.peek();
+    }
+
+    public boolean isEmpty() {
+        return inStack.isEmpty() && outStack.isEmpty();
+    }
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <stack>
+
+class MyQueueByStacks {
+    std::stack<int> inStack, outStack;
+
+    void pourIfNeeded() {
+        if (outStack.empty()) {
+            while (!inStack.empty()) {
+                outStack.push(inStack.top());
+                inStack.pop();
+            }
+        }
+    }
+
+public:
+    void enqueue(int val) { inStack.push(val); }
+
+    int dequeue() {
+        pourIfNeeded();
+        int val = outStack.top();
+        outStack.pop();
+        return val;
+    }
+
+    int peek() {
+        pourIfNeeded();
+        return outStack.top();
+    }
+
+    bool empty() const { return inStack.empty() && outStack.empty(); }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+type MyQueueByStacks struct {
+	inStack  []int
+	outStack []int
+}
+
+func (q *MyQueueByStacks) pourIfNeeded() {
+	if len(q.outStack) == 0 {
+		for len(q.inStack) > 0 {
+			n := len(q.inStack) - 1
+			q.outStack = append(q.outStack, q.inStack[n])
+			q.inStack = q.inStack[:n]
+		}
+	}
+}
+
+func (q *MyQueueByStacks) Enqueue(val int) {
+	q.inStack = append(q.inStack, val)
+}
+
+func (q *MyQueueByStacks) Dequeue() int {
+	q.pourIfNeeded()
+	n := len(q.outStack) - 1
+	val := q.outStack[n]
+	q.outStack = q.outStack[:n]
+	return val
+}
+```
+
+</details>
+
+
+## Queue Variants & What to Learn Next
+
+1. Continue immediately to [Deque](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), [Circular Queue](https://algo.codefather.cn/en/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and [Priority Queue](https://algo.codefather.cn/en/data/linear/priorityQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. Apply your FIFO queue directly to [Breadth-First Search (BFS)](https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and solve [Binary Tree Level Order Traversal](https://algo.codefather.cn/en/problems/102-binary-tree-level-order-traversal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) plus [Rotting Oranges](https://algo.codefather.cn/en/problems/994-rotting-oranges?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#102 Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/) (Medium)
+- [#994 Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) (Medium)
+- [#200 Number of Islands](https://leetcode.com/problems/number-of-islands/) (Medium)
+- [#207 Course Schedule](https://leetcode.com/problems/course-schedule/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Queue?**
+**Q: JavaScript has no built-in Queue class—how do I write a true O(1) queue in interviews?**
 
-Queue operates in O(1) time and O(n) space.
+For one-shot interview BFS, a plain array with a monotonically advancing head index (q[head++]) gives two-line O(1) performance. For long-lived services, use a linked queue or circular ring buffer so dequeued slots get reclaimed.
 
-**Q: What is the fastest way for beginners to master Queue?**
+**Q: Why do interviewers frequently ask 'Implement Queue using Stacks' and vice versa?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+They test whether you truly grasp LIFO vs. FIFO, handle state invariants cleanly (lazy pouring only when outStack is empty), and reason rigorously about amortized O(1) complexity.
 
-**Q: When should I choose Queue over alternatives?**
+**Q: How do Queue, Deque, Circular Queue, and Priority Queue differ?**
 
-First-In First-Out (FIFO) container powering BFS level-order traversal and task queues. Inside Linear Data Structures workflows, reach for Queue whenever you see 队列, Queue, queue requirements or when a brute-force solution hits latency or timeout limits.
+A regular Queue is FIFO (rear in, front out); a Deque supports O(1) operations at both ends; a Circular Queue implements a fixed-capacity queue inside a wrapping ring array; a Priority Queue dequeues the highest-priority element in O(log n) regardless of arrival order.
 
-**Q: What are the most common interview pitfalls with Queue?**
+**Q: Why do production backend systems prefer bounded queues with backpressure over unbounded queues?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Unbounded queues absorb traffic silently until RAM runs out and crashes the process. Bounded queues enforce backpressure—rejecting, shedding, or throttling excess load to keep the core service healthy.
 
-**Q: Where is Queue actually used in real-world software engineering?**
+**Q: Which Queue implementations should I pick in Java?**
 
-As a core building block of Linear Data Structures, Queue powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Queue?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Linear Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+For single-threaded code and interviews, choose ArrayDeque for top cache performance. For concurrent producer-consumer pipelines, use bounded ArrayBlockingQueue, LinkedBlockingQueue, or lock-free ConcurrentLinkedQueue.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

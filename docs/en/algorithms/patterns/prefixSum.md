@@ -1,68 +1,88 @@
 # Prefix Sum (前缀和)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Prefix Sum — Precompute cumulative sums in O(n) for O(1) range-sum queries and O(n) Subarray Sum Equals K. It runs in O(n) / O(1) time and O(n) space, making it a staple technique for coding interviews and production systems.
+Prefix Sum precomputes a cumulative sum array in O(n) so any contiguous range-sum query over [L, R] finishes with a single O(1) subtraction instead of an O(n) loop. Trading O(n) extra space for constant-time queries—and pairing it with a hash map—also cracks subarray-sum counting even when negative numbers are present.
+
+It powers BI analytics range dashboards, computer vision summed-area tables (integral images), and weighted random load balancers.
+
+The #1 rule for beginners is to allocate length n + 1 with pre[0] = 0: that single sentinel collapses every edge case into one bug-free formula, pre[R + 1] - pre[L].
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Interview Patterns | `O(n) / O(1)` | `O(n)` | `O(n) / O(1)` |
 
-## Starting from a Daily Expense Ledger
+![Prefix Sum Whiteboard Diagram](../../../../assets/whiteboard/prefixSum-en.jpg)
 
-Suppose you write down five days of daily spending: `[3, 1, 4, 2, 5]`. Answering one query for days 2 through 4 is easy, but answering 100,000 range-sum queries by looping each time blows up to $O(n \cdot q)$ and times out.
+## The Running-Ledger Trick Behind Fast Range Queries
 
-Instead, precompute one cumulative column—a **Prefix Sum array `pre`**—recording total spending from day 1 up to each day in a single $O(n)$ pass. Every future range query `[L, R]` collapses to one $O(1)$ subtraction!
+Suppose your analytics service records four consecutive days of revenue: `[2, 1, 4, 3]` (indices `0..3`). Answering a single query for days `1..3` (`1 + 4 + 3 = 8`) takes a blink. Yet when dashboards fire hundreds of thousands of arbitrary `[L, R]` queries per second, looping from `L` to `R` on every call blows up to $O(n \cdot q)$.
 
-## Why We Always Add a Leading `pre[0] = 0`
+Instead of recomputing overlapping additions, build one cumulative ledger—a **Prefix Sum** array `pre`—in a single $O(n)$ pass. Every future range sum then reduces to one instant $O(1)$ subtraction.
 
-For `nums = [3, 1, 4, 2, 5]`, build `pre` of length `n + 1` where `pre[i]` stores the sum of the first `i` elements:
+![Prefix Sum O(1) range queries and Difference Array O(1) batch range updates](../../../../assets/whiteboard/array-prefix-diff-en.jpg)
 
-| Entry | `pre[0]` | `pre[1]` | `pre[2]` | `pre[3]` | `pre[4]` | `pre[5]` |
-| --- | --- | --- | --- | --- | --- | --- |
-| Element | (empty) | `3` | `1` | `4` | `2` | `5` |
-| Cumulative `pre` | `0` | `3` | `4` | `8` | `10` | `15` |
+## Why Length n + 1 With a Leading Zero Changes Everything
 
-Every closed interval sum now uses one branch-free formula:
+Look at the whiteboard above: `nums = [2, 1, 4, 3]` has length `4`, yet `pre = [0, 2, 3, 7, 10]` allocates length `5` with `pre[0] = 0`. Defining `pre[i]` as the sum of the first `i` elements (`nums[0 .. i - 1]`) collapses every inclusive range query `[L, R]` into one universal formula with zero `if (L === 0)` branches:
 
-$$\text{sum}(L, R) = pre[R + 1] - pre[L]$$
+$$\text{sum}(L, R) = \text{pre}[R + 1] - \text{pre}[L]$$
 
-Querying `[1, 3]` yields `pre[4] - pre[1] = 10 - 3 = 7`, and querying `[0, 2]` yields `pre[3] - pre[0] = 8 - 0 = 8`—no `if (L === 0)` special case needed!
+| Query `[L, R]` | Elements | Formula `pre[R + 1] - pre[L]` | Result |
+| --- | --- | --- | --- |
+| `[1, 3]` | `1, 4, 3` | `pre[4] - pre[1] = 10 - 2` | `8` |
+| `[0, 2]` | `2, 1, 4` | `pre[3] - pre[0] = 7 - 0` | `7` |
+| `[2, 2]` | `4` | `pre[3] - pre[2] = 7 - 3` | `4` |
+| `[0, 3]` | `2, 1, 4, 3` | `pre[4] - pre[0] = 10 - 0` | `10` |
 
-## The Interview Combo: Prefix Sum + Hash Map (Handles Negatives!)
+## Prefix Sum + HashMap: Solving Subarray Sum With Negatives
 
-Where Sliding Window breaks on negative numbers, **Prefix Sum + Hash Map** solves "Subarray Sum Equals K" (LeetCode 560) cleanly in $O(n)$ time. Since `pre[j + 1] - pre[i] = k` rearranges to `pre[i] = pre[j + 1] - k`, as you maintain the running sum `sum`, simply ask how many earlier positions had prefix sum `sum - k`.
+When negative numbers enter an array, [Sliding Window](https://algo.codefather.cn/en/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) loses monotonicity. Prefix Sum + HashMap solves **Subarray Sum Equals K (LC 560)** effortlessly by rewriting the range condition:
 
-Tracing `nums = [1, 2, 3, -1, 1]` with `k = 3` starting from `count = {0: 1}`:
+![Prefix Sum + HashMap querying curSum - K counts to solve Subarray Sum Equals K with negatives](../../../../assets/whiteboard/prefixSum-hashmap-k-en.jpg)
 
-| Step | `x` | Running `sum` | Hits for `sum - 3` | `ans` | Map `count` |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `1` | `1` | `-2` → `0` | `0` | `{0:1, 1:1}` |
-| 2 | `2` | `3` | `0` → `1` (`[1, 2]`) | `1` | `{0:1, 1:1, 3:1}` |
-| 3 | `3` | `6` | `3` → `1` (`[3]`) | `2` | `{0:1, 1:1, 3:1, 6:1}` |
-| 4 | `-1` | `5` | `2` → `0` | `2` | `{0:1, 1:1, 3:1, 6:1, 5:1}` |
-| 5 | `1` | `6` | `3` → `1` (`[3, -1, 1]`) | `3` | `{0:1, 1:1, 3:1, 6:2, 5:1}` |
+$$\text{pre}[j + 1] - \text{pre}[i] = K \iff \text{pre}[i] = \text{pre}[j + 1] - K$$
 
-## Two Common Pitfalls
+As you sweep left to right accumulating `curSum`, simply ask a hash map how many earlier prefixes equaled `curSum - K`, add that count to the answer, and then record `curSum` in the map.
 
-Never forget to initialize `count` with `{0: 1}` (otherwise subarrays starting at index `0` are missed), and always **query `count.get(sum - k)` before inserting `sum`** (otherwise `k = 0` wrongly matches every index with itself).
+**Always seed the map with `map.set(0, 1)` before the loop** so subarrays starting at index `0` whose sum equals `K` are counted properly.
 
-## Multi-Language Implementations
+| Technique | Build Time | Range Query | Point Update | Best Fit |
+| --- | --- | --- | --- | --- |
+| Direct loop | $O(1)$ | $O(n)$ | $O(1)$ | Tiny input or rare queries |
+| 1D Prefix Sum | $O(n)$ | $O(1)$ | $O(n)$ | Static array with heavy range queries |
+| 2D Prefix Sum | $O(mn)$ | $O(1)$ | $O(mn)$ | Static grid submatrix sums |
+| Prefix Sum + HashMap | $O(n)$ online | $O(n)$ total | N/A | Exact subarray sum counts with negatives |
+| Fenwick / Segment Tree | $O(n)$ | $O(\log n)$ | $O(\log n)$ | Interleaved frequent updates and queries |
+
+## Where Prefix Sums Power Real-World Engineering
+
+**Computer Vision Integral Images (Summed-Area Tables)** power Viola-Jones face detectors, OpenCV box filters, and GPU area sampling by turning any rectangular pixel-block average into four $O(1)$ table lookups regardless of kernel radius.
+
+**BI & Financial Time-Series Dashboards** pre-aggregate cumulative daily totals so arbitrary user-selected date ranges resolve with a single subtraction. **Weighted Random Load Balancers & Ad Auctions** convert server weights `[10, 30, 60]` into prefix sums `[10, 40, 100]` and use [Binary Search](https://algo.codefather.cn/en/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to pick a weighted bucket in $O(\log n)$. Genomics pipelines also precompute A/C/G/T prefix counts for $O(1)$ GC-content queries across chromosomes.
+
+## Prefix Sum vs. Difference Array vs. Fenwick Tree
+
+Prefix Sum and [Difference Array](https://algo.codefather.cn/en/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) are exact inverses: Prefix Sum optimizes frequent reads on static arrays, whereas Difference Array optimizes frequent batch range updates read once at the end—see [Prefix Sum vs. Difference Array](https://algo.codefather.cn/en/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning). When heavy updates and queries are interleaved, upgrade to a [Fenwick Tree](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) or [Segment Tree](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) (compare them in [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)).
+
+## Hands-On: Basic Range Sum and Subarray Sum Equals K
+
+### 1. Immutable 1D Range Sum Query
+
+#### 💻 1D Prefix Sum: O(1) Range Sum Queries (LC 303)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-from collections import defaultdict
+class PrefixSumArray:
+    def __init__(self, nums: list[int]):
+        self.pre = [0] * (len(nums) + 1)
+        for i, val in enumerate(nums):
+            self.pre[i + 1] = self.pre[i] + val
 
-def subarray_sum(nums: list[int], k: int) -> int:
-    count = defaultdict(int, {0: 1})
-    prefix = ans = 0
-    for x in nums:
-        prefix += x
-        ans += count[prefix - k]
-        count[prefix] += 1
-    return ans
+    def sum_range(self, left: int, right: int) -> int:
+        return self.pre[right + 1] - self.pre[left]
 ```
 
 </details>
@@ -71,17 +91,28 @@ def subarray_sum(nums: list[int], k: int) -> int:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// LC 560: 和为 K 的子数组个数（支持负数）
-function subarraySum(nums, k) {
-  const count = new Map([[0, 1]]);
-  let sum = 0, ans = 0;
-  for (const x of nums) {
-    sum += x;
-    ans += count.get(sum - k) || 0;
-    count.set(sum, (count.get(sum) || 0) + 1);
+class PrefixSumArray {
+  constructor(nums) {
+    // 多留一个零号哨兵位 pre[0] = 0，消灭 L = 0 边界特判
+    this.pre = new Array(nums.length + 1).fill(0);
+    for (let i = 0; i < nums.length; i++) {
+      this.pre[i + 1] = this.pre[i] + nums[i];
+    }
   }
-  return ans;
+
+  // O(1) 查询闭区间 [left, right] 的元素总和
+  sumRange(left, right) {
+    return this.pre[right + 1] - this.pre[left];
+  }
 }
+
+// 运行白板样例 [2, 1, 4, 3] 自测
+const ps = new PrefixSumArray([2, 1, 4, 3]);
+const q1 = ps.sumRange(1, 3); // 1 + 4 + 3 = 8
+const q2 = ps.sumRange(0, 2); // 2 + 1 + 4 = 7
+const q3 = ps.sumRange(2, 2); // 4
+console.log("前缀和 pre:", JSON.stringify(ps.pre), "| 区间查询:", { q1, q2, q3 });
+console.log(q1 === 8 && q2 === 7 && q3 === 4 ? "✅ 一维前缀和区间查询自测通过" : "❌ 请检查公式下标");
 ```
 
 </details>
@@ -90,15 +121,19 @@ function subarraySum(nums, k) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-export function subarraySum(nums: number[], k: number): number {
-  const count = new Map<number, number>([[0, 1]]);
-  let sum = 0, ans = 0;
-  for (const x of nums) {
-    sum += x;
-    ans += count.get(sum - k) ?? 0;
-    count.set(sum, (count.get(sum) ?? 0) + 1);
+export class PrefixSumArray {
+  private pre: number[];
+
+  constructor(nums: number[]) {
+    this.pre = new Array<number>(nums.length + 1).fill(0);
+    for (let i = 0; i < nums.length; i++) {
+      this.pre[i + 1] = this.pre[i] + nums[i];
+    }
   }
-  return ans;
+
+  sumRange(left: number, right: number): number {
+    return this.pre[right + 1] - this.pre[left];
+  }
 }
 ```
 
@@ -108,19 +143,18 @@ export function subarraySum(nums: number[], k: number): number {
 <summary><b>Java</b></summary>
 
 ```java
-import java.util.*;
+public class PrefixSumArray {
+    private final long[] pre;
 
-public class PrefixSum {
-    public static int subarraySum(int[] nums, int k) {
-        Map<Integer, Integer> count = new HashMap<>();
-        count.put(0, 1);
-        int sum = 0, ans = 0;
-        for (int x : nums) {
-            sum += x;
-            ans += count.getOrDefault(sum - k, 0);
-            count.merge(sum, 1, Integer::sum);
+    public PrefixSumArray(int[] nums) {
+        this.pre = new long[nums.length + 1];
+        for (int i = 0; i < nums.length; i++) {
+            pre[i + 1] = pre[i] + nums[i];
         }
-        return ans;
+    }
+
+    public long sumRange(int left, int right) {
+        return pre[right + 1] - pre[left];
     }
 }
 ```
@@ -132,17 +166,169 @@ public class PrefixSum {
 
 ```cpp
 #include <vector>
+
+class PrefixSumArray {
+    std::vector<long long> pre;
+
+public:
+    explicit PrefixSumArray(const std::vector<int>& nums) : pre(nums.size() + 1, 0) {
+        for (size_t i = 0; i < nums.size(); ++i) {
+            pre[i + 1] = pre[i] + nums[i];
+        }
+    }
+
+    long long sumRange(int left, int right) const {
+        return pre[right + 1] - pre[left];
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package patterns
+
+type PrefixSumArray struct {
+	pre []int64
+}
+
+func NewPrefixSumArray(nums []int) *PrefixSumArray {
+	pre := make([]int64, len(nums)+1)
+	for i, val := range nums {
+		pre[i+1] = pre[i] + int64(val)
+	}
+	return &PrefixSumArray{pre: pre}
+}
+
+func (p *PrefixSumArray) SumRange(left, right int) int64 {
+	return p.pre[right+1] - p.pre[left]
+}
+```
+
+</details>
+
+
+### 2. Prefix Sum + HashMap: Subarray Sum Equals K (LC 560)
+
+Notice the ordering inside the loop: query `curSum - k` **before** inserting `curSum`, so `k = 0` never falsely counts empty subarrays.
+
+#### 💻 Prefix Sum + HashMap: Subarray Sum Equals K (LC 560)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def subarray_sum(nums: list[int], k: int) -> int:
+    prefix_count: dict[int, int] = {0: 1}
+    cur_sum = 0
+    total = 0
+
+    for num in nums:
+        cur_sum += num
+        total += prefix_count.get(cur_sum - k, 0)
+        prefix_count[cur_sum] = prefix_count.get(cur_sum, 0) + 1
+    return total
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function subarraySum(nums, k) {
+  // 初始化空前缀 0 出现 1 次，确保从下标 0 开始凑出 k 的子数组被计入
+  const prefixCount = new Map([[0, 1]]);
+  let curSum = 0;
+  let total = 0;
+
+  for (const num of nums) {
+    curSum += num;
+    // 先查历史前缀表再写入 curSum，避免 k = 0 时把自己算进去
+    total += prefixCount.get(curSum - k) || 0;
+    prefixCount.set(curSum, (prefixCount.get(curSum) || 0) + 1);
+  }
+  return total;
+}
+
+// 运行包含负数与零的多组自测
+const s1 = subarraySum([1, 1, 1], 2);       // [1,1] 两段 -> 2
+const s2 = subarraySum([1, 2, 3], 3);       // [1,2], [3] -> 2
+const s3 = subarraySum([3, -3, 3], 3);      // [3], [3,-3,3], [3] -> 3
+const s4 = subarraySum([0, 0, 0], 0);       // 6 个子数组 -> 6
+console.log("和为 K 子数组个数:", { s1, s2, s3, s4 });
+console.log(s1 === 2 && s2 === 2 && s3 === 3 && s4 === 6 ? "✅ 前缀和配哈希表自测全部通过" : "❌ 请检查哈希表更新顺序");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function subarraySum(nums: number[], k: number): number {
+  const prefixCount = new Map<number, number>([[0, 1]]);
+  let curSum = 0;
+  let total = 0;
+
+  for (const num of nums) {
+    curSum += num;
+    total += prefixCount.get(curSum - k) ?? 0;
+    prefixCount.set(curSum, (prefixCount.get(curSum) ?? 0) + 1);
+  }
+  return total;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class SubarraySumEqualsK {
+    public static int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> prefixCount = new HashMap<>();
+        prefixCount.put(0, 1);
+        int curSum = 0, total = 0;
+
+        for (int num : nums) {
+            curSum += num;
+            total += prefixCount.getOrDefault(curSum - k, 0);
+            prefixCount.put(curSum, prefixCount.getOrDefault(curSum, 0) + 1);
+        }
+        return total;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
 #include <unordered_map>
+#include <vector>
 
 int subarraySum(const std::vector<int>& nums, int k) {
-    std::unordered_map<int, int> cnt{{0, 1}};
-    int sum = 0, ans = 0;
-    for (int x : nums) {
-        sum += x;
-        if (cnt.count(sum - k)) ans += cnt[sum - k];
-        cnt[sum]++;
+    std::unordered_map<int, int> prefixCount;
+    prefixCount[0] = 1;
+    int curSum = 0, total = 0;
+
+    for (int num : nums) {
+        curSum += num;
+        auto it = prefixCount.find(curSum - k);
+        if (it != prefixCount.end()) total += it->second;
+        ++prefixCount[curSum];
     }
-    return ans;
+    return total;
 }
 ```
 
@@ -155,64 +341,58 @@ int subarraySum(const std::vector<int>& nums, int k) {
 package patterns
 
 func SubarraySum(nums []int, k int) int {
-	cnt := map[int]int{0: 1}
-	sum, ans := 0, 0
-	for _, x := range nums {
-		sum += x
-		ans += cnt[sum-k]
-		cnt[sum]++
+	prefixCount := map[int]int{0: 1}
+	curSum, total := 0, 0
+
+	for _, num := range nums {
+		curSum += num
+		total += prefixCount[curSum-k]
+		prefixCount[curSum]++
 	}
-	return ans
+	return total
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-/* 1D Prefix Sum O(1) range query */
-void buildPrefix(const int nums[], int n, int pre[]) {
-    pre[0] = 0;
-    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
-}
-int rangeSum(const int pre[], int l, int r) { return pre[r + 1] - pre[l]; }
-```
+## Classic Variants and What to Learn Next
 
-</details>
+Four extensions build straight on this foundation: **2D Prefix Sum** (`pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1]`), **Prefix XOR** (`pxor[R+1] ^ pxor[L]`), **Prefix/Suffix Product Decomposition** (LC 238 avoiding division by zero), and **Tree Path Prefix Sum** (LC 437 with DFS backtracking).
+
+![2D Prefix Sum inclusion-exclusion: full block minus top minus left plus top-left overlap](../../../../assets/whiteboard/prefixSum-2d-inclusion-en.jpg)
+
+Next, learn its inverse [Difference Array](https://algo.codefather.cn/en/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), read [Prefix Sum vs. Difference Array](https://algo.codefather.cn/en/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and solve [Subarray Sum Equals K](https://algo.codefather.cn/en/problems/560-subarray-sum-equals-k?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), [Product of Array Except Self](https://algo.codefather.cn/en/problems/238-product-of-array-except-self?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and [Path Sum III](https://algo.codefather.cn/en/problems/437-path-sum-iii?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
 ## Curated LeetCode Practice
 
-- [#560 Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) (Medium)
 - [#303 Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/) (Easy)
 - [#304 Range Sum Query 2D - Immutable](https://leetcode.com/problems/range-sum-query-2d-immutable/) (Medium)
+- [#560 Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) (Medium)
+- [#238 Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) (Medium)
+- [#437 Path Sum III](https://leetcode.com/problems/path-sum-iii/) (Medium)
 
 ## Frequently Asked Questions
 
-**Q: Why allocate a prefix sum array of length n + 1 with pre[0] = 0?**
+**Q: Does Prefix Sum only work for addition, or can it compute range products and XOR?**
 
-Defining pre[i] as the sum of the first i items with pre[0] = 0 unifies every query into pre[R + 1] - pre[L], eliminating L == 0 special cases and reducing off-by-one bugs.
+Prefix queries work for any associative operation with an inverse: addition (inverse: subtraction) and XOR (self-inverse). Multiplication breaks on zeroes (use prefix/suffix product decomposition like LC 238), and max/min has no inverse (use Sparse Table or Segment Tree).
 
-**Q: In Subarray Sum Equals K (LC 560), why initialize the map with {0: 1} and query before updating?**
+**Q: Does Subarray Sums Divisible by K (LC 974) also use Prefix Sum + HashMap, and how do you handle negative remainders?**
 
-Initializing {0: 1} accounts for valid subarrays starting at index 0 (where sum - k == 0). Querying before inserting ensures that when k == 0, the current prefix sum cannot match itself to count an empty subarray.
+Yes—two prefixes yield a sum divisible by K iff they share the same remainder mod K. In JS, Java, and C++, normalize negative remainders with ((curSum % k) + k) % k before hashing, and seed {0: 1}.
 
-**Q: Why does Prefix Sum + Hash Map still work with negative numbers while Sliding Window breaks?**
+**Q: What if the array receives frequent point updates alongside range-sum queries?**
 
-Sliding Window requires monotonic sums to decide when to shrink left, which negative values break. Prefix Sum + Hash Map relies purely on the algebraic identity pre[j+1] - pre[i] == k, which holds for positive, negative, and zero values alike.
+Updating nums[i] invalidates all trailing prefix entries in O(n). Switch to a Fenwick Tree or Segment Tree to perform both point updates and range-sum queries in O(log n).
 
-**Q: What if array values are frequently updated between range-sum queries?**
+**Q: How does Path Sum III (LC 437) apply 1D Prefix Sum to a binary tree?**
 
-Static Prefix Sum costs O(n) per update. For batch range additions followed by reads, use a Difference Array; for interleaved point updates and range sum queries, switch to a Fenwick Tree (BIT) or Segment Tree for O(log n) updates and queries.
+Each root-to-node DFS path behaves like a 1D array: add curSum to the prefix-frequency map on entry, query curSum - target, recurse into children, and decrement curSum on backtrack so sibling branches never pollute each other.
 
-**Q: How does 2D Prefix Sum compute any submatrix sum in O(1), and why do we add back the top-left corner?**
+**Q: What dimensions should a 2D prefix sum table use, and how do I remember its build formula?**
 
-Subtracting the top strip pre[r1][c2+1] and left strip pre[r2+1][c1] from pre[r2+1][c2+1] subtracts the overlapping top-left corner pre[r1][c1] twice, so inclusion-exclusion adds pre[r1][c1] back once.
-
-**Q: Beyond addition, what other operations support the Prefix Sum pattern?**
-
-Any associative, invertible operation works! Two interview favorites are Prefix XOR (using a ^ a = 0 for O(1) range XOR queries, LC 1310) and Modulo Prefix Sums (two equal remainders mod k imply a subarray divisible by k, LC 974 & LC 523).
+Allocate (m + 1) x (n + 1) with zero top row and left column. Build via pre[r+1][c+1] = mat[r][c] + pre[r][c+1] + pre[r+1][c] - pre[r][c], and query with pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1].
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

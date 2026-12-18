@@ -1,156 +1,118 @@
 # 无向图 (Undirected Graph)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-无向图（Undirected Graph），边双向互通（如微信好友、双向公路），邻接表存两条对称边，适合连通块与最小生成树。它的典型操作复杂度为访问 O(deg)、查找 O(V+E)、插入 O(1)、删除 O(deg)，空间复杂度为 O(V + E)，可以直接在下方互动工坊里实时增删查并观察内存变化。
+无向图是每条边都没有方向限制、两端完全双向互通的图结构，边 `(u, v)` 和 `(v, u)` 表示同一条连接。它不区分入度和出度，每个顶点只用一个「度数」衡量连着几条边，而且在邻接表里存边时必须在两端对称写入，在邻接矩阵里则严格关于主对角线对称。
+
+微信双向好友关系、城市双车道公路网、机房物理网线拓扑以及地图网格里的连通区域分析，底层都在用无向图建模。
+
+刚开始学无向图的同学，最先需要记住的核心直觉就是「双向对称与连通块」。写代码时牢记加边删边两边同步、DFS 判环跳过刚来的父节点，就能避开无向图九成以上的常见坑。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 图结构 | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## 双向奔赴的关系网
+![无向图 Whiteboard Diagram](../../../../assets/whiteboard/undirected-zh.jpg)
 
-鱼皮加了一位新同事的微信，对方点下「通过验证」的那一瞬间，两个人的名字立刻同时躺进了彼此的通讯录里。不存在「鱼皮是同事的好友，同事却不是鱼皮的好友」这种怪事。
+## 从微信好友和双向高速路看懂无向图
 
-家里插上网线把路由器和电脑连起来也是同样道理，数据顺着同一根网线就能来回双向传输。这种天然对称、没有箭头之分的关系网，就是「无向图」。
+鱼皮平时用微信加朋友，只要对方点下「通过验证」，两人的通讯录里就会同时出现彼此。这种关系是完全对等的，不存在「我单方面是你的微信好友、你却不是我的好友」的奇怪情况。要是哪天把谁从好友列表里删除，这条连线也会同步失效。
 
-## 没有箭头和握手定理
+城市之间的双车道高速公路也一样。只要上海和杭州之间修通了这条高速，你既能从上海开车去杭州，也能顺着同一条路从杭州开回上海。
 
-无向图的每一条边记作 `(u, v)`，跟 `(v, u)` 是完全等价的同一条边。既然分不出谁指谁，也就不再区分入度和出度，一个顶点一共连着几条边，统称为它的「度」。
+在计算机里，把这种「双向互通、没有箭头之分」的关系抽象出来的结构，就是**无向图（Undirected Graph）**。无向边通常写成无序对 `{u, v}`，`(u, v)` 和 `(v, u)` 指的是同一条边。
 
-这里藏着图论里一条超级好记的小定理，叫「握手定理」。假设房间里大家互相握手，每次握手都是一条连接两个人的无向边，每握一次手，就会让两个人的握手计数各自加 1。所以**无向图里所有顶点的度数加起来，永远刚好等于总边数的 2 倍**，而且度数为奇数的顶点个数一定是偶数！
+正因为所有边都是双向对称的，无向图在底层存储上有两个标志性特征。如果用 [邻接表](https://algo.codefather.cn/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 存储，每加入一条无向边 `(u, v)`，程序必须同时把 `v` 放进 `adj[u]`、把 `u` 放进 `adj[v]`，因此整张图里共记录了 $2E$ 条半边。如果用 [邻接矩阵](https://algo.codefather.cn/data/graph/adjacencyMatrix?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 存储，矩阵一定沿着主对角线完全镜像对称，满足 `matrix[u][v] === matrix[v][u]`。
 
-## 跟着手算连通分量
+无向图里还有一个面试和离散数学都极爱考的漂亮性质，叫做**握手定理（Handshaking Lemma）**。假设派对现场有几个人互相握手，每握一次手就会让参与握手的两个人的「握手次数（度数）」各自加 1。把现场所有人的握手次数全加起来，总和必然恰好等于总握手次数的两倍。
 
-假设有 5 位同学 `0、1、2、3、4`，大家私下加微信形成了 4 对好友关系，分别是 `(0, 1)`、`(1, 2)`、`(0, 2)` 和 `(3, 4)`。
+$$\sum_{v \in V} \text{deg}(v) = 2E$$
 
-写进邻接表里，每条边都要两边各记一笔。
+顺着这条等式还能立刻推出一个神推论，**任何一张无向图里，度数为奇数的顶点个数一定是偶数**，绝对不可能出现「全图只有 1 个或 3 个奇数度顶点」的情况。
 
-1. `0 -> [1, 2]`，度数是 `2`。
-2. `1 -> [0, 2]`，度数是 `2`。
-3. `2 -> [0, 1]`，度数是 `2`。
-4. `3 -> [4]`，度数是 `1`。
-5. `4 -> [3]`，度数是 `1`。
+## 连通分量、环路与树的亲密关系
 
-算一下所有度数之和，`2 + 2 + 2 + 1 + 1 = 8`，正好是 4 条边的 2 倍！
+看懂对称存储之后，无向图里最常打交道的概念集中在「连通块」和「有没有环」这两件事上。
 
-再仔细看一眼这张社交网，`0、1、2` 三个人抱团成了一个互相认识的小圈子，`3` 和 `4` 是另一个孤立的小圈子，两个圈子之间没有任何连线。在无向图里，每一个这样内部互相能走到、对外孤立的最大抱团，叫做一个「连通分量」。这张图一共包含 `2` 个连通分量。
+![4 个顶点的三种无向形态对比：少边分裂成森林，恰好 V - 1 边成树，多边闭合出环](../../../../assets/whiteboard/undirected-tree-vs-cycle-zh.jpg)
 
-## 真实应用和常见坑
+想象一张群岛地图，有些岛屿之间修了跨海大桥连成一片，另一些偏远小岛孤零零漂在海上。把彼此能够互相走到的极大顶点圈子算作一个整体，就叫做一个**连通分量（Connected Component）**。如果整张无向图只有一个连通分量，所有点都能互相抵达，我们就说这张图是「连通图」。
 
-微信和 QQ 的双向好友网、城市电网与天然气管道铺设、化学分子里原子之间的化学键结构，还有并查集专门处理的「朋友圈合并」和「网络连通性判断」，底层模型全都是无向图。
+再进一步，如果一张无向图**既完全连通，又没有任何环路**，那它就是你早已非常熟悉的「树（Tree）」！一棵包含 $V$ 个顶点的树，边数一定精确等于 $V - 1$。多加哪怕 1 条边就会立刻撞出环，少掉哪怕 1 条边就会瞬间裂成两个不连通的岛屿。很多大厂面试题（像「以图判树」）考的正是把「连通 + 无环 + 边数等于 $V - 1$」这三条等价性质揉在一起用。
 
-写无向图代码时，有两个坑新手几乎人人都踩过。
+把无向图常见操作的真实耗时汇总一下，方便你在写代码时心里有数。
 
-第一个坑是检测环路时忘了挡住「回头路」。因为 `0` 和 `1` 之间是双向边，DFS 刚从 `0` 走到 `1`，遍历 `1` 的邻居列表时立刻又看到了已经访问过的 `0`！如果你不传一个 `parent` 参数把刚走过来的父节点过滤掉，程序就会把每一条普通无向边都误判成「长度为 2 的环」。
+| 常见操作（邻接表实现） | 底层发生了什么 | 时间复杂度 |
+| --- | --- | --- |
+| 整体空间占用 | 外层 $V$ 个槽位，内层共存放 $2E$ 条对称邻接记录 | $O(V + E)$ |
+| 添加无向边 `(u, v)` | 同时向 `adj[u]` 写 `v`、向 `adj[v]` 写 `u` | 均摊 $O(1)$ |
+| 删除无向边 `(u, v)` | 对称扫描并清理 `adj[u]` 与 `adj[v]` 两侧记录 | $O(\text{deg}(u) + \text{deg}(v))$ |
+| 读取顶点 `u` 度数 | 直接读取 `adj[u].length` | $O(1)$ |
+| 统计全部连通分量 | 对未访问顶点依次跑 BFS 或 DFS 染色计数 | $O(V + E)$ |
+| 检测是否存在无向环 | 带 `parent` 过滤的 DFS，或逐边调用并查集判同根 | $O(V + E)$ / $O(E \cdot \alpha(V))$ |
 
-第二个坑是统计总边数忘了除以 2。拿邻接表里每个列表的长度直接累加，算出来的其实是全图度数之和 `2 * E`，想要真实的边数千万记得除以 `2`。
+## 真实工程里的无向图应用
 
-## 多语言参考实现
+在互联网基础设施和业务系统里，只要两方关系天生是对等的，背后基本都是无向图在干活。
+
+微信好友网络与社群风控是人人每天都在用的例子。好友关系构成了一张庞大的无向图，风控系统跑一遍连通分量分析就能把互相关联的异常小号聚合成团伙；推荐系统则通过统计你和陌生人之间共同邻居的个数（二跳路径数），把「可能认识的人」排到你面前。
+
+大型机房网络与运营商骨干链路规划更是重度依赖无向图。光纤链路大多全双工双向通行，网络工程师会把路由器和光缆建成无向图，再跑一遍 [Tarjan 割点与桥算法](https://algo.codefather.cn/algorithms/graph/tarjan?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，专门揪出那些「一旦被挖掘机挖断，整个片区就会彻底断网」的关键桥边和单点故障路由器，提前补修冗余备线。
+
+电力网、自来水管网和云厂商跨可用区专线布设时，预算部门只关心「怎么用最低总造价把所有机房连成一片」，这正是建立在无向加权图上的 [Kruskal 最小生成树](https://algo.codefather.cn/algorithms/graph/kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 与 [Prim 最小生成树](https://algo.codefather.cn/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 的拿手好戏。
+
+就连图像处理和游戏地图引擎也在悄悄用无向图。一张像素图或游戏网格地图里，上下左右相邻的可通行格子天然构成双向无向边，像 [岛屿数量](https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 这样的区域泛洪填充、游戏里的可到达地块探测，本质上全是在隐式无向图上找连通分量。
+
+## 无向图和有向图判环为什么完全不一样
+
+刚把 [无向图](https://algo.codefather.cn/data/graph/undirected?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 和 [有向图](https://algo.codefather.cn/data/graph/directed?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 学完，新手写代码最容易翻车的地方就是「判环逻辑混用」。
+
+![无向图 DFS 判环必须跳过刚走过来的父节点，撞上非父节点的已访问顶点才算真环](../../../../assets/whiteboard/undirected-parent-skip-zh.jpg)
+
+在无向图里用 DFS 找环时，有一个必须盯死的细节。因为边 `(0, 1)` 在邻接表里存了两份（`0 -> 1` 和 `1 -> 0`），当你从 `0` 走到 `1` 之后，翻开 `adj[1]` 看到的第一个邻居就是刚刚走过来的 `0`，而且 `0` 早就标成 `visited = true` 了！如果你不把「我是从哪来的（`parent` 参数）」传进递归函数并跳过 `nxt === parent`，程序会把任何一条普通双向边都误判成「长度 2 的环」！
+
+而在无向图里，只要跳过 `parent` 之后依然撞上一个 `visited === true` 的熟人，那就百分百实锤绕回来了，根本不需要像有向图那样搞三色状态标记。
+
+如果题目是动态一条条给你加无向边、问「加到哪一条边时刚好成环」，那更省事的工具是 [并查集（DSU）](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。每来一条边 `(u, v)`，先查 `find(u) === find(v)`，如果它俩早就属于同一个连通块，再连这条边必然形成闭环，直接命中答案。想知道静态搜索和动态合并到底什么时候切换，可以顺手看看 [并查集 vs DFS 深度对比](https://algo.codefather.cn/compare/union-find-vs-dfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+## 动手实现无向图对称存储与连通块判环
+
+接下来我们通过两段渐进代码把无向图吃透。第一段搭好严格维持双向对称和握手定理校验的 `UndirectedGraph`；第二段亲手写出面试最高频的「连通分量计数 + 带 parent 过滤的无向图判环」。
+
+### 1、严格对称的无向图基础类
+
+仔细看 `addEdge` 里的自环与去重保护，以及 `removeEdge` 的双边同步清理。同时我们在自测里直接校验了握手定理 `totalDegree === 2 * edgeCount`，让你直观验证数学性质和代码完全吻合。
+
+#### 💻 严格对称无向图与握手定理校验（UndirectedGraph）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-# 使用邻接表实现无向图
 class UndirectedGraph:
-    def __init__(self):
-        self.adjacency_list = {}
-    
-    # 添加顶点
-    def add_vertex(self, vertex):
-        if vertex not in self.adjacency_list:
-            self.adjacency_list[vertex] = []
-    
-    # 添加无向边
-    def add_edge(self, vertex1, vertex2, weight=None):
-        # 确保顶点存在
-        self.add_vertex(vertex1)
-        self.add_vertex(vertex2)
-        
-        # 添加双向边（无向图的边是双向的）
-        if weight is not None:
-            self.adjacency_list[vertex1].append({'vertex': vertex2, 'weight': weight})
-            self.adjacency_list[vertex2].append({'vertex': vertex1, 'weight': weight})
-        else:
-            self.adjacency_list[vertex1].append(vertex2)
-            self.adjacency_list[vertex2].append(vertex1)
-    
-    # 计算顶点的度数（与该顶点相连的边数）
-    def degree(self, vertex):
-        return len(self.adjacency_list.get(vertex, []))
-    
-    # 深度优先搜索遍历
-    def dfs(self, start_vertex):
-        result = []
-        visited = {}
-        stack = [start_vertex]
-        
-        # 将起始顶点标记为已访问
-        visited[start_vertex] = True
-        
-        while stack:
-            # 从栈中弹出一个顶点
-            current_vertex = stack.pop()
-            result.append(current_vertex)
-            
-            # 处理所有邻接点
-            for neighbor in self.adjacency_list[current_vertex]:
-                neighbor_vertex = neighbor['vertex'] if isinstance(neighbor, dict) else neighbor
-                if neighbor_vertex not in visited:
-                    visited[neighbor_vertex] = True
-                    stack.append(neighbor_vertex)
-        
-        return result
-    
-    # 广度优先搜索遍历
-    def bfs(self, start_vertex):
-        queue = [start_vertex]
-        result = []
-        visited = {start_vertex: True}
-        
-        while queue:
-            current_vertex = queue.pop(0)
-            result.append(current_vertex)
-            
-            for neighbor in self.adjacency_list[current_vertex]:
-                neighbor_vertex = neighbor['vertex'] if isinstance(neighbor, dict) else neighbor
-                if neighbor_vertex not in visited:
-                    visited[neighbor_vertex] = True
-                    queue.append(neighbor_vertex)
-        
-        return result
-    
-    # 查找连通分量
-    def find_connected_components(self):
-        components = []
-        visited = {}
-        
-        # 遍历所有顶点
-        for vertex in self.adjacency_list:
-            if vertex not in visited:
-                component = []
-                queue = [vertex]
-                
-                # 使用BFS找到一个连通分量中的所有顶点
-                while queue:
-                    current_vertex = queue.pop(0)
-                    
-                    if current_vertex in visited:
-                        continue
-                    
-                    visited[current_vertex] = True
-                    component.append(current_vertex)
-                    
-                    # 将所有未访问的邻接点加入队列
-                    for neighbor in self.adjacency_list[current_vertex]:
-                        neighbor_vertex = neighbor['vertex'] if isinstance(neighbor, dict) else neighbor
-                        if neighbor_vertex not in visited:
-                            queue.append(neighbor_vertex)
-                
-                components.append(component)
-        
-        return components
+    def __init__(self, vertex_count: int):
+        self.v = vertex_count
+        self.adj: list[set[int]] = [set() for _ in range(vertex_count)]
+        self.edge_count = 0
+
+    def add_edge(self, u: int, v: int) -> bool:
+        if u == v or v in self.adj[u]:
+            return False
+        self.adj[u].add(v)
+        self.adj[v].add(u)
+        self.edge_count += 1
+        return True
+
+    def remove_edge(self, u: int, v: int) -> bool:
+        if v not in self.adj[u]:
+            return False
+        self.adj[u].remove(v)
+        self.adj[v].remove(u)
+        self.edge_count -= 1
+        return True
+
+    def degree(self, u: int) -> int:
+        return len(self.adj[u])
 ```
 
 </details>
@@ -159,102 +121,59 @@ class UndirectedGraph:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 使用邻接表实现无向图
 class UndirectedGraph {
-  constructor() {
-    this.adjacencyList = {};
+  constructor(vertexCount) {
+    this.v = vertexCount;
+    // 用 Set 存邻居，自动去重且 O(1) 删边查边
+    this.adj = Array.from({ length: vertexCount }, () => new Set());
+    this.edgeCount = 0;
   }
 
-  addVertex(vertex) {
-    if (!this.adjacencyList[vertex]) {
-      this.adjacencyList[vertex] = [];
-    }
+  // O(1) 对称加边（忽略自环与重复边）
+  addEdge(u, v) {
+    if (u === v || this.adj[u].has(v)) return false;
+    this.adj[u].add(v);
+    this.adj[v].add(u);
+    this.edgeCount++;
+    return true;
   }
 
-  addEdge(vertex1, vertex2, weight = null) {
-    this.addVertex(vertex1);
-    this.addVertex(vertex2);
-    if (weight !== null) {
-      this.adjacencyList[vertex1].push({ vertex: vertex2, weight });
-      this.adjacencyList[vertex2].push({ vertex: vertex1, weight });
-    } else {
-      this.adjacencyList[vertex1].push(vertex2);
-      this.adjacencyList[vertex2].push(vertex1);
-    }
+  // O(1) 对称删边，保证不残留单向幽灵边
+  removeEdge(u, v) {
+    if (!this.adj[u].has(v)) return false;
+    this.adj[u].delete(v);
+    this.adj[v].delete(u);
+    this.edgeCount--;
+    return true;
   }
 
-  degree(vertex) {
-    return this.adjacencyList[vertex] ? this.adjacencyList[vertex].length : 0;
+  degree(u) {
+    return this.adj[u].size;
   }
 
-  dfs(startVertex) {
-    const result = [];
-    const visited = { [startVertex]: true };
-    const stack = [startVertex];
-    while (stack.length > 0) {
-      const current = stack.pop();
-      result.push(current);
-      for (const neighbor of this.adjacencyList[current] || []) {
-        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
-        if (!visited[next]) {
-          visited[next] = true;
-          stack.push(next);
-        }
-      }
-    }
-    return result;
-  }
-
-  bfs(startVertex) {
-    const result = [];
-    const visited = { [startVertex]: true };
-    const queue = [startVertex];
-    for (let head = 0; head < queue.length; head++) {
-      const current = queue[head];
-      result.push(current);
-      for (const neighbor of this.adjacencyList[current] || []) {
-        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
-        if (!visited[next]) {
-          visited[next] = true;
-          queue.push(next);
-        }
-      }
-    }
-    return result;
-  }
-
-  findConnectedComponents() {
-    const components = [];
-    const visited = {};
-    for (const vertex of Object.keys(this.adjacencyList)) {
-      if (!visited[vertex]) {
-        const comp = [];
-        const queue = [vertex];
-        visited[vertex] = true;
-        for (let head = 0; head < queue.length; head++) {
-          const curr = queue[head];
-          comp.push(curr);
-          for (const neighbor of this.adjacencyList[curr] || []) {
-            const next = String(typeof neighbor === "object" ? neighbor.vertex : neighbor);
-            if (!visited[next]) {
-              visited[next] = true;
-              queue.push(next);
-            }
-          }
-        }
-        components.push(comp);
-      }
-    }
-    return components;
+  // 验证握手定理：全图度数之和 === 2 * 边数
+  totalDegree() {
+    let sum = 0;
+    for (let i = 0; i < this.v; i++) sum += this.degree(i);
+    return sum;
   }
 }
 
-const g = new UndirectedGraph();
-g.addEdge("A", "B");
-g.addEdge("B", "C");
-g.addEdge("D", "E");
-console.log("BFS from A:", JSON.stringify(g.bfs("A")));
-console.log("Connected Components:", JSON.stringify(g.findConnectedComponents()));
+// 运行演示与自测
+const ug = new UndirectedGraph(5);
+ug.addEdge(0, 1);
+ug.addEdge(0, 2);
+ug.addEdge(1, 3);
+ug.addEdge(1, 0); // 重复边，自动忽略
+ug.addEdge(2, 4);
+console.log("边数:", ug.edgeCount, "总度数:", ug.totalDegree());
+ug.removeEdge(0, 1);
+const ok =
+  ug.edgeCount === 3 &&
+  ug.totalDegree() === ug.edgeCount * 2 &&
+  !ug.adj[0].has(1) &&
+  !ug.adj[1].has(0);
+console.log(ok ? "✅ 无向图对称维护与握手定理验证通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -263,103 +182,34 @@ console.log("Connected Components:", JSON.stringify(g.findConnectedComponents())
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Undirected Graph
-// 使用邻接表实现无向图
 class UndirectedGraph {
-  constructor() {
-    this.adjacencyList = {};
+  public readonly adj: Array<Set<number>>;
+  public edgeCount = 0;
+
+  constructor(public readonly v: number) {
+    this.adj = Array.from({ length: v }, () => new Set<number>());
   }
 
-  addVertex(vertex) {
-    if (!this.adjacencyList[vertex]) {
-      this.adjacencyList[vertex] = [];
-    }
+  addEdge(u: number, v: number): boolean {
+    if (u === v || this.adj[u].has(v)) return false;
+    this.adj[u].add(v);
+    this.adj[v].add(u);
+    this.edgeCount++;
+    return true;
   }
 
-  addEdge(vertex1, vertex2, weight = null) {
-    this.addVertex(vertex1);
-    this.addVertex(vertex2);
-    if (weight !== null) {
-      this.adjacencyList[vertex1].push({ vertex: vertex2, weight });
-      this.adjacencyList[vertex2].push({ vertex: vertex1, weight });
-    } else {
-      this.adjacencyList[vertex1].push(vertex2);
-      this.adjacencyList[vertex2].push(vertex1);
-    }
+  removeEdge(u: number, v: number): boolean {
+    if (!this.adj[u].has(v)) return false;
+    this.adj[u].delete(v);
+    this.adj[v].delete(u);
+    this.edgeCount--;
+    return true;
   }
 
-  degree(vertex) {
-    return this.adjacencyList[vertex] ? this.adjacencyList[vertex].length : 0;
-  }
-
-  dfs(startVertex) {
-    const result = [];
-    const visited = { [startVertex]: true };
-    const stack = [startVertex];
-    while (stack.length > 0) {
-      const current = stack.pop();
-      result.push(current);
-      for (const neighbor of this.adjacencyList[current] || []) {
-        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
-        if (!visited[next]) {
-          visited[next] = true;
-          stack.push(next);
-        }
-      }
-    }
-    return result;
-  }
-
-  bfs(startVertex) {
-    const result = [];
-    const visited = { [startVertex]: true };
-    const queue = [startVertex];
-    for (let head = 0; head < queue.length; head++) {
-      const current = queue[head];
-      result.push(current);
-      for (const neighbor of this.adjacencyList[current] || []) {
-        const next = typeof neighbor === "object" ? neighbor.vertex : neighbor;
-        if (!visited[next]) {
-          visited[next] = true;
-          queue.push(next);
-        }
-      }
-    }
-    return result;
-  }
-
-  findConnectedComponents() {
-    const components = [];
-    const visited = {};
-    for (const vertex of Object.keys(this.adjacencyList)) {
-      if (!visited[vertex]) {
-        const comp = [];
-        const queue = [vertex];
-        visited[vertex] = true;
-        for (let head = 0; head < queue.length; head++) {
-          const curr = queue[head];
-          comp.push(curr);
-          for (const neighbor of this.adjacencyList[curr] || []) {
-            const next = String(typeof neighbor === "object" ? neighbor.vertex : neighbor);
-            if (!visited[next]) {
-              visited[next] = true;
-              queue.push(next);
-            }
-          }
-        }
-        components.push(comp);
-      }
-    }
-    return components;
+  degree(u: number): number {
+    return this.adj[u].size;
   }
 }
-
-const g = new UndirectedGraph();
-g.addEdge("A", "B");
-g.addEdge("B", "C");
-g.addEdge("D", "E");
-console.log("BFS from A:", JSON.stringify(g.bfs("A")));
-console.log("Connected Components:", JSON.stringify(g.findConnectedComponents()));
 ```
 
 </details>
@@ -370,223 +220,31 @@ console.log("Connected Components:", JSON.stringify(g.findConnectedComponents())
 ```java
 import java.util.*;
 
-// 无向图的边表示
-class UndirectedEdge {
-    int vertex1;  // 边的一个顶点
-    int vertex2;  // 边的另一个顶点
-    
-    public UndirectedEdge(int vertex1, int vertex2) {
-        this.vertex1 = vertex1;
-        this.vertex2 = vertex2;
-    }
-    
-    @Override
-    public String toString() {
-        return vertex1 + " -- " + vertex2;
-    }
-}
+public class UndirectedGraph {
+    private final List<Set<Integer>> adj;
+    private int edgeCount = 0;
 
-// 带权重的无向边
-class WeightedUndirectedEdge {
-    int vertex1;  // 边的一个顶点
-    int vertex2;  // 边的另一个顶点
-    int weight;   // 边的权重
-    
-    public WeightedUndirectedEdge(int vertex1, int vertex2, int weight) {
-        this.vertex1 = vertex1;
-        this.vertex2 = vertex2;
-        this.weight = weight;
+    public UndirectedGraph(int v) {
+        adj = new ArrayList<>(v);
+        for (int i = 0; i < v; i++) adj.add(new HashSet<>());
     }
-    
-    @Override
-    public String toString() {
-        return vertex1 + " -- " + vertex2 + " (" + weight + ")";
-    }
-}
 
-// 使用边列表实现的无向图
-class UndirectedGraph {
-    private int V;                      // 顶点数量
-    private List<UndirectedEdge> edges; // 边列表
-    private Map<Integer, List<Integer>> adjacencyList; // 邻接表
-    
-    public UndirectedGraph(int V) {
-        this.V = V;
-        this.edges = new ArrayList<>();
-        this.adjacencyList = new HashMap<>();
-        
-        // 初始化顶点
-        for (int i = 0; i < V; i++) {
-            adjacencyList.put(i, new ArrayList<>());
-        }
+    public boolean addEdge(int u, int v) {
+        if (u == v || !adj.get(u).add(v)) return false;
+        adj.get(v).add(u);
+        edgeCount++;
+        return true;
     }
-    
-    // 添加无向边
-    public void addEdge(int vertex1, int vertex2) {
-        // 确保顶点有效
-        if (vertex1 < 0 || vertex1 >= V || vertex2 < 0 || vertex2 >= V) {
-            throw new IllegalArgumentException("顶点索引无效");
-        }
-        
-        // 添加到边列表
-        edges.add(new UndirectedEdge(vertex1, vertex2));
-        
-        // 更新邻接表（无向图需要双向添加）
-        adjacencyList.get(vertex1).add(vertex2);
-        adjacencyList.get(vertex2).add(vertex1);
+
+    public boolean removeEdge(int u, int v) {
+        if (!adj.get(u).remove(v)) return false;
+        adj.get(v).remove(u);
+        edgeCount--;
+        return true;
     }
-    
-    // 获取图中的顶点数
-    public int getVertexCount() {
-        return V;
-    }
-    
-    // 获取图中的边数
-    public int getEdgeCount() {
-        return edges.size();
-    }
-    
-    // 获取顶点的度
-    public int getDegree(int vertex) {
-        validateVertex(vertex);
-        return adjacencyList.get(vertex).size();
-    }
-    
-    // 获取与指定顶点相邻的所有顶点
-    public List<Integer> getNeighbors(int vertex) {
-        validateVertex(vertex);
-        return new ArrayList<>(adjacencyList.get(vertex));
-    }
-    
-    // 判断两个顶点之间是否存在边
-    public boolean hasEdge(int v1, int v2) {
-        validateVertex(v1);
-        validateVertex(v2);
-        return adjacencyList.get(v1).contains(v2);
-    }
-    
-    // 检查顶点是否有效
-    private void validateVertex(int v) {
-        if (v < 0 || v >= V) {
-            throw new IllegalArgumentException("顶点 " + v + " 不在有效范围内");
-        }
-    }
-    
-    // 打印图的所有边
-    public void printEdges() {
-        System.out.println("图中的所有无向边：");
-        for (UndirectedEdge edge : edges) {
-            System.out.println(edge);
-        }
-    }
-    
-    // 使用BFS判断两个顶点之间是否存在路径（检查连通性）
-    public boolean isConnected(int start, int end) {
-        validateVertex(start);
-        validateVertex(end);
-        
-        if (start == end) return true;
-        
-        boolean[] visited = new boolean[V];
-        Queue<Integer> queue = new LinkedList<>();
-        
-        visited[start] = true;
-        queue.offer(start);
-        
-        while (!queue.isEmpty()) {
-            int current = queue.poll();
-            
-            for (int neighbor : adjacencyList.get(current)) {
-                if (neighbor == end) {
-                    return true;
-                }
-                
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    queue.offer(neighbor);
-                }
-            }
-        }
-        
-        return false;
-    }
-    
-    // 使用DFS遍历图（从指定顶点开始）
-    public void dfs(int start) {
-        validateVertex(start);
-        
-        boolean[] visited = new boolean[V];
-        System.out.print("DFS遍历（从顶点" + start + "开始）：");
-        
-        dfsUtil(start, visited);
-        System.out.println();
-    }
-    
-    private void dfsUtil(int vertex, boolean[] visited) {
-        // 标记当前顶点为已访问并打印
-        visited[vertex] = true;
-        System.out.print(vertex + " ");
-        
-        // 递归处理所有未访问的邻居
-        for (int neighbor : adjacencyList.get(vertex)) {
-            if (!visited[neighbor]) {
-                dfsUtil(neighbor, visited);
-            }
-        }
-    }
-    
-    // 使用BFS遍历图（从指定顶点开始）
-    public void bfs(int start) {
-        validateVertex(start);
-        
-        boolean[] visited = new boolean[V];
-        Queue<Integer> queue = new LinkedList<>();
-        
-        visited[start] = true;
-        queue.offer(start);
-        
-        System.out.print("BFS遍历（从顶点" + start + "开始）：");
-        
-        while (!queue.isEmpty()) {
-            int current = queue.poll();
-            System.out.print(current + " ");
-            
-            for (int neighbor : adjacencyList.get(current)) {
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    queue.offer(neighbor);
-                }
-            }
-        }
-        
-        System.out.println();
-    }
-    
-    // 计算图中的连通分量数量
-    public int countConnectedComponents() {
-        boolean[] visited = new boolean[V];
-        int count = 0;
-        
-        for (int v = 0; v < V; v++) {
-            if (!visited[v]) {
-                // 对未访问的顶点执行DFS
-                dfsForComponents(v, visited);
-                count++;
-            }
-        }
-        
-        return count;
-    }
-    
-    private void dfsForComponents(int vertex, boolean[] visited) {
-        visited[vertex] = true;
-        
-        for (int neighbor : adjacencyList.get(vertex)) {
-            if (!visited[neighbor]) {
-                dfsForComponents(neighbor, visited);
-            }
-        }
-    }
+
+    public int degree(int u) { return adj.get(u).size(); }
+    public int getEdgeCount() { return edgeCount; }
 }
 ```
 
@@ -596,184 +254,32 @@ class UndirectedGraph {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <unordered_set>
 #include <vector>
-#include <unordered_map>
-#include <queue>
-#include <stdexcept>
-#include <string>
 
-// 无向图的边表示
-class UndirectedEdge {
-public:
-    int vertex1;  // 边的一个顶点
-    int vertex2;  // 边的另一个顶点
-    
-    UndirectedEdge(int v1, int v2) : vertex1(v1), vertex2(v2) {}
-    
-    std::string toString() const {
-        return std::to_string(vertex1) + " -- " + std::to_string(vertex2);
-    }
-};
-
-// 带权重的无向边
-class WeightedUndirectedEdge {
-public:
-    int vertex1;  // 边的一个顶点
-    int vertex2;  // 边的另一个顶点
-    int weight;   // 边的权重
-    
-    WeightedUndirectedEdge(int v1, int v2, int w) : vertex1(v1), vertex2(v2), weight(w) {}
-    
-    std::string toString() const {
-        return std::to_string(vertex1) + " -- " + std::to_string(vertex2) + 
-               " (" + std::to_string(weight) + ")";
-    }
-};
-
-// 使用边列表实现的无向图
 class UndirectedGraph {
-private:
-    int V;  // 顶点数量
-    std::vector<UndirectedEdge> edges;  // 边列表
-    std::unordered_map<int, std::vector<int>> adjacencyList;  // 邻接表
-    
-    // 检查顶点是否有效
-    void validateVertex(int v) const {
-        if (v < 0 || v >= V) {
-            throw std::invalid_argument("顶点 " + std::to_string(v) + " 不在有效范围内");
-        }
-    }
-    
-    // 用于计算连通分量的DFS辅助方法
-    void dfsForComponents(int vertex, std::vector<bool>& visited) {
-        visited[vertex] = true;
-        
-        for (int neighbor : adjacencyList.at(vertex)) {
-            if (!visited[neighbor]) {
-                dfsForComponents(neighbor, visited);
-            }
-        }
-    }
-    
+    std::vector<std::unordered_set<int>> adj;
+    int edgeCount = 0;
+
 public:
-    // 构造函数
-    UndirectedGraph(int V) : V(V) {
-        // 初始化顶点
-        for (int i = 0; i < V; i++) {
-            adjacencyList[i] = std::vector<int>();
-        }
+    explicit UndirectedGraph(int v) : adj(v) {}
+
+    bool addEdge(int u, int v) {
+        if (u == v || !adj[u].insert(v).second) return false;
+        adj[v].insert(u);
+        ++edgeCount;
+        return true;
     }
-    
-    // 添加无向边
-    void addEdge(int vertex1, int vertex2) {
-        // 确保顶点有效
-        if (vertex1 < 0 || vertex1 >= V || vertex2 < 0 || vertex2 >= V) {
-            throw std::invalid_argument("顶点索引无效");
-        }
-        
-        // 添加到边列表
-        edges.push_back(UndirectedEdge(vertex1, vertex2));
-        
-        // 更新邻接表（无向图需要双向添加）
-        adjacencyList[vertex1].push_back(vertex2);
-        adjacencyList[vertex2].push_back(vertex1);
+
+    bool removeEdge(int u, int v) {
+        if (!adj[u].erase(v)) return false;
+        adj[v].erase(u);
+        --edgeCount;
+        return true;
     }
-    
-    // 获取图中的顶点数
-    int getVertexCount() const {
-        return V;
-    }
-    
-    // 获取图中的边数
-    int getEdgeCount() const {
-        return edges.size();
-    }
-    
-    // 获取顶点的度
-    int getDegree(int vertex) const {
-        validateVertex(vertex);
-        return adjacencyList.at(vertex).size();
-    }
-    
-    // 获取与指定顶点相邻的所有顶点
-    std::vector<int> getNeighbors(int vertex) const {
-        validateVertex(vertex);
-        return adjacencyList.at(vertex);
-    }
-    
-    // 判断两个顶点之间是否存在边
-    bool hasEdge(int v1, int v2) const {
-        validateVertex(v1);
-        validateVertex(v2);
-        
-        const auto& neighbors = adjacencyList.at(v1);
-        for (int neighbor : neighbors) {
-            if (neighbor == v2) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
-    
-    // 打印图的所有边
-    void printEdges() const {
-        std::cout << "图中的所有无向边：" << std::endl;
-        for (const UndirectedEdge& edge : edges) {
-            std::cout << edge.toString() << std::endl;
-        }
-    }
-    
-    // 使用BFS判断两个顶点之间是否存在路径（检查连通性）
-    bool isConnected(int start, int end) const {
-        validateVertex(start);
-        validateVertex(end);
-        
-        if (start == end) {
-            return true;
-        }
-        
-        std::vector<bool> visited(V, false);
-        std::queue<int> queue;
-        
-        visited[start] = true;
-        queue.push(start);
-        
-        while (!queue.empty()) {
-            int current = queue.front();
-            queue.pop();
-            
-            for (int neighbor : adjacencyList.at(current)) {
-                if (neighbor == end) {
-                    return true;
-                }
-                
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    queue.push(neighbor);
-                }
-            }
-        }
-        
-        return false;
-    }
-    
-    // 计算图中的连通分量数量
-    int countConnectedComponents() {
-        std::vector<bool> visited(V, false);
-        int count = 0;
-        
-        for (int v = 0; v < V; v++) {
-            if (!visited[v]) {
-                // 对未访问的顶点执行DFS
-                dfsForComponents(v, visited);
-                count++;
-            }
-        }
-        
-        return count;
-    }
+
+    int degree(int u) const { return static_cast<int>(adj[u].size()); }
+    int edges() const { return edgeCount; }
 };
 ```
 
@@ -785,205 +291,214 @@ public:
 ```go
 package main
 
-import (
-    "errors"
-    "fmt"
-)
-
-// UndirectedEdge 无向图的边表示
-type UndirectedEdge struct {
-    Vertex1 int // 边的一个顶点
-    Vertex2 int // 边的另一个顶点
-}
-
-// String 返回边的字符串表示
-func (e UndirectedEdge) String() string {
-    return fmt.Sprintf("%d -- %d", e.Vertex1, e.Vertex2)
-}
-
-// WeightedUndirectedEdge 带权重的无向边
-type WeightedUndirectedEdge struct {
-    Vertex1 int // 边的一个顶点
-    Vertex2 int // 边的另一个顶点
-    Weight  int // 边的权重
-}
-
-// String 返回带权重边的字符串表示
-func (e WeightedUndirectedEdge) String() string {
-    return fmt.Sprintf("%d -- %d (%d)", e.Vertex1, e.Vertex2, e.Weight)
-}
-
-// UndirectedGraph 使用边列表实现的无向图
 type UndirectedGraph struct {
-    V            int                 // 顶点数量
-    Edges        []UndirectedEdge    // 边列表
-    AdjacencyMap map[int][]int       // 邻接表
+	adj       []map[int]struct{}
+	edgeCount int
 }
 
-// NewUndirectedGraph 创建新的无向图
 func NewUndirectedGraph(v int) *UndirectedGraph {
-    adjacencyMap := make(map[int][]int)
-
-    // 初始化顶点
-    for i := 0; i < v; i++ {
-        adjacencyMap[i] = []int{}
-    }
-
-    return &UndirectedGraph{
-        V:            v,
-        Edges:        []UndirectedEdge{},
-        AdjacencyMap: adjacencyMap,
-    }
+	adj := make([]map[int]struct{}, v)
+	for i := range adj {
+		adj[i] = make(map[int]struct{})
+	}
+	return &UndirectedGraph{adj: adj}
 }
 
-// AddEdge 添加无向边
-func (g *UndirectedGraph) AddEdge(vertex1, vertex2 int) error {
-    // 确保顶点有效
-    if vertex1 < 0 || vertex1 >= g.V || vertex2 < 0 || vertex2 >= g.V {
-        return errors.New("顶点索引无效")
-    }
-
-    // 添加到边列表
-    g.Edges = append(g.Edges, UndirectedEdge{
-        Vertex1: vertex1,
-        Vertex2: vertex2,
-    })
-
-    // 更新邻接表（无向图需要双向添加）
-    g.AdjacencyMap[vertex1] = append(g.AdjacencyMap[vertex1], vertex2)
-    g.AdjacencyMap[vertex2] = append(g.AdjacencyMap[vertex2], vertex1)
-
-    return nil
+func (g *UndirectedGraph) AddEdge(u, v int) bool {
+	if u == v {
+		return false
+	}
+	if _, exists := g.adj[u][v]; exists {
+		return false
+	}
+	g.adj[u][v] = struct{}{}
+	g.adj[v][u] = struct{}{}
+	g.edgeCount++
+	return true
 }
 
-// GetVertexCount 获取图中的顶点数
-func (g *UndirectedGraph) GetVertexCount() int {
-    return g.V
+func (g *UndirectedGraph) RemoveEdge(u, v int) bool {
+	if _, exists := g.adj[u][v]; !exists {
+		return false
+	}
+	delete(g.adj[u], v)
+	delete(g.adj[v], u)
+	g.edgeCount--
+	return true
+}
+```
+
+</details>
+
+
+### 2、进阶实战统计连通分量与父节点过滤判环
+
+下面这段代码一口气完成两项无向图高频任务，统计全图一共有几个互不相连的连通块，以及准确判断图里是否存在环路。留意递归函数签名里的 `dfs(u, parent)`，正因为加了 `if (nxt === parent) continue;` 这一句，才不会把同一条无向边的来路误判成环。
+
+#### 💻 无向图连通分量计数与父节点过滤判环
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def analyze_undirected_graph(
+    vertex_count: int, edges: list[tuple[int, int]]
+) -> tuple[int, bool]:
+    adj: list[list[int]] = [[] for _ in range(vertex_count)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    visited = [False] * vertex_count
+    components = 0
+    has_cycle = False
+
+    def dfs(u: int, parent: int) -> None:
+        nonlocal has_cycle
+        visited[u] = True
+        for nxt in adj[u]:
+            if nxt == parent:
+                continue
+            if visited[nxt]:
+                has_cycle = True
+            else:
+                dfs(nxt, u)
+
+    for i in range(vertex_count):
+        if not visited[i]:
+            components += 1
+            dfs(i, -1)
+    return components, has_cycle
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function analyzeUndirectedGraph(vertexCount, edges) {
+  const adj = Array.from({ length: vertexCount }, () => []);
+  for (const [u, v] of edges) {
+    adj[u].push(v);
+    adj[v].push(u);
+  }
+
+  const visited = new Uint8Array(vertexCount);
+  let components = 0;
+  let hasCycle = false;
+
+  // 关键：传入 parent 跳过刚刚走过来的来路边
+  function dfs(u, parent) {
+    visited[u] = 1;
+    for (const nxt of adj[u]) {
+      if (nxt === parent) continue;
+      if (visited[nxt]) {
+        hasCycle = true;
+      } else {
+        dfs(nxt, u);
+      }
+    }
+  }
+
+  for (let i = 0; i < vertexCount; i++) {
+    if (!visited[i]) {
+      components++;
+      dfs(i, -1);
+    }
+  }
+  return { components, hasCycle };
 }
 
-// GetEdgeCount 获取图中的边数
-func (g *UndirectedGraph) GetEdgeCount() int {
-    return len(g.Edges)
-}
+// 运行演示与自测
+// 1) 5 个点构成 2 棵树（0-1-2 与 3-4）：2 个连通分量，无环
+const forest = analyzeUndirectedGraph(5, [[0, 1], [1, 2], [3, 4]]);
+// 2) 给第一棵树补上 (2, 0) 闭合出三角形环
+const withCycle = analyzeUndirectedGraph(5, [[0, 1], [1, 2], [2, 0], [3, 4]]);
+console.log("无环森林:", forest, "| 加闭环边后:", withCycle);
+const ok =
+  forest.components === 2 &&
+  forest.hasCycle === false &&
+  withCycle.components === 2 &&
+  withCycle.hasCycle === true;
+console.log(ok ? "✅ 无向图连通分量与 parent 过滤判环通过" : "❌ 检查实现");
+```
 
-// GetDegree 获取顶点的度
-func (g *UndirectedGraph) GetDegree(vertex int) (int, error) {
-    if err := g.validateVertex(vertex); err != nil {
-        return 0, err
-    }
-    return len(g.AdjacencyMap[vertex]), nil
-}
+</details>
 
-// GetNeighbors 获取与指定顶点相邻的所有顶点
-func (g *UndirectedGraph) GetNeighbors(vertex int) ([]int, error) {
-    if err := g.validateVertex(vertex); err != nil {
-        return nil, err
-    }
-    
-    // 创建副本以避免外部修改
-    neighbors := make([]int, len(g.AdjacencyMap[vertex]))
-    copy(neighbors, g.AdjacencyMap[vertex])
-    
-    return neighbors, nil
-}
+<details>
+<summary><b>TypeScript</b></summary>
 
-// HasEdge 判断两个顶点之间是否存在边
-func (g *UndirectedGraph) HasEdge(v1, v2 int) (bool, error) {
-    if err := g.validateVertex(v1); err != nil {
-        return false, err
+```typescript
+function analyzeUndirectedGraph(
+  vertexCount: number,
+  edges: Array<[number, number]>
+): { components: number; hasCycle: boolean } {
+  const adj: number[][] = Array.from({ length: vertexCount }, () => []);
+  for (const [u, v] of edges) {
+    adj[u].push(v);
+    adj[v].push(u);
+  }
+
+  const visited = new Uint8Array(vertexCount);
+  let components = 0;
+  let hasCycle = false;
+
+  const dfs = (u: number, parent: number): void => {
+    visited[u] = 1;
+    for (const nxt of adj[u]) {
+      if (nxt === parent) continue;
+      if (visited[nxt]) hasCycle = true;
+      else dfs(nxt, u);
     }
-    if err := g.validateVertex(v2); err != nil {
-        return false, err
+  };
+
+  for (let i = 0; i < vertexCount; i++) {
+    if (!visited[i]) {
+      components++;
+      dfs(i, -1);
     }
-    
-    // 检查v2是否在v1的邻居列表中
-    for _, neighbor := range g.AdjacencyMap[v1] {
-        if neighbor == v2 {
-            return true, nil
+  }
+  return { components, hasCycle };
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class UndirectedAnalyzer {
+    private boolean hasCycle = false;
+
+    public int[] analyze(int n, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
         }
-    }
-    
-    return false, nil
-}
-
-// validateVertex 检查顶点是否有效
-func (g *UndirectedGraph) validateVertex(v int) error {
-    if v < 0 || v >= g.V {
-        return fmt.Errorf("顶点 %d 不在有效范围内", v)
-    }
-    return nil
-}
-
-// PrintEdges 打印图的所有边
-func (g *UndirectedGraph) PrintEdges() {
-    fmt.Println("图中的所有无向边：")
-    for _, edge := range g.Edges {
-        fmt.Println(edge)
-    }
-}
-
-// IsConnected 使用BFS判断两个顶点之间是否存在路径（检查连通性）
-func (g *UndirectedGraph) IsConnected(start, end int) (bool, error) {
-    if err := g.validateVertex(start); err != nil {
-        return false, err
-    }
-    if err := g.validateVertex(end); err != nil {
-        return false, err
-    }
-    
-    if start == end {
-        return true, nil
-    }
-    
-    // 已访问的顶点
-    visited := make([]bool, g.V)
-    queue := []int{start}
-    visited[start] = true
-    
-    for len(queue) > 0 {
-        // 取出队列中的第一个元素
-        current := queue[0]
-        queue = queue[1:]
-        
-        // 检查所有邻居
-        for _, neighbor := range g.AdjacencyMap[current] {
-            if neighbor == end {
-                return true, nil
+        boolean[] visited = new boolean[n];
+        int components = 0;
+        hasCycle = false;
+        for (int i = 0; i < n; i++) {
+            if (!visited[i]) {
+                components++;
+                dfs(i, -1, adj, visited);
             }
-            
-            if !visited[neighbor] {
-                visited[neighbor] = true
-                queue = append(queue, neighbor)
-            }
         }
+        return new int[]{components, hasCycle ? 1 : 0};
     }
-    
-    return false, nil
-}
 
-// CountConnectedComponents 计算图中的连通分量数量
-func (g *UndirectedGraph) CountConnectedComponents() int {
-    visited := make([]bool, g.V)
-    count := 0
-    
-    for v := 0; v < g.V; v++ {
-        if !visited[v] {
-            // 对未访问的顶点执行DFS
-            g.dfsForComponents(v, visited)
-            count++
-        }
-    }
-    
-    return count
-}
-
-// dfsForComponents 用于计算连通分量的DFS辅助方法
-func (g *UndirectedGraph) dfsForComponents(vertex int, visited []bool) {
-    visited[vertex] = true
-    
-    for _, neighbor := range g.AdjacencyMap[vertex] {
-        if !visited[neighbor] {
-            g.dfsForComponents(neighbor, visited)
+    private void dfs(int u, int parent, List<List<Integer>> adj, boolean[] visited) {
+        visited[u] = true;
+        for (int nxt : adj.get(u)) {
+            if (nxt == parent) continue;
+            if (visited[nxt]) hasCycle = true;
+            else dfs(nxt, u, adj, visited);
         }
     }
 }
@@ -991,31 +506,137 @@ func (g *UndirectedGraph) dfsForComponents(vertex int, visited []bool) {
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <functional>
+#include <utility>
+#include <vector>
+
+std::pair<int, bool> analyzeUndirectedGraph(
+    int n, const std::vector<std::pair<int, int>>& edges) {
+    std::vector<std::vector<int>> adj(n);
+    for (auto [u, v] : edges) {
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    std::vector<bool> visited(n, false);
+    int components = 0;
+    bool hasCycle = false;
+
+    std::function<void(int, int)> dfs = [&](int u, int parent) {
+        visited[u] = true;
+        for (int nxt : adj[u]) {
+            if (nxt == parent) continue;
+            if (visited[nxt]) hasCycle = true;
+            else dfs(nxt, u);
+        }
+    };
+
+    for (int i = 0; i < n; ++i) {
+        if (!visited[i]) {
+            ++components;
+            dfs(i, -1);
+        }
+    }
+    return {components, hasCycle};
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+func analyzeUndirectedGraph(n int, edges [][2]int) (int, bool) {
+	adj := make([][]int, n)
+	for _, e := range edges {
+		adj[e[0]] = append(adj[e[0]], e[1])
+		adj[e[1]] = append(adj[e[1]], e[0])
+	}
+	visited := make([]bool, n)
+	components, hasCycle := 0, false
+	var dfs func(u, parent int)
+	dfs = func(u, parent int) {
+		visited[u] = true
+		for _, nxt := range adj[u] {
+			if nxt == parent {
+				continue
+			}
+			if visited[nxt] {
+				hasCycle = true
+			} else {
+				dfs(nxt, u)
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		if !visited[i] {
+			components++
+			dfs(i, -1)
+		}
+	}
+	return components, hasCycle
+}
+```
+
+</details>
+
+
+点击运行对比两张测试图就能看清，包含 5 个点、2 个无环连通块的森林返回 `components: 2, hasCycle: false`；给其中一个块补上一条闭环边 `(2, 0)` 后，立刻精准检测出 `hasCycle: true`。
+
+## 无向图的常见进阶形态
+
+吃透普通无向图之后，沿着下面三个方向延伸，你会发现一大片高薪面试题全串起来了。
+
+第一种是**二分图（Bipartite Graph）**。如果一张无向图里的所有顶点能被涂成红蓝两种颜色，而且每条边两端的颜色都互不相同（等价于图里**没有任何奇数长度的环**），它就是二分图。招聘里的「求职者匹配岗位」、打车里的「乘客匹配司机」全靠它建模，详见 [二分图判定与匹配](https://algo.codefather.cn/algorithms/graph/bipartiteGraph?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+第二种是**割点与桥（Articulation Points & Bridges）**。在无向网络里，删掉之后会让连通分量数量增加的顶点叫割点，删掉之后会让图断开的边叫桥（关键连接）。通过 [Tarjan 算法](https://algo.codefather.cn/algorithms/graph/tarjan?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 维护发现时间 `dfn` 和最低回溯值 `low`，一次 $O(V + E)$ 遍历就能找出整张网络的所有脆弱瓶颈。
+
+第三种是**最小生成树（MST）与最小生成森林**。给无向图的每条边贴上造价权重后，抽出 $V - 1$ 条总价最低且无环的边连起所有点，就是连接工程与算法的桥梁 [最小生成树贪心策略](https://algo.codefather.cn/algorithms/greedy/minimumSpanningTree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+## 学完无向图后推荐继续学什么
+
+无向图的双向对称思维已经稳稳装进脑子了，接下来按这个顺序走最顺畅。
+
+第一步马上学习无向图的孪生兄弟 [有向图](https://algo.codefather.cn/data/graph/directed?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)（如果你还没对比着看的话），再进阶到给边贴上代价标签的 [加权图](https://algo.codefather.cn/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，图论核心概念就基本齐活了。
+
+第二步趁热打铁拿下无向图动态连通性神器 [并查集（DSU）](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 和 [二分图判定与匹配](https://algo.codefather.cn/algorithms/graph/bipartiteGraph?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，这两项在大厂一面和二面里几乎逢图必考。
+
+第三步直接动手刷站内 [岛屿数量](https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 练手连通块遍历，再去写下方关联的「省份数量（LC 547）」和「冗余连接（LC 684）」，亲身体验 DFS 和并查集各自在无向图上的丝滑手感。
+
+## 配套 LeetCode 真题
+
+- [#547 省份数量](https://leetcode.cn/problems/number-of-provinces/) (Medium)
+- [#684 冗余连接](https://leetcode.cn/problems/redundant-connection/) (Medium)
+- [#785 判断二分图](https://leetcode.cn/problems/is-graph-bipartite/) (Medium)
+- [#1971 寻找图中是否存在路径](https://leetcode.cn/problems/find-if-path-exists-in-graph/) (Easy)
+
 ## 常见问题 (FAQ)
 
-**Q: 无向图 的时间和空间复杂度分别是多少？**
+**Q: 无向图和双向有向图在数据结构实现上有什么区别？**
 
-无向图 的核心时间复杂度为 O(V+E)，空间复杂度为 O(V + E)。这一复杂度表现让它在处理中大规模数据时能够兼顾响应速度与内存占用。
+在邻接表和邻接矩阵的内存形态上，一条无向边 (u, v) 确实等效于两条对称的有向边 u -> v 和 v -> u。区别在于语义和约束，无向图强制保证两方向始终同生共死、权重一致，而有向图允许 u -> v 的通行耗时和 v -> u 不同（比如上坡和下坡、早高峰单向潮汐车道），也允许只删单边。
 
-**Q: 完全零基础的新手怎么最快学会 无向图？**
+**Q: 怎么在面试里判断一张无向图是不是一棵合法的树？**
 
-零基础同学不要一上来就死记代码语法，建议先通过页面上方的白板图建立整体直觉，再去互动演示工坊里单步观察状态和变量变化，接着在浏览器自带的 JavaScript 沙盒里修改测试数据亲自运行两遍，最后顺手刷两道下方关联的 LeetCode 真题就能彻底巩固。
+最简洁的方法是同时检查两条，第一条先看总边数是否严格等于 V - 1（不等直接返回 false），第二条从 0 号顶点跑一遍 BFS/DFS 看访问到的总节点数是否等于 V（或者用并查集合并全部边，确认没有发生任何同根成环且最终连通分量数为 1）。
 
-**Q: 在什么业务或刷题场景下，应该优先选用 无向图？**
+**Q: 为什么说无向图判环可以直接用并查集，代码反而比 DFS 更短？**
 
-边双向互通（如微信好友、双向公路），邻接表存两条对称边，适合连通块与最小生成树。在图结构相关的刷题或工程研发中，当你遇到与 无向图、Undirected Graph、undirected 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，无向图 往往是兼顾代码可读性与执行效率的优选方案。
+当你拿到的输入本身就是边列表 edges = [[u, v]] 时，用并查集压根儿不用先建邻接表，也不用操心递归栈溢出和 parent 参数。顺着边列表逐条调用 union(u, v)，一旦发现某条边的两个端点早就拥有相同的根节点，立刻就能判定该边闭合出了一个环。
 
-**Q: 无向图 在技术面试手写代码时最容易踩哪些坑？**
+**Q: 什么是无向图里的割点和桥，为什么运维特别关心它们？**
 
-面试手写时最常见的丢分点包括漏判空输入和单元素边界、循环结束条件多加或少写等号导致下标越界、以及在递归或切片拷贝中引入了隐性空间开销。建议动笔前先用三十秒口述思路与复杂度，写完后主动拿极小样例逐行走查一遍。
+割点是指删掉这个顶点（及其相连的边）后，会让原本连通的无向图分裂成更多连通块的节点；桥是指删掉后会让图断开的关键边。在机房和骨干网里，割点和桥就是典型的「单点故障」，一旦宕机或被挖断就会造成整片区域失联，所以需要用 Tarjan 算法提前排查并增加备份冗余。
 
-**Q: 无向图 在真实后端或前端软件工程中有哪些应用？**
+**Q: 无向图里如果包含多个孤立顶点，每个孤立顶点算一个连通分量吗？**
 
-作为图结构中的基础构建模块，无向图 的核心思想广泛隐藏在数据库索引与查询优化器、分布式缓存淘汰策略、前端渲染调度以及高并发服务端中间件里，深入理解它能帮你看懂许多开源框架底层的性能设计取舍。
-
-**Q: 学完 无向图 之后，下一步建议关联学习哪些知识点？**
-
-你可以直接浏览本页底部推荐的关联算法卡片，把同属「图结构」的姊妹知识点横向对比着学，再前往「算法对比」和「Hot 100 精讲」检验自己在不同约束条件下的选型能力。
+算！一个没有任何连边的孤立顶点自身构成一个大小为 1 的连通分量。所以在统计连通分量数量时，外层循环必须从 0 到 V - 1 完整遍历每一个顶点，不能只遍历出现在边列表里的顶点。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

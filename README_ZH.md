@@ -7,16 +7,17 @@
 <h1 align="center">免费开源算法学习手册 · 算法导航</h1>
 
 <p align="center">
-  <b>121 篇核心算法与数据结构可视化教程 + 100 篇 Hot 100 原创面试热题精讲 + 6 份大厂高频题单 + 8 大语言面试模板 + 24 篇必考对比专题。</b><br>
-  100% 免费开源 · 免登录即学 · 全部代码经真实编译器校验 · 支持博客一键嵌入交互动画。
+  <b>121 篇零基础保姆级算法与数据结构深度教程 · 804 张原创中英手绘水彩白板图 · 231 套嵌入式 6 语言可运行代码工坊 · 100 篇 Hot 100 原创面试热题精讲 · 6 份大厂高频题单 · 8 大语言面试与竞赛模板。</b><br>
+  100% 免费开源 · 免登录即学 · 零盗图零搬运 · 全站代码经实机校验 · 支持博客一键嵌入交互动画。
 </p>
 
 <p align="center">
-  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/核心图解教程-121_篇-2563eb?style=flat-square" alt="核心教程"></a>
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-zh"><img src="https://img.shields.io/badge/保姆级图解教程-121_篇-2563eb?style=flat-square" alt="核心教程"></a>
+  <a href="https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=badge-diagrams-zh"><img src="https://img.shields.io/badge/原创手绘白板图-804_张-ea580c?style=flat-square" alt="原创白板图"></a>
   <a href="https://algo.codefather.cn/problems?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/Hot_100_热题精讲-100_题-7c3aed?style=flat-square" alt="热题 100"></a>
   <a href="LISTS.md"><img src="https://img.shields.io/badge/大厂高频题单-6_份-0891b2?style=flat-square" alt="大厂题单"></a>
   <a href="https://algo.codefather.cn/templates?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning"><img src="https://img.shields.io/badge/语言面试模板-8_门语言-059669?style=flat-square" alt="语言模板"></a>
-  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/Big--O-十万级实测表-d97706?style=flat-square" alt="复杂度表"></a>
+  <a href="CHEATSHEET.md"><img src="https://img.shields.io/badge/嵌入式代码工坊-231_套-d97706?style=flat-square" alt="代码工坊"></a>
 </p>
 
 <p align="center">
@@ -31,8 +32,9 @@
 
 本仓库是 **[算法导航（algo.codefather.cn）](https://algo.codefather.cn/?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=intro-zh)** 的官方开源算法知识库，只放高质量干货文档、原创双语手绘白板图与多语言模板：
 
-- **121 篇核心算法与数据结构精讲**：原创白板图 + 在线互动实验台 + 7 语言实战代码
-- **100 篇 LeetCode Hot 100 原创精讲**：十七大核心套路分组 + 通俗大白话思路推演 + 6 语言已编译 AC 代码
+- **121 篇零基础保姆级精讲**：原创鱼皮生活类比 + 大厂真实架构实战（Redis / MySQL / JVM / Linux / Nginx）+ 易混概念对比 + **804 张中英双语手绘水彩白板图**
+- **231 套嵌入式 6 语言可运行代码工坊（共 1386 份代码）**：基础版到工程进阶版循序渐进，Python / JS / TS / Java / C++ / Go 一键切换，官网支持浏览器秒跑自测
+- **100 篇 LeetCode Hot 100 原创精讲**：十七大核心套路分组 + 通俗大白话思路推演 + 6 语言已校验代码
 - **6 份大厂与岗位定向题单**：Hot 100、字节跳动高频、腾讯/阿里/美团、FAANG Blind 75、前端必刷、DP 与图论突击
 - **8 大编程语言面试与竞赛模板**：[Python](docs/templates/python.md) · [JavaScript](docs/templates/javascript.md) · [TypeScript](docs/templates/typescript.md) · [Java](docs/templates/java.md) · [C++](docs/templates/cpp.md) · [Go](docs/templates/go.md) · [Rust](docs/templates/rust.md) · [C](docs/templates/c.md)
 - **24 篇高频算法 VS 对比** 与 **十万级数据真实耗时实测**
@@ -42,50 +44,50 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort"><img src="assets/whiteboard/quickSort-zh.jpg" width="100%" alt="快速排序 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/sorting/quickSort.md">快速排序</a></b> &nbsp;<code>O(n log n)</code><br>
-<sub><a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/sorting/quickSort.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-red-black-tree-fixup"><img src="assets/whiteboard/red-black-tree-fixup-zh.jpg" width="100%" alt="红黑树变色与旋转修复 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/data/tree/red-black-tree.md">红黑树变色与旋转修复</a></b> &nbsp;<code>O(log n)</code><br>
+<sub><a href="https://algo.codefather.cn/data/tree/red-black-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-red-black-tree-fixup">▶ 在线交互动画</a> · <a href="docs/zh/data/tree/red-black-tree.md">阅读文档</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow"><img src="assets/whiteboard/slidingWindow-zh.jpg" width="100%" alt="滑动窗口 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/patterns/slidingWindow.md">滑动窗口</a></b> &nbsp;<code>O(n)</code><br>
-<sub><a href="https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-slidingWindow">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/patterns/slidingWindow.md">阅读文档</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain"><img src="assets/whiteboard/prob-trap-rain-zh.jpg" width="100%" alt="#42 接雨水 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/zh/42-trapping-rain-water.md">#42 接雨水</a></b> &nbsp;<code>O(n) / O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/problems/42-trapping-rain-water?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-trap-rain">▶ 在线交互动画</a> · <a href="docs/problems/zh/42-trapping-rain-water.md">阅读文档</a></sub>
-</td>
-<td width="50%" valign="top">
-<a href="https://algo.codefather.cn/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum"><img src="assets/whiteboard/prob-3sum-zh.jpg" width="100%" alt="#15 三数之和 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/zh/15-3sum.md">#15 三数之和</a></b> &nbsp;<code>O(n²)</code><br>
-<sub><a href="https://algo.codefather.cn/problems/15-3sum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-3sum">▶ 在线交互动画</a> · <a href="docs/problems/zh/15-3sum.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack-2d-transition"><img src="assets/whiteboard/knapsack-2d-transition-zh.jpg" width="100%" alt="0-1 背包二维状态转移 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/algorithms/dp/knapsack.md">0-1 背包二维状态转移</a></b> &nbsp;<code>O(n · W)</code><br>
+<sub><a href="https://algo.codefather.cn/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-knapsack-2d-transition">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/dp/knapsack.md">阅读文档</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands"><img src="assets/whiteboard/prob-islands-zh.jpg" width="100%" alt="#200 岛屿数量 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/zh/200-number-of-islands.md">#200 岛屿数量</a></b> &nbsp;<code>O(m×n)</code><br>
-<sub><a href="https://algo.codefather.cn/problems/200-number-of-islands?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-islands">▶ 在线交互动画</a> · <a href="docs/problems/zh/200-number-of-islands.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-kmp-lps-table"><img src="assets/whiteboard/kmp-lps-table-zh.jpg" width="100%" alt="KMP 最长前后缀回退表 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/algorithms/string-matching/kmp.md">KMP 最长前后缀回退表</a></b> &nbsp;<code>O(n + m)</code><br>
+<sub><a href="https://algo.codefather.cn/algorithms/string-matching/kmp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-kmp-lps-table">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/string-matching/kmp.md">阅读文档</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray"><img src="assets/whiteboard/prob-max-subarray-zh.jpg" width="100%" alt="#53 最大子数组和 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/problems/zh/53-maximum-subarray.md">#53 最大子数组和</a></b> &nbsp;<code>O(n) / O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/problems/53-maximum-subarray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prob-max-subarray">▶ 在线交互动画</a> · <a href="docs/problems/zh/53-maximum-subarray.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-fordFulkerson-reverse-regret"><img src="assets/whiteboard/fordFulkerson-reverse-regret-zh.jpg" width="100%" alt="最大流反向边反悔机制 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/algorithms/graph/fordFulkerson.md">最大流反向边反悔机制</a></b> &nbsp;<code>O(E · |f*|)</code><br>
+<sub><a href="https://algo.codefather.cn/algorithms/graph/fordFulkerson?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-fordFulkerson-reverse-regret">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/graph/fordFulkerson.md">阅读文档</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache"><img src="assets/whiteboard/lruCache-zh.jpg" width="100%" alt="LRU 缓存 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/data/advanced/lruCache.md">LRU 缓存</a></b> &nbsp;<code>O(1)</code><br>
-<sub><a href="https://algo.codefather.cn/data/advanced/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-lruCache">▶ 在线交互动画</a> · <a href="docs/zh/data/advanced/lruCache.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort-lomuto-partition"><img src="assets/whiteboard/quickSort-lomuto-partition-zh.jpg" width="100%" alt="快速排序分区不变量 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/algorithms/sorting/quickSort.md">快速排序分区不变量</a></b> &nbsp;<code>O(n log n)</code><br>
+<sub><a href="https://algo.codefather.cn/algorithms/sorting/quickSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-quickSort-lomuto-partition">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/sorting/quickSort.md">阅读文档</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra"><img src="assets/whiteboard/dijkstra-zh.jpg" width="100%" alt="Dijkstra 最短路径 — hand-drawn whiteboard diagram"></a><br>
-<b><a href="docs/zh/algorithms/graph/dijkstra.md">Dijkstra 最短路径</a></b> &nbsp;<code>O((V+E) log V)</code><br>
-<sub><a href="https://algo.codefather.cn/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-dijkstra">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/graph/dijkstra.md">阅读文档</a></sub>
+<a href="https://algo.codefather.cn/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bloomFilter-cache-shield"><img src="assets/whiteboard/bloomFilter-cache-shield-zh.jpg" width="100%" alt="布隆过滤器防缓存穿透 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/data/hash/bloomFilter.md">布隆过滤器防缓存穿透</a></b> &nbsp;<code>O(k)</code><br>
+<sub><a href="https://algo.codefather.cn/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-bloomFilter-cache-shield">▶ 在线交互动画</a> · <a href="docs/zh/data/hash/bloomFilter.md">阅读文档</a></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-trie-autocomplete"><img src="assets/whiteboard/trie-autocomplete-zh.jpg" width="100%" alt="字典树前缀自动补全 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/data/tree/trie.md">字典树前缀自动补全</a></b> &nbsp;<code>O(L)</code><br>
+<sub><a href="https://algo.codefather.cn/data/tree/trie?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-trie-autocomplete">▶ 在线交互动画</a> · <a href="docs/zh/data/tree/trie.md">阅读文档</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prefixSum-2d-inclusion"><img src="assets/whiteboard/prefixSum-2d-inclusion-zh.jpg" width="100%" alt="二维前缀和容斥原理 — hand-drawn whiteboard diagram"></a><br>
+<b><a href="docs/zh/algorithms/patterns/prefixSum.md">二维前缀和容斥原理</a></b> &nbsp;<code>O(1) query</code><br>
+<sub><a href="https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning&utm_content=gallery-prefixSum-2d-inclusion">▶ 在线交互动画</a> · <a href="docs/zh/algorithms/patterns/prefixSum.md">阅读文档</a></sub>
 </td>
 </tr>
 </table>
@@ -298,7 +300,7 @@
 
 | 主题 | 时间 | 空间 | 核心要点 | 互动实验 |
 | --- | --- | --- | --- | --- |
-| [数组](docs/zh/data/linear/array.md) | `O(1) / O(n)` | `O(n)` | 连续内存存储同类型元素，支持 O(1) 下标随机访问与极高 CPU 缓存命中率，是一切数据结构的基石。 | [▶ Live](https://algo.codefather.cn/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| [数组](docs/zh/data/linear/array.md) | `O(1) / O(n)` | `O(n)` | 把同类型元素紧挨着存进一整块连续内存，靠下标实现 O(1) 随机访问，是一切数据结构的基础。 | [▶ Live](https://algo.codefather.cn/data/linear/array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [字符串](docs/zh/data/linear/string.md) | `O(1) / O(n)` | `O(n)` | 掌握字符序列存储方式、不可变字符串特性、StringBuilder 均摊 O(1) 拼接与 UTF-8 编码避坑。 | [▶ Live](https://algo.codefather.cn/data/linear/string?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [单向链表](docs/zh/data/linear/linked.md) | `O(1) / O(n)` | `O(n)` | 节点通过 next 指针串联，已知位置时 O(1) 摘插无需搬移，掌握哨兵虚拟头节点（Dummy Head）神技。 | [▶ Live](https://algo.codefather.cn/data/linear/linked?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
 | [双向链表](docs/zh/data/linear/doubly.md) | `O(1) / O(n)` | `O(n)` | 每个节点同时持有 prev 与 next 双向指针，给定节点引用即可 O(1) 原地删除自身，LRU 缓存核心组件。 | [▶ Live](https://algo.codefather.cn/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |

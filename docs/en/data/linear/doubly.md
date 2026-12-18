@@ -1,301 +1,124 @@
 # Doubly Linked List (双向链表)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/doubly?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Doubly Linked List — Nodes hold both prev and next pointers for O(1) self-removal — the backbone of LRU Cache. Typical complexities: Access O(n), Search O(n), Insert O(1), Delete O(1), Space O(n). Experiment directly in the interactive sandbox below.
+A Doubly Linked List extends a singly linked list by giving every node both a prev pointer and a next pointer, allowing traversal in both directions. Its signature superpower is O(1) self-removal: given only a direct reference to a node, you can detach it immediately without scanning from the head.
+
+Doubly linked lists power browser back/forward history, playlist navigation, InnoDB B+ Tree leaf chains, OS process runqueues, and O(1) LRU Caches.
+
+Remember two core principles first: one extra pointer buys O(1) self-deletion, and pairing head and tail sentinel nodes eliminates every boundary null check.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1) / O(n)` | `O(n)` | `O(1) / O(n)` |
 
-## Two Moments Where a Singly Linked List Hurts
+![Doubly Linked List Whiteboard Diagram](../../../../assets/whiteboard/doubly-en.jpg)
 
-Suppose Yupi is clicking through a music playlist. Jumping to the next track is effortless, yet hitting "previous track" on a singly linked list forces you to restart from song #1 and walk all the way forward in $O(n)$ because nodes only know who comes next.
+## Understanding Doubly Linked Lists via a Podcast Playlist
 
-Deletion is just as awkward. Even if you already hold a direct reference to a node, a singly linked list still needs an $O(n)$ traversal from the head just to locate its predecessor.
+Imagine listening to a three-episode podcast queue on your commute. With a singly linked list, tapping **Next** follows `next` effortlessly, yet tapping **Previous** hits a dead end—you would have to restart from episode 1 and walk forward again.
 
-## Adding a Backward Pointer
+A **Doubly Linked List** solves this cleanly by giving every node a backward `prev` pointer alongside its value `val` and forward `next` pointer, plus `head` and `tail` handles at the two ends. You can traverse freely in either direction, and indexed lookup can even start from whichever end is closer to cut worst-case hops in half.
 
-A Doubly Linked List fixes both problems by giving every node a `prev` pointer alongside `next`. You can step forward or backward in $O(1)$.
+## Why One Extra Pointer Unlocks O(1) Self-Removal
 
-**Its signature superpower is $O(1)$ self-removal: given a pointer to any node, rewiring two pointers detaches it immediately with zero traversal.** That exact ability is why HashMap + Doubly Linked List powers the classic LRU Cache.
+Storing `prev` costs an extra 8 bytes per node (on 64-bit systems) and requires updating more pointers on mutation. Why do production engineers still rely on it heavily?
 
-For clean, bug-free code, always add two empty sentinel nodes (`head` and `tail`) linked together at startup. Every real node then sits strictly between two non-null neighbors, eliminating special-case null checks for empty lists, heads, and tails.
+![Doubly linked list achieves O(1) self-removal via node.prev in two pointer writes](../../../../assets/whiteboard/doubly-self-remove-en.jpg)
 
-## Slow-Motion Delete and Insert Trace
+Suppose you already hold a direct pointer to node `20` (for instance, fetched in $O(1)$ from a hash map) and want to remove it immediately. A singly linked list cannot reach node `10` without walking $O(n)$ from `head`. A doubly linked list reads `node.prev` and `node.next` directly and bypasses `node` in just two assignments:
 
-Start with `head <-> [10] <-> [20] <-> [30] <-> tail`.
+```
+node.prev.next = node.next
+node.next.prev = node.prev
+```
 
-To delete `[20]` directly:
-1. `node.prev.next = node.next` (`[10].next` now points to `[30]`).
-2. `node.next.prev = node.prev` (`[30].prev` now points to `[10]`).
-Result: `head <-> [10] <-> [30] <-> tail` in $O(1)$.
+**That strict $O(1)$ self-removal regardless of list size is the entire architectural reason Doubly Linked Lists exist.**
 
-To insert `[25]` right after `[10]` (always wire the new node first so you never lose `[30]`!):
-1. Set `[25].prev = [10]` and `[25].next = [30]`.
-2. Update neighbors: `[30].prev = [25]` and `[10].next = [25]`.
-Result: `head <-> [10] <-> [25] <-> [30] <-> tail`.
+| Operation | Underlying Mechanics | Time Complexity |
+| --- | --- | --- |
+| Head insert / delete | Update pointers at `head` | $O(1)$ |
+| Tail insert / delete | Update pointers directly via `tail` | $O(1)$ |
+| Delete given node reference | Connect `node.prev` and `node.next` directly | $O(1)$ |
+| Move given node to head | Detach in $O(1)$, re-attach at head in $O(1)$ | $O(1)$ |
+| Access / search by index or value | Walk sequentially from nearer end | $O(n)$ |
+| Pointer overhead per node | Two pointers (`prev` + `next`) per node | $O(n)$ space |
 
-## Best Uses and Common Pitfalls
+## Real-World Engineering Applications
 
-Doubly linked lists excel in browser history, undo/redo stacks, LRU/LFU caches, and task queues, while trading off $O(n)$ random access, extra pointer memory, and lower CPU cache locality than arrays.
+The most famous showcase of doubly linked lists is the [LRU Cache](https://algo.codefather.cn/en/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-Avoid three bugs: overwriting `curr.next` before linking the new node's pointers, updating `next` without updating `prev` (which silently corrupts backward traversal), and skipping sentinel nodes when edge cases are easy to miss.
+![LRU Cache combining HashMap and Doubly Linked List for O(1) operations](../../../../assets/whiteboard/lruCache-en.jpg)
 
-## Multi-Language Implementations
+A HashMap maps each cache key to its node reference in $O(1)$, and the doubly linked list moves accessed nodes to the front or evicts the stalest node from the tail in $O(1)$.
+
+Inside databases, MySQL InnoDB links every leaf page of its [B+ Tree](https://algo.codefather.cn/en/data/tree/b-plus-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) into a doubly linked list so both ascending and descending `ORDER BY` range scans sweep sequentially across leaves. Inside the Linux kernel, intrusive circular doubly linked lists (`list_head`) manage process runqueues, wait queues, and timers with $O(1)$ insertion and removal. Everyday applications also use them for browser navigation history, undo/redo timelines, and editable playlists.
+
+## Doubly vs. Singly Linked List and Arrays
+
+Stick to a singly linked list when you only traverse forward or need minimal per-node overhead (such as hash-table collision chains). Switch to a doubly linked list whenever you need $O(1)$ tail deletion, backward iteration, or $O(1)$ self-removal given a node pointer. Compare memory layouts in [Array vs. Linked List](https://algo.codefather.cn/en/compare/array-vs-linked-list?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and cache policies in [LRU vs. LFU Cache](https://algo.codefather.cn/en/compare/lru-vs-lfu?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Dual Sentinels: Zero Null Checks Forever
+
+Manual doubly linked lists become bug-prone around empty lists, single-element lists, and head/tail boundaries. Adding **both a dummy `head` sentinel and a dummy `tail` sentinel** initialized with `head.next = tail` and `tail.prev = head` guarantees that every real node always sits between two non-null neighbors.
+
+![Dual head/tail sentinels and 4-pointer insertion with zero null checks](../../../../assets/whiteboard/doubly-sentinel-insert-en.jpg)
+
+When inserting node `x` between `prevNode` and `nextNode`, follow the clean 4-pointer rhythm—connect `x` outward first (`x.prev = prevNode`, `x.next = nextNode`), then connect neighbors back (`prevNode.next = x`, `nextNode.prev = x`). Zero `if` checks needed.
+
+## Hands-On: Dual-Sentinel Doubly Linked List
+
+The implementation below includes $O(1)$ `addFirst`, `addLast`, `removeNode`, and `moveToHead`—the exact backbone of an LRU Cache—verified with both forward and backward traversals to prove pointer symmetry.
+
+#### 💻 Dual-Sentinel Doubly Linked List (with O(1) moveToHead)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-class Node:
-    def __init__(self, data):
-        self.data = data
-        self.next = None
+class DNode:
+    def __init__(self, val=0):
+        self.val = val
         self.prev = None
+        self.next = None
 
-class DoublyLinkedList:
+
+class MyDoublyLinkedList:
     def __init__(self):
-        self.head = None
-        self.tail = None
+        self.head = DNode(-1)
+        self.tail = DNode(-1)
+        self.head.next = self.tail
+        self.tail.prev = self.head
         self.size = 0
-    
-    def is_empty(self):
-        return self.head is None
-    
-    def get_size(self):
-        return self.size
-    
-    def insert_at_head(self, data):
-        new_node = Node(data)
-        if self.is_empty():
-            self.head = new_node
-            self.tail = new_node
-        else:
-            new_node.next = self.head
-            self.head.prev = new_node
-            self.head = new_node
-        self.size += 1
-    
-    def insert_at_tail(self, data):
-        new_node = Node(data)
-        if self.is_empty():
-            self.head = new_node
-            self.tail = new_node
-        else:
-            self.tail.next = new_node
-            new_node.prev = self.tail
-            self.tail = new_node
-        self.size += 1
-    
-    def insert_at_position(self, data, position):
-        # 位置无效
-        if position < 0 or position > self.size:
-            print("位置无效")
-            return
-        
-        # 插入位置为0，相当于在头部插入
-        if position == 0:
-            self.insert_at_head(data)
-            return
-        
-        # 插入位置为size，相当于在尾部插入
-        if position == self.size:
-            self.insert_at_tail(data)
-            return
-        
-        # 插入到中间位置
-        new_node = Node(data)
-        # 判断从头部还是尾部遍历更快
-        if position <= self.size // 2:
-            # 从头部遍历
-            current = self.head
-            for i in range(position):
-                current = current.next
-            # 在current之前插入新节点
-            new_node.prev = current.prev
-            new_node.next = current
-            current.prev.next = new_node
-            current.prev = new_node
-        else:
-            # 从尾部遍历
-            current = self.tail
-            for i in range(self.size - 1, position, -1):
-                current = current.prev
-            # 在current之前插入新节点
-            new_node.prev = current.prev
-            new_node.next = current
-            current.prev.next = new_node
-            current.prev = new_node
-        self.size += 1
-    
-    def delete_head(self):
-        if self.is_empty():
-            print("链表为空，无法删除")
-            return
-        
-        if self.head == self.tail:
-            # 只有一个节点
-            self.head = None
-            self.tail = None
-        else:
-            self.head = self.head.next
-            self.head.prev = None
-        self.size -= 1
-    
-    def delete_tail(self):
-        if self.is_empty():
-            print("链表为空，无法删除")
-            return
-        
-        if self.head == self.tail:
-            # 只有一个节点
-            self.head = None
-            self.tail = None
-        else:
-            self.tail = self.tail.prev
-            self.tail.next = None
-        self.size -= 1
-    
-    def delete_at_position(self, position):
-        # 位置无效
-        if position < 0 or position >= self.size:
-            print("位置无效")
-            return
-        
-        # 删除头节点
-        if position == 0:
-            self.delete_head()
-            return
-        
-        # 删除尾节点
-        if position == self.size-1:
-            self.delete_tail()
-            return
-        
-        # 删除中间节点
-        # 判断从头部还是尾部遍历更快
-        if position <= self.size//2:
-            # 从头部遍历
-            current = self.head
-            for i in range(position):
-                current = current.next
-            current.prev.next = current.next
-            current.next.prev = current.prev
-        else:
-            # 从尾部遍历
-            current = self.tail
-            for i in range(self.size-1, position, -1):
-                current = current.prev
-            current.prev.next = current.next
-            current.next.prev = current.prev
-        self.size -= 1
-    
-    def delete(self, data):
-        if self.is_empty():
-            print("链表为空，无法删除")
-            return
-        
-        # 删除的是头节点
-        if self.head.data == data:
-            self.delete_head()
-            return
-        
-        # 删除的是尾节点
-        if self.tail.data == data:
-            self.delete_tail()
-            return
-        
-        # 删除的是中间节点
-        current = self.head.next
-        while current is not None and current != self.tail:
-            if current.data == data:
-                current.prev.next = current.next
-                current.next.prev = current.prev
-                self.size -= 1
-                return
-            current = current.next
-        
-        print("未找到要删除的元素")
-    
-    def search(self, data):
-        if self.is_empty():
-            return False
-        
-        current = self.head
-        while current is not None:
-            if current.data == data:
-                return True
-            current = current.next
-        return False
-    
-    def display_forward(self):
-        if self.is_empty():
-            print("链表为空")
-            return
-        
-        result = "null <- "
-        current = self.head
-        while current is not None:
-            result += str(current.data)
-            if current.next is not None:
-                result += " <-> "
-            else:
-                result += " -> "
-            current = current.next
-        result += "null"
-        print(result)
-    
-    def display_backward(self):
-        if self.is_empty():
-            print("链表为空")
-            return
-        
-        result = "null <- "
-        current = self.tail
-        while current is not None:
-            result += str(current.data)
-            if current.prev is not None:
-                result += " <-> "
-            else:
-                result += " -> "
-            current = current.prev
-        result += "null"
-        print(result)
 
-# 使用示例
-if __name__ == "__main__":
-    linked_list = DoublyLinkedList()
-    
-    linked_list.insert_at_tail(10)
-    linked_list.insert_at_tail(20)
-    linked_list.insert_at_tail(30)
-    linked_list.insert_at_head(5)
-    
-    print("从头到尾打印：")
-    linked_list.display_forward()  # 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    print("从尾到头打印：")
-    linked_list.display_backward() # 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-    
-    linked_list.insert_at_position(15, 2)
-    print("插入15到位置2后：")
-    linked_list.display_forward()  # 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-    
-    linked_list.delete(15)
-    print("删除15后：")
-    linked_list.display_forward()  # 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    print(f"查找结果: {linked_list.search(20)}")  # 输出: 查找结果: True
-    print(f"链表长度: {linked_list.get_size()}")   # 输出: 链表长度: 4
-    
-    linked_list.delete_head()
-    print("删除头节点后：")
-    linked_list.display_forward()  # 输出: null <- 10 <-> 20 <-> 30 -> null
-    
-    linked_list.delete_tail()
-    print("删除尾节点后：")
-    linked_list.display_forward()  # 输出: null <- 10 <-> 20 -> null
+    def _insert_between(self, node: DNode, prev_node: DNode, next_node: DNode) -> None:
+        node.prev = prev_node
+        node.next = next_node
+        prev_node.next = node
+        next_node.prev = node
+        self.size += 1
+
+    def add_first(self, val) -> DNode:
+        node = DNode(val)
+        self._insert_between(node, self.head, self.head.next)
+        return node
+
+    def add_last(self, val) -> DNode:
+        node = DNode(val)
+        self._insert_between(node, self.tail.prev, self.tail)
+        return node
+
+    def remove_node(self, node: DNode):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+        node.prev = None
+        node.next = None
+        self.size -= 1
+        return node.val
+
+    def move_to_head(self, node: DNode) -> None:
+        self.remove_node(node)
+        self._insert_between(node, self.head, self.head.next)
 ```
 
 </details>
@@ -304,319 +127,87 @@ if __name__ == "__main__":
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 双向链表的实现
- */
-
-// 链表节点类
-class Node {
-  constructor(data) {
-    this.data = data;
-    this.next = null;
+class DNode {
+  constructor(val) {
+    this.val = val;
     this.prev = null;
+    this.next = null;
   }
 }
 
-// 双向链表类
-class DoublyLinkedList {
+class MyDoublyLinkedList {
   constructor() {
-    this.head = null;
-    this.tail = null;
+    // 头尾双哨兵：真实节点永远夹在 head 和 tail 之间，零空指针特判
+    this.head = new DNode(-1);
+    this.tail = new DNode(-1);
+    this.head.next = this.tail;
+    this.tail.prev = this.head;
     this.size = 0;
   }
-  
-  // 判断链表是否为空
-  isEmpty() {
-    return this.head === null;
-  }
-  
-  // 获取链表大小
-  getSize() {
-    return this.size;
-  }
-  
-  // 在链表头部插入节点
-  insertAtHead(data) {
-    const newNode = new Node(data);
-    if (this.isEmpty()) {
-      this.head = newNode;
-      this.tail = newNode;
-    } else {
-      newNode.next = this.head;
-      this.head.prev = newNode;
-      this.head = newNode;
-    }
+
+  // 在 prevNode 和 nextNode 之间插入新节点：先连自己，再连邻居
+  _insertBetween(node, prevNode, nextNode) {
+    node.prev = prevNode;
+    node.next = nextNode;
+    prevNode.next = node;
+    nextNode.prev = node;
     this.size++;
   }
-  
-  // 在链表尾部插入节点
-  insertAtTail(data) {
-    const newNode = new Node(data);
-    if (this.isEmpty()) {
-      this.head = newNode;
-      this.tail = newNode;
-    } else {
-      this.tail.next = newNode;
-      newNode.prev = this.tail;
-      this.tail = newNode;
-    }
-    this.size++;
+
+  // O(1) 表头插入，返回节点引用方便外部（如哈希表）持有
+  addFirst(val) {
+    const node = new DNode(val);
+    this._insertBetween(node, this.head, this.head.next);
+    return node;
   }
-  
-  // 在指定位置插入节点
-  insertAtPosition(data, position) {
-    // 位置无效
-    if (position < 0 || position > this.size) {
-      console.log("位置无效");
-      return;
-    }
-    
-    // 插入位置为0，相当于在头部插入
-    if (position === 0) {
-      this.insertAtHead(data);
-      return;
-    }
-    
-    // 插入位置为size，相当于在尾部插入
-    if (position === this.size) {
-      this.insertAtTail(data);
-      return;
-    }
-    
-    // 插入到中间位置
-    const newNode = new Node(data);
-    // 判断从头部还是尾部遍历更快
-    if (position <= this.size / 2) {
-      // 从头部遍历
-      let current = this.head;
-      for (let i = 0; i < position; i++) {
-        current = current.next;
-      }
-      // 在current之前插入新节点
-      newNode.prev = current.prev;
-      newNode.next = current;
-      current.prev.next = newNode;
-      current.prev = newNode;
-    } else {
-      // 从尾部遍历
-      let current = this.tail;
-      for (let i = this.size - 1; i > position; i--) {
-        current = current.prev;
-      }
-      // 在current之前插入新节点
-      newNode.prev = current.prev;
-      newNode.next = current;
-      current.prev.next = newNode;
-      current.prev = newNode;
-    }
-    this.size++;
+
+  // O(1) 表尾插入
+  addLast(val) {
+    const node = new DNode(val);
+    this._insertBetween(node, this.tail.prev, this.tail);
+    return node;
   }
-  
-  // 删除头节点
-  deleteHead() {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    if (this.head === this.tail) {
-      // 只有一个节点
-      this.head = null;
-      this.tail = null;
-    } else {
-      this.head = this.head.next;
-      this.head.prev = null;
-    }
+
+  // O(1) 已知节点引用原地自删
+  removeNode(node) {
+    node.prev.next = node.next;
+    node.next.prev = node.prev;
+    node.prev = null;
+    node.next = null;
     this.size--;
+    return node.val;
   }
-  
-  // 删除尾节点
-  deleteTail() {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    if (this.head === this.tail) {
-      // 只有一个节点
-      this.head = null;
-      this.tail = null;
-    } else {
-      this.tail = this.tail.prev;
-      this.tail.next = null;
-    }
-    this.size--;
+
+  // O(1) 挪到表头（LRU 缓存命中热点的核心动作）
+  moveToHead(node) {
+    this.removeNode(node);
+    this._insertBetween(node, this.head, this.head.next);
   }
-  
-  // 删除指定位置的节点
-  deleteAtPosition(position) {
-    // 位置无效
-    if (position < 0 || position >= this.size) {
-      console.log("位置无效");
-      return;
-    }
-    
-    // 删除头节点
-    if (position === 0) {
-      this.deleteHead();
-      return;
-    }
-    
-    // 删除尾节点
-    if (position === this.size - 1) {
-      this.deleteTail();
-      return;
-    }
-    
-    // 删除中间节点
-    // 判断从头部还是尾部遍历更快
-    if (position <= this.size / 2) {
-      // 从头部遍历
-      let current = this.head;
-      for (let i = 0; i < position; i++) {
-        current = current.next;
-      }
-      current.prev.next = current.next;
-      current.next.prev = current.prev;
-    } else {
-      // 从尾部遍历
-      let current = this.tail;
-      for (let i = this.size - 1; i > position; i--) {
-        current = current.prev;
-      }
-      current.prev.next = current.next;
-      current.next.prev = current.prev;
-    }
-    this.size--;
+
+  toArrayForward() {
+    const res = [];
+    for (let cur = this.head.next; cur !== this.tail; cur = cur.next) res.push(cur.val);
+    return res;
   }
-  
-  // 删除第一个值为data的节点
-  delete(data) {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    // 删除的是头节点
-    if (this.head.data === data) {
-      this.deleteHead();
-      return;
-    }
-    
-    // 删除的是尾节点
-    if (this.tail.data === data) {
-      this.deleteTail();
-      return;
-    }
-    
-    // 删除的是中间节点
-    let current = this.head.next;
-    while (current !== null && current !== this.tail) {
-      if (current.data === data) {
-        current.prev.next = current.next;
-        current.next.prev = current.prev;
-        this.size--;
-        return;
-      }
-      current = current.next;
-    }
-    
-    console.log("未找到要删除的元素");
-  }
-  
-  // 查找节点
-  search(data) {
-    if (this.isEmpty()) {
-      return false;
-    }
-    
-    let current = this.head;
-    while (current !== null) {
-      if (current.data === data) {
-        return true;
-      }
-      current = current.next;
-    }
-    return false;
-  }
-  
-  // 从头到尾打印链表
-  displayForward() {
-    if (this.isEmpty()) {
-      console.log("链表为空");
-      return;
-    }
-    
-    let result = "null <- ";
-    let current = this.head;
-    while (current !== null) {
-      result += current.data;
-      if (current.next !== null) {
-        result += " <-> ";
-      } else {
-        result += " -> ";
-      }
-      current = current.next;
-    }
-    result += "null";
-    console.log(result);
-  }
-  
-  // 从尾到头打印链表
-  displayBackward() {
-    if (this.isEmpty()) {
-      console.log("链表为空");
-      return;
-    }
-    
-    let result = "null <- ";
-    let current = this.tail;
-    while (current !== null) {
-      result += current.data;
-      if (current.prev !== null) {
-        result += " <-> ";
-      } else {
-        result += " -> ";
-      }
-      current = current.prev;
-    }
-    result += "null";
-    console.log(result);
+
+  toArrayBackward() {
+    const res = [];
+    for (let cur = this.tail.prev; cur !== this.head; cur = cur.prev) res.push(cur.val);
+    return res;
   }
 }
 
-// 使用示例
-const list = new DoublyLinkedList();
-
-list.insertAtTail(10);
-list.insertAtTail(20);
-list.insertAtTail(30);
-list.insertAtHead(5);
-
-console.log("从头到尾打印：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-
-console.log("从尾到头打印：");
-list.displayBackward(); // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-
-list.insertAtPosition(15, 2);
-console.log("插入15到位置2后：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-
-list.delete(15);
-console.log("删除15后：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-
-console.log("查找结果:", list.search(20));  // 输出: 查找结果: true
-console.log("链表长度:", list.getSize());   // 输出: 链表长度: 4
-
-list.deleteHead();
-console.log("删除头节点后：");
-list.displayForward();  // 输出: null <- 10 <-> 20 <-> 30 -> null
-
-list.deleteTail();
-console.log("删除尾节点后：");
-list.displayForward();  // 输出: null <- 10 <-> 20 -> null
+// 运行演示与正反向对称校验
+const dll = new MyDoublyLinkedList();
+const n1 = dll.addLast(10);
+const n2 = dll.addLast(20);
+const n3 = dll.addLast(30);
+dll.moveToHead(n3);        // 30 命中缓存挪到表头 -> [30, 10, 20]
+const del = dll.removeNode(n1); // O(1) 原地自删 10 -> [30, 20]
+const fwd = dll.toArrayForward();
+const bwd = dll.toArrayBackward();
+console.log("删除:", del, "正向遍历:", fwd, "反向遍历:", bwd);
+console.log(fwd.join(",") === "30,20" && bwd.join(",") === "20,30" && dll.size === 2 ? "✅ 双向链表正反链路校验通过" : "❌ 检查指针");
 ```
 
 </details>
@@ -625,320 +216,56 @@ list.displayForward();  // 输出: null <- 10 <-> 20 -> null
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Doubly Linked List
-/**
- * 双向链表的实现
- */
-
-// 链表节点类
-class Node {
-  constructor(data) {
-    this.data = data;
-    this.next = null;
-    this.prev = null;
-  }
+class DNode<T> {
+  public prev: DNode<T> | null = null;
+  public next: DNode<T> | null = null;
+  constructor(public val: T) {}
 }
 
-// 双向链表类
-class DoublyLinkedList {
+class MyDoublyLinkedList<T> {
+  private head = new DNode<T>(null as unknown as T);
+  private tail = new DNode<T>(null as unknown as T);
+  public size = 0;
+
   constructor() {
-    this.head = null;
-    this.tail = null;
-    this.size = 0;
+    this.head.next = this.tail;
+    this.tail.prev = this.head;
   }
-  
-  // 判断链表是否为空
-  isEmpty() {
-    return this.head === null;
-  }
-  
-  // 获取链表大小
-  getSize() {
-    return this.size;
-  }
-  
-  // 在链表头部插入节点
-  insertAtHead(data) {
-    const newNode = new Node(data);
-    if (this.isEmpty()) {
-      this.head = newNode;
-      this.tail = newNode;
-    } else {
-      newNode.next = this.head;
-      this.head.prev = newNode;
-      this.head = newNode;
-    }
+
+  private insertBetween(node: DNode<T>, prevNode: DNode<T>, nextNode: DNode<T>): void {
+    node.prev = prevNode;
+    node.next = nextNode;
+    prevNode.next = node;
+    nextNode.prev = node;
     this.size++;
   }
-  
-  // 在链表尾部插入节点
-  insertAtTail(data) {
-    const newNode = new Node(data);
-    if (this.isEmpty()) {
-      this.head = newNode;
-      this.tail = newNode;
-    } else {
-      this.tail.next = newNode;
-      newNode.prev = this.tail;
-      this.tail = newNode;
-    }
-    this.size++;
+
+  addFirst(val: T): DNode<T> {
+    const node = new DNode<T>(val);
+    this.insertBetween(node, this.head, this.head.next!);
+    return node;
   }
-  
-  // 在指定位置插入节点
-  insertAtPosition(data, position) {
-    // 位置无效
-    if (position < 0 || position > this.size) {
-      console.log("位置无效");
-      return;
-    }
-    
-    // 插入位置为0，相当于在头部插入
-    if (position === 0) {
-      this.insertAtHead(data);
-      return;
-    }
-    
-    // 插入位置为size，相当于在尾部插入
-    if (position === this.size) {
-      this.insertAtTail(data);
-      return;
-    }
-    
-    // 插入到中间位置
-    const newNode = new Node(data);
-    // 判断从头部还是尾部遍历更快
-    if (position <= this.size / 2) {
-      // 从头部遍历
-      let current = this.head;
-      for (let i = 0; i < position; i++) {
-        current = current.next;
-      }
-      // 在current之前插入新节点
-      newNode.prev = current.prev;
-      newNode.next = current;
-      current.prev.next = newNode;
-      current.prev = newNode;
-    } else {
-      // 从尾部遍历
-      let current = this.tail;
-      for (let i = this.size - 1; i > position; i--) {
-        current = current.prev;
-      }
-      // 在current之前插入新节点
-      newNode.prev = current.prev;
-      newNode.next = current;
-      current.prev.next = newNode;
-      current.prev = newNode;
-    }
-    this.size++;
+
+  addLast(val: T): DNode<T> {
+    const node = new DNode<T>(val);
+    this.insertBetween(node, this.tail.prev!, this.tail);
+    return node;
   }
-  
-  // 删除头节点
-  deleteHead() {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    if (this.head === this.tail) {
-      // 只有一个节点
-      this.head = null;
-      this.tail = null;
-    } else {
-      this.head = this.head.next;
-      this.head.prev = null;
-    }
+
+  removeNode(node: DNode<T>): T {
+    node.prev!.next = node.next;
+    node.next!.prev = node.prev;
+    node.prev = null;
+    node.next = null;
     this.size--;
+    return node.val;
   }
-  
-  // 删除尾节点
-  deleteTail() {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    if (this.head === this.tail) {
-      // 只有一个节点
-      this.head = null;
-      this.tail = null;
-    } else {
-      this.tail = this.tail.prev;
-      this.tail.next = null;
-    }
-    this.size--;
-  }
-  
-  // 删除指定位置的节点
-  deleteAtPosition(position) {
-    // 位置无效
-    if (position < 0 || position >= this.size) {
-      console.log("位置无效");
-      return;
-    }
-    
-    // 删除头节点
-    if (position === 0) {
-      this.deleteHead();
-      return;
-    }
-    
-    // 删除尾节点
-    if (position === this.size - 1) {
-      this.deleteTail();
-      return;
-    }
-    
-    // 删除中间节点
-    // 判断从头部还是尾部遍历更快
-    if (position <= this.size / 2) {
-      // 从头部遍历
-      let current = this.head;
-      for (let i = 0; i < position; i++) {
-        current = current.next;
-      }
-      current.prev.next = current.next;
-      current.next.prev = current.prev;
-    } else {
-      // 从尾部遍历
-      let current = this.tail;
-      for (let i = this.size - 1; i > position; i--) {
-        current = current.prev;
-      }
-      current.prev.next = current.next;
-      current.next.prev = current.prev;
-    }
-    this.size--;
-  }
-  
-  // 删除第一个值为data的节点
-  delete(data) {
-    if (this.isEmpty()) {
-      console.log("链表为空，无法删除");
-      return;
-    }
-    
-    // 删除的是头节点
-    if (this.head.data === data) {
-      this.deleteHead();
-      return;
-    }
-    
-    // 删除的是尾节点
-    if (this.tail.data === data) {
-      this.deleteTail();
-      return;
-    }
-    
-    // 删除的是中间节点
-    let current = this.head.next;
-    while (current !== null && current !== this.tail) {
-      if (current.data === data) {
-        current.prev.next = current.next;
-        current.next.prev = current.prev;
-        this.size--;
-        return;
-      }
-      current = current.next;
-    }
-    
-    console.log("未找到要删除的元素");
-  }
-  
-  // 查找节点
-  search(data) {
-    if (this.isEmpty()) {
-      return false;
-    }
-    
-    let current = this.head;
-    while (current !== null) {
-      if (current.data === data) {
-        return true;
-      }
-      current = current.next;
-    }
-    return false;
-  }
-  
-  // 从头到尾打印链表
-  displayForward() {
-    if (this.isEmpty()) {
-      console.log("链表为空");
-      return;
-    }
-    
-    let result = "null <- ";
-    let current = this.head;
-    while (current !== null) {
-      result += current.data;
-      if (current.next !== null) {
-        result += " <-> ";
-      } else {
-        result += " -> ";
-      }
-      current = current.next;
-    }
-    result += "null";
-    console.log(result);
-  }
-  
-  // 从尾到头打印链表
-  displayBackward() {
-    if (this.isEmpty()) {
-      console.log("链表为空");
-      return;
-    }
-    
-    let result = "null <- ";
-    let current = this.tail;
-    while (current !== null) {
-      result += current.data;
-      if (current.prev !== null) {
-        result += " <-> ";
-      } else {
-        result += " -> ";
-      }
-      current = current.prev;
-    }
-    result += "null";
-    console.log(result);
+
+  moveToHead(node: DNode<T>): void {
+    this.removeNode(node);
+    this.insertBetween(node, this.head, this.head.next!);
   }
 }
-
-// 使用示例
-const list = new DoublyLinkedList();
-
-list.insertAtTail(10);
-list.insertAtTail(20);
-list.insertAtTail(30);
-list.insertAtHead(5);
-
-console.log("从头到尾打印：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-
-console.log("从尾到头打印：");
-list.displayBackward(); // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-
-list.insertAtPosition(15, 2);
-console.log("插入15到位置2后：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-
-list.delete(15);
-console.log("删除15后：");
-list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-
-console.log("查找结果:", list.search(20));  // 输出: 查找结果: true
-console.log("链表长度:", list.getSize());   // 输出: 链表长度: 4
-
-list.deleteHead();
-console.log("删除头节点后：");
-list.displayForward();  // 输出: null <- 10 <-> 20 <-> 30 -> null
-
-list.deleteTail();
-console.log("删除尾节点后：");
-list.displayForward();  // 输出: null <- 10 <-> 20 -> null
 ```
 
 </details>
@@ -947,305 +274,54 @@ list.displayForward();  // 输出: null <- 10 <-> 20 -> null
 <summary><b>Java</b></summary>
 
 ```java
-class Node {
-    int data;       // 数据域
-    Node next;      // 指向下一个节点的指针
-    Node prev;      // 指向前一个节点的指针
-    
-    // 构造函数
-    public Node(int data) {
-        this.data = data;
-        this.next = null;
-        this.prev = null;
+public class MyDoublyLinkedList {
+    public static class DNode {
+        public int val;
+        public DNode prev, next;
+        public DNode(int val) { this.val = val; }
     }
-}
 
-class DoublyLinkedList {
-    private Node head;  // 头节点
-    private Node tail;  // 尾节点
-    private int size;   // 链表大小
-    
-    // 构造函数，创建一个空链表
-    public DoublyLinkedList() {
-        this.head = null;
-        this.tail = null;
-        this.size = 0;
-    }
-    
-    // 判断链表是否为空
-    public boolean isEmpty() {
-        return head == null;
-    }
-    
-    // 获取链表大小
-    public int size() {
-        return size;
-    }
-    
-    // 在链表头部插入节点
-    public void insertAtHead(int data) {
-        Node newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            newNode.next = head;
-            head.prev = newNode;
-            head = newNode;
-        }
-        size++;
-    }
-    
-    // 在链表尾部插入节点
-    public void insertAtTail(int data) {
-        Node newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            tail.next = newNode;
-            newNode.prev = tail;
-            tail = newNode;
-        }
-        size++;
-    }
-    
-    // 在指定位置插入节点
-    public void insertAtPosition(int data, int position) {
-        // 位置无效
-        if (position < 0 || position > size) {
-            System.out.println("位置无效");
-            return;
-        }
-        
-        // 插入位置为0，相当于在头部插入
-        if (position == 0) {
-            insertAtHead(data);
-            return;
-        }
-        
-        // 插入位置为size，相当于在尾部插入
-        if (position == size) {
-            insertAtTail(data);
-            return;
-        }
-        
-        // 插入到中间位置
-        Node newNode = new Node(data);
-        // 判断从头部还是尾部遍历更快
-        if (position <= size / 2) {
-            // 从头部遍历
-            Node current = head;
-            for (int i = 0; i < position; i++) {
-                current = current.next;
-            }
-            // 在current之前插入新节点
-            newNode.prev = current.prev;
-            newNode.next = current;
-            current.prev.next = newNode;
-            current.prev = newNode;
-        } else {
-            // 从尾部遍历
-            Node current = tail;
-            for (int i = size - 1; i > position; i--) {
-                current = current.prev;
-            }
-            // 在current之前插入新节点
-            newNode.prev = current.prev;
-            newNode.next = current;
-            current.prev.next = newNode;
-            current.prev = newNode;
-        }
-        size++;
-    }
-    
-    // 删除头节点
-    public void deleteHead() {
-        if (isEmpty()) {
-            System.out.println("链表为空，无法删除");
-            return;
-        }
-        
-        if (head == tail) {
-            // 只有一个节点
-            head = null;
-            tail = null;
-        } else {
-            head = head.next;
-            head.prev = null;
-        }
-        size--;
-    }
-    
-    // 删除尾节点
-    public void deleteTail() {
-        if (isEmpty()) {
-            System.out.println("链表为空，无法删除");
-            return;
-        }
-        
-        if (head == tail) {
-            // 只有一个节点
-            head = null;
-            tail = null;
-        } else {
-            tail = tail.prev;
-            tail.next = null;
-        }
-        size--;
-    }
-    
-    // 删除指定位置的节点
-    public void deleteAtPosition(int position) {
-        // 位置无效
-        if (position < 0 || position >= size) {
-            System.out.println("位置无效");
-            return;
-        }
-        
-        // 删除头节点
-        if (position == 0) {
-            deleteHead();
-            return;
-        }
-        
-        // 删除尾节点
-        if (position == size - 1) {
-            deleteTail();
-            return;
-        }
-        
-        // 删除中间节点
-        // 判断从头部还是尾部遍历更快
-        if (position <= size / 2) {
-            // 从头部遍历
-            Node current = head;
-            for (int i = 0; i < position; i++) {
-                current = current.next;
-            }
-            current.prev.next = current.next;
-            current.next.prev = current.prev;
-        } else {
-            // 从尾部遍历
-            Node current = tail;
-            for (int i = size - 1; i > position; i--) {
-                current = current.prev;
-            }
-            current.prev.next = current.next;
-            current.next.prev = current.prev;
-        }
-        size--;
-    }
-    
-    // 删除第一个值为data的节点
-    public void delete(int data) {
-        if (isEmpty()) {
-            System.out.println("链表为空，无法删除");
-            return;
-        }
-        
-        // 删除的是头节点
-        if (head.data == data) {
-            deleteHead();
-            return;
-        }
-        
-        // 删除的是尾节点
-        if (tail.data == data) {
-            deleteTail();
-            return;
-        }
-        
-        // 删除的是中间节点
-        Node current = head.next;
-        while (current != null && current != tail) {
-            if (current.data == data) {
-                current.prev.next = current.next;
-                current.next.prev = current.prev;
-                size--;
-                return;
-            }
-            current = current.next;
-        }
-        
-        System.out.println("未找到要删除的元素");
-    }
-    
-    // 查找节点
-    public boolean search(int data) {
-        if (isEmpty()) {
-            return false;
-        }
-        
-        Node current = head;
-        while (current != null) {
-            if (current.data == data) {
-                return true;
-            }
-            current = current.next;
-        }
-        return false;
-    }
-    
-    // 从头到尾打印链表
-    public void traverseForward() {
-        Node current = head;
-        
-        System.out.println("正向遍历:");
-        while (current != null) {
-            System.out.print(current.data + " ");
-            current = current.next;
-        }
-        System.out.println();
-    }
-    
-    // 反向遍历
-    public void traverseBackward() {
-        Node current = tail;
-        
-        System.out.println("反向遍历:");
-        while (current != null) {
-            System.out.print(current.data + " ");
-            current = current.prev;
-        }
-        System.out.println();
-    }
-}
+    private final DNode head = new DNode(-1);
+    private final DNode tail = new DNode(-1);
+    private int size = 0;
 
-// 使用示例
-public class DoublyLinkedListDemo {
-    public static void main(String[] args) {
-        DoublyLinkedList list = new DoublyLinkedList();
-        
-        list.insertAtTail(10);
-        list.insertAtTail(20);
-        list.insertAtTail(30);
-        list.insertAtHead(5);
-        
-        System.out.println("从头到尾打印：");
-        list.traverseForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-        
-        System.out.println("从尾到头打印：");
-        list.traverseBackward(); // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-        
-        list.insertAtPosition(15, 2);
-        System.out.println("插入15到位置2后：");
-        list.traverseForward();  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-        
-        list.delete(15);
-        System.out.println("删除15后：");
-        list.traverseForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-        
-        System.out.println("查找结果: " + list.search(20));  // 输出: 查找结果: true
-        System.out.println("链表长度: " + list.size());      // 输出: 链表长度: 4
-        
-        list.deleteHead();
-        System.out.println("删除头节点后：");
-        list.traverseForward();  // 输出: null <- 10 <-> 20 <-> 30 -> null
-        
-        list.deleteTail();
-        System.out.println("删除尾节点后：");
-        list.traverseForward();  // 输出: null <- 10 <-> 20 -> null
+    public MyDoublyLinkedList() {
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    private void insertBetween(DNode node, DNode prevNode, DNode nextNode) {
+        node.prev = prevNode;
+        node.next = nextNode;
+        prevNode.next = node;
+        nextNode.prev = node;
+        size++;
+    }
+
+    public DNode addFirst(int val) {
+        DNode node = new DNode(val);
+        insertBetween(node, head, head.next);
+        return node;
+    }
+
+    public DNode addLast(int val) {
+        DNode node = new DNode(val);
+        insertBetween(node, tail.prev, tail);
+        return node;
+    }
+
+    public int removeNode(DNode node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+        node.prev = null;
+        node.next = null;
+        size--;
+        return node.val;
+    }
+
+    public void moveToHead(DNode node) {
+        removeNode(node);
+        insertBetween(node, head, head.next);
     }
 }
 ```
@@ -1256,352 +332,62 @@ public class DoublyLinkedListDemo {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-
-// 定义节点类
-class Node {
+class MyDoublyLinkedList {
 public:
-    int data;
-    Node* next;
-    Node* prev;
-    
-    // 构造函数
-    Node(int data) {
-        this->data = data;
-        this->next = nullptr;
-        this->prev = nullptr;
-    }
-};
+    struct DNode {
+        int val;
+        DNode* prev = nullptr;
+        DNode* next = nullptr;
+        explicit DNode(int v) : val(v) {}
+    };
 
-// 双向链表类
-class DoublyLinkedList {
 private:
-    Node* head;
-    Node* tail;
-    int size;
-    
+    DNode head{-1};
+    DNode tail{-1};
+    int size = 0;
+
+    void insertBetween(DNode* node, DNode* prevNode, DNode* nextNode) {
+        node->prev = prevNode;
+        node->next = nextNode;
+        prevNode->next = node;
+        nextNode->prev = node;
+        ++size;
+    }
+
 public:
-    // 构造函数
-    DoublyLinkedList() {
-        head = nullptr;
-        tail = nullptr;
-        size = 0;
+    MyDoublyLinkedList() {
+        head.next = &tail;
+        tail.prev = &head;
     }
-    
-    // 析构函数
-    ~DoublyLinkedList() {
-        Node* current = head;
-        Node* next = nullptr;
-        
-        while (current != nullptr) {
-            next = current->next;
-            delete current;
-            current = next;
+
+    ~MyDoublyLinkedList() {
+        DNode* cur = head.next;
+        while (cur != &tail) {
+            DNode* nxt = cur->next;
+            delete cur;
+            cur = nxt;
         }
-        
-        head = nullptr;
-        tail = nullptr;
     }
-    
-    // 判断链表是否为空
-    bool isEmpty() {
-        return head == nullptr;
+
+    DNode* addLast(int val) {
+        DNode* node = new DNode(val);
+        insertBetween(node, tail.prev, &tail);
+        return node;
     }
-    
-    // 获取链表大小
-    int getSize() {
-        return size;
+
+    void detach(DNode* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        node->prev = nullptr;
+        node->next = nullptr;
+        --size;
     }
-    
-    // 在链表头部插入节点
-    void insertAtHead(int data) {
-        Node* newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            newNode->next = head;
-            head->prev = newNode;
-            head = newNode;
-        }
-        size++;
-    }
-    
-    // 在链表尾部插入节点
-    void insertAtTail(int data) {
-        Node* newNode = new Node(data);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            tail->next = newNode;
-            newNode->prev = tail;
-            tail = newNode;
-        }
-        size++;
-    }
-    
-    // 在指定位置插入节点
-    void insertAtPosition(int data, int position) {
-        // 位置无效
-        if (position < 0 || position > size) {
-            std::cout << "位置无效" << std::endl;
-            return;
-        }
-        
-        // 插入位置为0，相当于在头部插入
-        if (position == 0) {
-            insertAtHead(data);
-            return;
-        }
-        
-        // 插入位置为size，相当于在尾部插入
-        if (position == size) {
-            insertAtTail(data);
-            return;
-        }
-        
-        // 插入到中间位置
-        Node* newNode = new Node(data);
-        // 判断从头部还是尾部遍历更快
-        if (position <= size / 2) {
-            // 从头部遍历
-            Node* current = head;
-            for (int i = 0; i < position; i++) {
-                current = current->next;
-            }
-            // 在current之前插入新节点
-            newNode->prev = current->prev;
-            newNode->next = current;
-            current->prev->next = newNode;
-            current->prev = newNode;
-        } else {
-            // 从尾部遍历
-            Node* current = tail;
-            for (int i = size - 1; i > position; i--) {
-                current = current->prev;
-            }
-            // 在current之前插入新节点
-            newNode->prev = current->prev;
-            newNode->next = current;
-            current->prev->next = newNode;
-            current->prev = newNode;
-        }
-        size++;
-    }
-    
-    // 删除头节点
-    void deleteHead() {
-        if (isEmpty()) {
-            std::cout << "链表为空，无法删除" << std::endl;
-            return;
-        }
-        
-        Node* temp = head;
-        if (head == tail) {
-            // 只有一个节点
-            head = nullptr;
-            tail = nullptr;
-        } else {
-            head = head->next;
-            head->prev = nullptr;
-        }
-        delete temp;
-        size--;
-    }
-    
-    // 删除尾节点
-    void deleteTail() {
-        if (isEmpty()) {
-            std::cout << "链表为空，无法删除" << std::endl;
-            return;
-        }
-        
-        Node* temp = tail;
-        if (head == tail) {
-            // 只有一个节点
-            head = nullptr;
-            tail = nullptr;
-        } else {
-            tail = tail->prev;
-            tail->next = nullptr;
-        }
-        delete temp;
-        size--;
-    }
-    
-    // 删除指定位置的节点
-    void deleteAtPosition(int position) {
-        // 位置无效
-        if (position < 0 || position >= size) {
-            std::cout << "位置无效" << std::endl;
-            return;
-        }
-        
-        // 删除头节点
-        if (position == 0) {
-            deleteHead();
-            return;
-        }
-        
-        // 删除尾节点
-        if (position == size - 1) {
-            deleteTail();
-            return;
-        }
-        
-        // 删除中间节点
-        Node* current;
-        // 判断从头部还是尾部遍历更快
-        if (position <= size / 2) {
-            // 从头部遍历
-            current = head;
-            for (int i = 0; i < position; i++) {
-                current = current->next;
-            }
-        } else {
-            // 从尾部遍历
-            current = tail;
-            for (int i = size - 1; i > position; i--) {
-                current = current->prev;
-            }
-        }
-        current->prev->next = current->next;
-        current->next->prev = current->prev;
-        delete current;
-        size--;
-    }
-    
-    // 删除第一个值为data的节点
-    void deleteNode(int data) {
-        if (isEmpty()) {
-            std::cout << "链表为空，无法删除" << std::endl;
-            return;
-        }
-        
-        // 删除的是头节点
-        if (head->data == data) {
-            deleteHead();
-            return;
-        }
-        
-        // 删除的是尾节点
-        if (tail->data == data) {
-            deleteTail();
-            return;
-        }
-        
-        // 删除的是中间节点
-        Node* current = head->next;
-        while (current != nullptr && current != tail) {
-            if (current->data == data) {
-                current->prev->next = current->next;
-                current->next->prev = current->prev;
-                delete current;
-                size--;
-                return;
-            }
-            current = current->next;
-        }
-        
-        std::cout << "未找到要删除的元素" << std::endl;
-    }
-    
-    // 查找节点
-    bool search(int data) {
-        if (isEmpty()) {
-            return false;
-        }
-        
-        Node* current = head;
-        while (current != nullptr) {
-            if (current->data == data) {
-                return true;
-            }
-            current = current->next;
-        }
-        return false;
-    }
-    
-    // 从头到尾打印链表
-    void displayForward() {
-        if (isEmpty()) {
-            std::cout << "链表为空" << std::endl;
-            return;
-        }
-        
-        std::cout << "null <- ";
-        Node* current = head;
-        while (current != nullptr) {
-            std::cout << current->data;
-            if (current->next != nullptr) {
-                std::cout << " <-> ";
-            } else {
-                std::cout << " -> ";
-            }
-            current = current->next;
-        }
-        std::cout << "null" << std::endl;
-    }
-    
-    // 从尾到头打印链表
-    void displayBackward() {
-        if (isEmpty()) {
-            std::cout << "链表为空" << std::endl;
-            return;
-        }
-        
-        std::cout << "null <- ";
-        Node* current = tail;
-        while (current != nullptr) {
-            std::cout << current->data;
-            if (current->prev != nullptr) {
-                std::cout << " <-> ";
-            } else {
-                std::cout << " -> ";
-            }
-            current = current->prev;
-        }
-        std::cout << "null" << std::endl;
+
+    void moveToHead(DNode* node) {
+        detach(node);
+        insertBetween(node, &head, head.next);
     }
 };
-
-// 使用示例
-int main() {
-    DoublyLinkedList list;
-    
-    list.insertAtTail(10);
-    list.insertAtTail(20);
-    list.insertAtTail(30);
-    list.insertAtHead(5);
-    
-    std::cout << "从头到尾打印：" << std::endl;
-    list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    std::cout << "从尾到头打印：" << std::endl;
-    list.displayBackward(); // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-    
-    list.insertAtPosition(15, 2);
-    std::cout << "插入15到位置2后：" << std::endl;
-    list.displayForward();  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-    
-    list.deleteNode(15);
-    std::cout << "删除15后：" << std::endl;
-    list.displayForward();  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    std::cout << "查找结果: " << (list.search(20) ? "true" : "false") << std::endl;  // 输出: 查找结果: true
-    std::cout << "链表长度: " << list.getSize() << std::endl;                         // 输出: 链表长度: 4
-    
-    list.deleteHead();
-    std::cout << "删除头节点后：" << std::endl;
-    list.displayForward();  // 输出: null <- 10 <-> 20 <-> 30 -> null
-    
-    list.deleteTail();
-    std::cout << "删除尾节点后：" << std::endl;
-    list.displayForward();  // 输出: null <- 10 <-> 20 -> null
-    
-    return 0;
-}
 ```
 
 </details>
@@ -1612,715 +398,91 @@ int main() {
 ```go
 package main
 
-import "fmt"
-
-// 定义节点结构体
-type Node struct {
-    data int
-    next *Node
-    prev *Node
+type DNode struct {
+	Val  int
+	Prev *DNode
+	Next *DNode
 }
 
-// 双向链表结构体
-type DoublyLinkedList struct {
-    head *Node
-    tail *Node
-    size int
+type MyDoublyLinkedList struct {
+	head *DNode
+	tail *DNode
+	size int
 }
 
-// 创建新链表
-func NewDoublyLinkedList() *DoublyLinkedList {
-    return &DoublyLinkedList{nil, nil, 0}
+func NewDoublyLinkedList() *MyDoublyLinkedList {
+	h := &DNode{Val: -1}
+	t := &DNode{Val: -1}
+	h.Next = t
+	t.Prev = h
+	return &MyDoublyLinkedList{head: h, tail: t}
 }
 
-// 判断链表是否为空
-func (list *DoublyLinkedList) IsEmpty() bool {
-    return list.head == nil
+func (l *MyDoublyLinkedList) insertBetween(node, prevNode, nextNode *DNode) {
+	node.Prev = prevNode
+	node.Next = nextNode
+	prevNode.Next = node
+	nextNode.Prev = node
+	l.size++
 }
 
-// 获取链表大小
-func (list *DoublyLinkedList) Size() int {
-    return list.size
+func (l *MyDoublyLinkedList) AddLast(val int) *DNode {
+	node := &DNode{Val: val}
+	l.insertBetween(node, l.tail.Prev, l.tail)
+	return node
 }
 
-// 在链表头部插入节点
-func (list *DoublyLinkedList) InsertAtHead(data int) {
-    newNode := &Node{data: data, next: nil, prev: nil}
-    if list.IsEmpty() {
-        list.head = newNode
-        list.tail = newNode
-    } else {
-        newNode.next = list.head
-        list.head.prev = newNode
-        list.head = newNode
-    }
-    list.size++
+func (l *MyDoublyLinkedList) RemoveNode(node *DNode) int {
+	node.Prev.Next = node.Next
+	node.Next.Prev = node.Prev
+	node.Prev = nil
+	node.Next = nil
+	l.size--
+	return node.Val
 }
 
-// 在链表尾部插入节点
-func (list *DoublyLinkedList) InsertAtTail(data int) {
-    newNode := &Node{data: data, next: nil, prev: nil}
-    if list.IsEmpty() {
-        list.head = newNode
-        list.tail = newNode
-    } else {
-        list.tail.next = newNode
-        newNode.prev = list.tail
-        list.tail = newNode
-    }
-    list.size++
-}
-
-// 在指定位置插入节点
-func (list *DoublyLinkedList) InsertAtPosition(data int, position int) {
-    // 位置无效
-    if position < 0 || position > list.size {
-        fmt.Println("位置无效")
-        return
-    }
-    
-    // 插入位置为0，相当于在头部插入
-    if position == 0 {
-        list.InsertAtHead(data)
-        return
-    }
-    
-    // 插入位置为size，相当于在尾部插入
-    if position == list.size {
-        list.InsertAtTail(data)
-        return
-    }
-    
-    // 插入到中间位置
-    newNode := &Node{data: data, next: nil, prev: nil}
-    // 判断从头部还是尾部遍历更快
-    if position <= list.size / 2 {
-        // 从头部遍历
-        current := list.head
-        for i := 0; i < position; i++ {
-            current = current.next
-        }
-        // 在current之前插入新节点
-        newNode.prev = current.prev
-        newNode.next = current
-        current.prev.next = newNode
-        current.prev = newNode
-    } else {
-        // 从尾部遍历
-        current := list.tail
-        for i := list.size - 1; i > position; i-- {
-            current = current.prev
-        }
-        // 在current之前插入新节点
-        newNode.prev = current.prev
-        newNode.next = current
-        current.prev.next = newNode
-        current.prev = newNode
-    }
-    list.size++
-}
-
-// 删除头节点
-func (list *DoublyLinkedList) DeleteHead() {
-    if list.IsEmpty() {
-        fmt.Println("链表为空，无法删除")
-        return
-    }
-    
-    if list.head == list.tail {
-        // 只有一个节点
-        list.head = nil
-        list.tail = nil
-    } else {
-        list.head = list.head.next
-        list.head.prev = nil
-    }
-    list.size--
-}
-
-// 删除尾节点
-func (list *DoublyLinkedList) DeleteTail() {
-    if list.IsEmpty() {
-        fmt.Println("链表为空，无法删除")
-        return
-    }
-    
-    if list.head == list.tail {
-        // 只有一个节点
-        list.head = nil
-        list.tail = nil
-    } else {
-        list.tail = list.tail.prev
-        list.tail.next = nil
-    }
-    list.size--
-}
-
-// 删除指定位置的节点
-func (list *DoublyLinkedList) DeleteAtPosition(position int) {
-    // 位置无效
-    if position < 0 || position >= list.size {
-        fmt.Println("位置无效")
-        return
-    }
-    
-    // 删除头节点
-    if position == 0 {
-        list.DeleteHead()
-        return
-    }
-    
-    // 删除尾节点
-    if position == list.size-1 {
-        list.DeleteTail()
-        return
-    }
-    
-    // 删除中间节点
-    // 判断从头部还是尾部遍历更快
-    if position <= list.size/2 {
-        // 从头部遍历
-        current := list.head
-        for i := 0; i < position; i++ {
-            current = current.next
-        }
-        current.prev.next = current.next
-        current.next.prev = current.prev
-    } else {
-        // 从尾部遍历
-        current := list.tail
-        for i := list.size - 1; i > position; i-- {
-            current = current.prev
-        }
-        current.prev.next = current.next
-        current.next.prev = current.prev
-    }
-    list.size--
-}
-
-// 删除第一个值为data的节点
-func (list *DoublyLinkedList) Delete(data int) {
-    if list.IsEmpty() {
-        fmt.Println("链表为空，无法删除")
-        return
-    }
-    
-    // 删除的是头节点
-    if list.head.data == data {
-        list.DeleteHead()
-        return
-    }
-    
-    // 删除的是尾节点
-    if list.tail.data == data {
-        list.DeleteTail()
-        return
-    }
-    
-    // 删除的是中间节点
-    current := list.head.next
-    for current != nil && current != list.tail {
-        if current.data == data {
-            current.prev.next = current.next
-            current.next.prev = current.prev
-            list.size--
-            return
-        }
-        current = current.next
-    }
-    
-    fmt.Println("未找到要删除的元素")
-}
-
-// 查找节点
-func (list *DoublyLinkedList) Search(data int) bool {
-    if list.IsEmpty() {
-        return false
-    }
-    
-    current := list.head
-    for current != nil {
-        if current.data == data {
-            return true
-        }
-        current = current.next
-    }
-    return false
-}
-
-// 从头到尾打印链表
-func (list *DoublyLinkedList) DisplayForward() {
-    if list.IsEmpty() {
-        fmt.Println("链表为空")
-        return
-    }
-    
-    result := "null <- "
-    current := list.head
-    for current != nil {
-        result += fmt.Sprintf("%d", current.data)
-        if current.next != nil {
-            result += " <-> "
-        } else {
-            result += " -> "
-        }
-        current = current.next
-    }
-    result += "null"
-    fmt.Println(result)
-}
-
-// 从尾到头打印链表
-func (list *DoublyLinkedList) DisplayBackward() {
-    if list.IsEmpty() {
-        fmt.Println("链表为空")
-        return
-    }
-    
-    result := "null <- "
-    current := list.tail
-    for current != nil {
-        result += fmt.Sprintf("%d", current.data)
-        if current.prev != nil {
-            result += " <-> "
-        } else {
-            result += " -> "
-        }
-        current = current.prev
-    }
-    result += "null"
-    fmt.Println(result)
-}
-
-func main() {
-    list := NewDoublyLinkedList()
-    
-    list.InsertAtTail(10)
-    list.InsertAtTail(20)
-    list.InsertAtTail(30)
-    list.InsertAtHead(5)
-    
-    fmt.Println("从头到尾打印：")
-    list.DisplayForward()  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    fmt.Println("从尾到头打印：")
-    list.DisplayBackward() // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-    
-    list.InsertAtPosition(15, 2)
-    fmt.Println("插入15到位置2后：")
-    list.DisplayForward()  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-    
-    list.Delete(15)
-    fmt.Println("删除15后：")
-    list.DisplayForward()  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    fmt.Printf("查找结果: %t\n", list.Search(20))  // 输出: 查找结果: true
-    fmt.Printf("链表长度: %d\n", list.Size())      // 输出: 链表长度: 4
-    
-    list.DeleteHead()
-    fmt.Println("删除头节点后：")
-    list.DisplayForward()  // 输出: null <- 10 <-> 20 <-> 30 -> null
-    
-    list.DeleteTail()
-    fmt.Println("删除尾节点后：")
-    list.DisplayForward()  // 输出: null <- 10 <-> 20 -> null
+func (l *MyDoublyLinkedList) MoveToHead(node *DNode) {
+	l.RemoveNode(node)
+	l.insertBetween(node, l.head, l.head.Next)
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
+## Extensions and What to Learn Next
 
-// 定义节点结构
-typedef struct Node {
-    int data;
-    struct Node* next;
-    struct Node* prev;
-} Node;
+1. Apply `removeNode` and `addFirst` right now to solve the #1 interview design classic: [LRU Cache](https://algo.codefather.cn/en/problems/146-lru-cache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. See how doubly linked lists also back [Deques](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), then continue our linear progression with [Stack](https://algo.codefather.cn/en/data/linear/stack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Queue](https://algo.codefather.cn/en/data/linear/queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-// 定义链表结构
-typedef struct {
-    Node* head;
-    Node* tail;
-    int size;
-} DoublyLinkedList;
+## Curated LeetCode Practice
 
-// 创建新链表
-DoublyLinkedList* createList() {
-    DoublyLinkedList* list = (DoublyLinkedList*)malloc(sizeof(DoublyLinkedList));
-    if (list == NULL) {
-        printf("内存分配失败\n");
-        exit(1);
-    }
-    list->head = NULL;
-    list->tail = NULL;
-    list->size = 0;
-    return list;
-}
-
-// 判断链表是否为空
-bool isEmpty(DoublyLinkedList* list) {
-    return list->head == NULL;
-}
-
-// 获取链表大小
-int size(DoublyLinkedList* list) {
-    return list->size;
-}
-
-// 创建新节点
-Node* createNode(int data) {
-    Node* newNode = (Node*)malloc(sizeof(Node));
-    if (newNode == NULL) {
-        printf("内存分配失败\n");
-        exit(1);
-    }
-    newNode->data = data;
-    newNode->next = NULL;
-    newNode->prev = NULL;
-    return newNode;
-}
-
-// 在链表头部插入节点
-void insertAtHead(DoublyLinkedList* list, int data) {
-    Node* newNode = createNode(data);
-    if (isEmpty(list)) {
-        list->head = newNode;
-        list->tail = newNode;
-    } else {
-        newNode->next = list->head;
-        list->head->prev = newNode;
-        list->head = newNode;
-    }
-    list->size++;
-}
-
-// 在链表尾部插入节点
-void insertAtTail(DoublyLinkedList* list, int data) {
-    Node* newNode = createNode(data);
-    if (isEmpty(list)) {
-        list->head = newNode;
-        list->tail = newNode;
-    } else {
-        list->tail->next = newNode;
-        newNode->prev = list->tail;
-        list->tail = newNode;
-    }
-    list->size++;
-}
-
-// 在指定位置插入节点
-void insertAtPosition(DoublyLinkedList* list, int data, int position) {
-    // 位置无效
-    if (position < 0 || position > list->size) {
-        printf("位置无效\n");
-        return;
-    }
-    
-    // 插入位置为0，相当于在头部插入
-    if (position == 0) {
-        insertAtHead(list, data);
-        return;
-    }
-    
-    // 插入位置为size，相当于在尾部插入
-    if (position == list->size) {
-        insertAtTail(list, data);
-        return;
-    }
-    
-    // 插入到中间位置
-    Node* newNode = createNode(data);
-    // 判断从头部还是尾部遍历更快
-    if (position <= list->size / 2) {
-        // 从头部遍历
-        Node* current = list->head;
-        for (int i = 0; i < position; i++) {
-            current = current->next;
-        }
-        // 在current之前插入新节点
-        newNode->prev = current->prev;
-        newNode->next = current;
-        current->prev->next = newNode;
-        current->prev = newNode;
-    } else {
-        // 从尾部遍历
-        Node* current = list->tail;
-        for (int i = list->size - 1; i > position; i--) {
-            current = current->prev;
-        }
-        // 在current之前插入新节点
-        newNode->prev = current->prev;
-        newNode->next = current;
-        current->prev->next = newNode;
-        current->prev = newNode;
-    }
-    list->size++;
-}
-
-// 删除头节点
-void deleteHead(DoublyLinkedList* list) {
-    if (isEmpty(list)) {
-        printf("链表为空，无法删除\n");
-        return;
-    }
-    
-    Node* temp = list->head;
-    if (list->head == list->tail) {
-        // 只有一个节点
-        list->head = NULL;
-        list->tail = NULL;
-    } else {
-        list->head = list->head->next;
-        list->head->prev = NULL;
-    }
-    free(temp);
-    list->size--;
-}
-
-// 删除尾节点
-void deleteTail(DoublyLinkedList* list) {
-    if (isEmpty(list)) {
-        printf("链表为空，无法删除\n");
-        return;
-    }
-    
-    Node* temp = list->tail;
-    if (list->head == list->tail) {
-        // 只有一个节点
-        list->head = NULL;
-        list->tail = NULL;
-    } else {
-        list->tail = list->tail->prev;
-        list->tail->next = NULL;
-    }
-    free(temp);
-    list->size--;
-}
-
-// 删除指定位置的节点
-void deleteAtPosition(DoublyLinkedList* list, int position) {
-    // 位置无效
-    if (position < 0 || position >= list->size) {
-        printf("位置无效\n");
-        return;
-    }
-    
-    // 删除头节点
-    if (position == 0) {
-        deleteHead(list);
-        return;
-    }
-    
-    // 删除尾节点
-    if (position == list->size - 1) {
-        deleteTail(list);
-        return;
-    }
-    
-    // 删除中间节点
-    Node* current;
-    // 判断从头部还是尾部遍历更快
-    if (position <= list->size / 2) {
-        // 从头部遍历
-        current = list->head;
-        for (int i = 0; i < position; i++) {
-            current = current->next;
-        }
-    } else {
-        // 从尾部遍历
-        current = list->tail;
-        for (int i = list->size - 1; i > position; i--) {
-            current = current->prev;
-        }
-    }
-    current->prev->next = current->next;
-    current->next->prev = current->prev;
-    free(current);
-    list->size--;
-}
-
-// 删除第一个值为data的节点
-void deleteNode(DoublyLinkedList* list, int data) {
-    if (isEmpty(list)) {
-        printf("链表为空，无法删除\n");
-        return;
-    }
-    
-    // 删除的是头节点
-    if (list->head->data == data) {
-        deleteHead(list);
-        return;
-    }
-    
-    // 删除的是尾节点
-    if (list->tail->data == data) {
-        deleteTail(list);
-        return;
-    }
-    
-    // 删除的是中间节点
-    Node* current = list->head->next;
-    while (current != NULL && current != list->tail) {
-        if (current->data == data) {
-            current->prev->next = current->next;
-            current->next->prev = current->prev;
-            free(current);
-            list->size--;
-            return;
-        }
-        current = current->next;
-    }
-    
-    printf("未找到要删除的元素\n");
-}
-
-// 查找节点
-bool search(DoublyLinkedList* list, int data) {
-    if (isEmpty(list)) {
-        return false;
-    }
-    
-    Node* current = list->head;
-    while (current != NULL) {
-        if (current->data == data) {
-            return true;
-        }
-        current = current->next;
-    }
-    return false;
-}
-
-// 从头到尾打印链表
-void displayForward(DoublyLinkedList* list) {
-    if (isEmpty(list)) {
-        printf("链表为空\n");
-        return;
-    }
-    
-    printf("null <- ");
-    Node* current = list->head;
-    while (current != NULL) {
-        printf("%d", current->data);
-        if (current->next != NULL) {
-            printf(" <-> ");
-        } else {
-            printf(" -> ");
-        }
-        current = current->next;
-    }
-    printf("null\n");
-}
-
-// 从尾到头打印链表
-void displayBackward(DoublyLinkedList* list) {
-    if (isEmpty(list)) {
-        printf("链表为空\n");
-        return;
-    }
-    
-    printf("null <- ");
-    Node* current = list->tail;
-    while (current != NULL) {
-        printf("%d", current->data);
-        if (current->prev != NULL) {
-            printf(" <-> ");
-        } else {
-            printf(" -> ");
-        }
-        current = current->prev;
-    }
-    printf("null\n");
-}
-
-// 释放链表内存
-void freeList(DoublyLinkedList* list) {
-    Node* current = list->head;
-    Node* next;
-    
-    while (current != NULL) {
-        next = current->next;
-        free(current);
-        current = next;
-    }
-    
-    free(list);
-}
-
-// 使用示例
-int main() {
-    DoublyLinkedList* list = createList();
-    
-    insertAtTail(list, 10);
-    insertAtTail(list, 20);
-    insertAtTail(list, 30);
-    insertAtHead(list, 5);
-    
-    printf("从头到尾打印：\n");
-    displayForward(list);  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    printf("从尾到头打印：\n");
-    displayBackward(list); // 输出: null <- 30 <-> 20 <-> 10 <-> 5 -> null
-    
-    insertAtPosition(list, 15, 2);
-    printf("插入15到位置2后：\n");
-    displayForward(list);  // 输出: null <- 5 <-> 10 <-> 15 <-> 20 <-> 30 -> null
-    
-    deleteNode(list, 15);
-    printf("删除15后：\n");
-    displayForward(list);  // 输出: null <- 5 <-> 10 <-> 20 <-> 30 -> null
-    
-    printf("查找结果: %s\n", search(list, 20) ? "true" : "false");  // 输出: 查找结果: true
-    printf("链表长度: %d\n", size(list));                          // 输出: 链表长度: 4
-    
-    deleteHead(list);
-    printf("删除头节点后：\n");
-    displayForward(list);  // 输出: null <- 10 <-> 20 <-> 30 -> null
-    
-    deleteTail(list);
-    printf("删除尾节点后：\n");
-    displayForward(list);  // 输出: null <- 10 <-> 20 -> null
-    
-    // 释放内存
-    freeList(list);
-    
-    return 0;
-}
-```
-
-</details>
+- [#146 LRU Cache](https://leetcode.com/problems/lru-cache/) (Medium)
+- [#234 Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/) (Easy)
+- [#24 Swap Nodes in Pairs](https://leetcode.com/problems/swap-nodes-in-pairs/) (Medium)
+- [#25 Reverse Nodes in k-Group](https://leetcode.com/problems/reverse-nodes-in-k-group/) (Hard)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Doubly Linked List?**
+**Q: Does a Doubly Linked List make indexed access O(1)?**
 
-Doubly Linked List operates in O(1) / O(n) time and O(n) space.
+No, indexed lookup remains O(n). However, checking whether index < size / 2 lets you walk from the closer end (head or tail), cutting maximum hops in half.
 
-**Q: What is the fastest way for beginners to master Doubly Linked List?**
+**Q: Why do clean implementations almost always include both dummy head and dummy tail sentinels?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Without sentinels, empty lists, single-node lists, and head/tail updates require tedious null checks that easily introduce bugs. Dual sentinels guarantee every real node has valid neighbors on both sides.
 
-**Q: When should I choose Doubly Linked List over alternatives?**
+**Q: Is Java's LinkedList backed by a singly or doubly linked list?**
 
-Nodes hold both prev and next pointers for O(1) self-removal — the backbone of LRU Cache. Inside Linear Data Structures workflows, reach for Doubly Linked List whenever you see 双向链表, Doubly Linked List, doubly requirements or when a brute-force solution hits latency or timeout limits.
+Java's LinkedList is a doubly linked list with first and last pointers, implementing both List and Deque. Still, Java's own docs recommend ArrayDeque for stacks and queues due to far better cache locality and lower memory overhead.
 
-**Q: What are the most common interview pitfalls with Doubly Linked List?**
+**Q: Why does MySQL InnoDB connect B+ Tree leaf pages with a doubly linked list instead of a singly linked list?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+A singly linked list only accelerates ascending scans. Linking leaves bidirectionally lets InnoDB serve descending queries (ORDER BY DESC) by jumping to the right boundary and scanning backward sequentially.
 
-**Q: Where is Doubly Linked List actually used in real-world software engineering?**
+**Q: Should you set node.prev = null and node.next = null after removing a node?**
 
-As a core building block of Linear Data Structures, Doubly Linked List powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Doubly Linked List?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Linear Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+Yes. Clearing dangling links helps garbage collection reclaim memory promptly and protects the list if callers accidentally attempt to remove the same node twice.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

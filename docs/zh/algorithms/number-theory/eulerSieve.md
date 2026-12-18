@@ -1,94 +1,134 @@
 # 欧拉线性筛 (Euler Linear Sieve)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/number-theory/eulerSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-欧拉线性筛（Euler Linear Sieve），确保每个合数只被它的最小质因子筛掉一次，把质数筛选复杂度彻底压到严格 O(n)。它的典型时间复杂度为 O(n)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
+欧拉线性筛（Euler Linear Sieve）通过强制规定「每个合数只能由它的最小质因子划掉一次」，彻底消除埃氏筛里的重复标记，把筛选 1 到 n 全部质数的时间复杂度压到严格的 $O(n)$，空间复杂度为 $O(n)$。
+
+它的真正威力不仅在于理论严格线性，更在于能在同一趟 $O(n)$ 扫描里顺手打表算出最小质因子数组（SPF）、欧拉函数 φ(n) 和莫比乌斯函数等积性函数，随后把任意单次质因数分解加速到 $O(\log x)$。
+
+在真实工程与算法实战里，海量整数极速质因数分解、密码学欧拉函数计算以及结合并查集的公因数连通块聚类都高度依赖它。新手最先要彻底吃透的灵魂只有一句代码，那就是内层循环里的 if (i % p == 0) break，正是这一行断开了所有非最小质因子的重复越权标记。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 数论算法 | `O(n)` | `O(n)` | `O(n)` |
 
-## 埃氏筛的小遗憾
+![欧拉线性筛 Whiteboard Diagram](../../../../assets/whiteboard/eulerSieve-zh.jpg)
 
-刚跑完埃拉托斯特尼筛法，细心的鱼皮盯着刚才的手算记录发现了浪费的地方。
+## 让每个合数只被划掉一次
 
-数字 `12` 在 `p = 2` 那一轮被划掉了一次，到了 `p = 3` 那一轮又被重复划掉了一次。
+学完 [埃拉托斯特尼筛法](https://algo.codefather.cn/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 后，敏锐的同学肯定发现了一个浪费干活的小瑕疵。拿合数 `12` 举例，它在质数 `2` 那一轮被按 `2 × 6` 划掉了一次，到了质数 `3` 那一轮又被按 `3 × 4` 再划了一次；换成 `30` 更夸张，`2`、`3`、`5` 三个质数轮番上阵把它反复划了整整三遍！
 
-要是范围拉到 1000 万，像 `30` 这种合数会被 `2`、`3`、`5` 反复划掉三次，像 `210` 会被划掉四次。
+鱼皮平时在「鱼厂」分工时最讨厌这种重复返工。既然每个大于 1 的合数都拥有**唯一一个最小质因子**，只要立一条铁规矩，那就是**每个合数只准由它的「最小质因子」亲手划掉一次，其余更大的质因子一律不准越权动手！**
 
-这些重复动作拖慢了效率，让埃氏筛停留在 $O(n \log \log n)$。能不能设计一种筛法，让每个合数**有且只被划掉一次**呢？
+按这条规矩重新派活，合数 `12` 的最小质因子是 `2`，所以它只能作为 `6 × 2` 被划掉，绝不允许在 `4 × 3` 时提前下手；合数 `30` 只能作为 `15 × 2` 被划掉一次，`10 × 3` 和 `6 × 5` 全都跳过。既然 `2..n` 里的每个合数从头到尾只被精确划掉 1 次，整个算法的总操作次数就被稳稳焊死在严格 $O(n)$！
 
-## 只让最小质因子动手
+这就是大名鼎鼎的**欧拉线性筛（Euler Linear Sieve）**。外层循环让 `i` 从 `2` 走到 `n`，如果 `i` 还没被标记成合数，就把它收进已发现的质数数组 `primes` 里。紧接着内层循环按从小到大顺序取出已有质数 `p`，只要 `i * p <= n` 就把 `i * p` 标为合数，并且在发现 `i % p === 0` 的那一瞬间立刻 `break`！
 
-欧拉线性筛就是冲着这个极致目标去的，它的核心铁律只有一句话。
+## 彻底讲透那一行神奇的 break
 
-**每个合数只能由它的「最小质因子」亲手筛掉，其他质因子一律不许插手。**
+整个欧拉线性筛最让初学者抓耳挠腮的，就是这短短一行 `if (i % p === 0) break;`。死记硬背过三天就忘，我们拿 `n = 20` 先完整手算一遍，再用两步大白话证明把它彻底焊进脑子里。
 
-具体怎么做呢？除了标记数组 `isComposite`，我们再维护一个动态数组 `primes`，按从小到大的顺序存下已经找到的质数。
+![i = 4 遇 4 % 2 == 0 立刻 break 放过 4×3 = 12，留给后续 i = 6 用最小质因子 2 唯一划掉](../../../../assets/whiteboard/eulerSieve-break-rule-zh.jpg)
 
-外层循环让 `i` 从 `2` 一路走到 `n`。如果 `i` 没被标记成合数，说明它是质数，直接放进 `primes`。
+| 外层 `i` | 进内层前 `primes` 列表 | 内层依次取 `p` 与标记 `i * p` | 是否触发 `i % p == 0` 跳出 | 关键观察 |
+| --- | --- | --- | --- | --- |
+| `2` | `[2]` | `p = 2` 划掉 `4` | `2 % 2 == 0`，立刻 `break` | `4` 的最小质因子正是 `2` |
+| `3` | `[2, 3]` | `p = 2` 划 `6`；`p = 3` 划 `9` | `3 % 3 == 0`，立刻 `break` | `6` 与 `9` 均按最小质因子划掉 |
+| `4` | `[2, 3]` | `p = 2` 划 `8` | `4 % 2 == 0`，立刻 `break`！ | **放过 `4 × 3 = 12`，绝不让 `3` 越权！** |
+| `5` | `[2, 3, 5]` | `p = 2` 划 `10`；`p = 3` 划 `15` | `5 × 5 = 25 > 20` 越界停止 | 两个合数分别由 `2` 和 `3` 划掉 |
+| `6` | `[2, 3, 5]` | `p = 2` 划 `12` | `6 % 2 == 0`，立刻 `break`！ | **`12` 终于由真正最小质因子 `2` 划掉！** |
+| `7` | `[2, 3, 5, 7]` | `p = 2` 划 `14`（`7×3=21>20` 停） | 越界停止 | `14` 仅由 `2` 划掉 |
+| `8` | `[2, 3, 5, 7]` | `p = 2` 划 `16` | `8 % 2 == 0`，立刻 `break` | 放过 `8 × 3 = 24` |
+| `9` | `[2, 3, 5, 7]` | `p = 2` 划 `18`；`p = 3` 越界 | `9 × 3 = 27 > 20` 停 | `18` 由 `2` 划掉 |
+| `10` | `[2, 3, 5, 7]` | `p = 2` 划 `20` | `10 % 2 == 0`，立刻 `break` | 20 以内全部 11 个合数各划恰好 1 次！ |
 
-接着重点来了，不管当前的 `i` 是质数还是合数，我们都遍历 `primes` 里的每个质数 `p`（只要 `i * p <= n`），把 `i * p` 标成合数。
+盯紧表格里 `i = 4` 和 `i = 6` 这两行，玄机瞬间就破案了！严格证明它「既不重复、也不遗漏」只需要两小段逻辑。
 
-最灵魂的一行代码紧跟在标记后面，就是 `if (i % p == 0) break`。
+**第一段证明「绝不重复（每个合数最多被划 1 次）」**。假设循环中遇到 `i % p == 0`，说明 `i` 自身已经可以写成 $i = k \cdot p$。如果此时不 `break`，继续拿下一个更大的质数 $p' > p$ 去划掉合数 $x = i \cdot p' = (k \cdot p') \cdot p$，你看它的因子里已经躺着更小的质数 $p$，说明 $p'$ 压根不是 $x$ 的最小质因子！等后面外层走到更大的 $i' = k \cdot p'$ 时，会顺着从小到大的质数列表先撞见 $p$，再名正言顺把 $x = i' \cdot p$ 划掉。所以在 `i % p == 0` 时果断停步，保证划掉的每一个 `i * p` 里 `p` 都是如假包换的最小质因子。
 
-为什么 `i` 一旦能被 `p` 整除，就必须立刻跳出内层循环呢？
+**第二段证明「绝不遗漏（每个合数至少被划 1 次）」**。任取一个不超过 $n$ 的合数 $x$，记它的最小质因子是 $p$，令 $i = x / p$（显然 $2 \le i < x$）。因为 $p$ 已经是 $x$ 的最小质因子，所以商 $i$ 绝不可能包含任何比 $p$ 更小的质因子，而且 $p \le i$（早就已经加进 `primes` 数组了）。于是当外层循环走到 `i` 时，内层遍历所有比 $p$ 小的质数都不会整除 `i`，也就绝不会提前触发 `break`，一定能稳稳走到 $p$ 并把 $x = i \cdot p$ 精准划掉！
 
-我们来推一下。假设 `i` 已经包含因子 `p` 了，那么 `i` 自己可以写成 `p * k`。如果我们不刹车，继续拿 `primes` 里排在 `p` 后面的更大质数 `q` 去乘 `i`，得到的合数 `i * q` 其实就是 `p * (k * q)`。
+不重复、不遗漏，所有合数各执行 1 次赋值，所有质数各入队 1 次，时间复杂度严格是 **$O(n)$**，额外空间复杂度也是 **$O(n)$**。
 
-你发现了吗？这个数的最小质因子明明是更小的 `p`，不是 `q`！如果现在让 `q` 把它筛掉，等以后遍历到 `k * q` 时又会被 `p` 筛一遍，就违背了铁律。
+## 顺手白嫖最小质因子与欧拉函数
 
-及时 `break` 之后，每一个合数都精准地只被标记 1 次，总操作次数严格压到了 $O(n)$，空间复杂度是 $O(n)$。
+如果只为了数 `n` 以内有几个质数，大费周章写线性筛其实还没发挥出它一半的威力。欧拉线性筛在算法竞赛和后端数论引擎里真正的王牌，是**在同一趟 $O(n)$ 遍历里顺手算出最小质因子表和任意积性函数**！
 
-## 手算 12 以内零重复
+![借助最小质因子表 spf() 对 60 连续查表除因子，4 步 O(log x) 完成分解](../../../../assets/whiteboard/eulerSieve-spf-factor-zh.jpg)
 
-让我们拿 `n = 12` 慢动作追踪一遍，看看 `12` 到底被谁筛掉的。
+第一个白嫖的神器叫 **最小质因子数组 `spf[x]`（Smallest Prime Factor）**。既然线性筛每划掉一个合数 `i * p` 时，`p` 百分之百就是它的最小质因子，顺手加一行 `spf[i * p] = p`（质数自身 `spf[i] = i`），就能以 $O(n)$ 建出一张万能分解表。
 
-走到 `i = 2`，未标记，收入 `primes = [2]`。拿 `p = 2` 标记 `2 * 2 = 4`。因为 `2 % 2 == 0`，立刻跳出。
+拿到 `spf[]` 之后，想对任意整数 $x \le n$ 做完整质因数分解，再也不用跑 $O(\sqrt{x})$ 的试除了！只要写三行循环，每次取出 `p = spf[x]` 再把 `x` 除以 `p` 直到变成 `1`。因为每次除法至少把 `x` 缩小一半，单次完整分解只需要 **$O(\log x)$**！举个例子，分解 `60` 就是 `60 -> /2 -> 30 -> /2 -> 15 -> /3 -> 5 -> /5 -> 1`，短短四步瞬间拆完。
 
-走到 `i = 3`，未标记，收入 `primes = [2, 3]`。先拿 `p = 2` 标记 `3 * 2 = 6`，`3 % 2` 不为 `0` 继续。再拿 `p = 3` 标记 `3 * 3 = 9`，`3 % 3 == 0`，跳出。
+第二个白嫖的神器是 **欧拉函数 $\varphi(n)$**（即 `1..n` 中与 `n` 互质的正整数个数，RSA 加密与欧拉定理的核心指标）。顺着线性筛的分支就能写出三条零开销递推公式。
 
-走到 `i = 4`，已经被标成合数，不加入 `primes`，但依然要进内层循环！拿 `p = 2` 标记 `4 * 2 = 8`。紧接着判断 `4 % 2 == 0`，立刻刹车跳出！留意看，我们成功阻止了用 `p = 3` 去标记 `4 * 3 = 12`。
+- 当 `i` 是质数时，`1` 到 `i - 1` 全与它互质，直接有 $\varphi(i) = i - 1$。
+- 当 `i % p !== 0` 时，`i` 和质数 `p` 互质，由欧拉函数的积性直接得到 $\varphi(i \cdot p) = \varphi(i) \cdot (p - 1)$。
+- 当 `i % p === 0` 时，质数 `p` 本身已经是 `i` 的质因子了，根据通项公式 $\varphi(x) = x \prod (1 - 1/q)$，多乘一个已有质因子不改变后面的连乘因子，因此直接得到 $\varphi(i \cdot p) = \varphi(i) \cdot p$！
 
-走到 `i = 5`，未标记，收入 `primes = [2, 3, 5]`。拿 `p = 2` 标记 `5 * 2 = 10`；下一个 `5 * 3 = 15` 超过 `12`，结束。
+你看，原本在 `break` 处看似只是用来防重复的条件判断，恰好完美把「互质」和「含相同质因子」两种数学分支劈得清清楚楚！
 
-走到 `i = 6`，已是合数，进内层循环。拿 `p = 2` 标记 `6 * 2 = 12`！看，合数 `12` 刚好在这里被它的最小质因子 `2` 精准筛掉了。随后 `6 % 2 == 0` 跳出。
+## 真实工程里线性筛都在干什么
 
-往后 `i = 7` 加入质数表，`i = 11` 加入质数表，乘 `2` 都已超过 `12`。
+当你把最小质因子和积性函数装进线性筛之后，它的实战场景立刻宽广了起来。
 
-回头检查一遍 `12` 以内的全部 6 个合数 `4, 6, 8, 9, 10, 12`，每一个都被不多不少恰好划掉了 1 次！
+第一个核心战场是 **海量数据的 $O(\log x)$ 批量质因数分解与公因数聚类**。比如给几十万条商品或图节点权重做「只要两个数有大于 1 的公因数就把它们连成同一组」的聚类分析（对应 LeetCode 952 和 1998 经典 Hard 题）。如果对每条数据跑 $O(\sqrt{V})$ 分解再两两求 GCD 会直接超时，用线性筛预处理 `spf[]` 后，每个数花 $O(\log V)$ 拆出所有质因子直接和 [并查集](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 合并，轻松把平方级算法压进近似线性时间。
 
-## 适用场景和常见坑
+第二个战场是 **欧拉函数表与密码学欧拉定理降幂**。数论协议和组合计数后端经常需要查询大批整数的 $\varphi(m)$ 来执行欧拉定理降幂 $a^b \equiv a^{b \bmod \varphi(m)} \pmod m$（当 $\gcd(a, m) = 1$）或分析循环群阶数，用线性筛一次打表后单次查询只要 $O(1)$。
 
-平时刷普通面试题，埃氏筛够快也好写。可到了算法竞赛、或者你需要一边筛质数一边顺手算出每个数的**最小质因子、欧拉函数 $\varphi(n)$、约数个数**这类积性函数时，欧拉筛几乎是无可替代的利器。
+第三个战场是 **积性函数批处理引擎**。在概率统计、组合数容斥计算和信号处理相关的数论变换里，需要批量计算莫比乌斯函数 $\mu(n)$（统计互质数对个数）、约数个数 $d(n)$ 与约数和 $\sigma(n)$，全都只需在欧拉线性筛的两条分支里补上三行递推即可 $O(n)$ 一步到位。
 
-写欧拉筛时有三个特别容易搞反的坑。
+第四个战场是 **严格线性预算下的质数及元信息预热**。对于追求可预测最坏延迟、同时需要「质数列表 + 质性标记 + 最小因子」三合一元数据的服务初始化阶段，一趟欧拉线性筛比分别跑筛法和分解省下大量重复计算。
 
-第一个是把 `if (i % p == 0) break` 写到了标记 `isComposite[i * p] = true` 前面。千万不能换顺序，必须先把当前的 `i * p` 标掉再刹车，不然像 `4 = 2 * 2`、`8 = 4 * 2` 这些数全都漏筛了。
+## 欧拉线性筛和埃氏筛深度对比
 
-第二个是以为只有 `i` 是质数才进内层循环，如果跳过合数 `i`，那 `8` 和 `12` 永远不会被生成出来。
+学完两大素数筛法之后，把它们并排摆在桌面上看清各自的绝对强项，面试官再怎么追问你都能游刃有余。
 
-第三个是内层条件写 `i * p <= n` 容易溢出，最好写成 `p <= n / i` 来守住整数边界。
+| 对比维度 | 欧拉线性筛 | [埃拉托斯特尼筛法](https://algo.codefather.cn/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) |
+| --- | --- | --- |
+| 理论时间复杂度 | 严格 $O(n)$ | $O(n \log \log n)$ |
+| 合数重复标记次数 | 严格 0 次（每合数仅划 1 次） | 存在重复（如 `12` 被划 2 次、`30` 被划 3 次） |
+| 额外空间开销 | 需同时存标记数组与 `primes[]` 列表 | 基础只需标记数组，易压成奇数位图 |
+| CPU 缓存局部性 | 较弱（内层 `i * p` 跨大步随机跳写） | 极强（顺序步长 `j += p`，极适合 L1 分块） |
+| 顺带求 SPF 与 $\varphi(n)$ | 原生支持，同一趟 $O(n)$ 顺手算完 | 较别扭，无法自然区分 `p \mid i` 分支 |
 
-## 多语言参考实现
+给出一条不绕弯的工程选型建议。**如果题目或业务只需要纯质数列表，或者要筛 $10^8$ 乃至大区间 `[L, R]`，优先选分段奇数位图埃氏筛；一旦需要快速质因数分解 `spf[]`、欧拉函数 $\varphi(n)$ 或严格线性复杂度保证，欧拉线性筛就是无可替代的首选。**
+
+## 动手实现基础线性筛与 SPF 欧拉函数版
+
+下面我们分两步把欧拉线性筛敲透。先写干净的经典基础版，并顺手加一个计数器亲自验明「每个合数真的只被标记了恰好 1 次」；再升级成同时产出 `spf[]`、`phi[]` 和 $O(\log x)$ 分解器的全能版。
+
+### 1、先写带 break 铁律的欧拉线性筛
+
+编码时请盯紧内层循环的两个条件，`i * p <= n` 写在前面防越界，标记完合数后再判断 `if (i % p === 0) break;`。注意绝不能把 `break` 放到标记之前，否则像 `4 = 2 × 2`、`8 = 4 × 2` 这类含平方因子的合数就会漏筛！
+
+#### 💻 经典欧拉线性筛（含零重复标记校验）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
 def euler_sieve(n: int) -> list[int]:
-    is_composite = bytearray(n + 1)
+    if n < 2:
+        return []
+    is_comp = bytearray(n + 1)
     primes: list[int] = []
     for i in range(2, n + 1):
-        if not is_composite[i]:
+        if not is_comp[i]:
             primes.append(i)
         for p in primes:
             if i * p > n:
                 break
-            is_composite[i * p] = 1
+            is_comp[i * p] = 1
             if i % p == 0:
                 break
     return primes
+
+
+if __name__ == "__main__":
+    assert euler_sieve(20) == [2, 3, 5, 7, 11, 13, 17, 19]
+    assert len(euler_sieve(1000)) == 168
+    print("OK:", euler_sieve(20))
 ```
 
 </details>
@@ -97,20 +137,38 @@ def euler_sieve(n: int) -> list[int]:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 欧拉线性筛：每个合数只会被其最小质因子筛掉一次，严格 O(n)
 function eulerSieve(n) {
+  if (n < 2) return { primes: [], markCount: 0 };
   const isComposite = new Uint8Array(n + 1);
   const primes = [];
+  let markCount = 0;
+
   for (let i = 2; i <= n; i++) {
-    if (!isComposite[i]) primes.push(i);
-    for (const p of primes) {
+    if (isComposite[i] === 0) {
+      primes.push(i);
+    }
+    for (let j = 0; j < primes.length; j++) {
+      const p = primes[j];
       if (i * p > n) break;
       isComposite[i * p] = 1;
-      if (i % p === 0) break; // 关键：保证每个合数仅由最小质因子筛除
+      markCount++;
+      // 核心铁律：i 已被 p 整除，后续更大质数不再是最小质因子，立刻跳出
+      if (i % p === 0) break;
     }
   }
-  return primes;
+  return { primes, markCount };
 }
+
+const r20 = eulerSieve(20);
+const r1000 = eulerSieve(1000);
+const compositesIn1000 = 1000 - 1 - r1000.primes.length; // 排除 1 与全部质数
+console.log("20 以内质数:", r20.primes);
+console.log("1000 以内质数:", r1000.primes.length, "合数:", compositesIn1000, "实际标记次数:", r1000.markCount);
+const ok =
+  r20.primes.join(",") === "2,3,5,7,11,13,17,19" &&
+  r1000.primes.length === 168 &&
+  r1000.markCount === compositesIn1000;
+console.log(ok ? "✅ 欧拉线性筛零重复标记自测通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -120,11 +178,14 @@ function eulerSieve(n) {
 
 ```typescript
 export function eulerSieve(n: number): number[] {
+  if (n < 2) return [];
   const isComposite = new Uint8Array(n + 1);
   const primes: number[] = [];
+
   for (let i = 2; i <= n; i++) {
-    if (!isComposite[i]) primes.push(i);
-    for (const p of primes) {
+    if (isComposite[i] === 0) primes.push(i);
+    for (let j = 0; j < primes.length; j++) {
+      const p = primes[j];
       if (i * p > n) break;
       isComposite[i * p] = 1;
       if (i % p === 0) break;
@@ -140,17 +201,19 @@ export function eulerSieve(n: number): number[] {
 <summary><b>Java</b></summary>
 
 ```java
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EulerSieve {
-    public static List<Integer> sieve(int n) {
-        boolean[] comp = new boolean[n + 1];
+    public static List<Integer> eulerSieve(int n) {
         List<Integer> primes = new ArrayList<>();
+        if (n < 2) return primes;
+        boolean[] isComp = new boolean[n + 1];
         for (int i = 2; i <= n; i++) {
-            if (!comp[i]) primes.add(i);
+            if (!isComp[i]) primes.add(i);
             for (int p : primes) {
-                if ((long) i * p > n) break;
-                comp[i * p] = true;
+                if (p > n / i) break; // 防 32 位 int 溢出
+                isComp[i * p] = true;
                 if (i % p == 0) break;
             }
         }
@@ -165,16 +228,18 @@ public class EulerSieve {
 <summary><b>C++</b></summary>
 
 ```cpp
+#include <cstdint>
 #include <vector>
 
 std::vector<int> eulerSieve(int n) {
-    std::vector<bool> comp(n + 1, false);
+    if (n < 2) return {};
+    std::vector<uint8_t> isComp(n + 1, 0);
     std::vector<int> primes;
     for (int i = 2; i <= n; ++i) {
-        if (!comp[i]) primes.push_back(i);
+        if (!isComp[i]) primes.push_back(i);
         for (int p : primes) {
-            if (1LL * i * p > n) break;
-            comp[i * p] = true;
+            if (p > n / i) break;
+            isComp[i * p] = 1;
             if (i % p == 0) break;
         }
     }
@@ -191,17 +256,20 @@ std::vector<int> eulerSieve(int n) {
 package mathalgo
 
 func EulerSieve(n int) []int {
-	comp := make([]bool, n+1)
-	var primes []int
+	if n < 2 {
+		return nil
+	}
+	isComp := make([]bool, n+1)
+	primes := make([]int, 0)
 	for i := 2; i <= n; i++ {
-		if !comp[i] {
+		if !isComp[i] {
 			primes = append(primes, i)
 		}
 		for _, p := range primes {
-			if i*p > n {
+			if p > n/i {
 				break
 			}
-			comp[i*p] = true
+			isComp[i*p] = true
 			if i%p == 0 {
 				break
 			}
@@ -213,35 +281,370 @@ func EulerSieve(n int) []int {
 
 </details>
 
+
+跑完上面的自测你会看到，`2..1000` 里总共有 831 个合数，代码里的 `markCount` 打印出来的数字不偏不倚正好就是 `831`，一次多余操作都没有！
+
+### 2、再升级成一步算出 SPF、欧拉函数与极速分解版
+
+在基础线性筛骨架上多加两个数组 `spf` 和 `phi`，按刚才推出来的三条分支顺手赋值，就能免费解锁 $O(1)$ 查欧拉函数和 $O(\log x)$ 拆解任意数字的超级工具箱。
+
+#### 💻 线性筛同步求最小质因子（SPF）、欧拉函数与 O(log x) 分解
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def linear_sieve_spf_phi(n: int) -> tuple[list[int], list[int], list[int]]:
+    spf = [0] * (n + 1)
+    phi = [0] * (n + 1)
+    primes: list[int] = []
+    if n >= 1:
+        phi[1] = 1
+
+    for i in range(2, n + 1):
+        if spf[i] == 0:
+            spf[i] = i
+            phi[i] = i - 1
+            primes.append(i)
+        for p in primes:
+            nxt = i * p
+            if nxt > n:
+                break
+            spf[nxt] = p
+            if i % p == 0:
+                phi[nxt] = phi[i] * p
+                break
+            phi[nxt] = phi[i] * (p - 1)
+    return primes, spf, phi
+
+
+def factorize(x: int, spf: list[int]) -> list[int]:
+    factors: list[int] = []
+    while x > 1:
+        p = spf[x]
+        factors.append(p)
+        x //= p
+    return factors
+
+
+if __name__ == "__main__":
+    _, spf, phi = linear_sieve_spf_phi(100)
+    assert factorize(60, spf) == [2, 2, 3, 5]
+    assert phi[12] == 4 and phi[36] == 12 and phi[97] == 96
+    print("OK:", factorize(60, spf), phi[36])
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 一趟 O(n) 同步构建：质数表 primes、最小质因子 spf[]、欧拉函数 phi[]
+function linearSieveSpfPhi(n) {
+  const spf = new Int32Array(n + 1);
+  const phi = new Int32Array(n + 1);
+  const primes = [];
+  if (n >= 1) phi[1] = 1;
+
+  for (let i = 2; i <= n; i++) {
+    if (spf[i] === 0) {
+      spf[i] = i;
+      phi[i] = i - 1;
+      primes.push(i);
+    }
+    for (let j = 0; j < primes.length; j++) {
+      const p = primes[j];
+      const next = i * p;
+      if (next > n) break;
+      spf[next] = p;
+      if (i % p === 0) {
+        // p 已是 i 的质因子，不引入新质因子
+        phi[next] = phi[i] * p;
+        break;
+      } else {
+        // i 与 p 互质，直接套用积性函数性质
+        phi[next] = phi[i] * (p - 1);
+      }
+    }
+  }
+  return { primes, spf, phi };
+}
+
+// 借助 spf 表在 O(log x) 内完成质因数分解
+function factorize(x, spf) {
+  const factors = [];
+  while (x > 1) {
+    const p = spf[x];
+    factors.push(p);
+    x = Math.floor(x / p);
+  }
+  return factors;
+}
+
+const { spf, phi } = linearSieveSpfPhi(100);
+const f60 = factorize(60, spf);
+const f84 = factorize(84, spf);
+console.log("60 质因数分解:", f60, "| 84 质因数分解:", f84);
+console.log("phi(12) =", phi[12], "| phi(36) =", phi[36], "| phi(97) =", phi[97]);
+const ok =
+  f60.join("*") === "2*2*3*5" &&
+  f84.join("*") === "2*2*3*7" &&
+  phi[1] === 1 &&
+  phi[12] === 4 &&
+  phi[36] === 12 &&
+  phi[97] === 96;
+console.log(ok ? "✅ SPF 极速分解与欧拉函数线性筛自测通过" : "❌ 检查实现");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export interface LinearSieveResult {
+  primes: number[];
+  spf: Int32Array;
+  phi: Int32Array;
+}
+
+export function linearSieveSpfPhi(n: number): LinearSieveResult {
+  const spf = new Int32Array(n + 1);
+  const phi = new Int32Array(n + 1);
+  const primes: number[] = [];
+  if (n >= 1) phi[1] = 1;
+
+  for (let i = 2; i <= n; i++) {
+    if (spf[i] === 0) {
+      spf[i] = i;
+      phi[i] = i - 1;
+      primes.push(i);
+    }
+    for (let j = 0; j < primes.length; j++) {
+      const p = primes[j];
+      const next = i * p;
+      if (next > n) break;
+      spf[next] = p;
+      if (i % p === 0) {
+        phi[next] = phi[i] * p;
+        break;
+      }
+      phi[next] = phi[i] * (p - 1);
+    }
+  }
+  return { primes, spf, phi };
+}
+
+export function factorize(x: number, spf: Int32Array): number[] {
+  const factors: number[] = [];
+  while (x > 1) {
+    const p = spf[x];
+    factors.push(p);
+    x = Math.floor(x / p);
+  }
+  return factors;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class LinearSieveSpfPhi {
+    public final int[] spf;
+    public final int[] phi;
+    public final List<Integer> primes = new ArrayList<>();
+
+    public LinearSieveSpfPhi(int n) {
+        spf = new int[n + 1];
+        phi = new int[n + 1];
+        if (n >= 1) phi[1] = 1;
+        for (int i = 2; i <= n; i++) {
+            if (spf[i] == 0) {
+                spf[i] = i;
+                phi[i] = i - 1;
+                primes.add(i);
+            }
+            for (int p : primes) {
+                if (p > n / i) break;
+                int next = i * p;
+                spf[next] = p;
+                if (i % p == 0) {
+                    phi[next] = phi[i] * p;
+                    break;
+                }
+                phi[next] = phi[i] * (p - 1);
+            }
+        }
+    }
+
+    public List<Integer> factorize(int x) {
+        List<Integer> res = new ArrayList<>();
+        while (x > 1) {
+            int p = spf[x];
+            res.add(p);
+            x /= p;
+        }
+        return res;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <vector>
+
+struct LinearSieve {
+    std::vector<int> primes, spf, phi;
+
+    explicit LinearSieve(int n) : spf(n + 1, 0), phi(n + 1, 0) {
+        if (n >= 1) phi[1] = 1;
+        for (int i = 2; i <= n; ++i) {
+            if (spf[i] == 0) {
+                spf[i] = i;
+                phi[i] = i - 1;
+                primes.push_back(i);
+            }
+            for (int p : primes) {
+                if (p > n / i) break;
+                int nxt = i * p;
+                spf[nxt] = p;
+                if (i % p == 0) {
+                    phi[nxt] = phi[i] * p;
+                    break;
+                }
+                phi[nxt] = phi[i] * (p - 1);
+            }
+        }
+    }
+
+    std::vector<int> factorize(int x) const {
+        std::vector<int> res;
+        while (x > 1) {
+            int p = spf[x];
+            res.push_back(p);
+            x /= p;
+        }
+        return res;
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package mathalgo
+
+type LinearSieveTables struct {
+	Primes []int
+	Spf    []int
+	Phi    []int
+}
+
+func BuildLinearSieve(n int) *LinearSieveTables {
+	spf := make([]int, n+1)
+	phi := make([]int, n+1)
+	primes := make([]int, 0)
+	if n >= 1 {
+		phi[1] = 1
+	}
+	for i := 2; i <= n; i++ {
+		if spf[i] == 0 {
+			spf[i] = i
+			phi[i] = i - 1
+			primes = append(primes, i)
+		}
+		for _, p := range primes {
+			if p > n/i {
+				break
+			}
+			nxt := i * p
+			spf[nxt] = p
+			if i%p == 0 {
+				phi[nxt] = phi[i] * p
+				break
+			}
+			phi[nxt] = phi[i] * (p - 1)
+		}
+	}
+	return &LinearSieveTables{Primes: primes, Spf: spf, Phi: phi}
+}
+
+func (t *LinearSieveTables) Factorize(x int) []int {
+	var factors []int
+	for x > 1 {
+		p := t.Spf[x]
+		factors = append(factors, p)
+		x /= p
+	}
+	return factors
+}
+```
+
+</details>
+
+
+## 常见衍生变种与联动组合
+
+掌握欧拉线性筛的分支套路后，你可以把任何满足「互质相乘」规律的积性函数直接塞进同一套模板里。
+
+第一种是**线性筛莫比乌斯函数 $\mu(n)$**。质数处设 `mu[i] = -1`；遇到 `i % p !== 0` 设 `mu[i * p] = -mu[i]`；一旦 `i % p === 0` 说明 `i * p` 含有平方质因子 $p^2$，直接设 `mu[i * p] = 0` 并 `break`，几行代码就能支撑莫比乌斯反演。
+
+第二种是**SPF 加 [并查集](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 黄金组合**。面对「数组里只要两数最大公约数大于 1 就可以互相连通或交换位置」这类高难面试题（LeetCode 952 和 1998），先用欧拉线性筛 $O(V)$ 造好 `spf` 表，再把每个数在 $O(\log V)$ 内拆成质因子依次和自己 `union` 进同一个集合，瞬间化繁为简。
+
+第三种是配合 [模逆元](https://algo.codefather.cn/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 里的线性批量逆元技巧，两者都是把数论预处理压进严格 $O(n)$ 的代表作。
+
+## 学完欧拉线性筛后推荐继续学什么
+
+把欧拉线性筛的 `break` 证明和 `spf` 极速分解吃透之后，数论筛法这一块你已经算彻底通关了。
+
+第一步回头对照一遍 [埃拉托斯特尼筛法](https://algo.codefather.cn/algorithms/number-theory/primeSieve?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，把理论严格 $O(n)$ 与 CPU 缓存分块优化之间的工程权衡彻底记牢。
+
+第二步进军数论专题的压轴核心 [模逆元](https://algo.codefather.cn/algorithms/number-theory/modularInverse?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，看看欧拉函数和费马小定理怎么帮我们解决大数组合数取模除法；也别忘了联动复习 [并查集](https://algo.codefather.cn/data/advance/unionFind?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+第三步直接用下方推荐的真题验收战果。先拿 LeetCode 204「计数质数」练熟基础线性筛，再用 LeetCode 2521「数组乘积中的不同质因数数目」验证 `spf` 极速分解，有余力就去单挑 LeetCode 952「按公因数计算最大组件大小」体验一把 Hard 题秒杀的爽感！
+
 ## 配套 LeetCode 真题
 
 - [#204 计数质数](https://leetcode.cn/problems/count-primes/) (Medium)
+- [#2521 数组乘积中的不同质因数数目](https://leetcode.cn/problems/distinct-prime-factors-of-product-of-array/) (Medium)
+- [#952 按公因数计算最大组件大小](https://leetcode.cn/problems/largest-component-size-by-common-factor/) (Hard)
+- [#1998 数组的最大公因数排序](https://leetcode.cn/problems/gcd-sort-of-an-array/) (Hard)
 
 ## 常见问题 (FAQ)
 
-**Q: 欧拉线性筛 的时间和空间复杂度分别是多少？**
+**Q: 欧拉线性筛里的 if (i % p == 0) break 到底怎么用一句话记牢不写错？**
 
-欧拉线性筛 的核心时间复杂度为 O(n)，空间复杂度为 O(n)。这一复杂度表现让它在处理中大规模数据时能够兼顾响应速度与内存占用。
+记住「p 整除 i 意味着 p 已经是 i 的最小质因子了，再乘更大的质数 p' 得到的新合数最小质因子依然是 p，轮不到 p' 来划，所以立刻停手」，并且牢记先标合数再 break。
 
-**Q: 完全零基础的新手怎么最快学会 欧拉线性筛？**
+**Q: 欧拉线性筛真的是严格 O(n) 吗，有没有隐藏的对数因子？**
 
-零基础同学不要一上来就死记代码语法，建议先通过页面上方的白板图建立整体直觉，再去互动演示工坊里单步观察状态和变量变化，接着在浏览器自带的 JavaScript 沙盒里修改测试数据亲自运行两遍，最后顺手刷两道下方关联的 LeetCode 真题就能彻底巩固。
+是的，严格 O(n) 没有任何隐藏对数。外层循环固定走 n - 1 次；内层循环体每执行一次就唯一划掉一个从未被划过的合数，而 n 以内合数总数严格少于 n，因此内外层总执行次数严格不超过 2n。
 
-**Q: 在什么业务或刷题场景下，应该优先选用 欧拉线性筛？**
+**Q: 为什么欧拉线性筛里计算欧拉函数 φ(i * p) 时，i % p == 0 分支要乘以 p，而互质分支要乘以 p - 1？**
 
-确保每个合数只被它的最小质因子筛掉一次，把质数筛选复杂度彻底压到严格 O(n)。在数论算法相关的刷题或工程研发中，当你遇到与 欧拉线性筛、Euler Linear Sieve、eulerSieve 高度契合的需求，或者朴素暴力方案在十万级数据量下出现性能瓶颈时，欧拉线性筛 往往是兼顾代码可读性与执行效率的优选方案。
+由欧拉函数通项公式 φ(x) = x · Π(1 - 1/q)（q 遍历 x 的所有不同质因子）。若 p 已经整除 i，乘以 p 不会增加新的不同质因子，公式里只有前面的系数 x 变成 p 倍，所以 φ(i·p) = φ(i)·p；若 p 不整除 i，则多了一个新质因子 p，连乘项多出 (1 - 1/p)，合并 p·(1 - 1/p) 正好就是乘以 (p - 1)。
 
-**Q: 欧拉线性筛 在技术面试手写代码时最容易踩哪些坑？**
+**Q: 刷题做批量质因数分解时，什么时候该建 SPF 线性筛，什么时候直接 O(√x) 试除？**
 
-面试手写时最常见的丢分点包括漏判空输入和单元素边界、循环结束条件多加或少写等号导致下标越界、以及在递归或切片拷贝中引入了隐性空间开销。建议动笔前先用三十秒口述思路与复杂度，写完后主动拿极小样例逐行走查一遍。
+看数值上限 V 和查询次数 Q。如果最大数值 V <= 10^6 且需要分解几万甚至几十万个数（如数组所有元素），花 O(V) 建好 SPF 表后再以 O(Q log V) 分解快如闪电；如果只需要分解寥寥几个数，或者数值大到 10^10 以上开不下数组，直接 O(√x) 试除更省事。
 
-**Q: 欧拉线性筛 在真实后端或前端软件工程中有哪些应用？**
+**Q: 欧拉线性筛能像埃氏筛那样改成低内存的分段筛去筛 [10^12, 10^12 + 10^5] 吗？**
 
-作为数论算法中的基础构建模块，欧拉线性筛 的核心思想广泛隐藏在数据库索引与查询优化器、分布式缓存淘汰策略、前端渲染调度以及高并发服务端中间件里，深入理解它能帮你看懂许多开源框架底层的性能设计取舍。
-
-**Q: 学完 欧拉线性筛 之后，下一步建议关联学习哪些知识点？**
-
-你可以直接浏览本页底部推荐的关联算法卡片，把同属「数论算法」的姊妹知识点横向对比着学，再前往「算法对比」和「Hot 100 精讲」检验自己在不同约束条件下的选型能力。
+一般不会这么做。欧拉线性筛强依赖外层枚举每个完整的因子 i = x / p，而对于 [10^12, 10^12 + 10^5] 里的合数，其商 i 分布在 5×10^11 等各个遥远区间里无法连续局部维护。大起点区间筛选用埃氏分段筛才是正解。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

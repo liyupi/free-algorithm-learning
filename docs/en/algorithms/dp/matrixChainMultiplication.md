@@ -1,104 +1,112 @@
 # Matrix Chain Multiplication (矩阵链乘法)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/dp/matrixChainMultiplication?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Matrix Chain Multiplication — The textbook Interval DP: choose optimal parenthesization to minimize scalar multiplications. It runs in O(n³) time and O(n²) space, making it a staple technique for coding interviews and production systems.
+Matrix Chain Multiplication (MCM) is the canonical textbook problem of Interval DP. Given a chain of dimension-compatible matrices, it finds the optimal parenthesization—without reordering matrices—that minimizes the total number of scalar multiplications.
+
+Because matrix multiplication is associative, every parenthesization yields the exact same output matrix yet can differ in runtime by orders of magnitude. Encoding n matrices into a single length-(n + 1) dimension array lets length-first Interval DP find both the minimum cost and the exact optimal bracket tree in O(n³) time and O(n²) space.
+
+Real systems rely on this exact optimizer inside NumPy/PyTorch multi_dot, SQL multi-table join planners, 3D graphics transform pipelines, and scientific linear algebra libraries.
+
+Anchor on one indexing rule first: matrix i always has dimensions dims[i - 1] × dims[i], so combining [i..k] and [k+1..j] always costs dims[i - 1] * dims[k] * dims[j].
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Dynamic Programming | `O(n³)` | `O(n²)` | `O(n³)` |
 
-## Parentheses Can Change Speed by Five Times
+![Matrix Chain Multiplication Whiteboard Diagram](../../../../assets/whiteboard/matrixChainMultiplication-en.jpg)
 
-Yupi is multiplying three matrices $M_1 \times M_2 \times M_3$ of shapes `2 × 10`, `10 × 3`, and `3 × 20`. Both $(M_1 M_2) M_3$ and $M_1 (M_2 M_3)$ return the exact same matrix, yet multiplying `a × b` by `b × c` costs $a \times b \times c$ scalar multiplications.
+## How Moving One Pair of Parentheses Speeds Up Multiplication 6×
 
-Grouping as $(M_1 M_2) M_3$ costs `60 + 120 = 180` operations, whereas $M_1 (M_2 M_3)$ costs `600 + 400 = 1000` operations. **Matrix Chain Multiplication** picks the cheapest parenthesization up front.
+Imagine running a 3-layer neural network forward pass that multiplies three matrices in order: $A_1 (10 \times 30)$, $A_2 (30 \times 5)$, and $A_3 (5 \times 60)$.
 
-## Why Brute Force Is Out of the Question
+Multiplying an $r \times m$ matrix by an $m \times c$ matrix outputs an $r \times c$ matrix using $r \cdot m \cdot c$ scalar multiplications. Because matrix multiplication is associative, $(A_1 A_2) A_3$ and $A_1 (A_2 A_3)$ produce the **exact same matrix**, yet their workloads diverge wildly:
+- $(A_1 A_2) A_3$ forms a slim $10 \times 5$ intermediate matrix: $10 \cdot 30 \cdot 5 + 10 \cdot 5 \cdot 60 = 1,500 + 3,000 = \mathbf{4,500}$ multiplications.
+- $A_1 (A_2 A_3)$ forms a bloated $30 \times 60$ intermediate matrix: $30 \cdot 5 \cdot 60 + 10 \cdot 30 \cdot 60 = 9,000 + 18,000 = \mathbf{27,000}$ multiplications!
 
-Ways to parenthesize $n$ matrices grow as Catalan numbers (roughly $4^n$), hitting billions by $n = 20$. Splitting at `k` divides `[i, j]` into two smaller chains `[i, k]` and `[k + 1, j]`, forming classic Interval DP.
+**Moving a single pair of parentheses cuts compute by 6× without changing a single output number.** Exhaustively trying every parenthesization scales as the Catalan numbers $\Omega(4^n / n^{3/2})$, so dynamic programming is essential.
 
-## Hand-Tracing Four Matrices
+## Encoding Dimensions Cleanly to Prevent Off-by-One Bugs
 
-Add a fourth matrix $M_4$ of shape `20 × 4`, represented by the dimension array `p = [2, 10, 3, 20, 4]` where matrix $M_i$ has shape `p[i - 1] × p[i]`. Define `dp[i][j]` as the minimum scalar multiplications for $M_i \dots M_j$, with split cost `p[i - 1] * p[k] * p[j]`.
+Since compatible adjacent matrices share their inner dimension, compress `n` matrices into a single length-`(n + 1)` array `dims = [p_0, p_1, ..., p_n]` where matrix $A_i$ (1-indexed) always has shape `dims[i - 1] × dims[i]`.
 
-1. Chain length 1 costs 0 for every `dp[i][i]`.
-2. Chain length 2 gives `dp[1][2] = 60`, `dp[2][3] = 600`, and `dp[3][4] = 240`.
-3. Chain length 3 gives `dp[1][3] = min(0 + 600 + 400, 60 + 0 + 120) = 180` and `dp[2][4] = min(0 + 240 + 120, 600 + 0 + 800) = 360`.
-4. Chain length 4 tests three splits for `dp[1][4]`, giving `440` at `k = 1`, `60 + 240 + 2 × 3 × 4 = 324` at `k = 2`, and `340` at `k = 3`.
+![Mapping n matrices into a length-(n+1) dims array and split merge cost dims(i-1) * dims(k) * dims(j)](../../../../assets/whiteboard/mcm-dims-mapping-en.jpg)
 
-The optimal grouping $(M_1 M_2)(M_3 M_4)$ needs just 324 multiplications in $O(n^3)$ time and $O(n^2)$ space.
+Let `dp[i][j]` denote the minimum scalar multiplications to compute $A_i \cdots A_j$. The final multiplication splits the chain at some index `k` (`i <= k < j`), combining the left product of shape `dims[i - 1] × dims[k]` with the right product of shape `dims[k] × dims[j]`:
 
-## Where It Shows Up in Industry
+$$\text{dp}[i][j] = \min_{i \le k < j} \Big( \text{dp}[i][k] + \text{dp}[k + 1][j] + \text{dims}[i - 1] \times \text{dims}[k] \times \text{dims}[j] \Big)$$
 
-SQL query planners choose multi-table join orders this way, and ML compilers like XLA schedule tensor contractions with the same DP.
+Storing the winning `k` inside `split[i][j]` lets us reconstruct the exact optimal parenthesization tree afterward.
 
-## Implementation Gotchas
+## Step-by-Step Trace on a 4-Matrix Chain
 
-For $n$ matrices, `p` has $n + 1$ entries, and splitting `[i, j]` at `k` costs `p[i - 1] * p[k] * p[j]`. Loop chain length from 2 to $n$, and store each winning `k` in `split[i][j]` to reconstruct parentheses.
+Let's trace `dims = [40, 20, 30, 10, 30]` ($A_1: 40\times 20$, $A_2: 20\times 30$, $A_3: 30\times 10$, $A_4: 10\times 30$) growing by chain length `len = 2..4`:
 
-## Multi-Language Implementations
+| Length `len` | Subchain `[i, j]` | Candidate Splits `k` | Min `dp[i][j]` | `split[i][j]` |
+| --- | --- | --- | --- | --- |
+| `2` | `[1, 2]` | `k=1`: `40×20×30 = 24000` | `24000` | `1` |
+| `2` | `[2, 3]` | `k=2`: `20×30×10 = 6000` | `6000` | `2` |
+| `2` | `[3, 4]` | `k=3`: `30×10×30 = 9000` | `9000` | `3` |
+| `3` | `[1, 3]` | `k=1`: `14000` vs `k=2`: `36000` | `14000` | `1` |
+| `3` | `[2, 4]` | `k=2`: `27000` vs `k=3`: `12000` | `12000` | `3` |
+| `4` | `[1, 4]` | `k=1`: `36000`, `k=2`: `69000`, `k=3`: `26000` | `26000` | `3` |
+
+Following `split` yields `((A1 × (A2 × A3)) × A4)` at just **26,000** multiplications.
+
+| Method | Time Complexity | Space Complexity | Practicality |
+| --- | --- | --- | --- |
+| Brute-Force Catalan Trees | $\Omega(4^n / n^{3/2})$ | $O(n)$ | Intractable past ~15 matrices |
+| Length-First Interval DP | $O(n^3)$ | $O(n^2)$ | Production standard in scientific libraries |
+| Hu-Shing Triangulation | $O(n \log n)$ | $O(n)$ | Theoretically fastest; complex constants |
+
+## Real-World Engineering Scenarios Powered by MCM
+
+**NumPy `np.linalg.multi_dot` & PyTorch `torch.linalg.multi_dot`** run this exact Interval DP in microseconds to choose the cheapest contraction tree before dispatching heavy BLAS/CUDA matrix kernels.
+
+**SQL multi-table join planners** estimate intermediate row cardinalities across linear join chains (and arbitrary join subsets via [Bitmask DP](https://algo.codefather.cn/en/algorithms/dp/bitmaskDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)) to avoid exploding intermediate tables.
+
+**3D rendering transform pipelines** compose `Projection × View × Model` matrices cleanly before multiplying against millions of vertex vectors.
+
+**Tensor-network contraction (`einsum`)** generalizes MCM from 1D chains to multi-index tensor graphs in scientific computing and quantum simulation.
+
+## Why Greedy Fails on Matrix Chains
+
+Always eliminating the largest shared dimension fails immediately on `dims = [3, 10, 5, 2]`: greedily contracting around `10` computes `(A1 × A2) × A3` for `3·10·5 + 3·5·2 = 180`, whereas `A1 × (A2 × A3)` brings the small outer dimension `2` in early for just `10·5·2 + 3·10·2 = 160`. Compare [Interval DP](https://algo.codefather.cn/en/algorithms/dp/intervalDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [DP vs. Greedy](https://algo.codefather.cn/en/compare/dp-vs-greedy?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) for more counterexample intuition.
+
+## Build the Min-Cost Solver, Then Add Parenthesization & Actual Execution
+
+### 1. Length-First Minimum Cost Solver (1-Indexed)
+
+#### 💻 Length-First Matrix Chain Multiplication Min Cost (O(n³))
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def matrix_chain_order(dimensions):
-    """
-    矩阵链乘法的动态规划实现
-    :param dimensions: 矩阵维度数组
-    :return: 最小乘法次数和最优括号化方案
-    """
-    n = len(dimensions) - 1  # 矩阵数量
-    
-    # dp[i][j]表示计算A[i]×A[i+1]×...×A[j]所需的最小乘法次数
-    dp = [[0 for _ in range(n + 1)] for _ in range(n + 1)]
-    
-    # bracket[i][j]表示A[i...j]的最优括号化位置
-    bracket = [[0 for _ in range(n + 1)] for _ in range(n + 1)]
-    
-    # 初始情况：单个矩阵不需要乘法
-    for i in range(1, n + 1):
-        dp[i][i] = 0
-    
-    # l是矩阵链的长度
-    for l in range(2, n + 1):
-        for i in range(1, n - l + 2):
-            j = i + l - 1
-            dp[i][j] = float('inf')
-            
-            # 尝试所有可能的分割点
-            for k in range(i, j):
-                # 计算当前分割的代价
-                cost = dp[i][k] + dp[k+1][j] + dimensions[i-1] * dimensions[k] * dimensions[j]
-                
-                if cost < dp[i][j]:
-                    dp[i][j] = cost
-                    bracket[i][j] = k
-    
-    # 生成最优括号化方案
-    def print_optimal_parens(bracket, i, j):
-        if i == j:
-            return f"A{i}"
-        
-        k = bracket[i][j]
-        left = print_optimal_parens(bracket, i, k)
-        right = print_optimal_parens(bracket, k + 1, j)
-        
-        return f"({left} × {right})"
-    
-    parenthesization = print_optimal_parens(bracket, 1, n)
-    
-    return {
-        "min_cost": dp[1][n],
-        "parenthesization": parenthesization
-    }
+from typing import List
 
-# 示例使用
-dimensions = [30, 35, 15, 5, 10, 20, 25]
-result = matrix_chain_order(dimensions)
-print(f"最小乘法次数: {result['min_cost']}")
-print(f"最优括号化方案: {result['parenthesization']}")
+
+def matrix_chain_min_cost(dims: List[int]) -> int:
+    n = len(dims) - 1
+    if n <= 1:
+        return 0
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+    for length in range(2, n + 1):
+        for i in range(1, n - length + 2):
+            j = i + length - 1
+            best = float("inf")
+            for k in range(i, j):
+                cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j]
+                if cost < best:
+                    best = cost
+            dp[i][j] = int(best)
+    return dp[1][n]
+
+
+if __name__ == "__main__":
+    assert matrix_chain_min_cost([10, 30, 5, 60]) == 4500
+    assert matrix_chain_min_cost([40, 20, 30, 10, 30]) == 26000
+    assert matrix_chain_min_cost([3, 10, 5, 2]) == 160
 ```
 
 </details>
@@ -107,70 +115,40 @@ print(f"最优括号化方案: {result['parenthesization']}")
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 矩阵链乘法的动态规划实现
- * @param {number[]} dimensions - 矩阵维度数组
- * @return {number} - 最小乘法次数
- */
-function matrixChainOrder(dimensions) {
-  const n = dimensions.length - 1; // 矩阵数量
-  
-  // dp[i][j]表示计算A[i]×A[i+1]×...×A[j]所需的最小乘法次数
-  const dp = Array(n + 1).fill().map(() => Array(n + 1).fill(0));
-  
-  // bracket[i][j]表示A[i...j]的最优括号化位置
-  const bracket = Array(n + 1).fill().map(() => Array(n + 1).fill(0));
-  
-  // 初始情况：单个矩阵不需要乘法
-  for (let i = 1; i <= n; i++) {
-    dp[i][i] = 0;
-  }
-  
-  // l是矩阵链的长度
-  for (let l = 2; l <= n; l++) {
-    for (let i = 1; i <= n - l + 1; i++) {
-      const j = i + l - 1;
-      dp[i][j] = Infinity;
-      
-      // 尝试所有可能的分割点
+// 矩阵链乘法：dims 长度为 n + 1，第 i 个矩阵（1..n）尺寸为 dims[i-1] x dims[i]
+function matrixChainMinCost(dims) {
+  const n = dims.length - 1;
+  if (n <= 1) return 0;
+
+  // dp[i][j]：计算第 i 到第 j 个矩阵连乘所需的最少标量乘法次数（1-indexed）
+  const dp = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+
+  // 外层按子链长度 len = 2..n 递增填表
+  for (let len = 2; len <= n; len++) {
+    for (let i = 1; i + len - 1 <= n; i++) {
+      const j = i + len - 1;
+      let best = Number.POSITIVE_INFINITY;
       for (let k = i; k < j; k++) {
-        // 计算当前分割的代价
-        const cost = dp[i][k] + dp[k+1][j] + dimensions[i-1] * dimensions[k] * dimensions[j];
-        
-        if (cost < dp[i][j]) {
-          dp[i][j] = cost;
-          bracket[i][j] = k;
-        }
+        const cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j];
+        if (cost < best) best = cost;
       }
+      dp[i][j] = best;
     }
   }
-  
-  // 生成最优括号化方案
-  function printOptimalParens(bracket, i, j) {
-    if (i === j) {
-      return `A${i}`;
-    }
-    
-    const k = bracket[i][j];
-    const left = printOptimalParens(bracket, i, k);
-    const right = printOptimalParens(bracket, k + 1, j);
-    
-    return `(${left} × ${right})`;
-  }
-  
-  const parenthesization = printOptimalParens(bracket, 1, n);
-  
-  return {
-    minCost: dp[1][n],
-    parenthesization: parenthesization
-  };
+  return dp[1][n];
 }
 
-// 示例使用
-const dimensions = [30, 35, 15, 5, 10, 20, 25];
-const result = matrixChainOrder(dimensions);
-console.log(`最小乘法次数: ${result.minCost}`);
-console.log(`最优括号化方案: ${result.parenthesization}`);
+// 运行演示与自测校验
+console.log("3 矩阵 [10, 30, 5, 60] 最小乘法次数:", matrixChainMinCost([10, 30, 5, 60]));
+console.log("4 矩阵 [40, 20, 30, 10, 30] 最小乘法次数:", matrixChainMinCost([40, 20, 30, 10, 30]));
+console.log("反贪心例 [3, 10, 5, 2] 最小乘法次数:", matrixChainMinCost([3, 10, 5, 2]));
+
+const ok =
+  matrixChainMinCost([10, 30, 5, 60]) === 4500 &&
+  matrixChainMinCost([40, 20, 30, 10, 30]) === 26000 &&
+  matrixChainMinCost([3, 10, 5, 2]) === 160 &&
+  matrixChainMinCost([10, 20]) === 0;
+console.log(ok ? "✅ 矩阵链乘法最小代价求解全部自测通过" : "❌ 自测失败，请检查维度下标与链长范围");
 ```
 
 </details>
@@ -179,71 +157,25 @@ console.log(`最优括号化方案: ${result.parenthesization}`);
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Matrix Chain Multiplication
-/**
- * 矩阵链乘法的动态规划实现
- * @param {number[]} dimensions - 矩阵维度数组
- * @return {number} - 最小乘法次数
- */
-function matrixChainOrder(dimensions) {
-  const n = dimensions.length - 1; // 矩阵数量
-  
-  // dp[i][j]表示计算A[i]×A[i+1]×...×A[j]所需的最小乘法次数
-  const dp = Array(n + 1).fill().map(() => Array(n + 1).fill(0));
-  
-  // bracket[i][j]表示A[i...j]的最优括号化位置
-  const bracket = Array(n + 1).fill().map(() => Array(n + 1).fill(0));
-  
-  // 初始情况：单个矩阵不需要乘法
-  for (let i = 1; i <= n; i++) {
-    dp[i][i] = 0;
-  }
-  
-  // l是矩阵链的长度
-  for (let l = 2; l <= n; l++) {
-    for (let i = 1; i <= n - l + 1; i++) {
-      const j = i + l - 1;
-      dp[i][j] = Infinity;
-      
-      // 尝试所有可能的分割点
-      for (let k = i; k < j; k++) {
-        // 计算当前分割的代价
-        const cost = dp[i][k] + dp[k+1][j] + dimensions[i-1] * dimensions[k] * dimensions[j];
-        
-        if (cost < dp[i][j]) {
-          dp[i][j] = cost;
-          bracket[i][j] = k;
-        }
-      }
-    }
-  }
-  
-  // 生成最优括号化方案
-  function printOptimalParens(bracket, i, j) {
-    if (i === j) {
-      return `A${i}`;
-    }
-    
-    const k = bracket[i][j];
-    const left = printOptimalParens(bracket, i, k);
-    const right = printOptimalParens(bracket, k + 1, j);
-    
-    return `(${left} × ${right})`;
-  }
-  
-  const parenthesization = printOptimalParens(bracket, 1, n);
-  
-  return {
-    minCost: dp[1][n],
-    parenthesization: parenthesization
-  };
-}
+export function matrixChainMinCost(dims: number[]): number {
+  const n = dims.length - 1;
+  if (n <= 1) return 0;
 
-// 示例使用
-const dimensions = [30, 35, 15, 5, 10, 20, 25];
-const result = matrixChainOrder(dimensions);
-console.log(`最小乘法次数: ${result.minCost}`);
-console.log(`最优括号化方案: ${result.parenthesization}`);
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+
+  for (let len = 2; len <= n; len++) {
+    for (let i = 1; i + len - 1 <= n; i++) {
+      const j = i + len - 1;
+      let best = Number.POSITIVE_INFINITY;
+      for (let k = i; k < j; k++) {
+        const cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j];
+        if (cost < best) best = cost;
+      }
+      dp[i][j] = best;
+    }
+  }
+  return dp[1][n];
+}
 ```
 
 </details>
@@ -252,102 +184,25 @@ console.log(`最优括号化方案: ${result.parenthesization}`);
 <summary><b>Java</b></summary>
 
 ```java
-public class MatrixChainMultiplication {
-    public static int matrixChainOrder(int[] p) {
-        int n = p.length - 1; // 矩阵数量
-        
-        // 创建dp表，dp[i][j]表示从第i个矩阵到第j个矩阵的最小代价
-        int[][] dp = new int[n + 1][n + 1];
-        
-        // 初始化：单个矩阵的代价为0
-        for (int i = 1; i <= n; i++) {
-            dp[i][i] = 0;
-        }
-        
-        // 填表：自底向上计算所有子链的最优解
-        // L是当前考虑的矩阵链长度
-        for (int L = 2; L <= n; L++) {
-            for (int i = 1; i <= n - L + 1; i++) {
-                int j = i + L - 1; // 子链的结束位置
-                dp[i][j] = Integer.MAX_VALUE;
-                
-                // 尝试所有可能的分割点
+public class MatrixChainMinCost {
+    public static long minCost(int[] dims) {
+        int n = dims.length - 1;
+        if (n <= 1) return 0;
+        long[][] dp = new long[n + 1][n + 1];
+
+        for (int len = 2; len <= n; len++) {
+            for (int i = 1; i + len - 1 <= n; i++) {
+                int j = i + len - 1;
+                long best = Long.MAX_VALUE;
                 for (int k = i; k < j; k++) {
-                    // 当前分割的代价 = 左子链代价 + 右子链代价 + 合并两子链的代价
-                    int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                    
-                    // 更新最小代价
-                    if (cost < dp[i][j]) {
-                        dp[i][j] = cost;
-                    }
+                    long cost = dp[i][k] + dp[k + 1][j]
+                        + (long) dims[i - 1] * dims[k] * dims[j];
+                    if (cost < best) best = cost;
                 }
+                dp[i][j] = best;
             }
         }
-        
-        // 返回整个链的最小代价
         return dp[1][n];
-    }
-    
-    // 获取最优括号方案
-    public static String getOptimalParenthesis(int[] p) {
-        int n = p.length - 1;
-        int[][] dp = new int[n + 1][n + 1];
-        int[][] split = new int[n + 1][n + 1]; // 记录最优分割点
-        
-        // 初始化
-        for (int i = 1; i <= n; i++) {
-            dp[i][i] = 0;
-        }
-        
-        // 填表
-        for (int L = 2; L <= n; L++) {
-            for (int i = 1; i <= n - L + 1; i++) {
-                int j = i + L - 1;
-                dp[i][j] = Integer.MAX_VALUE;
-                
-                for (int k = i; k < j; k++) {
-                    int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                    
-                    if (cost < dp[i][j]) {
-                        dp[i][j] = cost;
-                        split[i][j] = k; // 记录最优分割点
-                    }
-                }
-            }
-        }
-        
-        // 构建括号方案
-        return buildParenthesis(split, 1, n);
-    }
-    
-    private static String buildParenthesis(int[][] split, int i, int j) {
-        if (i == j) {
-            return "A" + i;
-        }
-        
-        int k = split[i][j];
-        String left = buildParenthesis(split, i, k);
-        String right = buildParenthesis(split, k + 1, j);
-        
-        return "(" + left + right + ")";
-    }
-    
-    public static void main(String[] args) {
-        int[] dimensions = {30, 35, 15, 5, 10};
-        int minOperations = matrixChainOrder(dimensions);
-        String optimalParenthesis = getOptimalParenthesis(dimensions);
-        
-        System.out.println("最小乘法运算次数: " + minOperations);
-        System.out.println("最优括号方案: " + optimalParenthesis);
-        
-        // 另一个例子
-        int[] dimensions2 = {5, 10, 3, 12, 5, 50, 6};
-        int minOperations2 = matrixChainOrder(dimensions2);
-        String optimalParenthesis2 = getOptimalParenthesis(dimensions2);
-        
-        System.out.println("\n另一个例子:");
-        System.out.println("最小乘法运算次数: " + minOperations2);
-        System.out.println("最优括号方案: " + optimalParenthesis2);
     }
 }
 ```
@@ -358,47 +213,313 @@ public class MatrixChainMultiplication {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <algorithm>
+#include <limits>
 #include <vector>
-#include <climits>
-#include <string>
-using namespace std;
 
-int matrixChainOrder(const vector<int>& p) {
-    int n = p.size() - 1;
-    
-    // 创建dp表
-    vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));
-    
-    // 填表
-    for (int L = 2; L <= n; L++) {
-        for (int i = 1; i <= n - L + 1; i++) {
-            int j = i + L - 1;
-            dp[i][j] = INT_MAX;
-            
-            for (int k = i; k < j; k++) {
-                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                dp[i][j] = min(dp[i][j], cost);
+long long matrixChainMinCost(const std::vector<int>& dims) {
+    int n = static_cast<int>(dims.size()) - 1;
+    if (n <= 1) return 0;
+    std::vector<std::vector<long long>> dp(n + 1, std::vector<long long>(n + 1, 0));
+
+    for (int len = 2; len <= n; ++len) {
+        for (int i = 1; i + len - 1 <= n; ++i) {
+            int j = i + len - 1;
+            long long best = std::numeric_limits<long long>::max();
+            for (int k = i; k < j; ++k) {
+                long long cost = dp[i][k] + dp[k + 1][j]
+                    + 1LL * dims[i - 1] * dims[k] * dims[j];
+                if (cost < best) best = cost;
             }
+            dp[i][j] = best;
         }
     }
-    
     return dp[1][n];
 }
+```
 
-string getOptimalParenthesis(const vector<int>& p) {
-    int n = p.size() - 1;
-    vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));
-    vector<vector<int>> split(n + 1, vector<int>(n + 1, 0));
-    
-    // 填表
-    for (int L = 2; L <= n; L++) {
-        for (int i = 1; i <= n - L + 1; i++) {
-            int j = i + L - 1;
-            dp[i][j] = INT_MAX;
-            
-            for (int k = i; k < j; k++) {
-                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "math"
+
+func matrixChainMinCost(dims []int) int64 {
+	n := len(dims) - 1
+	if n <= 1 {
+		return 0
+	}
+	dp := make([][]int64, n+1)
+	for i := range dp {
+		dp[i] = make([]int64, n+1)
+	}
+	for length := 2; length <= n; length++ {
+		for i := 1; i+length-1 <= n; i++ {
+			j := i + length - 1
+			var best int64 = math.MaxInt64
+			for k := i; k < j; k++ {
+				cost := dp[i][k] + dp[k+1][j] + int64(dims[i-1])*int64(dims[k])*int64(dims[j])
+				if cost < best {
+					best = cost
+				}
+			}
+			dp[i][j] = best
+		}
+	}
+	return dp[1][n]
+}
+```
+
+</details>
+
+
+### 2. Reconstruct Optimal Parenthesization & Execute Like multi_dot
+
+Recording `split[i][j] = k` lets us print the exact optimal bracket expression and execute the actual matrix chain multiplication while counting real scalar ops to verify they match DP's prediction!
+
+![Reconstructing the optimal parenthesization binary tree ((A1 x (A2 x A3)) x A4) from split(i)(j)](../../../../assets/whiteboard/mcm-paren-tree-en.jpg)
+
+#### 💻 Optimal Parenthesization Recovery & Mini multi_dot Executor
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+from typing import List, Tuple
+
+
+def plan_matrix_chain(dims: List[int]) -> Tuple[int, str]:
+    n = len(dims) - 1
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+    split = [[0] * (n + 1) for _ in range(n + 1)]
+
+    for length in range(2, n + 1):
+        for i in range(1, n - length + 2):
+            j = i + length - 1
+            dp[i][j] = 10**18
+            for k in range(i, j):
+                cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j]
+                if cost < dp[i][j]:
+                    dp[i][j] = cost
+                    split[i][j] = k
+
+    def build(i: int, j: int) -> str:
+        if i == j:
+            return f"A{i}"
+        k = split[i][j]
+        return f"({build(i, k)} x {build(k + 1, j)})"
+
+    return dp[1][n], build(1, n)
+
+
+if __name__ == "__main__":
+    ops, expr = plan_matrix_chain([40, 20, 30, 10, 30])
+    assert ops == 26000 and expr == "((A1 x (A2 x A3)) x A4)"
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 进阶工程版：不仅求最小代价，还还原最优括号树并按最优顺序真实连乘矩阵
+function planMatrixChain(dims) {
+  const n = dims.length - 1;
+  const dp = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+  const split = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+
+  for (let len = 2; len <= n; len++) {
+    for (let i = 1; i + len - 1 <= n; i++) {
+      const j = i + len - 1;
+      dp[i][j] = Number.POSITIVE_INFINITY;
+      for (let k = i; k < j; k++) {
+        const cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j];
+        if (cost < dp[i][j]) {
+          dp[i][j] = cost;
+          split[i][j] = k;
+        }
+      }
+    }
+  }
+
+  function buildOrder(i, j) {
+    if (i === j) return "A" + i;
+    const k = split[i][j];
+    return "(" + buildOrder(i, k) + " x " + buildOrder(k + 1, j) + ")";
+  }
+
+  return { minOps: dp[1][n], order: buildOrder(1, n), split };
+}
+
+// 模拟 NumPy multi_dot：按最优切分树真实执行连乘，并统计实际标量乘法次数
+function multiDot(matrices) {
+  const dims = [matrices[0].length];
+  for (let i = 0; i < matrices.length; i++) {
+    if (i > 0 && matrices[i - 1][0].length !== matrices[i].length) {
+      throw new Error("相邻矩阵维度不兼容");
+    }
+    dims.push(matrices[i][0].length);
+  }
+  const { minOps, order, split } = planMatrixChain(dims);
+  let actualOps = 0;
+
+  function multiplyTwo(a, b) {
+    const r = a.length;
+    const m = b.length;
+    const c = b[0].length;
+    const out = Array.from({ length: r }, () => new Array(c).fill(0));
+    for (let i = 0; i < r; i++) {
+      for (let t = 0; t < m; t++) {
+        for (let j = 0; j < c; j++) {
+          out[i][j] += a[i][t] * b[t][j];
+          actualOps++;
+        }
+      }
+    }
+    return out;
+  }
+
+  function exec(i, j) {
+    if (i === j) return matrices[i - 1];
+    const k = split[i][j];
+    return multiplyTwo(exec(i, k), exec(k + 1, j));
+  }
+
+  return { result: exec(1, matrices.length), minOps, actualOps, order };
+}
+
+// 运行演示与自测校验
+const plan4 = planMatrixChain([40, 20, 30, 10, 30]);
+console.log("4 矩阵最优括号:", plan4.order, "理论最少乘法:", plan4.minOps);
+
+const m1 = [[1, 2, 3], [4, 5, 6]]; // 2x3
+const m2 = [[1, 2], [3, 4], [5, 6]]; // 3x2
+const m3 = [[2], [1]]; // 2x1
+const run = multiDot([m1, m2, m3]);
+console.log("multi_dot 最优括号:", run.order, "实测乘法:", run.actualOps, "结果:", JSON.stringify(run.result));
+
+const ok =
+  plan4.minOps === 26000 &&
+  plan4.order === "((A1 x (A2 x A3)) x A4)" &&
+  run.minOps === 12 &&
+  run.actualOps === run.minOps &&
+  run.result[0][0] === 72 &&
+  run.result[1][0] === 162;
+console.log(ok ? "✅ 括号树还原与迷你 multi_dot 实测全部通过" : "❌ 自测失败，请检查切分表与连乘结果");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export interface ChainPlan {
+  minOps: number;
+  order: string;
+  split: number[][];
+}
+
+export function planMatrixChain(dims: number[]): ChainPlan {
+  const n = dims.length - 1;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+  const split: number[][] = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+
+  for (let len = 2; len <= n; len++) {
+    for (let i = 1; i + len - 1 <= n; i++) {
+      const j = i + len - 1;
+      dp[i][j] = Number.POSITIVE_INFINITY;
+      for (let k = i; k < j; k++) {
+        const cost = dp[i][k] + dp[k + 1][j] + dims[i - 1] * dims[k] * dims[j];
+        if (cost < dp[i][j]) {
+          dp[i][j] = cost;
+          split[i][j] = k;
+        }
+      }
+    }
+  }
+
+  const buildOrder = (i: number, j: number): string => {
+    if (i === j) return "A" + i;
+    const k = split[i][j];
+    return "(" + buildOrder(i, k) + " x " + buildOrder(k + 1, j) + ")";
+  };
+
+  return { minOps: dp[1][n], order: buildOrder(1, n), split };
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class MatrixChainParenthesize {
+    public static String optimalOrder(int[] dims) {
+        int n = dims.length - 1;
+        long[][] dp = new long[n + 1][n + 1];
+        int[][] split = new int[n + 1][n + 1];
+
+        for (int len = 2; len <= n; len++) {
+            for (int i = 1; i + len - 1 <= n; i++) {
+                int j = i + len - 1;
+                dp[i][j] = Long.MAX_VALUE;
+                for (int k = i; k < j; k++) {
+                    long cost = dp[i][k] + dp[k + 1][j]
+                        + (long) dims[i - 1] * dims[k] * dims[j];
+                    if (cost < dp[i][j]) {
+                        dp[i][j] = cost;
+                        split[i][j] = k;
+                    }
+                }
+            }
+        }
+        return build(1, n, split);
+    }
+
+    private static String build(int i, int j, int[][] split) {
+        if (i == j) return "A" + i;
+        int k = split[i][j];
+        return "(" + build(i, k, split) + " x " + build(k + 1, j, split) + ")";
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <limits>
+#include <string>
+#include <utility>
+#include <vector>
+
+static std::string buildExpr(int i, int j, const std::vector<std::vector<int>>& split) {
+    if (i == j) return "A" + std::to_string(i);
+    int k = split[i][j];
+    return "(" + buildExpr(i, k, split) + " x " + buildExpr(k + 1, j, split) + ")";
+}
+
+std::pair<long long, std::string> planMatrixChain(const std::vector<int>& dims) {
+    int n = static_cast<int>(dims.size()) - 1;
+    std::vector<std::vector<long long>> dp(n + 1, std::vector<long long>(n + 1, 0));
+    std::vector<std::vector<int>> split(n + 1, std::vector<int>(n + 1, 0));
+
+    for (int len = 2; len <= n; ++len) {
+        for (int i = 1; i + len - 1 <= n; ++i) {
+            int j = i + len - 1;
+            dp[i][j] = std::numeric_limits<long long>::max();
+            for (int k = i; k < j; ++k) {
+                long long cost = dp[i][k] + dp[k + 1][j]
+                    + 1LL * dims[i - 1] * dims[k] * dims[j];
                 if (cost < dp[i][j]) {
                     dp[i][j] = cost;
                     split[i][j] = k;
@@ -406,41 +527,7 @@ string getOptimalParenthesis(const vector<int>& p) {
             }
         }
     }
-    
-    // 构建括号方案
-    function<string(int, int)> buildParenthesis = [&](int i, int j) -> string {
-        if (i == j) {
-            return "A" + to_string(i);
-        }
-        
-        int k = split[i][j];
-        string left = buildParenthesis(i, k);
-        string right = buildParenthesis(k + 1, j);
-        
-        return "(" + left + right + ")";
-    };
-    
-    return buildParenthesis(1, n);
-}
-
-int main() {
-    vector<int> dimensions = {30, 35, 15, 5, 10};
-    int minOperations = matrixChainOrder(dimensions);
-    string optimalParenthesis = getOptimalParenthesis(dimensions);
-    
-    cout << "最小乘法运算次数: " << minOperations << endl;
-    cout << "最优括号方案: " << optimalParenthesis << endl;
-    
-    // 另一个例子
-    vector<int> dimensions2 = {5, 10, 3, 12, 5, 50, 6};
-    int minOperations2 = matrixChainOrder(dimensions2);
-    string optimalParenthesis2 = getOptimalParenthesis(dimensions2);
-    
-    cout << "\n另一个例子:" << endl;
-    cout << "最小乘法运算次数: " << minOperations2 << endl;
-    cout << "最优括号方案: " << optimalParenthesis2 << endl;
-    
-    return 0;
+    return {dp[1][n], buildExpr(1, n, split)};
 }
 ```
 
@@ -453,234 +540,82 @@ int main() {
 package main
 
 import (
-    "fmt"
-    "math"
+	"fmt"
+	"math"
 )
 
-// 计算矩阵链的最小乘法次数
-func matrixChainOrder(p []int) int {
-    n := len(p) - 1 // 矩阵数量
-    
-    // 创建dp表，dp[i][j]表示从第i个矩阵到第j个矩阵的最小代价
-    dp := make([][]int, n+1)
-    for i := 0; i <= n; i++ {
-        dp[i] = make([]int, n+1)
-    }
-    
-    // 填表：自底向上计算所有子链的最优解
-    for L := 2; L <= n; L++ {
-        for i := 1; i <= n-L+1; i++ {
-            j := i + L - 1 // 子链的结束位置
-            dp[i][j] = math.MaxInt32
-            
-            // 尝试所有可能的分割点
-            for k := i; k < j; k++ {
-                // 当前分割的代价 = 左子链代价 + 右子链代价 + 合并两子链的代价
-                cost := dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]
-                
-                // 更新最小代价
-                if cost < dp[i][j] {
-                    dp[i][j] = cost
-                }
-            }
-        }
-    }
-    
-    // 返回整个链的最小代价
-    return dp[1][n]
-}
-
-// 获取最优括号方案
-func getOptimalParenthesis(p []int) string {
-    n := len(p) - 1 // 矩阵数量
-    
-    // 创建dp表和分割点表
-    dp := make([][]int, n+1)
-    split := make([][]int, n+1)
-    
-    for i := 0; i <= n; i++ {
-        dp[i] = make([]int, n+1)
-        split[i] = make([]int, n+1)
-    }
-    
-    // 填表
-    for L := 2; L <= n; L++ {
-        for i := 1; i <= n-L+1; i++ {
-            j := i + L - 1
-            dp[i][j] = math.MaxInt32
-            
-            for k := i; k < j; k++ {
-                cost := dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]
-                
-                if cost < dp[i][j] {
-                    dp[i][j] = cost
-                    split[i][j] = k // 记录最优分割点
-                }
-            }
-        }
-    }
-    
-    // 构建括号方案
-    var buildParenthesis func(int, int) string
-    buildParenthesis = func(i, j int) string {
-        if i == j {
-            return fmt.Sprintf("A%d", i)
-        }
-        
-        k := split[i][j]
-        left := buildParenthesis(i, k)
-        right := buildParenthesis(k+1, j)
-        
-        return "(" + left + right + ")"
-    }
-    
-    return buildParenthesis(1, n)
-}
-
-func main() {
-    dimensions := []int{30, 35, 15, 5, 10}
-    
-    minOperations := matrixChainOrder(dimensions)
-    optimalParenthesis := getOptimalParenthesis(dimensions)
-    
-    fmt.Println("最小乘法运算次数:", minOperations)
-    fmt.Println("最优括号方案:", optimalParenthesis)
-    
-    // 另一个例子
-    dimensions2 := []int{5, 10, 3, 12, 5, 50, 6}
-    
-    minOperations2 := matrixChainOrder(dimensions2)
-    optimalParenthesis2 := getOptimalParenthesis(dimensions2)
-    
-    fmt.Println("\n另一个例子:")
-    fmt.Println("最小乘法运算次数:", minOperations2)
-    fmt.Println("最优括号方案:", optimalParenthesis2)
+func planMatrixChain(dims []int) (int64, string) {
+	n := len(dims) - 1
+	dp := make([][]int64, n+1)
+	split := make([][]int, n+1)
+	for i := range dp {
+		dp[i] = make([]int64, n+1)
+		split[i] = make([]int, n+1)
+	}
+	for length := 2; length <= n; length++ {
+		for i := 1; i+length-1 <= n; i++ {
+			j := i + length - 1
+			dp[i][j] = math.MaxInt64
+			for k := i; k < j; k++ {
+				cost := dp[i][k] + dp[k+1][j] + int64(dims[i-1])*int64(dims[k])*int64(dims[j])
+				if cost < dp[i][j] {
+					dp[i][j] = cost
+					split[i][j] = k
+				}
+			}
+		}
+	}
+	var build func(i, j int) string
+	build = func(i, j int) string {
+		if i == j {
+			return fmt.Sprintf("A%d", i)
+		}
+		k := split[i][j]
+		return fmt.Sprintf("(%s x %s)", build(i, k), build(k+1, j))
+	}
+	return dp[1][n], build(1, n)
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <limits.h>
+## Variants and What to Learn Next
 
-int matrixChainOrder(int p[], int n) {
-    n = n - 1;
-    int** dp = (int**)malloc((n + 1) * sizeof(int*));
-    for (int i = 0; i <= n; i++) {
-        dp[i] = (int*)calloc(n + 1, sizeof(int));
-    }
+**Minimum Score Triangulation of Polygon (LC 1039)** is mathematically 100% isomorphic to Matrix Chain Multiplication: picking split `k` to pay `dims[i-1] * dims[k] * dims[j]` is literally slicing out triangle `(i-1, k, j)` from a convex polygon! Boolean parenthesization counting and Optimal BST follow the same template.
 
-    for (int L = 2; L <= n; L++) {
-        for (int i = 1; i <= n - L + 1; i++) {
-            int j = i + L - 1;
-            dp[i][j] = INT_MAX;
-            for (int k = i; k < j; k++) {
-                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                if (cost < dp[i][j]) dp[i][j] = cost;
-            }
-        }
-    }
+Next steps:
+1. Review [Interval DP](https://algo.codefather.cn/en/algorithms/dp/intervalDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) side by side with [Longest Common Subsequence](https://algo.codefather.cn/en/problems/1143-longest-common-subsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Edit Distance](https://algo.codefather.cn/en/problems/72-edit-distance?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. Advance into hierarchical state transitions with [Tree DP](https://algo.codefather.cn/en/algorithms/dp/treeDp?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-    int result = dp[1][n];
-    for (int i = 0; i <= n; i++) free(dp[i]);
-    free(dp);
-    return result;
-}
+## Curated LeetCode Practice
 
-static char* buildParenthesis(int** split, int i, int j) {
-    if (i == j) {
-        char* res = (char*)malloc(16);
-        sprintf(res, "A%d", i);
-        return res;
-    }
-    int k = split[i][j];
-    char* left = buildParenthesis(split, i, k);
-    char* right = buildParenthesis(split, k + 1, j);
-    size_t len = strlen(left) + strlen(right) + 3;
-    char* res = (char*)malloc(len);
-    sprintf(res, "(%s%s)", left, right);
-    free(left);
-    free(right);
-    return res;
-}
-
-char* getOptimalParenthesis(int p[], int n) {
-    n = n - 1;
-    int** dp = (int**)malloc((n + 1) * sizeof(int*));
-    int** split = (int**)malloc((n + 1) * sizeof(int*));
-    for (int i = 0; i <= n; i++) {
-        dp[i] = (int*)calloc(n + 1, sizeof(int));
-        split[i] = (int*)calloc(n + 1, sizeof(int));
-    }
-
-    for (int L = 2; L <= n; L++) {
-        for (int i = 1; i <= n - L + 1; i++) {
-            int j = i + L - 1;
-            dp[i][j] = INT_MAX;
-            for (int k = i; k < j; k++) {
-                int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
-                if (cost < dp[i][j]) {
-                    dp[i][j] = cost;
-                    split[i][j] = k;
-                }
-            }
-        }
-    }
-
-    char* result = buildParenthesis(split, 1, n);
-    for (int i = 0; i <= n; i++) {
-        free(dp[i]);
-        free(split[i]);
-    }
-    free(dp);
-    free(split);
-    return result;
-}
-
-int main() {
-    int dims[] = {30, 35, 15, 5, 10};
-    int size = (int)(sizeof(dims) / sizeof(dims[0]));
-    printf("最小乘法次数: %d\n", matrixChainOrder(dims, size));
-    char* expr = getOptimalParenthesis(dims, size);
-    printf("最优括号方案: %s\n", expr);
-    free(expr);
-    return 0;
-}
-```
-
-</details>
+- [#1039 Minimum Score Triangulation of Polygon](https://leetcode.com/problems/minimum-score-triangulation-of-polygon/) (Medium)
+- [#312 Burst Balloons](https://leetcode.com/problems/burst-balloons/) (Hard)
+- [#1547 Minimum Cost to Cut a Stick](https://leetcode.com/problems/minimum-cost-to-cut-a-stick/) (Hard)
+- [#1000 Minimum Cost to Merge Stones](https://leetcode.com/problems/minimum-cost-to-merge-stones/) (Hard)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Matrix Chain Multiplication?**
+**Q: What are the time and space complexities of Matrix Chain Multiplication, and can they be improved?**
 
-Matrix Chain Multiplication operates in O(n³) time and O(n²) space.
+Standard Interval DP runs in O(n³) time and O(n²) space. Although the Hu-Shing algorithm achieves O(n log n) theoretically, real chains rarely exceed a few dozen matrices, so O(n³) DP runs in microseconds and is preferred in libraries like NumPy.
 
-**Q: What is the fastest way for beginners to master Matrix Chain Multiplication?**
+**Q: Matrix Chain Multiplication looks almost identical to Stone Merging—what is the key difference in their recurrences?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+In Stone Merging, the merge cost sum(i, j) depends only on endpoints i and j. In MCM, the merge cost dims[i-1] * dims[k] * dims[j] depends directly on the chosen split k.
 
-**Q: When should I choose Matrix Chain Multiplication over alternatives?**
+**Q: If given actual 2D matrices instead of a dims array, how should I validate and build dims?**
 
-The textbook Interval DP: choose optimal parenthesization to minimize scalar multiplications. Inside Dynamic Programming workflows, reach for Matrix Chain Multiplication whenever you see 矩阵链乘法, Matrix Chain Multiplication, matrixChainMultiplication requirements or when a brute-force solution hits latency or timeout limits.
+Verify that matrices[i-1][0].length == matrices[i].length for every adjacent pair, throwing an error on mismatch; then build dims = [rows(A1), cols(A1), cols(A2), ..., cols(An)].
 
-**Q: What are the most common interview pitfalls with Matrix Chain Multiplication?**
+**Q: There is no LeetCode problem literally titled Matrix Chain Multiplication—which problem is the closest match?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+LeetCode 1039 (Minimum Score Triangulation of Polygon) is a literal 1-to-1 mathematical twin of MCM, using the exact same triple-product recurrence, followed closely by LC 312 (Burst Balloons).
 
-**Q: Where is Matrix Chain Multiplication actually used in real-world software engineering?**
+**Q: On real CPUs and GPUs, does minimizing scalar multiplications always guarantee the fastest wall-clock runtime?**
 
-As a core building block of Dynamic Programming, Matrix Chain Multiplication powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Matrix Chain Multiplication?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Dynamic Programming, then test your selection intuition in our Comparisons and Hot 100 sections.
+Mostly yes when dimensions vary sharply, though GPU memory bandwidth and kernel launch overhead can shift ties slightly—compilers use the same MCM DP skeleton with a hardware-calibrated cost function instead of pure FLOPs.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

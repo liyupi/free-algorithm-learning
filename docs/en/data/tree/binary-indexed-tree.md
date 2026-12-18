@@ -1,63 +1,117 @@
 # Fenwick Tree (BIT) (树状数组（Fenwick Tree）)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Fenwick Tree (BIT) — Use lowbit = x & -x in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Typical complexities: Access O(log n), Search O(log n), Insert O(log n), Delete O(log n), Space O(n). Experiment directly in the interactive sandbox below.
+A Binary Indexed Tree (BIT / Fenwick Tree) uses the classic bit trick lowbit(x) = x & -x to maintain dynamic prefix sums inside a plain O(n) array. With fewer than 15 lines of core code and zero recursion, it supports both point updates and range-sum queries in ultra-fast O(log n).
+
+Fenwick Trees power real-time streaming financial totals, inversion counting ("Count of Smaller Numbers After Self"), and dynamic weighted random sampling.
+
+Lock in two intuitions first: always use 1-based indexing (so lowbit never stalls at 0), and let lowbit(i) guide everything—subtract lowbit to sum prefixes leftward, add lowbit to update parent coverers rightward.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Tree Data Structures | `O(log n)` | `O(n)` | `O(log n)` |
 
-## A Slimmer Alternative to Segment Trees
+![Fenwick Tree (BIT) Whiteboard Diagram](../../../../assets/whiteboard/binary-indexed-tree-en.jpg)
 
-Segment Trees handle dynamic range queries well, yet they easily take 70 lines of code and require `4 * n` memory. When Yupi only needs point updates and range sums (or XOR), there is a far leaner structure that fits in 15 lines and uses just `1 * n` space.
+## Understanding Fenwick Trees Through Power-of-Two Cargo Bundles
 
-**A Binary Indexed Tree (Fenwick Tree) delivers `O(log n)` updates and prefix sums with remarkably compact code.**
+Imagine weighing 8 boxes in a warehouse where box weights change dynamically. Weighing boxes 1..7 one by one takes 7 steps; setting up a full 4n [Segment Tree](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) takes 4× the floor space and 80 lines of recursion.
 
-## The Lowbit Trick
+Instead, pre-bundle boxes into power-of-two blocks of size 1, 2, 4, and 8: label `4` stores boxes `1..4`, label `6` stores `5..6`, and label `7` stores box `7`. Because `7 = (0111)₂ = 4 + 2 + 1`, finding the total weight of the first 7 boxes takes just 3 lookups: `tree[7] + tree[6] + tree[4]`.
 
-Everything revolves around one tiny bitwise expression, `lowbit(x) = x & (-x)`, which extracts the value of the rightmost `1` bit in `x`. For `6` (`110` in binary), `lowbit(6) = 2`. For `4` (`100`), `lowbit(4) = 4`. For any odd number, `lowbit` is `1`.
+A **Binary Indexed Tree (Fenwick Tree)** brings that exact binary decomposition into a flat `O(n)` array.
 
-Using 1-based indexing, each cell `tree[i]` stores the sum of the `lowbit(i)` elements ending at index `i`. So `tree[4]` covers indices 1 through 4, while `tree[6]` covers indices 5 and 6.
+## One Bitwise Trick to Rule Them All: lowbit(x) = x & -x
 
-## Hand-Tracing Queries and Updates
+Every Fenwick Tree index operation rests on a single [Bit Manipulation](https://algo.codefather.cn/en/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) identity:
 
-Take the 1-indexed array `[3, 2, 5, 1, 4, 6]`, where `tree[4] = 11` (elements 1 to 4) and `tree[6] = 10` (elements 5 to 6).
+![Two's complement derivation of lowbit(6) = 6 & -6 = 2 mapped to coverage length](../../../../assets/whiteboard/bit-lowbit-coverage-en.jpg)
 
-1. **Prefix sum of first 6 items**: Start at `i = 6`, add `tree[6] = 10`, subtract `lowbit(6) = 2` to jump to `i = 4`, add `tree[4] = 11`, then subtract `lowbit(4) = 4` to hit `0` and stop. Total is `21` in just two hops! For any range `[L, R]`, simply compute `prefix(R) - prefix(L - 1)`.
-2. **Add `+10` at index `3`**: Move upward by adding `lowbit` each step. Add `10` to `tree[3]`, jump to `3 + 1 = 4` and add `10` to `tree[4]`, then jump to `4 + 4 = 8` which exceeds length `6` and stops.
+$$\text{lowbit}(x) = x \& (-x)$$
 
-## Real-World Uses and Pitfalls
+In two's complement arithmetic, `-x = ~x + 1` flips all bits above the lowest `1` while keeping the lowest `1` bit aligned. Thus `6 & -6 = (0110)₂ & (1010)₂ = (0010)₂ = 2`, and `4 & -4 = 4`.
 
-Fenwick Trees power dynamic frequency tables in arithmetic coding, streaming cumulative metrics, and classic interview problems like counting inversions.
+**Fenwick Trees are strictly 1-indexed**, and each slot `tree[i]` stores the sum of the `lowbit(i)` elements ending at `i`: `[i - lowbit(i) + 1 .. i]`.
 
-Two traps catch beginners often. First, **always use 1-based indexing**, because passing `i = 0` gives `lowbit(0) = 0` and triggers an infinite loop. Second, because range queries rely on subtracting two prefixes, standard Fenwick Trees cannot answer arbitrary range min/max queries; stick with a Segment Tree for those.
+| Slot | Binary | `lowbit(i)` | Covered Range |
+| --- | --- | --- | --- |
+| `tree[1]` | `0001` | `1` | `a[1..1]` |
+| `tree[2]` | `0010` | `2` | `a[1..2]` |
+| `tree[3]` | `0011` | `1` | `a[3..3]` |
+| `tree[4]` | `0100` | `4` | `a[1..4]` |
+| `tree[6]` | `0110` | `2` | `a[5..6]` |
+| `tree[7]` | `0111` | `1` | `a[7..7]` |
+| `tree[8]` | `1000` | `8` | `a[1..8]` |
 
-## Multi-Language Implementations
+## Subtract lowbit to Query Left, Add lowbit to Update Right
+
+Two 3-line loops handle every operation:
+
+![Fenwick Tree leftward prefix-sum jumps (7->6->4->0) vs rightward ancestor update jumps (3->4->8)](../../../../assets/whiteboard/bit-jump-paths-en.jpg)
+
+- **Prefix sum `prefixSum(i)`**: strip the lowest set bit repeatedly (`i -= i & -i`). For `i = 7`, you jump `7 -> 6 -> 4 -> 0`, summing `tree[7] + tree[6] + tree[4]` in $O(\log n)$. Any range sum `[L, R]` is simply `prefixSum(R) - prefixSum(L - 1)`.
+- **Point update `add(i, delta)`**: climb to every ancestor covering `i` (`i += i & -i`). Updating index `3` jumps `3 -> 4 -> 8`, touching at most $O(\log n)$ slots.
+- **Linear $O(n)$ build**: iterate `i = 1..n`, add `nums[i - 1]` into `tree[i]`, and forward `tree[i]` once to its immediate parent `p = i + (i & -i)` when `p <= n`.
+
+| Operation | Core Loop | Complexity |
+| --- | --- | --- |
+| Linear build | Forward `tree[i]` once to `i + (i & -i)` | $O(n)$ time |
+| Point update `add` | `for (; i <= n; i += i & -i) tree[i] += delta` | $O(\log n)$ time |
+| Prefix / Range sum | `for (; i > 0; i -= i & -i) sum += tree[i]` | $O(\log n)$ time |
+| Space | Single flat array of length `n + 1` | $O(n)$ space |
+
+## Where Fenwick Trees Shine in Practice
+
+1. **Streaming Financial & Ad Spend Totals**: Handle high-frequency per-bucket increments and arbitrary window sums in a single flat array with zero recursion overhead.
+2. **Inversion Counting & Ranking Problems** (LeetCode 315 / 493): Coordinate-compress values into `1..m`, scan right-to-left, query `prefixSum(rank - 1)`, then `add(rank, 1)` to drop $O(n^2)$ brute force down to $O(n \log n)$.
+3. **Dynamic Weighted Random Sampling**: Maintain live item weights and binary-lift across the BIT in $O(\log n)$ to draw weighted samples as weights change.
+
+## Fenwick Tree vs. Segment Tree & Prefix Sum
+
+Static [Prefix Sum](https://algo.codefather.cn/en/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) queries in $O(1)$ but updates in $O(n)$; Fenwick Tree balances both to $O(\log n)$. Compared to a [Segment Tree](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), anything a Fenwick Tree can do a Segment Tree can do too—yet whenever you only need point updates plus invertible range sums (or XOR), a Fenwick Tree wins hands-down on code simplicity, RAM, and cache speed. Explore the complete breakdown in [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On Implementation: Fenwick Tree & Inversion Counter
+
+Watch the 1-based indexing guardrail: passing `0` into `add` triggers an infinite loop because `0 + (0 & -0) === 0`. Always convert 0-based external indices with `index + 1`.
+
+#### 💻 Fenwick Tree (O(n) Build, Range Sum & Inversion Count)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
 class FenwickTree:
-    def __init__(self, n: int):
-        self.n = n
-        self.bit = [0] * (n + 1)
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.nums = list(nums)
+        self.tree = [0] * (self.n + 1)
+        # O(n) 线性建树
+        for i in range(1, self.n + 1):
+            self.tree[i] += nums[i - 1]
+            parent = i + (i & -i)
+            if parent <= self.n:
+                self.tree[parent] += self.tree[i]
 
-    def add(self, idx: int, delta: int) -> None:
-        while idx <= self.n:
-            self.bit[idx] += delta
-            idx += idx & -idx
+    def add(self, i: int, delta: int) -> None:
+        while i <= self.n:
+            self.tree[i] += delta
+            i += i & -i
 
-    def prefix_sum(self, idx: int) -> int:
-        s = 0
-        while idx > 0:
-            s += self.bit[idx]
-            idx -= idx & -idx
-        return s
+    def set(self, index0: int, new_val: int) -> None:
+        delta = new_val - self.nums[index0]
+        self.nums[index0] = new_val
+        self.add(index0 + 1, delta)
 
-    def range_sum(self, l: int, r: int) -> int:
-        return self.prefix_sum(r) - self.prefix_sum(l - 1)
+    def prefix_sum(self, i: int) -> int:
+        total = 0
+        while i > 0:
+            total += self.tree[i]
+            i -= i & -i
+        return total
+
+    def range_sum(self, left0: int, right0: int) -> int:
+        return self.prefix_sum(right0 + 1) - self.prefix_sum(left0)
 ```
 
 </details>
@@ -66,24 +120,77 @@ class FenwickTree:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 树状数组（Fenwick Tree / BIT）：lowbit(x) = x & -x
 class FenwickTree {
-  constructor(n) {
-    this.n = n;
-    this.bit = new Array(n + 1).fill(0);
+  constructor(numsOrSize) {
+    if (Array.isArray(numsOrSize)) {
+      this.n = numsOrSize.length;
+      this.nums = numsOrSize.slice();
+      this.tree = new Array(this.n + 1).fill(0);
+      // O(n) 线性建树：每个位置累加自身并顺手交给直接父节点 i + lowbit(i)
+      for (let i = 1; i <= this.n; i++) {
+        this.tree[i] += numsOrSize[i - 1];
+        const parent = i + (i & -i);
+        if (parent <= this.n) this.tree[parent] += this.tree[i];
+      }
+    } else {
+      this.n = numsOrSize;
+      this.nums = new Array(this.n).fill(0);
+      this.tree = new Array(this.n + 1).fill(0);
+    }
   }
-  add(idx, delta) {
-    for (let i = idx; i <= this.n; i += i & -i) this.bit[i] += delta;
+
+  // O(log n) 1 下标单点增加 delta：向右跳 i += lowbit(i)
+  add(i, delta) {
+    for (; i <= this.n; i += i & -i) {
+      this.tree[i] += delta;
+    }
   }
-  prefixSum(idx) {
+
+  // 0 下标单点覆写为新值（自动转差值 delta）
+  set(index0, newVal) {
+    const delta = newVal - this.nums[index0];
+    this.nums[index0] = newVal;
+    this.add(index0 + 1, delta);
+  }
+
+  // O(log n) 1 下标前缀和 [1..i]：向左跳 i -= lowbit(i)
+  prefixSum(i) {
     let sum = 0;
-    for (let i = idx; i > 0; i -= i & -i) sum += this.bit[i];
+    for (; i > 0; i -= i & -i) {
+      sum += this.tree[i];
+    }
     return sum;
   }
-  rangeSum(l, r) {
-    return this.prefixSum(r) - this.prefixSum(l - 1);
+
+  // O(log n) 0 下标闭区间和 [left..right]
+  rangeSum(left0, right0) {
+    return this.prefixSum(right0 + 1) - this.prefixSum(left0);
   }
 }
+
+// 实战应用：离散化 + 树状数组 O(n log n) 计算数组逆序对总数
+function countInversions(arr) {
+  const sorted = [...new Set(arr)].sort((a, b) => a - b);
+  const rank = new Map(sorted.map((v, idx) => [v, idx + 1]));
+  const bit = new FenwickTree(sorted.length);
+  let inversions = 0;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const r = rank.get(arr[i]);
+    inversions += bit.prefixSum(r - 1);
+    bit.add(r, 1);
+  }
+  return inversions;
+}
+
+// 运行演示与自测
+const bit = new FenwickTree([3, 2, 5, 1, 4, 6]);
+const before = bit.rangeSum(1, 4); // 2 + 5 + 1 + 4 = 12
+bit.set(3, 10); // 把下标 3 的 1 改成 10 -> [3, 2, 5, 10, 4, 6]
+const after = bit.rangeSum(1, 4); // 2 + 5 + 10 + 4 = 21
+const inv = countInversions([5, 2, 6, 1]); // (5,2),(5,1),(2,1),(6,1) = 4
+console.log("修改前 [1..4] 和:", before, "修改后 [1..4] 和:", after);
+console.log("数组 [5, 2, 6, 1] 逆序对总数:", inv);
+console.log(before === 12 && after === 21 && inv === 4 ? "✅ 树状数组区间和与逆序对统计全部通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -92,21 +199,40 @@ class FenwickTree {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-export class FenwickTree {
-  private bit: number[];
-  constructor(private readonly n: number) {
-    this.bit = new Array(n + 1).fill(0);
+class FenwickTree {
+  private n: number;
+  private nums: number[];
+  private tree: number[];
+
+  constructor(nums: number[]) {
+    this.n = nums.length;
+    this.nums = nums.slice();
+    this.tree = new Array<number>(this.n + 1).fill(0);
+    for (let i = 1; i <= this.n; i++) {
+      this.tree[i] += nums[i - 1];
+      const p = i + (i & -i);
+      if (p <= this.n) this.tree[p] += this.tree[i];
+    }
   }
-  add(idx: number, delta: number): void {
-    for (let i = idx; i <= this.n; i += i & -i) this.bit[i] += delta;
+
+  add(i: number, delta: number): void {
+    for (; i <= this.n; i += i & -i) this.tree[i] += delta;
   }
-  prefixSum(idx: number): number {
-    let s = 0;
-    for (let i = idx; i > 0; i -= i & -i) s += this.bit[i];
-    return s;
+
+  set(index0: number, newVal: number): void {
+    const delta = newVal - this.nums[index0];
+    this.nums[index0] = newVal;
+    this.add(index0 + 1, delta);
   }
-  rangeSum(l: number, r: number): number {
-    return this.prefixSum(r) - this.prefixSum(l - 1);
+
+  prefixSum(i: number): number {
+    let sum = 0;
+    for (; i > 0; i -= i & -i) sum += this.tree[i];
+    return sum;
+  }
+
+  rangeSum(left0: number, right0: number): number {
+    return this.prefixSum(right0 + 1) - this.prefixSum(left0);
   }
 }
 ```
@@ -119,21 +245,39 @@ export class FenwickTree {
 ```java
 public class FenwickTree {
     private final int n;
-    private final int[] bit;
+    private final int[] nums;
+    private final long[] tree;
 
-    public FenwickTree(int n) {
-        this.n = n;
-        this.bit = new int[n + 1];
+    public FenwickTree(int[] nums) {
+        this.n = nums.length;
+        this.nums = nums.clone();
+        this.tree = new long[n + 1];
+        for (int i = 1; i <= n; i++) {
+            tree[i] += nums[i - 1];
+            int p = i + (i & -i);
+            if (p <= n) tree[p] += tree[i];
+        }
     }
-    public void add(int idx, int delta) {
-        for (int i = idx; i <= n; i += i & -i) bit[i] += delta;
+
+    public void add(int i, long delta) {
+        for (; i <= n; i += i & -i) tree[i] += delta;
     }
-    public int prefixSum(int idx) {
-        int s = 0;
-        for (int i = idx; i > 0; i -= i & -i) s += bit[i];
-        return s;
+
+    public void set(int index0, int newVal) {
+        int delta = newVal - nums[index0];
+        nums[index0] = newVal;
+        add(index0 + 1, delta);
     }
-    public int rangeSum(int l, int r) { return prefixSum(r) - prefixSum(l - 1); }
+
+    public long prefixSum(int i) {
+        long sum = 0;
+        for (; i > 0; i -= i & -i) sum += tree[i];
+        return sum;
+    }
+
+    public long rangeSum(int left0, int right0) {
+        return prefixSum(right0 + 1) - prefixSum(left0);
+    }
 }
 ```
 
@@ -147,18 +291,38 @@ public class FenwickTree {
 
 class FenwickTree {
     int n;
-    std::vector<int> bit;
+    std::vector<int> nums;
+    std::vector<long long> tree;
+
 public:
-    explicit FenwickTree(int n) : n(n), bit(n + 1, 0) {}
-    void add(int i, int delta) {
-        for (; i <= n; i += i & -i) bit[i] += delta;
+    explicit FenwickTree(const std::vector<int>& arr)
+        : n((int)arr.size()), nums(arr), tree(n + 1, 0) {
+        for (int i = 1; i <= n; ++i) {
+            tree[i] += arr[i - 1];
+            int p = i + (i & -i);
+            if (p <= n) tree[p] += tree[i];
+        }
     }
-    int prefixSum(int i) const {
-        int s = 0;
-        for (; i > 0; i -= i & -i) s += bit[i];
-        return s;
+
+    void add(int i, long long delta) {
+        for (; i <= n; i += i & -i) tree[i] += delta;
     }
-    int rangeSum(int l, int r) const { return prefixSum(r) - prefixSum(l - 1); }
+
+    void set(int index0, int newVal) {
+        long long delta = (long long)newVal - nums[index0];
+        nums[index0] = newVal;
+        add(index0 + 1, delta);
+    }
+
+    long long prefixSum(int i) const {
+        long long sum = 0;
+        for (; i > 0; i -= i & -i) sum += tree[i];
+        return sum;
+    }
+
+    long long rangeSum(int left0, int right0) const {
+        return prefixSum(right0 + 1) - prefixSum(left0);
+    }
 };
 ```
 
@@ -168,56 +332,92 @@ public:
 <summary><b>Go</b></summary>
 
 ```go
-package tree
+package main
 
 type FenwickTree struct {
-	n   int
-	bit []int
+	n    int
+	nums []int
+	tree []int64
 }
 
-func NewFenwickTree(n int) *FenwickTree { return &FenwickTree{n: n, bit: make([]int, n+1)} }
-func (f *FenwickTree) Add(i, delta int) {
-	for ; i <= f.n; i += i & -i { f.bit[i] += delta }
+func NewFenwickTree(arr []int) *FenwickTree {
+	n := len(arr)
+	ft := &FenwickTree{
+		n:    n,
+		nums: append([]int(nil), arr...),
+		tree: make([]int64, n+1),
+	}
+	for i := 1; i <= n; i++ {
+		ft.tree[i] += int64(arr[i-1])
+		if p := i + (i & -i); p <= n {
+			ft.tree[p] += ft.tree[i]
+		}
+	}
+	return ft
 }
-func (f *FenwickTree) PrefixSum(i int) int {
-	s := 0
-	for ; i > 0; i -= i & -i { s += f.bit[i] }
-	return s
+
+func (ft *FenwickTree) Add(i int, delta int64) {
+	for ; i <= ft.n; i += i & -i {
+		ft.tree[i] += delta
+	}
+}
+
+func (ft *FenwickTree) Set(index0, newVal int) {
+	delta := int64(newVal - ft.nums[index0])
+	ft.nums[index0] = newVal
+	ft.Add(index0+1, delta)
+}
+
+func (ft *FenwickTree) PrefixSum(i int) int64 {
+	var sum int64
+	for ; i > 0; i -= i & -i {
+		sum += ft.tree[i]
+	}
+	return sum
+}
+
+func (ft *FenwickTree) RangeSum(left0, right0 int) int64 {
+	return ft.PrefixSum(right0+1) - ft.PrefixSum(left0)
 }
 ```
 
 </details>
 
+
+## Variants & What to Learn Next
+
+Pair a Fenwick Tree with a [Difference Array](https://algo.codefather.cn/en/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to unlock range-add + point-query (or two BITs for range-add + range-sum), nest two loops for **2D Fenwick Trees** (dynamic submatrix sums), or use **binary lifting** on a BIT to find the Kth smallest element in $O(\log n)$.
+
+Next, compare it side by side with [Segment Tree](https://algo.codefather.cn/en/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) via [Segment Tree vs. Fenwick Tree](https://algo.codefather.cn/en/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), review [Bit Manipulation](https://algo.codefather.cn/en/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), and practice dynamic prefix thinking on [Longest Increasing Subsequence](https://algo.codefather.cn/en/problems/300-longest-increasing-subsequence?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
 ## Curated LeetCode Practice
 
 - [#307 Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/) (Medium)
 - [#315 Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) (Hard)
+- [#493 Reverse Pairs](https://leetcode.com/problems/reverse-pairs/) (Hard)
+- [#300 Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/) (Medium)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Fenwick Tree (BIT)?**
+**Q: Why does x & -x isolate the lowest set bit of a positive integer?**
 
-Fenwick Tree (BIT) operates in O(log n) time and O(n) space.
+In two's complement, -x = ~x + 1. Flipping trailing zeros to ones and adding 1 carries straight into the lowest 1-bit, matching x there while inverting every bit to its left—so x & -x cancels everything except that single lowest 1-bit.
 
-**Q: What is the fastest way for beginners to master Fenwick Tree (BIT)?**
+**Q: Can a Fenwick Tree handle both range updates and range-sum queries?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Yes! Maintain one BIT over the difference array for range-add + point-query, or two BITs storing d[i] and i * d[i] for both range-add and range-sum in O(log n).
 
-**Q: When should I choose Fenwick Tree (BIT) over alternatives?**
+**Q: A Fenwick Tree has no node pointers at all—why is it called a Tree?**
 
-Use lowbit = x & -x in 15 lines for O(log n) point updates and prefix sums with half a Segment Tree's memory. Inside Tree Data Structures workflows, reach for Fenwick Tree (BIT) whenever you see 树状数组（Fenwick Tree）, Fenwick Tree (BIT), binary-indexed-tree requirements or when a brute-force solution hits latency or timeout limits.
+Even though it lives in a flat array, linking every index i to parent i + lowbit(i) forms an implicit multi-way tree—just like a binary heap encodes a tree inside an array without pointers.
 
-**Q: What are the most common interview pitfalls with Fenwick Tree (BIT)?**
+**Q: Why is a Fenwick Tree usually avoided for dynamic Range Minimum/Maximum Queries (RMQ)?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Standard BIT range queries rely on subtraction, which fails for min/max. While awkward workarounds achieve O(log² n) range max, a Segment Tree solves it cleanly in O(log n).
 
-**Q: Where is Fenwick Tree (BIT) actually used in real-world software engineering?**
+**Q: For inversion counting in interviews, should I use Merge Sort or a Fenwick Tree?**
 
-As a core building block of Tree Data Structures, Fenwick Tree (BIT) powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Fenwick Tree (BIT)?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Tree Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+Merge Sort is great when only one global total is needed. When you need per-element counts (like LC 315) or dynamic updates, coordinate compression plus a Fenwick Tree is cleaner and far easier to extend.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

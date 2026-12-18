@@ -1,184 +1,101 @@
 # Weighted Graph (加权图)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/graph/weighted?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Weighted Graph — Edges carry numeric costs (distance, latency, price) powering shortest-path and MST algorithms. Typical complexities: Access O(deg), Search O(V+E), Insert O(1), Delete O(deg), Space O(V + E). Experiment directly in the interactive sandbox below.
+A Weighted Graph attaches a numeric cost (weight) to every edge—representing road distance, travel time, airfare, network latency, or capacity. Weights shift optimization from "fewest hops" to "lowest total cost", and the sign and structure of those weights directly dictate which shortest-path or spanning-tree algorithm applies.
+
+Turn-by-turn map navigation, OSPF internet routing, flight fare engines, currency-arbitrage detection, and terrain-aware game AI all run on weighted graphs.
+
+Remember one core principle right away: fewer hops does not mean lower cost, and edge-weight signs decide your algorithm. Master that boundary and the entire shortest-path toolbox falls neatly into place.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Graph Representations | `O(V+E)` | `O(V + E)` | `O(V+E)` |
 
-## Fewer Hops Does Not Mean Faster
+![Weighted Graph Whiteboard Diagram](../../../../assets/whiteboard/weighted-en.jpg)
 
-Heading to the airport on a weekend, Yupi sees two routes on his navigation app. Route A goes straight down one avenue (1 hop) yet crawls through gridlock for 55 minutes. Route B takes 2 hops via a subway transfer and arrives in 25 minutes.
+## Understanding Weighted Graphs Through an Airport Commute
 
-If a graph only records whether two places are connected, it blindly sends you into traffic. A **Weighted Graph** attaches a numeric value, called a **weight**, to every edge.
+When you pull up a maps app for an airport run, it shows three options: Route A makes just 2 turns yet sits in 55 minutes of gridlock; Route B takes 4 turns along an open expressway in 28 minutes; Route C arrives in 22 minutes but charges a 4-dollar highway toll.
 
-## What Weights Represent
+An unweighted hop counter would blindly send you straight into the 55-minute jam because 2 turns looks shorter than 4.
 
-A weight captures any measurable cost or benefit along an edge: travel minutes, highway tolls, network latency in milliseconds, or shipping fees. Weights can even be negative in financial arbitrage models or energy-recovery mechanics.
+Real-world links carry measurable costs—distance, travel time, toll fees, packet latency, or bandwidth. Attaching a numeric **weight** to every edge turns a plain graph into a **Weighted Graph**. Weights pair effortlessly with any storage format: `{ to, weight }` tuples in an [Adjacency List](https://algo.codefather.cn/en/data/graph/adjacencyList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), numeric cells with `Infinity` non-edges in an [Adjacency Matrix](https://algo.codefather.cn/en/data/graph/adjacencyMatrix?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), or `[u, v, w]` triples in an [Edge List](https://algo.codefather.cn/en/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-Storing weights takes a tiny tweak. In an adjacency list, store `[neighbor, weight]` pairs. In an adjacency matrix, store the numeric weight in `matrix[u][v]` and use `Infinity` for missing edges so they are never confused with a real `0`-cost edge.
+**In a weighted graph, plain BFS loses its shortest-path guarantee: a 1-hop edge costing 10 easily loses to a 3-hop detour costing 2 + 2 + 2 = 6.**
 
-## Hand-Tracing Shortest Cost
+## Edge Weights Dictate Your Algorithm Choice
 
-Consider three locations: `Home`, `Station`, and `Airport`.
+Mastering weighted graphs means reading the edge-weight properties and picking the exact right solver in seconds:
 
-- Direct road: `(Home -> Airport, 55)`, 1 edge, total cost `55`.
-- Transfer route: `(Home -> Station, 10)` plus `(Station -> Airport, 15)`, 2 edges, total cost `25`.
+![A single negative edge breaks Dijkstra's greedy lock by making a longer detour cheaper afterward](../../../../assets/whiteboard/weighted-negative-trap-en.jpg)
 
-In an unweighted graph, the 1-hop road wins. In a weighted graph, shortest path means **minimum sum of edge weights**, so the 2-hop transfer wins effortlessly.
+| Weight & Graph Profile | Best Algorithm | Time Complexity | Why It Wins |
+| --- | --- | --- | --- |
+| All weights equal (unweighted) | [BFS](https://algo.codefather.cn/en/algorithms/graph/bfs?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O(V + E)$ | Cost is strictly proportional to hop count |
+| Weights only `0` or `1` | 0-1 BFS ([Deque](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)) | $O(V + E)$ | Push `0`-edges front, `1`-edges back; avoids $\log V$ heap |
+| All weights non-negative ($w \ge 0$) | Heap [Dijkstra](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O((V + E) \log V)$ | Greedy min-heap safely locks closest vertex each pop |
+| Negative edges or at-most-$K$ stops | [Bellman-Ford](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O(V \cdot E)$ | Multi-pass relaxation handles negatives & detects negative cycles |
+| Small dense all-pairs ($V \le 400$) | [Floyd-Warshall](https://algo.codefather.cn/en/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O(V^3)$ | 5-line DP computes every pair at once |
+| Weighted [DAG](https://algo.codefather.cn/en/data/graph/dag?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) (even negative) | Topological DP | $O(V + E)$ | Relaxing in topological order beats Dijkstra without a heap |
+| Minimum total spanning cost (undirected) | [Kruskal](https://algo.codefather.cn/en/algorithms/graph/kruskal?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) / [Prim](https://algo.codefather.cn/en/algorithms/graph/prim?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) | $O(E \log E)$ | Minimizes total tree weight across all $V - 1$ edges |
 
-## Real-World Uses and Pitfalls
+Notice the sharpest dividing line: **non-negative vs. negative weights**. Even a single negative edge breaks Dijkstra's greedy invariant—a longer detour can suddenly shrink below an already-finalized vertex once it crosses a `-100` edge. Worse, a **negative-weight cycle** drives shortest-path cost to $-\infty$, requiring [Bellman-Ford](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to detect it on pass $V$. Compare both deeply in [Dijkstra vs. Bellman-Ford](https://algo.codefather.cn/en/compare/dijkstra-vs-bellman-ford?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-Weighted graphs drive GPS routing, logistics cost optimization, OSPF internet packet routing, and power grid loss analysis.
+## Weighted Graphs Across Production Systems
 
-Watch out for two classic traps. First, never run standard BFS to find shortest paths on weighted graphs, since BFS only minimizes hop count; switch to Dijkstra's algorithm for non-negative weights. Second, never run Dijkstra when negative edge weights exist, because its greedy assumption breaks; use Bellman-Ford instead, and guard against negative-weight cycles that push path cost toward negative infinity.
+Navigation apps dynamically refresh road segment weights from live GPS telemetry so toggling "Fastest", "No Tolls", or "Eco" simply swaps the edge-weight function fed into [Dijkstra](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) or [A* Search](https://algo.codefather.cn/en/algorithms/graph/astar?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-## Multi-Language Implementations
+Internet routers running OSPF assign link weights from inverse bandwidth and fiber latency to recompute minimum-cost packet routes milliseconds after a cable cut.
+
+Quantitative finance detects **currency arbitrage** by modeling exchange rates $r$ as edge weights $-\ln(r)$: turning multiplicative products $> 1$ into additive negative-weight cycles caught by Bellman-Ford. Game AI grids weight terrain tiles (road=1, river=4, swamp=10) so NPCs naturally route around hazards.
+
+## Three Weighted-Graph Traps to Clear Up Early
+
+1. **Vertex weights vs. edge weights**: If a cost lives on a node (like a 5-minute toll plaza), fold `nodeCost[v]` into every incoming edge to `v`—instantly reducing it back to a standard edge-weighted graph.
+2. **Shortest Path vs. Minimum Spanning Tree**: Single-source shortest paths minimize distance from source `S` to *each* vertex individually, whereas an MST minimizes the *sum* of all $V - 1$ chosen edges globally.
+3. **Parallel edges in a matrix**: Adjacency lists store multiple parallel edges natively, while an adjacency matrix should keep the cheapest edge with `mat[u][v] = Math.min(mat[u][v], w)` so a pricier edge never overwrites a cheaper one.
+
+## Build a Weighted Graph & Min-Heap Dijkstra Solver
+
+Let's start with a clean `WeightedGraph` class, then build a self-contained min-heap Dijkstra solver with full shortest-path reconstruction.
+
+![Min-heap pops the closest vertex to relax edges while d > dist(u) safely discards stale heap entries](../../../../assets/whiteboard/weighted-dijkstra-relax-en.jpg)
+
+### 1. Weighted Adjacency List Container
+
+This container handles directed and undirected weighted edges, direct-edge min-weight queries, and total graph weight computation.
+
+#### 💻 General Weighted Graph Container (WeightedGraph)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-# 创建加权图（使用邻接表表示）
+import math
+
+
 class WeightedGraph:
-    def __init__(self, is_directed=False):
-        self.adjacency_list = {}
-        self.is_directed = is_directed  # 是否为有向图
-    
-    # 添加顶点
-    def add_vertex(self, vertex):
-        if vertex not in self.adjacency_list:
-            self.adjacency_list[vertex] = {}
-    
-    # 添加带权重的边
-    def add_edge(self, source, destination, weight):
-        # 确保顶点存在
-        self.add_vertex(source)
-        self.add_vertex(destination)
-        
-        # 添加从source到destination的边
-        self.adjacency_list[source][destination] = weight
-        
-        # 如果是无向图，添加从destination到source的边
-        if not self.is_directed:
-            self.adjacency_list[destination][source] = weight
-    
-    # 删除边
-    def remove_edge(self, source, destination):
-        if source in self.adjacency_list and destination in self.adjacency_list[source]:
-            del self.adjacency_list[source][destination]
-            
-            # 如果是无向图，删除对应的反向边
-            if not self.is_directed and source in self.adjacency_list[destination]:
-                del self.adjacency_list[destination][source]
-    
-    # 获取边的权重
-    def get_weight(self, source, destination):
-        if source in self.adjacency_list and destination in self.adjacency_list[source]:
-            return self.adjacency_list[source][destination]
-        return float('inf')  # 不存在的边返回无穷大
-    
-    # Dijkstra最短路径算法
-    def dijkstra(self, start_vertex, end_vertex):
-        import heapq  # 使用堆（优先队列）
-        
-        # 初始化距离字典和前驱字典
-        distances = {vertex: float('inf') for vertex in self.adjacency_list}
-        distances[start_vertex] = 0
-        previous = {vertex: None for vertex in self.adjacency_list}
-        
-        # 初始化优先队列
-        pq = [(0, start_vertex)]
-        
-        while pq:
-            # 获取当前距离最小的顶点
-            current_distance, current_vertex = heapq.heappop(pq)
-            
-            # 如果已经到达终点
-            if current_vertex == end_vertex:
-                path = []
-                while current_vertex:
-                    path.append(current_vertex)
-                    current_vertex = previous[current_vertex]
-                return {
-                    'distance': distances[end_vertex],
-                    'path': path[::-1]  # 反转路径
-                }
-            
-            # 如果已处理过更短的路径，跳过
-            if current_distance > distances[current_vertex]:
-                continue
-            
-            # 检查所有相邻顶点
-            for neighbor, weight in self.adjacency_list[current_vertex].items():
-                distance = current_distance + weight
-                
-                # 如果找到更短的路径
-                if distance < distances[neighbor]:
-                    distances[neighbor] = distance
-                    previous[neighbor] = current_vertex
-                    heapq.heappush(pq, (distance, neighbor))
-        
-        # 如果无法到达终点
-        return {
-            'distance': float('inf'),
-            'path': []
-        }
-    
-    # Kruskal最小生成树算法
-    def kruskal_mst(self):
-        # 结果边集合
-        result = []
-        
-        # 获取所有边并按权重排序
-        edges = []
-        for vertex in self.adjacency_list:
-            for neighbor, weight in self.adjacency_list[vertex].items():
-                # 确保每条边只添加一次（对于无向图）
-                if self.is_directed or int(vertex) < int(neighbor):
-                    edges.append((int(vertex), int(neighbor), weight))
-        
-        # 按权重排序
-        edges.sort(key=lambda x: x[2])
-        
-        # 创建并查集
-        parent = {}
-        for vertex in self.adjacency_list:
-            parent[vertex] = vertex
-        
-        # 查找操作
-        def find(subset, vertex):
-            if subset[vertex] != vertex:
-                subset[vertex] = find(subset, subset[vertex])  # 路径压缩
-            return subset[vertex]
-        
-        # 合并操作
-        def union(subset, x, y):
-            x_root = find(subset, x)
-            y_root = find(subset, y)
-            subset[y_root] = x_root
-        
-        i, e = 0, 0  # 边索引和已加入MST的边数
-        v = len(self.adjacency_list)  # 顶点数
-        
-        # 边数为顶点数-1时最小生成树构建完成
-        while e < v - 1 and i < len(edges):
-            u, v, w = edges[i]
-            i += 1
-            
-            # 查找包含顶点的连通分量
-            root_u = find(parent, u)
-            root_v = find(parent, v)
-            
-            # 如果不会造成环，则加入结果
-            if root_u != root_v:
-                result.append((u, v, w))
-                e += 1
-                union(parent, root_u, root_v)
-        
-        return result
+    def __init__(self, vertex_count: int, directed: bool = True):
+        self.v = vertex_count
+        self.directed = directed
+        self.adj: list[list[tuple[int, float]]] = [[] for _ in range(vertex_count)]
+
+    def add_edge(self, u: int, v: int, weight: float) -> None:
+        self.adj[u].append((v, weight))
+        if not self.directed:
+            self.adj[v].append((u, weight))
+
+    def min_direct_weight(self, u: int, v: int) -> float:
+        best = math.inf
+        for to, w in self.adj[u]:
+            if to == v and w < best:
+                best = w
+        return best
+
+    def total_weight(self) -> float:
+        total = sum(w for edges in self.adj for _, w in edges)
+        return total if self.directed else total / 2
 ```
 
 </details>
@@ -187,213 +104,49 @@ class WeightedGraph:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 创建加权图（使用邻接表表示）
 class WeightedGraph {
-  constructor(isDirected = false) {
-    this.adjacencyList = {};
-    this.isDirected = isDirected; // 是否为有向图
+  constructor(vertexCount, directed = true) {
+    this.v = vertexCount;
+    this.directed = directed;
+    this.adj = Array.from({ length: vertexCount }, () => []);
   }
-  
-  // 添加顶点
-  addVertex(vertex) {
-    if (!this.adjacencyList[vertex]) {
-      this.adjacencyList[vertex] = {};
-    }
-  }
-  
-  // 添加带权重的边
-  addEdge(source, destination, weight) {
-    // 确保顶点存在
-    this.addVertex(source);
-    this.addVertex(destination);
-    
-    // 添加从source到destination的边
-    this.adjacencyList[source][destination] = weight;
-    
-    // 如果是无向图，添加从destination到source的边
-    if (!this.isDirected) {
-      this.adjacencyList[destination][source] = weight;
+
+  // 添加带权边 (u, v, weight)
+  addEdge(u, v, weight) {
+    this.adj[u].push({ to: v, weight });
+    if (!this.directed) {
+      this.adj[v].push({ to: u, weight });
     }
   }
-  
-  // 删除边
-  removeEdge(source, destination) {
-    if (this.adjacencyList[source] && this.adjacencyList[source][destination] !== undefined) {
-      delete this.adjacencyList[source][destination];
-      
-      // 如果是无向图，删除对应的反向边
-      if (!this.isDirected && this.adjacencyList[destination]) {
-        delete this.adjacencyList[destination][source];
-      }
+
+  // 查询从 u 到 v 的最小直连边权（支持平行重边），不通返回 Infinity
+  minDirectWeight(u, v) {
+    let best = Infinity;
+    for (const edge of this.adj[u]) {
+      if (edge.to === v && edge.weight < best) best = edge.weight;
     }
+    return best;
   }
-  
-  // 获取边的权重
-  getWeight(source, destination) {
-    if (this.adjacencyList[source] && this.adjacencyList[source][destination] !== undefined) {
-      return this.adjacencyList[source][destination];
+
+  // 计算全图所有边权总和（无向图需除以 2 避免重复统计）
+  totalWeight() {
+    let sum = 0;
+    for (let u = 0; u < this.v; u++) {
+      for (const edge of this.adj[u]) sum += edge.weight;
     }
-    return Infinity; // 不存在的边返回无穷大
-  }
-  
-  // Dijkstra最短路径算法
-  dijkstra(startVertex, endVertex) {
-    // 使用优先队列可以提高效率
-    const nodes = new PriorityQueue();
-    const distances = {};
-    const previous = {};
-    const path = []; // 最终结果
-    
-    // 初始化状态
-    for (let vertex in this.adjacencyList) {
-      if (vertex === startVertex) {
-        distances[vertex] = 0;
-        nodes.enqueue(vertex, 0);
-      } else {
-        distances[vertex] = Infinity;
-        nodes.enqueue(vertex, Infinity);
-      }
-      previous[vertex] = null;
-    }
-    
-    // 当队列非空时继续
-    while (!nodes.isEmpty()) {
-      // 获取距离最小的顶点
-      const current = nodes.dequeue().val;
-      
-      // 如果已经到达终点，构建路径并返回
-      if (current === endVertex) {
-        let temp = current;
-        while (previous[temp]) {
-          path.push(temp);
-          temp = previous[temp];
-        }
-        path.push(startVertex);
-        return {
-          distance: distances[endVertex],
-          path: path.reverse()
-        };
-      }
-      
-      // 如果当前顶点可达
-      if (current || distances[current] !== Infinity) {
-        // 检查所有相邻顶点
-        for (let neighbor in this.adjacencyList[current]) {
-          // 计算从起点到邻居的距离
-          const weight = this.adjacencyList[current][neighbor];
-          const distanceToNeighbor = distances[current] + weight;
-          
-          // 如果找到更短的路径
-          if (distanceToNeighbor < distances[neighbor]) {
-            // 更新最短距离
-            distances[neighbor] = distanceToNeighbor;
-            // 更新前驱节点
-            previous[neighbor] = current;
-            // 更新优先队列
-            nodes.enqueue(neighbor, distanceToNeighbor);
-          }
-        }
-      }
-    }
-    
-    // 如果无法到达终点
-    return {
-      distance: Infinity,
-      path: []
-    };
-  }
-  
-  // Kruskal最小生成树算法
-  kruskalMST() {
-    // 结果边集合
-    const result = [];
-    let i = 0; // 用于遍历排序后的边
-    let e = 0; // 加入MST的边数
-    
-    // 获取所有边并按权重排序
-    const edges = [];
-    for (let vertex in this.adjacencyList) {
-      for (let neighbor in this.adjacencyList[vertex]) {
-        // 确保每条边只添加一次（对于无向图）
-        if (this.isDirected || parseInt(vertex) < parseInt(neighbor)) {
-          edges.push([
-            parseInt(vertex),
-            parseInt(neighbor),
-            this.adjacencyList[vertex][neighbor]
-          ]);
-        }
-      }
-    }
-    
-    // 按权重排序
-    edges.sort((a, b) => a[2] - b[2]);
-    
-    // 创建并查集
-    const parent = {};
-    for (let vertex in this.adjacencyList) {
-      parent[vertex] = vertex;
-    }
-    
-    // 查找操作
-    const find = (subset, vertex) => {
-      if (subset[vertex] !== vertex) {
-        subset[vertex] = find(subset, subset[vertex]); // 路径压缩
-      }
-      return subset[vertex];
-    };
-    
-    // 合并操作
-    const union = (subset, x, y) => {
-      const xroot = find(subset, x);
-      const yroot = find(subset, y);
-      subset[yroot] = xroot;
-    };
-    
-    // 边数为顶点数-1时最小生成树构建完成
-    const V = Object.keys(this.adjacencyList).length;
-    while (e < V - 1 && i < edges.length) {
-      // 获取权重最小的边
-      const [u, v, w] = edges[i++];
-      
-      // 查找包含顶点的连通分量
-      const rootU = find(parent, u);
-      const rootV = find(parent, v);
-      
-      // 如果不会造成环，则加入结果
-      if (rootU !== rootV) {
-        result.push([u, v, w]);
-        e++;
-        union(parent, rootU, rootV);
-      }
-    }
-    
-    return result;
+    return this.directed ? sum : sum / 2;
   }
 }
 
-// 优先队列（简单实现）
-class PriorityQueue {
-  constructor() {
-    this.values = [];
-  }
-  
-  enqueue(val, priority) {
-    this.values.push({val, priority});
-    this.sort();
-  }
-  
-  dequeue() {
-    return this.values.shift();
-  }
-  
-  sort() {
-    this.values.sort((a, b) => a.priority - b.priority);
-  }
-  
-  isEmpty() {
-    return this.values.length === 0;
-  }
-}
+// 运行演示与自测
+const wg = new WeightedGraph(4, false);
+wg.addEdge(0, 1, 15);
+wg.addEdge(0, 1, 8); // 平行重边：更便宜的路线
+wg.addEdge(1, 2, 5);
+wg.addEdge(2, 3, 7);
+console.log("0->1 最优直连代价:", wg.minDirectWeight(0, 1), "全图总权:", wg.totalWeight());
+const ok = wg.minDirectWeight(0, 1) === 8 && wg.minDirectWeight(0, 3) === Infinity && wg.totalWeight() === 35;
+console.log(ok ? "✅ 带权图构建、平行边查最小权与总权统计通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -402,212 +155,40 @@ class PriorityQueue {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Weighted Graph
-// 创建加权图（使用邻接表表示）
-class WeightedGraph {
-  constructor(isDirected = false) {
-    this.adjacencyList = {};
-    this.isDirected = isDirected; // 是否为有向图
-  }
-  
-  // 添加顶点
-  addVertex(vertex) {
-    if (!this.adjacencyList[vertex]) {
-      this.adjacencyList[vertex] = {};
-    }
-  }
-  
-  // 添加带权重的边
-  addEdge(source, destination, weight) {
-    // 确保顶点存在
-    this.addVertex(source);
-    this.addVertex(destination);
-    
-    // 添加从source到destination的边
-    this.adjacencyList[source][destination] = weight;
-    
-    // 如果是无向图，添加从destination到source的边
-    if (!this.isDirected) {
-      this.adjacencyList[destination][source] = weight;
-    }
-  }
-  
-  // 删除边
-  removeEdge(source, destination) {
-    if (this.adjacencyList[source] && this.adjacencyList[source][destination] !== undefined) {
-      delete this.adjacencyList[source][destination];
-      
-      // 如果是无向图，删除对应的反向边
-      if (!this.isDirected && this.adjacencyList[destination]) {
-        delete this.adjacencyList[destination][source];
-      }
-    }
-  }
-  
-  // 获取边的权重
-  getWeight(source, destination) {
-    if (this.adjacencyList[source] && this.adjacencyList[source][destination] !== undefined) {
-      return this.adjacencyList[source][destination];
-    }
-    return Infinity; // 不存在的边返回无穷大
-  }
-  
-  // Dijkstra最短路径算法
-  dijkstra(startVertex, endVertex) {
-    // 使用优先队列可以提高效率
-    const nodes = new PriorityQueue();
-    const distances = {};
-    const previous = {};
-    const path = []; // 最终结果
-    
-    // 初始化状态
-    for (let vertex in this.adjacencyList) {
-      if (vertex === startVertex) {
-        distances[vertex] = 0;
-        nodes.enqueue(vertex, 0);
-      } else {
-        distances[vertex] = Infinity;
-        nodes.enqueue(vertex, Infinity);
-      }
-      previous[vertex] = null;
-    }
-    
-    // 当队列非空时继续
-    while (!nodes.isEmpty()) {
-      // 获取距离最小的顶点
-      const current = nodes.dequeue().val;
-      
-      // 如果已经到达终点，构建路径并返回
-      if (current === endVertex) {
-        let temp = current;
-        while (previous[temp]) {
-          path.push(temp);
-          temp = previous[temp];
-        }
-        path.push(startVertex);
-        return {
-          distance: distances[endVertex],
-          path: path.reverse()
-        };
-      }
-      
-      // 如果当前顶点可达
-      if (current || distances[current] !== Infinity) {
-        // 检查所有相邻顶点
-        for (let neighbor in this.adjacencyList[current]) {
-          // 计算从起点到邻居的距离
-          const weight = this.adjacencyList[current][neighbor];
-          const distanceToNeighbor = distances[current] + weight;
-          
-          // 如果找到更短的路径
-          if (distanceToNeighbor < distances[neighbor]) {
-            // 更新最短距离
-            distances[neighbor] = distanceToNeighbor;
-            // 更新前驱节点
-            previous[neighbor] = current;
-            // 更新优先队列
-            nodes.enqueue(neighbor, distanceToNeighbor);
-          }
-        }
-      }
-    }
-    
-    // 如果无法到达终点
-    return {
-      distance: Infinity,
-      path: []
-    };
-  }
-  
-  // Kruskal最小生成树算法
-  kruskalMST() {
-    // 结果边集合
-    const result = [];
-    let i = 0; // 用于遍历排序后的边
-    let e = 0; // 加入MST的边数
-    
-    // 获取所有边并按权重排序
-    const edges = [];
-    for (let vertex in this.adjacencyList) {
-      for (let neighbor in this.adjacencyList[vertex]) {
-        // 确保每条边只添加一次（对于无向图）
-        if (this.isDirected || parseInt(vertex) < parseInt(neighbor)) {
-          edges.push([
-            parseInt(vertex),
-            parseInt(neighbor),
-            this.adjacencyList[vertex][neighbor]
-          ]);
-        }
-      }
-    }
-    
-    // 按权重排序
-    edges.sort((a, b) => a[2] - b[2]);
-    
-    // 创建并查集
-    const parent = {};
-    for (let vertex in this.adjacencyList) {
-      parent[vertex] = vertex;
-    }
-    
-    // 查找操作
-    const find = (subset, vertex) => {
-      if (subset[vertex] !== vertex) {
-        subset[vertex] = find(subset, subset[vertex]); // 路径压缩
-      }
-      return subset[vertex];
-    };
-    
-    // 合并操作
-    const union = (subset, x, y) => {
-      const xroot = find(subset, x);
-      const yroot = find(subset, y);
-      subset[yroot] = xroot;
-    };
-    
-    // 边数为顶点数-1时最小生成树构建完成
-    const V = Object.keys(this.adjacencyList).length;
-    while (e < V - 1 && i < edges.length) {
-      // 获取权重最小的边
-      const [u, v, w] = edges[i++];
-      
-      // 查找包含顶点的连通分量
-      const rootU = find(parent, u);
-      const rootV = find(parent, v);
-      
-      // 如果不会造成环，则加入结果
-      if (rootU !== rootV) {
-        result.push([u, v, w]);
-        e++;
-        union(parent, rootU, rootV);
-      }
-    }
-    
-    return result;
-  }
+interface WeightedEdge {
+  to: number;
+  weight: number;
 }
 
-// 优先队列（简单实现）
-class PriorityQueue {
-  constructor() {
-    this.values = [];
+class WeightedGraph {
+  public readonly adj: WeightedEdge[][];
+
+  constructor(
+    public readonly v: number,
+    public readonly directed: boolean = true
+  ) {
+    this.adj = Array.from({ length: v }, () => []);
   }
-  
-  enqueue(val, priority) {
-    this.values.push({val, priority});
-    this.sort();
+
+  addEdge(u: number, v: number, weight: number): void {
+    this.adj[u].push({ to: v, weight });
+    if (!this.directed) this.adj[v].push({ to: u, weight });
   }
-  
-  dequeue() {
-    return this.values.shift();
+
+  minDirectWeight(u: number, v: number): number {
+    let best = Infinity;
+    for (const e of this.adj[u]) {
+      if (e.to === v && e.weight < best) best = e.weight;
+    }
+    return best;
   }
-  
-  sort() {
-    this.values.sort((a, b) => a.priority - b.priority);
-  }
-  
-  isEmpty() {
-    return this.values.length === 0;
+
+  totalWeight(): number {
+    let sum = 0;
+    for (let u = 0; u < this.v; u++) {
+      for (const e of this.adj[u]) sum += e.weight;
+    }
+    return this.directed ? sum : sum / 2;
   }
 }
 ```
@@ -620,164 +201,25 @@ class PriorityQueue {
 ```java
 import java.util.*;
 
-// 带权边表示
-class WeightedEdge {
-    int source;      // 边的起点
-    int destination; // 边的终点
-    double weight;   // 边的权重
-    
-    public WeightedEdge(int source, int destination, double weight) {
-        this.source = source;
-        this.destination = destination;
-        this.weight = weight;
-    }
-    
-    @Override
-    public String toString() {
-        return source + " -> " + destination + " (" + weight + ")";
-    }
-}
+public class WeightedGraph {
+    public record Edge(int to, int weight) {}
 
-// 使用邻接表实现的加权图
-class WeightedGraph {
-    private int V;                                  // 顶点数量
-    private List<WeightedEdge> edges;               // 边列表
-    private Map<Integer, List<WeightedEdge>> adj;   // 邻接表
-    private boolean directed;                       // 是否为有向图
-    
-    public WeightedGraph(int V, boolean directed) {
-        this.V = V;
+    private final List<List<Edge>> adj;
+    private final boolean directed;
+
+    public WeightedGraph(int v, boolean directed) {
         this.directed = directed;
-        this.edges = new ArrayList<>();
-        this.adj = new HashMap<>();
-        
-        // 初始化顶点
-        for (int i = 0; i < V; i++) {
-            adj.put(i, new ArrayList<>());
-        }
+        this.adj = new ArrayList<>(v);
+        for (int i = 0; i < v; i++) adj.add(new ArrayList<>());
     }
-    
-    // 添加带权边
-    public void addEdge(int source, int destination, double weight) {
-        // 确保顶点有效
-        if (source < 0 || source >= V || destination < 0 || destination >= V) {
-            throw new IllegalArgumentException("顶点索引无效");
-        }
-        
-        WeightedEdge edge = new WeightedEdge(source, destination, weight);
-        edges.add(edge);
-        adj.get(source).add(edge);
-        
-        // 如果是无向图，还需要添加反方向的边
-        if (!directed) {
-            WeightedEdge reverseEdge = new WeightedEdge(destination, source, weight);
-            adj.get(destination).add(reverseEdge);
-            // 注意：不需要将反向边添加到边列表中，否则会重复计数
-        }
+
+    public void addEdge(int u, int v, int weight) {
+        adj.get(u).add(new Edge(v, weight));
+        if (!directed) adj.get(v).add(new Edge(u, weight));
     }
-    
-    // 获取图中的顶点数
-    public int getVertexCount() {
-        return V;
-    }
-    
-    // 获取图中的边数
-    public int getEdgeCount() {
-        return edges.size();
-    }
-    
-    // 获取从指定顶点出发的所有边
-    public List<WeightedEdge> getEdges(int vertex) {
-        validateVertex(vertex);
-        return new ArrayList<>(adj.get(vertex));
-    }
-    
-    // 获取图中的所有边
-    public List<WeightedEdge> getAllEdges() {
-        return new ArrayList<>(edges);
-    }
-    
-    // 获取两个顶点之间边的权重，如果不存在则返回Double.POSITIVE_INFINITY
-    public double getWeight(int source, int destination) {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        for (WeightedEdge edge : adj.get(source)) {
-            if (edge.destination == destination) {
-                return edge.weight;
-            }
-        }
-        
-        return Double.POSITIVE_INFINITY;  // 表示不存在这条边
-    }
-    
-    // 判断从顶点source到顶点destination是否存在边
-    public boolean hasEdge(int source, int destination) {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        for (WeightedEdge edge : adj.get(source)) {
-            if (edge.destination == destination) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
-    
-    // 更新边的权重，如果边不存在则返回false
-    public boolean updateEdgeWeight(int source, int destination, double newWeight) {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        // 更新邻接表中的权重
-        boolean found = false;
-        for (WeightedEdge edge : adj.get(source)) {
-            if (edge.destination == destination) {
-                edge.weight = newWeight;
-                found = true;
-                break;
-            }
-        }
-        
-        if (!found) {
-            return false;
-        }
-        
-        // 如果是无向图，还需要更新反方向的边
-        if (!directed) {
-            for (WeightedEdge edge : adj.get(destination)) {
-                if (edge.destination == source) {
-                    edge.weight = newWeight;
-                    break;
-                }
-            }
-        }
-        
-        // 更新边列表中的权重
-        for (WeightedEdge edge : edges) {
-            if (edge.source == source && edge.destination == destination) {
-                edge.weight = newWeight;
-                return true;
-            }
-        }
-        
-        return false;
-    }
-    
-    // 检查顶点是否有效
-    private void validateVertex(int v) {
-        if (v < 0 || v >= V) {
-            throw new IllegalArgumentException("顶点 " + v + " 不在有效范围内");
-        }
-    }
-    
-    // 打印图的所有边
-    public void printEdges() {
-        System.out.println("图中的所有" + (directed ? "有向" : "无向") + "边：");
-        for (WeightedEdge edge : edges) {
-            System.out.println(edge);
-        }
+
+    public List<Edge> neighbors(int u) {
+        return adj.get(u);
     }
 }
 ```
@@ -788,167 +230,29 @@ class WeightedGraph {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-#include <vector>
-#include <unordered_map>
-#include <stdexcept>
 #include <limits>
-#include <string>
+#include <utility>
+#include <vector>
 
-// 带权边表示
-class WeightedEdge {
-public:
-    int source;      // 边的起点
-    int destination; // 边的终点
-    double weight;   // 边的权重
-    
-    WeightedEdge(int source, int destination, double weight) 
-        : source(source), destination(destination), weight(weight) {}
-    
-    std::string toString() const {
-        return std::to_string(source) + " -> " + std::to_string(destination) + 
-               " (" + std::to_string(weight) + ")";
-    }
-};
-
-// 使用邻接表实现的加权图
 class WeightedGraph {
-private:
-    int V;                                             // 顶点数量
-    std::vector<WeightedEdge> edges;                   // 边列表
-    std::unordered_map<int, std::vector<WeightedEdge>> adj;  // 邻接表
-    bool directed;                                     // 是否为有向图
-    
-    // 检查顶点是否有效
-    void validateVertex(int v) const {
-        if (v < 0 || v >= V) {
-            throw std::invalid_argument("顶点 " + std::to_string(v) + " 不在有效范围内");
-        }
-    }
-    
+    std::vector<std::vector<std::pair<int, int>>> adj;
+    bool directed;
+
 public:
-    // 构造函数
-    WeightedGraph(int V, bool directed) : V(V), directed(directed) {
-        // 初始化顶点
-        for (int i = 0; i < V; i++) {
-            adj[i] = std::vector<WeightedEdge>();
-        }
+    explicit WeightedGraph(int v, bool isDirected = true)
+        : adj(v), directed(isDirected) {}
+
+    void addEdge(int u, int v, int weight) {
+        adj[u].emplace_back(v, weight);
+        if (!directed) adj[v].emplace_back(u, weight);
     }
-    
-    // 添加带权边
-    void addEdge(int source, int destination, double weight) {
-        // 确保顶点有效
-        if (source < 0 || source >= V || destination < 0 || destination >= V) {
-            throw std::invalid_argument("顶点索引无效");
+
+    int minDirectWeight(int u, int v) const {
+        int best = std::numeric_limits<int>::max();
+        for (auto [to, w] : adj[u]) {
+            if (to == v && w < best) best = w;
         }
-        
-        WeightedEdge edge(source, destination, weight);
-        edges.push_back(edge);
-        adj[source].push_back(edge);
-        
-        // 如果是无向图，还需要添加反方向的边
-        if (!directed) {
-            WeightedEdge reverseEdge(destination, source, weight);
-            adj[destination].push_back(reverseEdge);
-            // 注意：不需要将反向边添加到边列表中，否则会重复计数
-        }
-    }
-    
-    // 获取图中的顶点数
-    int getVertexCount() const {
-        return V;
-    }
-    
-    // 获取图中的边数
-    int getEdgeCount() const {
-        return edges.size();
-    }
-    
-    // 获取从指定顶点出发的所有边
-    std::vector<WeightedEdge> getEdges(int vertex) const {
-        validateVertex(vertex);
-        return adj.at(vertex);
-    }
-    
-    // 获取图中的所有边
-    std::vector<WeightedEdge> getAllEdges() const {
-        return edges;
-    }
-    
-    // 获取两个顶点之间边的权重，如果不存在则返回正无穷
-    double getWeight(int source, int destination) const {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        for (const WeightedEdge& edge : adj.at(source)) {
-            if (edge.destination == destination) {
-                return edge.weight;
-            }
-        }
-        
-        return std::numeric_limits<double>::infinity();  // 表示不存在这条边
-    }
-    
-    // 判断从顶点source到顶点destination是否存在边
-    bool hasEdge(int source, int destination) const {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        for (const WeightedEdge& edge : adj.at(source)) {
-            if (edge.destination == destination) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
-    
-    // 更新边的权重，如果边不存在则返回false
-    bool updateEdgeWeight(int source, int destination, double newWeight) {
-        validateVertex(source);
-        validateVertex(destination);
-        
-        // 更新邻接表中的权重
-        bool found = false;
-        for (WeightedEdge& edge : adj[source]) {
-            if (edge.destination == destination) {
-                edge.weight = newWeight;
-                found = true;
-                break;
-            }
-        }
-        
-        if (!found) {
-            return false;
-        }
-        
-        // 如果是无向图，还需要更新反方向的边
-        if (!directed) {
-            for (WeightedEdge& edge : adj[destination]) {
-                if (edge.destination == source) {
-                    edge.weight = newWeight;
-                    break;
-                }
-            }
-        }
-        
-        // 更新边列表中的权重
-        for (WeightedEdge& edge : edges) {
-            if (edge.source == source && edge.destination == destination) {
-                edge.weight = newWeight;
-                return true;
-            }
-        }
-        
-        return false;
-    }
-    
-    // 打印图的所有边
-    void printEdges() const {
-        std::cout << "图中的所有" << (directed ? "有向" : "无向") << "边：" << std::endl;
-        for (const WeightedEdge& edge : edges) {
-            std::cout << edge.toString() << std::endl;
-        }
+        return best;
     }
 };
 ```
@@ -961,236 +265,414 @@ public:
 ```go
 package main
 
-import (
-    "errors"
-    "fmt"
-    "math"
-)
+import "math"
 
-// WeightedEdge 带权边表示
-type WeightedEdge struct {
-    Source      int     // 边的起点
-    Destination int     // 边的终点
-    Weight      float64 // 边的权重
-}
+type WEdge struct{ To, Weight int }
 
-// String 返回边的字符串表示
-func (e WeightedEdge) String() string {
-    return fmt.Sprintf("%d -> %d (%.2f)", e.Source, e.Destination, e.Weight)
-}
-
-// WeightedGraph 使用邻接表实现的加权图
 type WeightedGraph struct {
-    V        int                       // 顶点数量
-    Edges    []WeightedEdge            // 边列表
-    Adj      map[int][]WeightedEdge    // 邻接表
-    Directed bool                      // 是否为有向图
+	adj      [][]WEdge
+	directed bool
 }
 
-// NewWeightedGraph 创建新的加权图
 func NewWeightedGraph(v int, directed bool) *WeightedGraph {
-    adj := make(map[int][]WeightedEdge)
-
-    // 初始化顶点
-    for i := 0; i < v; i++ {
-        adj[i] = []WeightedEdge{}
-    }
-
-    return &WeightedGraph{
-        V:        v,
-        Directed: directed,
-        Edges:    []WeightedEdge{},
-        Adj:      adj,
-    }
+	return &WeightedGraph{adj: make([][]WEdge, v), directed: directed}
 }
 
-// AddEdge 添加带权边
-func (g *WeightedGraph) AddEdge(source, destination int, weight float64) error {
-    // 确保顶点有效
-    if source < 0 || source >= g.V || destination < 0 || destination >= g.V {
-        return errors.New("顶点索引无效")
-    }
-
-    edge := WeightedEdge{
-        Source:      source,
-        Destination: destination,
-        Weight:      weight,
-    }
-    g.Edges = append(g.Edges, edge)
-    g.Adj[source] = append(g.Adj[source], edge)
-
-    // 如果是无向图，还需要添加反方向的边
-    if !g.Directed {
-        reverseEdge := WeightedEdge{
-            Source:      destination,
-            Destination: source,
-            Weight:      weight,
-        }
-        g.Adj[destination] = append(g.Adj[destination], reverseEdge)
-        // 注意：不需要将反向边添加到边列表中，否则会重复计数
-    }
-
-    return nil
+func (g *WeightedGraph) AddEdge(u, v, w int) {
+	g.adj[u] = append(g.adj[u], WEdge{v, w})
+	if !g.directed {
+		g.adj[v] = append(g.adj[v], WEdge{u, w})
+	}
 }
 
-// GetVertexCount 获取图中的顶点数
-func (g *WeightedGraph) GetVertexCount() int {
-    return g.V
+func (g *WeightedGraph) MinDirectWeight(u, v int) int {
+	best := math.MaxInt
+	for _, e := range g.adj[u] {
+		if e.To == v && e.Weight < best {
+			best = e.Weight
+		}
+	}
+	return best
+}
+```
+
+</details>
+
+
+### 2. Min-Heap Dijkstra Shortest Path & Path Reconstruction
+
+Notice the lazy-deletion guard `if (d > dist[u]) continue;` right after popping from the binary min-heap. Instead of implementing complex decrease-key heap indexes, pushing updated pairs and skipping stale pops keeps the code compact while preserving $O((V + E) \log V)$.
+
+#### 💻 Min-Heap Dijkstra & Path Reconstruction
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+import heapq
+import math
+
+
+def dijkstra_path(
+    vertex_count: int, edges: list[tuple[int, int, int]], start: int, target: int
+) -> tuple[float, list[int]]:
+    adj: list[list[tuple[int, int]]] = [[] for _ in range(vertex_count)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+
+    dist = [math.inf] * vertex_count
+    prev = [-1] * vertex_count
+    dist[start] = 0
+    pq: list[tuple[float, int]] = [(0, start)]
+
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                prev[v] = u
+                heapq.heappush(pq, (dist[v], v))
+
+    if dist[target] == math.inf:
+        return math.inf, []
+    path = []
+    cur = target
+    while cur != -1:
+        path.append(cur)
+        cur = prev[cur]
+    path.reverse()
+    return dist[target], path
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+class MinHeap {
+  constructor() {
+    this.a = [];
+  }
+  push(item) {
+    this.a.push(item);
+    let i = this.a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.a[p][0] <= this.a[i][0]) break;
+      [this.a[p], this.a[i]] = [this.a[i], this.a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const top = this.a[0];
+    const last = this.a.pop();
+    if (this.a.length > 0) {
+      this.a[0] = last;
+      let i = 0;
+      const n = this.a.length;
+      while (true) {
+        let s = i;
+        const l = i * 2 + 1, r = i * 2 + 2;
+        if (l < n && this.a[l][0] < this.a[s][0]) s = l;
+        if (r < n && this.a[r][0] < this.a[s][0]) s = r;
+        if (s === i) break;
+        [this.a[i], this.a[s]] = [this.a[s], this.a[i]];
+        i = s;
+      }
+    }
+    return top;
+  }
+  get size() { return this.a.length; }
 }
 
-// GetEdgeCount 获取图中的边数
-func (g *WeightedGraph) GetEdgeCount() int {
-    return len(g.Edges)
+function dijkstraPath(vertexCount, edges, start, target) {
+  const adj = Array.from({ length: vertexCount }, () => []);
+  for (const [u, v, w] of edges) adj[u].push([v, w]);
+
+  const dist = new Array(vertexCount).fill(Infinity);
+  const prev = new Array(vertexCount).fill(-1);
+  dist[start] = 0;
+
+  const pq = new MinHeap();
+  pq.push([0, start]);
+
+  while (pq.size > 0) {
+    const [d, u] = pq.pop();
+    if (d > dist[u]) continue; // 跳过堆中过期记录
+    for (const [v, w] of adj[u]) {
+      if (d + w < dist[v]) {
+        dist[v] = d + w;
+        prev[v] = u;
+        pq.push([dist[v], v]);
+      }
+    }
+  }
+
+  if (dist[target] === Infinity) return { cost: Infinity, path: [] };
+  const path = [];
+  for (let cur = target; cur !== -1; cur = prev[cur]) path.push(cur);
+  path.reverse();
+  return { cost: dist[target], path };
 }
 
-// GetEdges 获取从指定顶点出发的所有边
-func (g *WeightedGraph) GetEdges(vertex int) ([]WeightedEdge, error) {
-    if err := g.validateVertex(vertex); err != nil {
-        return nil, err
-    }
-    
-    // 创建副本以避免外部修改
-    edges := make([]WeightedEdge, len(g.Adj[vertex]))
-    copy(edges, g.Adj[vertex])
-    
-    return edges, nil
-}
+// 运行演示与自测：直连 0->4 花 10，多跳 0->1->2->4 只花 6
+const routes = [
+  [0, 4, 10],
+  [0, 1, 2],
+  [1, 2, 1],
+  [2, 4, 3],
+  [0, 3, 5],
+  [3, 4, 4],
+];
+const ans = dijkstraPath(5, routes, 0, 4);
+console.log("最优总耗时:", ans.cost, "完整路线:", ans.path.join(" -> "));
+const ok = ans.cost === 6 && ans.path.join(",") === "0,1,2,4";
+console.log(ok ? "✅ 加权图堆优化 Dijkstra 与路径还原通过" : "❌ 检查实现");
+```
 
-// GetAllEdges 获取图中的所有边
-func (g *WeightedGraph) GetAllEdges() []WeightedEdge {
-    edges := make([]WeightedEdge, len(g.Edges))
-    copy(edges, g.Edges)
-    return edges
-}
+</details>
 
-// GetWeight 获取两个顶点之间边的权重，如果不存在则返回正无穷
-func (g *WeightedGraph) GetWeight(source, destination int) (float64, error) {
-    if err := g.validateVertex(source); err != nil {
-        return math.Inf(1), err
-    }
-    if err := g.validateVertex(destination); err != nil {
-        return math.Inf(1), err
-    }
-    
-    for _, edge := range g.Adj[source] {
-        if edge.Destination == destination {
-            return edge.Weight, nil
-        }
-    }
-    
-    return math.Inf(1), nil // 表示不存在这条边
-}
+<details>
+<summary><b>TypeScript</b></summary>
 
-// HasEdge 判断从顶点source到顶点destination是否存在边
-func (g *WeightedGraph) HasEdge(source, destination int) (bool, error) {
-    if err := g.validateVertex(source); err != nil {
-        return false, err
-    }
-    if err := g.validateVertex(destination); err != nil {
-        return false, err
-    }
-    
-    for _, edge := range g.Adj[source] {
-        if edge.Destination == destination {
-            return true, nil
-        }
-    }
-    
-    return false, nil
-}
+```typescript
+function dijkstra(
+  vertexCount: number,
+  edges: Array<[number, number, number]>,
+  start: number
+): { dist: number[]; prev: number[] } {
+  const adj: Array<Array<[number, number]>> = Array.from({ length: vertexCount }, () => []);
+  for (const [u, v, w] of edges) adj[u].push([v, w]);
 
-// UpdateEdgeWeight 更新边的权重，如果边不存在则返回false
-func (g *WeightedGraph) UpdateEdgeWeight(source, destination int, newWeight float64) (bool, error) {
-    if err := g.validateVertex(source); err != nil {
-        return false, err
+  const dist = new Array<number>(vertexCount).fill(Infinity);
+  const prev = new Array<number>(vertexCount).fill(-1);
+  dist[start] = 0;
+
+  // 最小堆（使用二元组 [距离, 顶点]）
+  const heap: Array<[number, number]> = [[0, start]];
+  const push = (item: [number, number]) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
     }
-    if err := g.validateVertex(destination); err != nil {
-        return false, err
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0];
+    const tail = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = tail;
+      let i = 0;
+      while (true) {
+        let s = i;
+        const l = i * 2 + 1, r = i * 2 + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
     }
-    
-    // 更新邻接表中的权重
-    found := false
-    for i := range g.Adj[source] {
-        if g.Adj[source][i].Destination == destination {
-            g.Adj[source][i].Weight = newWeight
-            found = true
-            break
-        }
+    return top;
+  };
+
+  while (heap.length > 0) {
+    const [d, u] = pop();
+    if (d > dist[u]) continue;
+    for (const [v, w] of adj[u]) {
+      if (d + w < dist[v]) {
+        dist[v] = d + w;
+        prev[v] = u;
+        push([dist[v], v]);
+      }
     }
-    
-    if !found {
-        return false, nil
-    }
-    
-    // 如果是无向图，还需要更新反方向的边
-    if !g.Directed {
-        for i := range g.Adj[destination] {
-            if g.Adj[destination][i].Destination == source {
-                g.Adj[destination][i].Weight = newWeight
-                break
+  }
+  return { dist, prev };
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class WeightedDijkstra {
+    public static long[] dijkstra(int n, int[][] edges, int start) {
+        List<List<int[]>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) adj.get(e[0]).add(new int[]{e[1], e[2]});
+
+        long[] dist = new long[n];
+        Arrays.fill(dist, Long.MAX_VALUE);
+        dist[start] = 0;
+
+        PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
+        pq.offer(new long[]{0, start});
+
+        while (!pq.isEmpty()) {
+            long[] cur = pq.poll();
+            long d = cur[0];
+            int u = (int) cur[1];
+            if (d > dist[u]) continue;
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], w = edge[1];
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    pq.offer(new long[]{dist[v], v});
+                }
             }
         }
-    }
-    
-    // 更新边列表中的权重
-    for i := range g.Edges {
-        if g.Edges[i].Source == source && g.Edges[i].Destination == destination {
-            g.Edges[i].Weight = newWeight
-            return true, nil
-        }
-    }
-    
-    return false, nil
-}
-
-// validateVertex 检查顶点是否有效
-func (g *WeightedGraph) validateVertex(v int) error {
-    if v < 0 || v >= g.V {
-        return fmt.Errorf("顶点 %d 不在有效范围内", v)
-    }
-    return nil
-}
-
-// PrintEdges 打印图的所有边
-func (g *WeightedGraph) PrintEdges() {
-    graphType := "无向"
-    if g.Directed {
-        graphType = "有向"
-    }
-    fmt.Printf("图中的所有%s边：\n", graphType)
-    for _, edge := range g.Edges {
-        fmt.Println(edge)
+        return dist;
     }
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <limits>
+#include <queue>
+#include <utility>
+#include <vector>
+
+std::vector<long long> dijkstra(
+    int n, const std::vector<std::tuple<int, int, int>>& edges, int start) {
+    std::vector<std::vector<std::pair<int, int>>> adj(n);
+    for (auto [u, v, w] : edges) adj[u].emplace_back(v, w);
+
+    const long long INF = std::numeric_limits<long long>::max();
+    std::vector<long long> dist(n, INF);
+    dist[start] = 0;
+
+    using P = std::pair<long long, int>;
+    std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
+    pq.emplace(0, start);
+
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u]) {
+            if (d + w < dist[v]) {
+                dist[v] = d + w;
+                pq.emplace(dist[v], v);
+            }
+        }
+    }
+    return dist;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import (
+	"container/heap"
+	"math"
+)
+
+type item struct {
+	dist int64
+	node int
+}
+type minHeap []item
+
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x any)        { *h = append(*h, x.(item)) }
+func (h *minHeap) Pop() any          { old := *h; x := old[len(old)-1]; *h = old[:len(old)-1]; return x }
+
+func dijkstra(n int, edges [][3]int, start int) []int64 {
+	type edge struct{ to, w int }
+	adj := make([][]edge, n)
+	for _, e := range edges {
+		adj[e[0]] = append(adj[e[0]], edge{e[1], e[2]})
+	}
+	dist := make([]int64, n)
+	for i := range dist {
+		dist[i] = math.MaxInt64
+	}
+	dist[start] = 0
+	h := &minHeap{{0, start}}
+	heap.Init(h)
+	for h.Len() > 0 {
+		cur := heap.Pop(h).(item)
+		if cur.dist > dist[cur.node] {
+			continue
+		}
+		for _, e := range adj[cur.node] {
+			nd := cur.dist + int64(e.w)
+			if nd < dist[e.to] {
+				dist[e.to] = nd
+				heap.Push(h, item{nd, e.to})
+			}
+		}
+	}
+	return dist
+}
+```
+
+</details>
+
+
+## Advanced Modeling Patterns
+
+**Multiplicative & Bottleneck Weights** reuse Dijkstra cleanly whenever path cost stays monotonic—maximize product probabilities in Path with Maximum Probability (LC 1514) with a max-heap, or minimize the maximum step jump in Path With Minimum Effort (LC 1631).
+
+**Layered State Graphs** handle side constraints like "you have 1 half-price express coupon" by splitting each node `u` into `(u, 1 coupon left)` and `(u, 0 coupons left)` connected by discounted cross-layer edges—turning tricky constraints right back into plain Dijkstra.
+
+## What to Learn Next
+
+1. Dive deeper into [Dijkstra's Algorithm](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Bellman-Ford](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), plus [Dijkstra vs. Bellman-Ford](https://algo.codefather.cn/en/compare/dijkstra-vs-bellman-ford?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+2. Move on to [Directed Acyclic Graphs (DAG)](https://algo.codefather.cn/en/data/graph/dag?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to see how acyclic weighted graphs compute shortest and longest paths in linear $O(V + E)$ time.
+3. Practice Network Delay Time (LC 743) and Path With Minimum Effort (LC 1631) below.
+
+## Curated LeetCode Practice
+
+- [#743 Network Delay Time](https://leetcode.com/problems/network-delay-time/) (Medium)
+- [#1631 Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/) (Medium)
+- [#1514 Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/) (Medium)
+- [#787 Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Weighted Graph?**
+**Q: Can a weighted graph be either directed or undirected?**
 
-Weighted Graph operates in O(V+E) time and O(V + E) space.
+Yes—direction and weights are orthogonal properties. Undirected weighted graphs model roads and cabling (MSTs), while directed weighted graphs model one-way travel times, airfares, and network delays.
 
-**Q: What is the fastest way for beginners to master Weighted Graph?**
+**Q: Can edge weights be decimals, zero, or negative numbers?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Yes. Floating-point weights and zero-cost edges work fine (including in Dijkstra). Only negative weights require switching away from Dijkstra to Bellman-Ford or DAG Topological DP.
 
-**Q: When should I choose Weighted Graph over alternatives?**
+**Q: If a problem asks for the longest path, can I negate all edge weights and run Dijkstra?**
 
-Edges carry numeric costs (distance, latency, price) powering shortest-path and MST algorithms. Inside Graph Representations workflows, reach for Weighted Graph whenever you see 加权图, Weighted Graph, weighted requirements or when a brute-force solution hits latency or timeout limits.
+No! Negating positive weights creates negative edges that break Dijkstra—and longest simple path in general cyclic graphs is NP-Hard. Only in a DAG can you solve longest path cleanly in O(V + E) via Topological DP.
 
-**Q: What are the most common interview pitfalls with Weighted Graph?**
+**Q: What happens to shortest paths when a weighted graph contains a negative-weight cycle?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Any vertex reachable from a reachable negative cycle can drive its path cost down to negative infinity by looping forever, so no finite shortest path exists. Bellman-Ford catches this if any edge still relaxes on pass V.
 
-**Q: Where is Weighted Graph actually used in real-world software engineering?**
+**Q: How do you reconstruct the actual sequence of vertices along a shortest path, not just the total cost?**
 
-As a core building block of Graph Representations, Weighted Graph powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Weighted Graph?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Graph Representations, then test your selection intuition in our Comparisons and Hot 100 sections.
+Maintain a prev[] array initialized to -1. Whenever relaxing u -> v improves dist[v], record prev[v] = u. Afterward, backtrack from target through prev[] to start and reverse the list.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

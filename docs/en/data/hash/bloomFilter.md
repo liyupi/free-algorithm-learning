@@ -1,198 +1,107 @@
 # Bloom Filter (布隆过滤器)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/hash/bloomFilter?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Bloom Filter — Bit array + k hash functions guaranteeing zero false negatives in tiny RAM — stops Redis cache penetration. Typical complexities: Access —, Search O(k), Insert O(k), Delete 不支持, Space O(m bits). Experiment directly in the interactive sandbox below.
+A Bloom Filter is a remarkably compact probabilistic data structure made of a single bit array and $k$ independent hash functions. In $O(k)$ time and a fraction of a hash table's memory, it answers whether an item is "definitely absent" or "possibly present"—guaranteeing zero false negatives at the cost of a tunable false-positive rate and no standard deletion.
+
+Production systems use Bloom Filters as Redis cache-penetration shields, malicious URL blockers, web-crawler deduplicators, and RocksDB/LSM-Tree disk read filters.
+
+Lock in one golden rule right away: "absent" is 100% guaranteed, while "present" carries a small chance of overlap because multiple keys share the same bit array.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Hashing & Caching | `O(k)` | `O(m bits)` | `O(k)` |
 
-## A Memory-Pinching Bouncer
+![Bloom Filter Whiteboard Diagram](../../../../assets/whiteboard/bloomFilter-en.jpg)
 
-Late one night, Yupi's monitoring alerts went off because a scraper was hammering user profile endpoints with millions of fake IDs. Every miss bypassed Redis and slammed straight into MySQL.
+## Checking 100 Million Items Without Storing a Single One
 
-Loading 100 million valid user IDs into a standard in-memory hash set would burn several gigabytes of RAM. A Bloom Filter solves the same problem in a fraction of that footprint by keeping a compact probabilistic summary instead of the actual keys.
+Suppose you run a web crawler indexing 100 million URLs and need to skip pages you have already visited. Storing 100 million full URL strings in a standard [Separate Chaining Hash Table](https://algo.codefather.cn/en/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) easily devours 6+ GB of RAM.
 
-## Zero False Negatives
+A **Bloom Filter** takes a bold shortcut: it stores **zero raw keys**.
 
-A Bloom Filter consists of a bit array initialized to all `0`s plus `k` independent hash functions.
+Instead, it allocates a flat **Bit Array** of $m$ bits initialized to `0` (8 slots packed into every single byte) alongside $k$ independent hash functions `h1, h2, ..., hk`. Inserting `"yupi"` computes $k$ bit indices (say `1, 4, 8`) and flips those $k$ bits to `1`. No original characters, no pointers, no collision chains.
 
-To insert an element, run all `k` hash functions and flip those `k` bit positions to `1`. To query an element, inspect those same `k` positions. **If even a single bit is `0`, the item is guaranteed 100% absent.** If all `k` bits are `1`, the item is probably present, though unrelated items might have flipped those same bits by coincidence (a false positive).
+## Why "Absent" Is 100% Certain While "Present" Can False-Positive
 
-## Hand-Tracing a False Positive
+To test membership, hash the query key through the exact same $k$ functions and inspect those $k$ bits:
 
-Start with an 8-bit array `[0, 0, 0, 0, 0, 0, 0, 0]` and 2 hash functions.
+- If **even one bit is `0`**, the key is **100% guaranteed absent** (had it ever been inserted, all $k$ bits would be `1`).
+- If **all $k$ bits are `1`**, the key is **possibly present**—with a small chance of a **False Positive**.
 
-1. Insert `yupi`, hashing to positions `1` and `5`. Bits become `[0, 1, 0, 0, 0, 1, 0, 0]`.
-2. Insert `java`, hashing to positions `3` and `5`. Bits become `[0, 1, 0, 1, 0, 1, 0, 0]`.
-3. Query `go`, hashing to `2` and `5`. Bit `2` is `0`, so the filter rejects it immediately without touching the database.
-4. Query `rust`, which happens to hash to `1` and `3`. Both bits are `1` thanks to `yupi` and `java`, producing a false positive.
+![Bloom Filter bit overlap causing false positive while preserving zero false negatives](../../../../assets/whiteboard/bloomFilter-false-positive-en.jpg)
 
-With proper sizing, 100 million items take roughly 120 MB at a 1% false-positive rate, blocking 99% of bogus traffic at the gate.
+In the diagram above, only `"yupi"` (bits `1, 4`) and `"algo"` (bits `4, 8`) were inserted. Yet querying `"cat"` happens to inspect bits `1` and `8`, both already flipped to `1` by earlier keys—producing a false positive.
 
-## Real-World Uses and Pitfalls
+Because multiple keys share the same bits, **a standard Bloom Filter cannot delete keys**: resetting bit `4` back to `0` when removing `"yupi"` would silently break lookups for `"algo"` and destroy the zero-false-negative guarantee.
 
-Bloom Filters defend Redis caches from cache penetration, check malicious URLs in web browsers, skip unneeded SSTable disk files in RocksDB and HBase, and deduplicate massive web crawls.
+| Dimension | Bloom Filter | Standard HashSet |
+| --- | --- | --- |
+| Insert & Lookup Time | Strict $O(k)$ (typically $k = 3..10$) | Average $O(1)$ |
+| RAM for 100M URLs (1% FP) | ~114 MB (~9.6 bits/key) | 6+ GB (full strings + pointers) |
+| "Not Present" Result | 100% guaranteed (zero false negatives) | 100% exact |
+| "Present" Result | Small tunable false-positive rate $p$ | 100% exact |
+| Single-Key Deletion | Unsupported in standard version | $O(1)$ native delete |
 
-Watch out for two limitations. First, **standard Bloom Filters cannot delete items**, because clearing a bit to `0` could corrupt another item sharing that bit; use a Counting Bloom Filter or Cuckoo Filter if deletions are required. Second, size the bit array upfront for your peak item count, since an overfilled filter gradually turns all `1`s and loses accuracy.
+**Trading a tiny 1% false-positive rate for a 50× memory reduction is why Bloom Filters sit at the front door of high-scale systems.**
 
-## Multi-Language Implementations
+## Production Engineering Scenarios
+
+**Redis Cache Penetration Shield**: Attackers or buggy clients flooding an API with nonexistent IDs (`id = -999`) bypass Redis and hammer MySQL directly. Preloading 10 million valid product IDs into a 1% Bloom Filter consumes just ~12 MB of RAM and drops 99% of fake traffic before it ever touches Redis or the database.
+
+![Bloom Filter blocking nonexistent IDs to stop Redis cache penetration](../../../../assets/whiteboard/bloomFilter-cache-shield-en.jpg)
+
+**LSM-Tree Disk Engines (RocksDB, LevelDB, HBase)**: Each immutable on-disk SSTable keeps a tiny in-memory Bloom Filter. Point lookups check the filter first and skip 99% of files that definitely do not contain the key, slashing random disk I/O.
+
+**Web Crawlers, Safe Browsing & Feed Deduplication**: Search crawlers deduplicate billions of URLs in RAM, browsers screen malicious domains locally before hitting remote verification APIs, and recommendation feeds filter recently viewed items cheaply without giant per-user hash sets.
+
+## Tuning Bit-Array Size and Hash Count Scientifically
+
+Given expected item count $n$ and target false-positive probability $p$, the mathematically optimal bit-array length $m$ and hash count $k$ are:
+
+$$m = -\frac{n \ln p}{(\ln 2)^2} \approx 1.44 \, n \log_2\left(\frac{1}{p}\right), \qquad k = \frac{m}{n} \ln 2 \approx 0.693 \frac{m}{n}$$
+
+Two handy rules of thumb: **1% false positives** need only **~9.6 bits/item** with $k = 7$; **0.1% false positives** need **~14.4 bits/item** with $k = 10$. Using **Kirsch-Mitzenmacher double hashing**, just two fast base hashes `h1` and `h2` generate all $k$ indices via `(h1 + i * h2) % m` with virtually identical accuracy.
+
+## Build a Bit-Packed Bloom Filter From Scratch
+
+The implementation below packs 8 bits per byte using bitmasks (`bit >> 3` and `1 << (bit & 7)`), computes optimal `m` and `k` automatically, and verifies 0% false negatives plus empirical false-positive accuracy live:
+
+#### 💻 Bit-Packed Bloom Filter (Double Hashing)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-# 布隆过滤器实现
+import hashlib
+import math
+
+
 class BloomFilter:
-    """
-    布隆过滤器实现
-    """
-    
-    def __init__(self, size=100, num_hash_functions=3):
-        """
-        初始化布隆过滤器
-        
-        Args:
-            size (int): 位数组大小
-            num_hash_functions (int): 哈希函数数量
-        """
-        self.size = size
-        self.num_hash_functions = num_hash_functions
-        self.bit_array = [0] * size
-    
-    def hash1(self, value):
-        """
-        哈希函数1: 简单取模
-        
-        Args:
-            value: 要哈希的值
-        
-        Returns:
-            int: 哈希结果
-        """
-        # 对于字符串，首先转换为数字
-        if isinstance(value, str):
-            num_value = sum(ord(char) for char in value)
-        else:
-            num_value = value
-        return abs(num_value % self.size)
-    
-    def hash2(self, value):
-        """
-        哈希函数2: 乘法散列法
-        
-        Args:
-            value: 要哈希的值
-        
-        Returns:
-            int: 哈希结果
-        """
-        A = 0.6180339887  # 黄金分割比例
-        if isinstance(value, str):
-            num_value = sum(ord(char) for char in value)
-        else:
-            num_value = value
-        return int(self.size * ((num_value * A) % 1))
-    
-    def hash3(self, value):
-        """
-        哈希函数3: 位移散列法
-        
-        Args:
-            value: 要哈希的值
-        
-        Returns:
-            int: 哈希结果
-        """
-        if isinstance(value, str):
-            num_value = sum(ord(char) for char in value)
-        else:
-            num_value = value
-        hash_val = num_value
-        hash_val = ((hash_val << 5) + hash_val) % self.size  # 左移5位后加上原值
-        return abs(hash_val)
-    
-    def get_hash_indexes(self, value):
-        """
-        获取所有哈希函数计算的索引
-        
-        Args:
-            value: 要哈希的值
-        
-        Returns:
-            list: 哈希索引数组
-        """
-        indexes = []
-        if self.num_hash_functions >= 1:
-            indexes.append(self.hash1(value))
-        if self.num_hash_functions >= 2:
-            indexes.append(self.hash2(value))
-        if self.num_hash_functions >= 3:
-            indexes.append(self.hash3(value))
-        return indexes
-    
-    def add(self, value):
-        """
-        向布隆过滤器中添加元素
-        
-        Args:
-            value: 要添加的元素
-        """
-        indexes = self.get_hash_indexes(value)
-        for index in indexes:
-            self.bit_array[index] = 1
-    
-    def contains(self, value):
-        """
-        查询元素是否可能存在于布隆过滤器中
-        
-        Args:
-            value: 要查询的元素
-        
-        Returns:
-            bool: 如果返回False，元素一定不存在；如果返回True，元素可能存在
-        """
-        indexes = self.get_hash_indexes(value)
-        for index in indexes:
-            if self.bit_array[index] == 0:
-                return False  # 如果任何一个位为0，元素一定不存在
-        return True  # 所有位都为1，元素可能存在
-    
-    def get_info(self):
-        """
-        获取布隆过滤器的当前状态信息
-        
-        Returns:
-            dict: 包含当前状态的字典
-        """
-        set_bits = sum(self.bit_array)
-        fill_ratio = set_bits / self.size
-        
-        # 假阳性概率估计: (1 - e^(-k*n/m))^k
-        # 其中k是哈希函数数量，n是已插入元素数量，m是位数组大小
-        # 这里我们无法确切知道插入了多少元素，所以只能根据填充率估计
-        import math
-        estimated_false_positive_rate = fill_ratio ** self.num_hash_functions
-        
-        return {
-            'size': self.size,
-            'num_hash_functions': self.num_hash_functions,
-            'set_bits': set_bits,
-            'fill_ratio': fill_ratio,
-            'estimated_false_positive_rate': estimated_false_positive_rate
-        }
+    def __init__(self, expected_items: int = 1000, fp_rate: float = 0.01):
+        self.m = max(16, math.ceil(-(expected_items * math.log(fp_rate)) / (math.log(2) ** 2)))
+        self.k = max(1, round((self.m / expected_items) * math.log(2)))
+        self.bits = bytearray((self.m + 7) // 8)
 
-# 使用示例
-filter = BloomFilter(100, 3)
-filter.add('apple')
-filter.add('banana')
-filter.add('orange')
+    def _hashes(self, item: str) -> tuple[int, int]:
+        digest = hashlib.sha256(item.encode("utf-8")).digest()
+        h1 = int.from_bytes(digest[:8], "little")
+        h2 = int.from_bytes(digest[8:16], "little") | 1
+        return h1, h2
 
-print(filter.contains('apple'))  # True，元素存在
-print(filter.contains('grape'))  # False，元素不存在
-print(filter.contains('watermelon'))  # False，元素不存在
-print(filter.get_info())  # 输出当前状态信息
+    def add(self, item: str) -> None:
+        h1, h2 = self._hashes(item)
+        for i in range(self.k):
+            pos = (h1 + i * h2) % self.m
+            self.bits[pos >> 3] |= 1 << (pos & 7)
+
+    def might_contain(self, item: str) -> bool:
+        h1, h2 = self._hashes(item)
+        for i in range(self.k):
+            pos = (h1 + i * h2) % self.m
+            if (self.bits[pos >> 3] & (1 << (pos & 7))) == 0:
+                return False
+        return True
 ```
 
 </details>
@@ -201,130 +110,70 @@ print(filter.get_info())  # 输出当前状态信息
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// 布隆过滤器实现
 class BloomFilter {
-  /**
-   * 创建一个布隆过滤器
-   * @param {number} size - 位数组大小
-   * @param {number} numHashFunctions - 哈希函数数量
-   */
-  constructor(size = 12, numHashFunctions = 3) {
-    this.size = size;
-    this.numHashFunctions = numHashFunctions;
-    this.bitArray = new Array(size).fill(0);
+  constructor(expectedItems = 1000, falsePositiveRate = 0.01) {
+    // 按最优公式自动推导位长 m 与哈希个数 k
+    this.m = Math.max(16, Math.ceil(-(expectedItems * Math.log(falsePositiveRate)) / (Math.LN2 * Math.LN2)));
+    this.k = Math.max(1, Math.round((this.m / expectedItems) * Math.LN2));
+    this.bits = new Uint8Array(Math.ceil(this.m / 8));
   }
-  
-  /**
-   * 哈希函数1: 简单取模
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash1(value) {
-    // 对于字符串，首先转换为数字
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    return Math.abs(numValue % this.size);
+
+  _hash1(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
   }
-  
-  /**
-   * 哈希函数2: 乘法散列法
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash2(value) {
-    const A = 0.6180339887; // 黄金分割比例
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    return Math.floor(this.size * ((numValue * A) % 1));
+
+  _hash2(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) {
+      h = (Math.imul(h, 33) ^ str.charCodeAt(i)) >>> 0;
+    }
+    return (h | 1) >>> 0; // 保持奇数减少周期重合
   }
-  
-  /**
-   * 哈希函数3: 位移散列法
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash3(value) {
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    let hash = numValue;
-    hash = ((hash << 5) + hash) % this.size; // 左移5位后加上原值
-    return Math.abs(hash);
-  }
-  
-  /**
-   * 获取所有哈希函数计算的索引
-   * @param {string|number} value - 要哈希的值
-   * @returns {number[]} 哈希索引数组
-   */
-  getHashIndexes(value) {
-    // 根据哈希函数数量，返回对应数量的哈希结果
-    const indexes = [];
-    if (this.numHashFunctions >= 1) indexes.push(this.hash1(value));
-    if (this.numHashFunctions >= 2) indexes.push(this.hash2(value));
-    if (this.numHashFunctions >= 3) indexes.push(this.hash3(value));
-    return indexes;
-  }
-  
-  /**
-   * 向布隆过滤器中添加元素
-   * @param {string|number} value - 要添加的元素
-   */
-  add(value) {
-    const indexes = this.getHashIndexes(value);
-    for (const index of indexes) {
-      this.bitArray[index] = 1;
+
+  add(item) {
+    const s = String(item);
+    const h1 = this._hash1(s);
+    const h2 = this._hash2(s);
+    for (let i = 0; i < this.k; i++) {
+      const pos = (h1 + i * h2) % this.m;
+      this.bits[pos >> 3] |= 1 << (pos & 7);
     }
   }
-  
-  /**
-   * 查询元素是否可能存在于布隆过滤器中
-   * @param {string|number} value - 要查询的元素
-   * @returns {boolean} 如果返回false，元素一定不存在；如果返回true，元素可能存在
-   */
-  contains(value) {
-    const indexes = this.getHashIndexes(value);
-    for (const index of indexes) {
-      if (this.bitArray[index] === 0) {
-        return false; // 如果任何一个位为0，元素一定不存在
-      }
+
+  mightContain(item) {
+    const s = String(item);
+    const h1 = this._hash1(s);
+    const h2 = this._hash2(s);
+    for (let i = 0; i < this.k; i++) {
+      const pos = (h1 + i * h2) % this.m;
+      if ((this.bits[pos >> 3] & (1 << (pos & 7))) === 0) return false;
     }
-    return true; // 所有位都为1，元素可能存在
-  }
-  
-  /**
-   * 获取布隆过滤器的当前状态信息
-   * @returns {Object} 包含当前状态的对象
-   */
-  getInfo() {
-    const setBits = this.bitArray.filter(bit => bit === 1).length;
-    const fillRatio = setBits / this.size;
-    
-    return {
-      size: this.size,
-      numHashFunctions: this.numHashFunctions,
-      setBits,
-      fillRatio,
-      // 假阳性概率估计: (1 - e^(-k*n/m))^k
-      // 其中k是哈希函数数量，n是已插入元素数量，m是位数组大小
-      // 这里我们无法确切知道插入了多少元素，所以只能根据填充率估计
-      estimatedFalsePositiveRate: Math.pow(fillRatio, this.numHashFunctions)
-    };
+    return true;
   }
 }
 
-// 使用示例
-const filter = new BloomFilter(100, 3);
-filter.add('apple');
-filter.add('banana');
-filter.add('orange');
+// 运行演示与零漏报 / 误判率实测
+const bf = new BloomFilter(1000, 0.01);
+for (let i = 0; i < 1000; i++) bf.add("sku_" + i);
 
-console.log(filter.contains('apple')); // true，元素存在
-console.log(filter.contains('grape')); // false，元素不存在
-console.log(filter.contains('watermelon')); // false，元素不存在
-console.log(filter.getInfo()); // 输出当前状态信息
+let falseNegatives = 0;
+for (let i = 0; i < 1000; i++) {
+  if (!bf.mightContain("sku_" + i)) falseNegatives++;
+}
+let falsePositives = 0;
+for (let i = 1000; i < 2000; i++) {
+  if (bf.mightContain("sku_" + i)) falsePositives++;
+}
+console.log("位长 m =", bf.m, "哈希数 k =", bf.k, "内存字节 =", bf.bits.length);
+console.log("漏报数:", falseNegatives, "抽样 1000 个非法 ID 误报数:", falsePositives);
+console.log(falseNegatives === 0 && falsePositives < 40
+  ? "✅ 布隆过滤器零漏报与低误判测试通过"
+  : "❌ 检查哈希或位操作");
 ```
 
 </details>
@@ -333,131 +182,53 @@ console.log(filter.getInfo()); // 输出当前状态信息
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Bloom Filter
-// 布隆过滤器实现
 class BloomFilter {
-  /**
-   * 创建一个布隆过滤器
-   * @param {number} size - 位数组大小
-   * @param {number} numHashFunctions - 哈希函数数量
-   */
-  constructor(size = 12, numHashFunctions = 3) {
-    this.size = size;
-    this.numHashFunctions = numHashFunctions;
-    this.bitArray = new Array(size).fill(0);
+  public readonly m: number;
+  public readonly k: number;
+  private readonly bits: Uint8Array;
+
+  constructor(expectedItems = 1000, falsePositiveRate = 0.01) {
+    this.m = Math.max(16, Math.ceil(-(expectedItems * Math.log(falsePositiveRate)) / (Math.LN2 ** 2)));
+    this.k = Math.max(1, Math.round((this.m / expectedItems) * Math.LN2));
+    this.bits = new Uint8Array(Math.ceil(this.m / 8));
   }
-  
-  /**
-   * 哈希函数1: 简单取模
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash1(value) {
-    // 对于字符串，首先转换为数字
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    return Math.abs(numValue % this.size);
+
+  private hash1(s: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
   }
-  
-  /**
-   * 哈希函数2: 乘法散列法
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash2(value) {
-    const A = 0.6180339887; // 黄金分割比例
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    return Math.floor(this.size * ((numValue * A) % 1));
+
+  private hash2(s: string): number {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) {
+      h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;
+    }
+    return (h | 1) >>> 0;
   }
-  
-  /**
-   * 哈希函数3: 位移散列法
-   * @param {string|number} value - 要哈希的值
-   * @returns {number} 哈希结果
-   */
-  hash3(value) {
-    let numValue = typeof value === 'string' 
-      ? value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      : value;
-    let hash = numValue;
-    hash = ((hash << 5) + hash) % this.size; // 左移5位后加上原值
-    return Math.abs(hash);
-  }
-  
-  /**
-   * 获取所有哈希函数计算的索引
-   * @param {string|number} value - 要哈希的值
-   * @returns {number[]} 哈希索引数组
-   */
-  getHashIndexes(value) {
-    // 根据哈希函数数量，返回对应数量的哈希结果
-    const indexes = [];
-    if (this.numHashFunctions >= 1) indexes.push(this.hash1(value));
-    if (this.numHashFunctions >= 2) indexes.push(this.hash2(value));
-    if (this.numHashFunctions >= 3) indexes.push(this.hash3(value));
-    return indexes;
-  }
-  
-  /**
-   * 向布隆过滤器中添加元素
-   * @param {string|number} value - 要添加的元素
-   */
-  add(value) {
-    const indexes = this.getHashIndexes(value);
-    for (const index of indexes) {
-      this.bitArray[index] = 1;
+
+  add(item: string): void {
+    const h1 = this.hash1(item);
+    const h2 = this.hash2(item);
+    for (let i = 0; i < this.k; i++) {
+      const pos = (h1 + i * h2) % this.m;
+      this.bits[pos >> 3] |= 1 << (pos & 7);
     }
   }
-  
-  /**
-   * 查询元素是否可能存在于布隆过滤器中
-   * @param {string|number} value - 要查询的元素
-   * @returns {boolean} 如果返回false，元素一定不存在；如果返回true，元素可能存在
-   */
-  contains(value) {
-    const indexes = this.getHashIndexes(value);
-    for (const index of indexes) {
-      if (this.bitArray[index] === 0) {
-        return false; // 如果任何一个位为0，元素一定不存在
-      }
+
+  mightContain(item: string): boolean {
+    const h1 = this.hash1(item);
+    const h2 = this.hash2(item);
+    for (let i = 0; i < this.k; i++) {
+      const pos = (h1 + i * h2) % this.m;
+      if ((this.bits[pos >> 3] & (1 << (pos & 7))) === 0) return false;
     }
-    return true; // 所有位都为1，元素可能存在
-  }
-  
-  /**
-   * 获取布隆过滤器的当前状态信息
-   * @returns {Object} 包含当前状态的对象
-   */
-  getInfo() {
-    const setBits = this.bitArray.filter(bit => bit === 1).length;
-    const fillRatio = setBits / this.size;
-    
-    return {
-      size: this.size,
-      numHashFunctions: this.numHashFunctions,
-      setBits,
-      fillRatio,
-      // 假阳性概率估计: (1 - e^(-k*n/m))^k
-      // 其中k是哈希函数数量，n是已插入元素数量，m是位数组大小
-      // 这里我们无法确切知道插入了多少元素，所以只能根据填充率估计
-      estimatedFalsePositiveRate: Math.pow(fillRatio, this.numHashFunctions)
-    };
+    return true;
   }
 }
-
-// 使用示例
-const filter = new BloomFilter(100, 3);
-filter.add('apple');
-filter.add('banana');
-filter.add('orange');
-
-console.log(filter.contains('apple')); // true，元素存在
-console.log(filter.contains('grape')); // false，元素不存在
-console.log(filter.contains('watermelon')); // false，元素不存在
-console.log(filter.getInfo()); // 输出当前状态信息
 ```
 
 </details>
@@ -467,73 +238,48 @@ console.log(filter.getInfo()); // 输出当前状态信息
 
 ```java
 import java.util.BitSet;
-import java.util.function.Function;
 
-public class BloomFilter<T> {
-    private BitSet bitSet;
-    private int size;
-    private int numberOfHashFunctions;
-    
-    // 哈希函数数组
-    private Function<T, Integer>[] hashFunctions;
-    
-    @SuppressWarnings("unchecked")
-    public BloomFilter(int size, int numberOfHashFunctions) {
-        this.size = size;
-        this.numberOfHashFunctions = numberOfHashFunctions;
-        this.bitSet = new BitSet(size);
-        this.hashFunctions = new Function[numberOfHashFunctions];
-        
-        // 创建多个哈希函数（这里用简单方式模拟多个哈希函数）
-        for (int i = 0; i < numberOfHashFunctions; i++) {
-            final int seed = i + 1;
-            hashFunctions[i] = item -> Math.abs((item.hashCode() * seed) % size);
+public class BloomFilter {
+    private final int m;
+    private final int k;
+    private final BitSet bits;
+
+    public BloomFilter(int expectedItems, double fpRate) {
+        this.m = Math.max(16, (int) Math.ceil(-(expectedItems * Math.log(fpRate)) / (Math.log(2) * Math.log(2))));
+        this.k = Math.max(1, (int) Math.round(((double) m / expectedItems) * Math.log(2)));
+        this.bits = new BitSet(m);
+    }
+
+    private int hash1(String s) {
+        int h = 0x811c9dc5;
+        for (int i = 0; i < s.length(); i++) {
+            h ^= s.charAt(i);
+            h *= 16777619;
+        }
+        return h & 0x7fffffff;
+    }
+
+    private int hash2(String s) {
+        int h = 5381;
+        for (int i = 0; i < s.length(); i++) h = h * 33 ^ s.charAt(i);
+        return (h & 0x7fffffff) | 1;
+    }
+
+    public void add(String item) {
+        int h1 = hash1(item), h2 = hash2(item);
+        for (int i = 0; i < k; i++) {
+            int pos = Math.floorMod(h1 + (long) i * h2, m);
+            bits.set(pos);
         }
     }
-    
-    // 添加元素
-    public void add(T item) {
-        for (Function<T, Integer> hashFunction : hashFunctions) {
-            int hash = hashFunction.apply(item);
-            bitSet.set(hash);
+
+    public boolean mightContain(String item) {
+        int h1 = hash1(item), h2 = hash2(item);
+        for (int i = 0; i < k; i++) {
+            int pos = Math.floorMod(h1 + (long) i * h2, m);
+            if (!bits.get(pos)) return false;
         }
-    }
-    
-    // 查询元素
-    public boolean mightContain(T item) {
-        for (Function<T, Integer> hashFunction : hashFunctions) {
-            int hash = hashFunction.apply(item);
-            if (!bitSet.get(hash)) {
-                return false; // 如果有一个位是0，则元素一定不存在
-            }
-        }
-        return true; // 所有位都是1，元素可能存在
-    }
-    
-    // 获取当前设置为1的位的数量
-    public int getBitCount() {
-        return bitSet.cardinality();
-    }
-    
-    // 清空过滤器
-    public void clear() {
-        bitSet.clear();
-    }
-    
-    // 示例使用
-    public static void main(String[] args) {
-        // 创建一个大小为1000，使用3个哈希函数的布隆过滤器
-        BloomFilter<String> filter = new BloomFilter<>(1000, 3);
-        
-        // 添加元素
-        filter.add("apple");
-        filter.add("banana");
-        filter.add("orange");
-        
-        // 测试元素是否存在
-        System.out.println("apple 可能存在: " + filter.mightContain("apple"));    // 应该返回 true
-        System.out.println("banana 可能存在: " + filter.mightContain("banana"));  // 应该返回 true
-        System.out.println("grape 可能存在: " + filter.mightContain("grape"));    // 很可能返回 false
+        return true;
     }
 }
 ```
@@ -544,73 +290,51 @@ public class BloomFilter<T> {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
-#include <vector>
+#include <cmath>
+#include <cstdint>
 #include <string>
-#include <functional>
+#include <vector>
 
 class BloomFilter {
-private:
-    std::vector<bool> bitArray;
-    int size;
-    int hashCount;
+    size_t m, k;
+    std::vector<uint8_t> bits;
 
-    // 简单的哈希函数生成器
-    size_t hash(const std::string& item, int seed) const {
-        std::hash<std::string> hasher;
-        size_t h = hasher(item);
-        
-        // 混合哈希值和种子
-        h ^= seed + 0x9e3779b9 + (h << 6) + (h >> 2);
-        return h % size;
+    static uint32_t hash1(const std::string& s) {
+        uint32_t h = 2166136261u;
+        for (unsigned char c : s) { h ^= c; h *= 16777619u; }
+        return h;
+    }
+
+    static uint32_t hash2(const std::string& s) {
+        uint32_t h = 5381u;
+        for (unsigned char c : s) h = (h * 33u) ^ c;
+        return h | 1u;
     }
 
 public:
-    BloomFilter(int size, int hashCount) : size(size), hashCount(hashCount) {
-        bitArray.resize(size, false);
+    BloomFilter(size_t expectedItems = 1000, double fpRate = 0.01) {
+        m = std::max<size_t>(16, static_cast<size_t>(std::ceil(-(expectedItems * std::log(fpRate)) / (std::log(2.0) * std::log(2.0)))));
+        k = std::max<size_t>(1, static_cast<size_t>(std::llround((static_cast<double>(m) / expectedItems) * std::log(2.0))));
+        bits.assign((m + 7) / 8, 0);
     }
 
-    // 添加元素
     void add(const std::string& item) {
-        for (int i = 0; i < hashCount; i++) {
-            size_t position = hash(item, i);
-            bitArray[position] = true;
+        uint64_t h1 = hash1(item), h2 = hash2(item);
+        for (size_t i = 0; i < k; ++i) {
+            size_t pos = static_cast<size_t>((h1 + i * h2) % m);
+            bits[pos >> 3] |= static_cast<uint8_t>(1u << (pos & 7));
         }
     }
 
-    // 查询元素
     bool mightContain(const std::string& item) const {
-        for (int i = 0; i < hashCount; i++) {
-            size_t position = hash(item, i);
-            if (!bitArray[position]) {
-                return false; // 如果有一个位是0，则元素一定不存在
-            }
+        uint64_t h1 = hash1(item), h2 = hash2(item);
+        for (size_t i = 0; i < k; ++i) {
+            size_t pos = static_cast<size_t>((h1 + i * h2) % m);
+            if ((bits[pos >> 3] & (1u << (pos & 7))) == 0) return false;
         }
-        return true; // 所有位都是1，元素可能存在
-    }
-
-    // 清空过滤器
-    void clear() {
-        std::fill(bitArray.begin(), bitArray.end(), false);
+        return true;
     }
 };
-
-int main() {
-    // 创建一个大小为1000，使用3个哈希函数的布隆过滤器
-    BloomFilter filter(1000, 3);
-    
-    // 添加元素
-    filter.add("apple");
-    filter.add("banana");
-    filter.add("orange");
-    
-    // 测试元素是否存在
-    std::cout << "apple 可能存在: " << (filter.mightContain("apple") ? "true" : "false") << std::endl;    // 应该返回 true
-    std::cout << "banana 可能存在: " << (filter.mightContain("banana") ? "true" : "false") << std::endl;  // 应该返回 true
-    std::cout << "grape 可能存在: " << (filter.mightContain("grape") ? "true" : "false") << std::endl;    // 很可能返回 false
-    
-    return 0;
-}
 ```
 
 </details>
@@ -622,102 +346,87 @@ int main() {
 package main
 
 import (
-    "fmt"
-    "hash/fnv"
-    "math"
+	"hash/fnv"
+	"math"
 )
 
-// BloomFilter 布隆过滤器结构
 type BloomFilter struct {
-    bitArray  []bool
-    size      int
-    hashCount int
+	m    uint64
+	k    uint64
+	bits []byte
 }
 
-// NewBloomFilter 创建一个新的布隆过滤器
-func NewBloomFilter(size, hashCount int) *BloomFilter {
-    return &BloomFilter{
-        bitArray:  make([]bool, size),
-        size:      size,
-        hashCount: hashCount,
-    }
+func NewBloomFilter(expected int, fpRate float64) *BloomFilter {
+	m := uint64(math.Max(16, math.Ceil(-float64(expected)*math.Log(fpRate)/(math.Ln2*math.Ln2))))
+	k := uint64(math.Max(1, math.Round(float64(m)/float64(expected)*math.Ln2)))
+	return &BloomFilter{m: m, k: k, bits: make([]byte, (m+7)/8)}
 }
 
-// 生成哈希值
-func (bf *BloomFilter) hash(item string, seed int) int {
-    h := fnv.New32a()
-    h.Write([]byte(item))
-    h.Write([]byte{byte(seed)})
-    return int(h.Sum32()) % bf.size
+func bloomHashes(item string) (uint64, uint64) {
+	h1 := fnv.New64a()
+	h1.Write([]byte(item))
+	h2 := fnv.New64()
+	h2.Write([]byte(item))
+	return h1.Sum64(), h2.Sum64() | 1
 }
 
-// Add 添加元素到布隆过滤器
 func (bf *BloomFilter) Add(item string) {
-    for i := 0; i < bf.hashCount; i++ {
-        position := bf.hash(item, i)
-        bf.bitArray[position] = true
-    }
+	h1, h2 := bloomHashes(item)
+	for i := uint64(0); i < bf.k; i++ {
+		pos := (h1 + i*h2) % bf.m
+		bf.bits[pos>>3] |= 1 << (pos & 7)
+	}
 }
 
-// MightContain 检查元素是否可能在集合中
 func (bf *BloomFilter) MightContain(item string) bool {
-    for i := 0; i < bf.hashCount; i++ {
-        position := bf.hash(item, i)
-        if !bf.bitArray[position] {
-            return false // 如果有一个位是0，则元素一定不存在
-        }
-    }
-    return true // 所有位都是1，元素可能存在
-}
-
-// Clear 清空过滤器
-func (bf *BloomFilter) Clear() {
-    bf.bitArray = make([]bool, bf.size)
-}
-
-func main() {
-    // 创建一个大小为1000，使用3个哈希函数的布隆过滤器
-    filter := NewBloomFilter(1000, 3)
-    
-    // 添加元素
-    filter.Add("apple")
-    filter.Add("banana")
-    filter.Add("orange")
-    
-    // 测试元素是否存在
-    fmt.Printf("apple 可能存在: %t\n", filter.MightContain("apple"))    // 应该返回 true
-    fmt.Printf("banana 可能存在: %t\n", filter.MightContain("banana"))  // 应该返回 true
-    fmt.Printf("grape 可能存在: %t\n", filter.MightContain("grape"))    // 很可能返回 false
+	h1, h2 := bloomHashes(item)
+	for i := uint64(0); i < bf.k; i++ {
+		pos := (h1 + i*h2) % bf.m
+		if bf.bits[pos>>3]&(1<<(pos&7)) == 0 {
+			return false
+		}
+	}
+	return true
 }
 ```
 
 </details>
 
+
+## Deletion-Capable Variants & What to Learn Next
+
+When workloads require deletion or unbounded growth, reach for **Counting Bloom Filters** (4-bit counters per slot, 4× memory), **Cuckoo Filters** (storing compact fingerprints for native deletion and high space efficiency), or **Scalable Bloom Filters** (chaining larger bit layers dynamically, as in `RedisBloom`).
+
+Continue by sharpening [Bit Manipulation](https://algo.codefather.cn/en/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and then diving into the two flagship cache-eviction designs: [LRU Cache](https://algo.codefather.cn/en/data/hash/lruCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [LFU Cache](https://algo.codefather.cn/en/data/hash/lfuCache?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#705 Design HashSet](https://leetcode.com/problems/design-hashset/) (Easy)
+- [#217 Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) (Easy)
+- [#287 Find the Duplicate Number](https://leetcode.com/problems/find-the-duplicate-number/) (Medium)
+- [#128 Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Bloom Filter?**
+**Q: How do you keep a Bloom Filter synchronized when database records are added or deleted?**
 
-Bloom Filter operates in O(k) time and O(m bits) space.
+Stream newly inserted IDs into the filter via CDC/Binlog or message queues. For deletes, either rely on short-TTL null caching in Redis, periodically rebuild and atomically swap a fresh filter offline, or switch to a Cuckoo Filter.
 
-**Q: What is the fastest way for beginners to master Bloom Filter?**
+**Q: Does adding more hash functions k always lower a Bloom Filter's false-positive rate?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+No! Too few hashes leave weak fingerprints, while too many hashes saturate the bit array with 1s too quickly and burn CPU. The sweet spot k = (m / n) ln 2 balances the array near 50% ones.
 
-**Q: When should I choose Bloom Filter over alternatives?**
+**Q: What is the difference between a Bloom Filter and a regular BitMap (BitSet)?**
 
-Bit array + k hash functions guaranteeing zero false negatives in tiny RAM — stops Redis cache penetration. Inside Hashing & Caching workflows, reach for Bloom Filter whenever you see 布隆过滤器, Bloom Filter, bloomFilter requirements or when a brute-force solution hits latency or timeout limits.
+A BitMap maps dense integer IDs 1-to-1 with zero false positives and native deletes, but blows up on sparse 64-bit IDs or strings. A Bloom Filter hashes arbitrary keys into a compact bit array at the cost of small false positives.
 
-**Q: What are the most common interview pitfalls with Bloom Filter?**
+**Q: How do production teams deploy Bloom Filters with Redis—do you write one from scratch?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Teams typically use the official RedisBloom module (BF.ADD / BF.EXISTS), Redisson RBloomFilter, or Guava BloomFilter in-process—understanding the math ensures you size capacity and error rates properly.
 
-**Q: Where is Bloom Filter actually used in real-world software engineering?**
+**Q: What advantages does a Cuckoo Filter offer over a standard Bloom Filter?**
 
-As a core building block of Hashing & Caching, Bloom Filter powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Bloom Filter?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Hashing & Caching, then test your selection intuition in our Comparisons and Hot 100 sections.
+Cuckoo Filters store compact fingerprints across two candidate buckets, supporting safe deletion, constant 2-bucket cache lookups, and better space efficiency below ~3% FP—though insertions can fail if the table approaches saturation.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

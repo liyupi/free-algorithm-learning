@@ -1,119 +1,102 @@
 # Bellman-Ford Algorithm (Bellman-Ford 算法)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/graph/bellmanFord?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Bellman-Ford Algorithm — Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes. It runs in O(VE) time and O(V) space, making it a staple technique for coding interviews and production systems.
+The Bellman-Ford Algorithm computes single-source shortest paths even when edges carry negative weights by relaxing every edge in the graph up to V - 1 rounds, running in O(VE) time and O(V) space directly on a flat edge list with zero priority queue needed.
+
+Where Dijkstra breaks on negative edges, Bellman-Ford handles arbitrary negative weights safely, detects reachable negative-weight cycles on a V-th verification pass, and solves K-stop constrained routing by capping rounds at K + 1 with a cloned previous-round snapshot.
+
+Distance-vector network routing (RIP), cross-currency arbitrage cycle detection, K-stop airline fare engines, and hardware timing constraint solvers all rely on Bellman-Ford. The #1 intuition for beginners is that round k locks in the optimal shortest path using at most k edges, so any V-vertex graph without negative cycles must converge within V - 1 rounds.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Graph Algorithms | `O(VE)` | `O(V)` | `O(VE)` |
 
-## When Negative Edges Break Dijkstra
+![Bellman-Ford Algorithm Whiteboard Diagram](../../../../assets/whiteboard/bellmanFord-en.jpg)
 
-Suppose Yupi is playing a space trading game across four planets `A, B, C, D` with directed routes `A -> B (2)`, `A -> C (5)`, `C -> B (-4)`, and `B -> D (3)`, where `-4` represents a fuel subsidy.
+## Understanding Negative Weights Through Rebates and Arbitrage
 
-Standard Dijkstra fails right here. Starting at `A`, it sees `B = 2` is cheaper than `C = 5`, permanently locks `B = 2`, and sets `D = 5`. When it later discovers `A -> C -> B` costs `5 - 4 = 1`, locked nodes cannot revise their distances, leaving `D` stuck at 5 instead of the true shortest cost 4.
+Imagine two real-world scenarios where "going farther" actually lowers your total cost. In airline promotions, a subsidized connecting leg might rebate more credit than its fare, creating a **negative edge weight**. Even more dramatically, in currency exchange, converting USD -> EUR -> JPY -> USD yields an arbitrage profit whenever the product of exchange rates exceeds `1`. Taking `-ln(rate)` for every edge transforms a product greater than `1` into a **negative-weight cycle** whose sum is strictly less than `0`!
 
-## Relaxing Every Edge in Rounds
+[Dijkstra's Algorithm](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) collapses immediately in either scenario because locking the closest vertex assumes no negative shortcut can ever appear later. That is where **Bellman-Ford** shines.
 
-**Bellman-Ford** never locks nodes greedily. Instead, it patiently sweeps through **every edge** up to $V - 1$ times, relaxing `u -> v` whenever `dist[u] + w < dist[v]`.
+## Why Exactly $V - 1$ Full Edge Relaxation Rounds Suffice
 
-Why $V - 1$ rounds? Any simple path without cycles among $V$ vertices contains at most $V - 1$ edges. Each full pass guarantees shortest paths propagate by at least one additional hop.
+Bellman-Ford requires no priority queue at all—it runs straight over a flat [Edge List](https://algo.codefather.cn/en/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning). Initialize `dist[start] = 0` and `∞` elsewhere, then sweep through all $E$ edges relaxing every edge `(u -> v, w)` for up to $V - 1$ rounds.
 
-## Hand-Tracing Four Planets
+![Any simple shortest path on V vertices uses at most V - 1 edges; any update on round V proves a repeated vertex along a negative cycle](../../../../assets/whiteboard/bellmanFord-v-minus-1-negcycle-en.jpg)
 
-Run Bellman-Ford on edges ordered `B -> D (3)`, `C -> B (-4)`, `A -> C (5)`, `A -> B (2)`, starting from `dist = [0, ∞, ∞, ∞]`.
+Why specifically $V - 1$ rounds? In any $V$-vertex graph with **no reachable negative-weight cycle**, every shortest path is a simple path visiting each vertex at most once, so it contains **at most $V - 1$ edges**. By induction (just like dynamic programming over edge count), round $k$ guarantees the optimal shortest distance using at most $k$ edges—so $V - 1$ rounds lock in every reachable shortest distance.
 
-| Round | Key Relaxations | `dist` (A, B, C, D) |
+Now run **one extra $V$-th verification sweep**. If any reachable edge can still decrease `dist[v]`, a path of $V$ edges beat every simple path. By the Pigeonhole Principle, a $V$-edge walk repeats a vertex, proving a reachable **negative-weight cycle** exists! Adding an **early-stop flag** (`if (!updated) break`) also exits immediately whenever distances settle early.
+
+| Dimension | Performance / Behavior | Why |
 | --- | --- | --- |
-| Init | Set source `A = 0` | `0, ∞, ∞, ∞` |
-| Round 1 | `A -> C` sets `C = 5`; `A -> B` sets `B = 2` | `0, 2, 5, ∞` |
-| Round 2 | `B -> D` sets `D = 5`; `C -> B` shrinks `B` to `1` | `0, 1, 5, 5` |
-| Round 3 | `B -> D` propagates `B = 1` to set `D = 4` | `0, 1, 5, 4` |
+| Worst-Case Time | $O(VE)$ | Up to $V - 1$ passes scanning all $E$ edges |
+| Best-Case Time | $O(E)$ | Early exit stops as soon as one full sweep makes zero updates |
+| Space Complexity | $O(V)$ | Only the 1D `dist` array (plus one `prev` copy for K-stop routing) |
+| Negative Edge Weights | Fully supported | Never locks nodes prematurely |
+| Negative Cycle Detection | Built-in | Any relaxation on round $V$ proves a reachable negative cycle |
 
-Now run one extra verification pass (round $V$). If **any** edge can still shrink a distance, a reachable **negative-weight cycle** must exist. Here round 4 changes nothing, confirming valid shortest distances `[0, 1, 5, 4]`. Total cost is $O(VE)$ time and $O(V)$ space.
+## Step-by-Step Trace of Negative-Weight Relaxation and Cycle Detection
 
-## When to Reach for Bellman-Ford
+Trace a 4-vertex graph (`V = 4`) with edges `(0->1, 4)`, `(0->2, 5)`, `(1->2, -3)`, `(2->3, 2)`, `(3->1, 1)` from source `0`:
 
-Choose Bellman-Ford whenever edges can be negative, when you need negative-cycle detection (such as currency arbitrage), or when paths are capped at $K$ stops (just run $K + 1$ rounds).
+| Round | Effective Relaxations Triggered | `dist [0, 1, 2, 3]` | Updated? |
+| --- | --- | --- | --- |
+| Init | Only source `0` known | `[0, ∞, ∞, ∞]` | — |
+| Round 1 | `0->1` sets `1=4`; `0->2` sets `2=5`; `1->2` lowers `2=1`; `2->3` sets `3=3` | `[0, 4, 1, 3]` | Yes |
+| Round 2 | All 5 edges checked; zero improvements | `[0, 4, 1, 3]` | No → early `break`! |
 
-## Pitfalls to Watch For
+Now flip edge `3 -> 1` from `+1` to `-2`, creating cycle `1 -> 2 -> 3 -> 1` with total weight `-3 + 2 - 2 = -3 < 0`. Rounds 1, 2, and 3 keep pulling `dist[1..3]` downward (`[0, 1, 1, 3]` → `[0, -2, -2, 0]` → `[0, -5, -5, -3]`), and on the 4th verification pass edge `1 -> 2 (-3)` drops `dist[2]` again to `-8`, flagging the negative cycle immediately!
 
-Break early whenever a round makes zero updates. Always check `dist[u] !== Infinity` before relaxing so `INF + negativeWeight` cannot corrupt unreachable nodes. And on "at most $K$ stops" problems, read from a frozen copy of the previous round's `dist` array so updates cannot chain multiple hops inside a single round.
+## Four Real-World Engineering Applications of Bellman-Ford
 
-## Multi-Language Implementations
+Distance-vector routing protocols such as **RIP** (and core concepts in BGP) run distributed Bellman-Ford: routers never need a global map, exchanging distance tables with immediate neighbors until routes converge automatically.
+
+Currency and crypto arbitrage scanners weight exchange pairs by `-ln(rate)` and run Bellman-Ford periodically; any relaxation on pass $V$ plus parent backtracking pinpoints a profitable arbitrage cycle.
+
+Flight-search and freight engines answering **"cheapest itinerary with at most K layovers"** (LC 787) cap Bellman-Ford at `K + 1` rounds with a previous-round snapshot array.
+
+Chip timing analysis (VLSI static timing) and scheduling engines encode difference constraints $x_v - x_u \le w$ as weighted directed edges $u \to v$: running Bellman-Ford finds valid schedules or proves constraints are unsatisfiable via a negative cycle.
+
+## Comparing Bellman-Ford, Dijkstra, and SPFA
+
+Pick [Dijkstra](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) whenever all edge weights are non-negative—its $O((V + E) \log V)$ is fast and immune to worst-case graphs. Choose **Bellman-Ford** whenever negative edges, negative-cycle detection, or K-stop limits appear (see [Dijkstra vs. Bellman-Ford](https://algo.codefather.cn/en/compare/dijkstra-vs-bellman-ford?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)). On sparse negative-weight graphs like min-cost max-flow residual networks, [SPFA](https://algo.codefather.cn/en/algorithms/graph/spfa?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) often cuts average work down to $O(kE)$, though its worst case remains $O(VE)$.
+
+## Build Standard Negative-Cycle Bellman-Ford, Then K-Stop Snapshot Routing
+
+Let's code both essential variants across 6 languages.
+
+### 1. Standard Bellman-Ford With Early Stop & Negative-Cycle Detection
+
+Always guard `if (dist[u] === Infinity) continue` before testing `dist[u] + w < dist[v]` so unreachable vertices never propagate bogus values or trigger integer overflow in Java/C++.
+
+#### 💻 Standard Bellman-Ford With Early Stop & Negative-Cycle Detection
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-class BellmanFord:
-    # 图类
-    class Graph:
-        def __init__(self, V, E):
-            self.V = V  # 顶点数
-            self.E = E  # 边数
-            self.edges = []  # 边列表
-        
-        # 添加边
-        def add_edge(self, src, dest, weight):
-            self.edges.append((src, dest, weight))
-        
-        # Bellman-Ford算法实现
-        def bellman_ford(self, src):
-            # 初始化距离数组和前驱数组
-            dist = [float('inf')] * self.V
-            prev = [-1] * self.V
-            
-            # 初始化
-            dist[src] = 0
-            
-            # 松弛操作，V-1次
-            for i in range(1, self.V):
-                for edge in self.edges:
-                    u, v, weight = edge
-                    
-                    # 如果u可达且可以通过u到v的路径更新v的距离
-                    if dist[u] != float('inf') and dist[u] + weight < dist[v]:
-                        dist[v] = dist[u] + weight
-                        prev[v] = u
-            
-            # 检测负权环
-            has_negative_cycle = False
-            for edge in self.edges:
-                u, v, weight = edge
-                
-                # 如果仍然可以更新，说明有负权环
-                if dist[u] != float('inf') and dist[u] + weight < dist[v]:
-                    has_negative_cycle = True
-                    print("图中存在负权环，不存在最短路径。")
-                    break
-            
-            # 如果没有负权环，打印结果
-            if not has_negative_cycle:
-                self.print_solution(dist, prev, src)
-        
-        # 打印解决方案
-        def print_solution(self, dist, prev, src):
-            print(f"从顶点 {src} 到其他顶点的最短距离：")
-            for i in range(self.V):
-                if dist[i] == float('inf'):
-                    print(f"{i} : 不可达")
-                else:
-                    print(f"{i} : {dist[i]}")
-                    
-                    # 打印路径
-                    print("  路径: ", end="")
-                    self.print_path(prev, i)
-                    print()
-        
-        # 递归打印路径
-        def print_path(self, prev, vertex):
-            if vertex == -1:
-                return
-            
-            self.print_path(prev, prev[vertex])
-            print(vertex, end=" ")
+def bellman_ford(
+    n: int, edges: list[tuple[int, int, int]], start: int
+) -> tuple[list[float], bool]:
+    dist = [float("inf")] * n
+    dist[start] = 0
+
+    for _ in range(n - 1):
+        updated = False
+        for u, v, w in edges:
+            if dist[u] != float("inf") and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                updated = True
+        if not updated:
+            break
+
+    for u, v, w in edges:
+        if dist[u] != float("inf") and dist[u] + w < dist[v]:
+            return dist, True
+    return dist, False
 ```
 
 </details>
@@ -122,73 +105,58 @@ class BellmanFord:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-function bellmanFord(graph, startNode) {
-  // 获取所有顶点和边
-  const vertices = new Set();
-  const edges = [];
-  
-  // 提取所有顶点和边
-  for (const source in graph) {
-    vertices.add(parseInt(source));
-    for (const target in graph[source]) {
-      vertices.add(parseInt(target));
-      edges.push([parseInt(source), parseInt(target), graph[source][target]]);
-    }
-  }
-  
-  // 初始化距离和前驱
-  const distances = {};
-  const previous = {};
-  
-  // 所有顶点距离初始化为无穷大
-  vertices.forEach(vertex => {
-    distances[vertex] = Infinity;
-    previous[vertex] = null;
-  });
-  
-  // 起点距离为0
-  distances[startNode] = 0;
-  
-  // 主循环：进行|V|-1次迭代
-  for (let i = 0; i < vertices.size - 1; i++) {
-    let relaxed = false; // 标记本轮是否有松弛操作
-    
-    // 对每条边进行松弛操作
-    for (const [source, target, weight] of edges) {
-      // 只有源顶点可达时才考虑松弛
-      if (distances[source] !== Infinity) {
-        const newDistance = distances[source] + weight;
-        
-        // 如果找到更短路径则更新
-        if (newDistance < distances[target]) {
-          distances[target] = newDistance;
-          previous[target] = source;
-          relaxed = true;
-        }
+function bellmanFord(n, edges, start) {
+  const dist = new Array(n).fill(Infinity);
+  dist[start] = 0;
+
+  // 1) 最多松弛 n - 1 轮，配合提前终止标志省去无效扫描
+  for (let round = 0; round < n - 1; round++) {
+    let updated = false;
+    for (const [u, v, w] of edges) {
+      if (dist[u] !== Infinity && dist[u] + w < dist[v]) {
+        dist[v] = dist[u] + w;
+        updated = true;
       }
     }
-    
-    // 如果本轮没有松弛操作，提前结束
-    if (!relaxed) break;
+    if (!updated) break;
   }
-  
-  // 检测负权环
+
+  // 2) 第 n 轮验证：若仍有可达边可松弛，证明存在负权环
   let hasNegativeCycle = false;
-  
-  for (const [source, target, weight] of edges) {
-    if (distances[source] !== Infinity && 
-        distances[source] + weight < distances[target]) {
+  for (const [u, v, w] of edges) {
+    if (dist[u] !== Infinity && dist[u] + w < dist[v]) {
       hasNegativeCycle = true;
       break;
     }
   }
-  
-  return {
-    distances,
-    previous,
-    hasNegativeCycle
-  };
+  return { dist, hasNegativeCycle };
 }
+
+// 运行演示与自测
+const normalNegEdges = [
+  [0, 1, 4],
+  [0, 2, 5],
+  [1, 2, -3],
+  [2, 3, 2],
+  [3, 1, 1],
+];
+const cycleEdges = [
+  [0, 1, 4],
+  [0, 2, 5],
+  [1, 2, -3],
+  [2, 3, 2],
+  [3, 1, -2], // 环 1 -> 2 -> 3 -> 1 总权 = -3 < 0
+];
+
+const r1 = bellmanFord(4, normalNegEdges, 0);
+const r2 = bellmanFord(4, cycleEdges, 0);
+console.log("含负边无负环:", r1);
+console.log("含负权环检测:", r2);
+const ok =
+  !r1.hasNegativeCycle &&
+  r1.dist.join(",") === "0,4,1,3" &&
+  r2.hasNegativeCycle === true;
+console.log(ok ? "✅ 标准 Bellman-Ford 与负环检测自测通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -197,73 +165,36 @@ function bellmanFord(graph, startNode) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Bellman-Ford Algorithm
-function bellmanFord(graph, startNode) {
-  // 获取所有顶点和边
-  const vertices = new Set();
-  const edges = [];
-  
-  // 提取所有顶点和边
-  for (const source in graph) {
-    vertices.add(parseInt(source));
-    for (const target in graph[source]) {
-      vertices.add(parseInt(target));
-      edges.push([parseInt(source), parseInt(target), graph[source][target]]);
-    }
-  }
-  
-  // 初始化距离和前驱
-  const distances = {};
-  const previous = {};
-  
-  // 所有顶点距离初始化为无穷大
-  vertices.forEach(vertex => {
-    distances[vertex] = Infinity;
-    previous[vertex] = null;
-  });
-  
-  // 起点距离为0
-  distances[startNode] = 0;
-  
-  // 主循环：进行|V|-1次迭代
-  for (let i = 0; i < vertices.size - 1; i++) {
-    let relaxed = false; // 标记本轮是否有松弛操作
-    
-    // 对每条边进行松弛操作
-    for (const [source, target, weight] of edges) {
-      // 只有源顶点可达时才考虑松弛
-      if (distances[source] !== Infinity) {
-        const newDistance = distances[source] + weight;
-        
-        // 如果找到更短路径则更新
-        if (newDistance < distances[target]) {
-          distances[target] = newDistance;
-          previous[target] = source;
-          relaxed = true;
-        }
+export interface BellmanFordResult {
+  dist: number[];
+  hasNegativeCycle: boolean;
+}
+
+export function bellmanFord(
+  n: number,
+  edges: [number, number, number][],
+  start: number
+): BellmanFordResult {
+  const dist = new Array<number>(n).fill(Infinity);
+  dist[start] = 0;
+
+  for (let round = 0; round < n - 1; round++) {
+    let updated = false;
+    for (const [u, v, w] of edges) {
+      if (dist[u] !== Infinity && dist[u] + w < dist[v]) {
+        dist[v] = dist[u] + w;
+        updated = true;
       }
     }
-    
-    // 如果本轮没有松弛操作，提前结束
-    if (!relaxed) break;
+    if (!updated) break;
   }
-  
-  // 检测负权环
-  let hasNegativeCycle = false;
-  
-  for (const [source, target, weight] of edges) {
-    if (distances[source] !== Infinity && 
-        distances[source] + weight < distances[target]) {
-      hasNegativeCycle = true;
-      break;
+
+  for (const [u, v, w] of edges) {
+    if (dist[u] !== Infinity && dist[u] + w < dist[v]) {
+      return { dist, hasNegativeCycle: true };
     }
   }
-  
-  return {
-    distances,
-    previous,
-    hasNegativeCycle
-  };
+  return { dist, hasNegativeCycle: false };
 }
 ```
 
@@ -276,108 +207,31 @@ function bellmanFord(graph, startNode) {
 import java.util.*;
 
 public class BellmanFord {
-    // 边类
-    static class Edge {
-        int src, dest, weight;
-        
-        public Edge(int src, int dest, int weight) {
-            this.src = src;
-            this.dest = dest;
-            this.weight = weight;
-        }
-    }
-    
-    // 图类
-    static class Graph {
-        int V, E; // 顶点数和边数
-        List<Edge> edges; // 边列表
-        
-        public Graph(int V, int E) {
-            this.V = V;
-            this.E = E;
-            edges = new ArrayList<>();
-        }
-        
-        // 添加边
-        public void addEdge(int src, int dest, int weight) {
-            edges.add(new Edge(src, dest, weight));
-        }
-        
-        // Bellman-Ford算法实现
-        public void bellmanFord(int src) {
-            // 初始化距离数组和前驱数组
-            int[] dist = new int[V];
-            int[] prev = new int[V];
-            
-            // 初始化
-            for (int i = 0; i < V; i++) {
-                dist[i] = Integer.MAX_VALUE;
-                prev[i] = -1;
-            }
-            dist[src] = 0;
-            
-            // 松弛操作，V-1次
-            for (int i = 1; i < V; i++) {
-                for (Edge edge : edges) {
-                    int u = edge.src;
-                    int v = edge.dest;
-                    int weight = edge.weight;
-                    
-                    // 如果u可达且可以通过u到v的路径更新v的距离
-                    if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
-                        dist[v] = dist[u] + weight;
-                        prev[v] = u;
-                    }
+    public static long[] shortestPaths(int n, int[][] edges, int start) {
+        long INF = Long.MAX_VALUE / 4;
+        long[] dist = new long[n];
+        Arrays.fill(dist, INF);
+        dist[start] = 0;
+
+        for (int round = 0; round < n - 1; round++) {
+            boolean updated = false;
+            for (int[] e : edges) {
+                int u = e[0], v = e[1], w = e[2];
+                if (dist[u] != INF && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    updated = true;
                 }
             }
-            
-            // 检测负权环
-            boolean hasNegativeCycle = false;
-            for (Edge edge : edges) {
-                int u = edge.src;
-                int v = edge.dest;
-                int weight = edge.weight;
-                
-                // 如果仍然可以更新，说明有负权环
-                if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
-                    hasNegativeCycle = true;
-                    System.out.println("图中存在负权环，不存在最短路径。");
-                    break;
-                }
-            }
-            
-            // 如果没有负权环，打印结果
-            if (!hasNegativeCycle) {
-                printSolution(dist, prev, src);
+            if (!updated) break;
+        }
+
+        for (int[] e : edges) {
+            int u = e[0], v = e[1], w = e[2];
+            if (dist[u] != INF && dist[u] + w < dist[v]) {
+                return null; // 检测到起点可达负权环
             }
         }
-        
-        // 打印解决方案
-        private void printSolution(int[] dist, int[] prev, int src) {
-            System.out.println("从顶点 " + src + " 到其他顶点的最短距离：");
-            for (int i = 0; i < V; i++) {
-                if (dist[i] == Integer.MAX_VALUE) {
-                    System.out.println(i + " : 不可达");
-                } else {
-                    System.out.println(i + " : " + dist[i]);
-                    
-                    // 打印路径
-                    System.out.print("  路径: ");
-                    printPath(prev, i);
-                    System.out.println();
-                }
-            }
-        }
-        
-        // 递归打印路径
-        private void printPath(int[] prev, int vertex) {
-            if (vertex == -1) {
-                return;
-            }
-            
-            printPath(prev, prev[vertex]);
-            System.out.print(vertex + " ");
-        }
+        return dist;
     }
 }
 ```
@@ -388,103 +242,35 @@ public class BellmanFord {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <limits>
+#include <tuple>
+#include <utility>
 #include <vector>
-#include <climits>
 
-// 边类
-struct Edge {
-    int src, dest, weight;
-    
-    Edge(int s, int d, int w) : src(s), dest(d), weight(w) {}
-};
+std::pair<std::vector<long long>, bool> bellmanFord(
+    int n, const std::vector<std::tuple<int, int, int>>& edges, int start) {
+    const long long INF = std::numeric_limits<long long>::max() / 4;
+    std::vector<long long> dist(n, INF);
+    dist[start] = 0;
 
-// 图类
-class Graph {
-private:
-    int V, E; // 顶点数和边数
-    std::vector<Edge> edges; // 边列表
-    
-    // 递归打印路径
-    void printPath(const std::vector<int>& prev, int vertex) {
-        if (vertex == -1) {
-            return;
-        }
-        
-        printPath(prev, prev[vertex]);
-        std::cout << vertex << " ";
-    }
-    
-    // 打印解决方案
-    void printSolution(const std::vector<int>& dist, const std::vector<int>& prev, int src) {
-        std::cout << "从顶点 " << src << " 到其他顶点的最短距离：" << std::endl;
-        for (int i = 0; i < V; i++) {
-            if (dist[i] == INT_MAX) {
-                std::cout << i << " : 不可达" << std::endl;
-            } else {
-                std::cout << i << " : " << dist[i] << std::endl;
-                
-                // 打印路径
-                std::cout << "  路径: ";
-                printPath(prev, i);
-                std::cout << std::endl;
+    for (int round = 0; round < n - 1; ++round) {
+        bool updated = false;
+        for (auto [u, v, w] : edges) {
+            if (dist[u] != INF && dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                updated = true;
             }
         }
+        if (!updated) break;
     }
-    
-public:
-    Graph(int V, int E) : V(V), E(E) {}
-    
-    // 添加边
-    void addEdge(int src, int dest, int weight) {
-        edges.push_back(Edge(src, dest, weight));
-    }
-    
-    // Bellman-Ford算法实现
-    void bellmanFord(int src) {
-        // 初始化距离数组和前驱数组
-        std::vector<int> dist(V, INT_MAX);
-        std::vector<int> prev(V, -1);
-        
-        // 初始化
-        dist[src] = 0;
-        
-        // 松弛操作，V-1次
-        for (int i = 1; i < V; i++) {
-            for (const Edge& edge : edges) {
-                int u = edge.src;
-                int v = edge.dest;
-                int weight = edge.weight;
-                
-                // 如果u可达且可以通过u到v的路径更新v的距离
-                if (dist[u] != INT_MAX && dist[u] + weight < dist[v]) {
-                    dist[v] = dist[u] + weight;
-                    prev[v] = u;
-                }
-            }
-        }
-        
-        // 检测负权环
-        bool hasNegativeCycle = false;
-        for (const Edge& edge : edges) {
-            int u = edge.src;
-            int v = edge.dest;
-            int weight = edge.weight;
-            
-            // 如果仍然可以更新，说明有负权环
-            if (dist[u] != INT_MAX && dist[u] + weight < dist[v]) {
-                hasNegativeCycle = true;
-                std::cout << "图中存在负权环，不存在最短路径。" << std::endl;
-                break;
-            }
-        }
-        
-        // 如果没有负权环，打印结果
-        if (!hasNegativeCycle) {
-            printSolution(dist, prev, src);
+
+    for (auto [u, v, w] : edges) {
+        if (dist[u] != INF && dist[u] + w < dist[v]) {
+            return {dist, true};
         }
     }
-};
+    return {dist, false};
+}
 ```
 
 </details>
@@ -493,145 +279,295 @@ public:
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package graphalgo
 
-import (
-    "fmt"
-    "math"
-)
+import "math"
 
-// 边类
-type Edge struct {
-    Src    int
-    Dest   int
-    Weight int
+type BFEdge struct{ U, V, W int }
+
+func BellmanFord(n int, edges []BFEdge, start int) ([]int, bool) {
+	const inf = math.MaxInt / 4
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[start] = 0
+
+	for round := 0; round < n-1; round++ {
+		updated := false
+		for _, e := range edges {
+			if dist[e.U] != inf && dist[e.U]+e.W < dist[e.V] {
+				dist[e.V] = dist[e.U] + e.W
+				updated = true
+			}
+		}
+		if !updated {
+			break
+		}
+	}
+
+	for _, e := range edges {
+		if dist[e.U] != inf && dist[e.U]+e.W < dist[e.V] {
+			return dist, true
+		}
+	}
+	return dist, false
 }
+```
 
-// 图类
-type Graph struct {
-    V     int    // 顶点数
-    E     int    // 边数
-    Edges []Edge // 边列表
-}
+</details>
 
-// 创建新图
-func NewGraph(V, E int) *Graph {
-    return &Graph{
-        V:     V,
-        E:     E,
-        Edges: make([]Edge, 0, E),
-    }
-}
 
-// 添加边
-func (g *Graph) AddEdge(src, dest, weight int) {
-    g.Edges = append(g.Edges, Edge{src, dest, weight})
-}
+### 2. Upgrade to Snapshot-Cloned K-Stop Shortest Path
 
-// 打印路径的辅助函数
-func printPath(prev []int, vertex int) {
-    if vertex == -1 {
-        return
-    }
-    
-    printPath(prev, prev[vertex])
-    fmt.Printf("%d ", vertex)
-}
+This is the single most common Bellman-Ford interview trap (LC 787). If you update `dist` **in place** during one round, relaxing `0 -> 1` and then `1 -> 2` in the exact same loop iteration illegally sneaks **2 edges into 1 round**! Cloning `const prev = dist.slice()` before each round—reading strictly from `prev[u]` while writing into `dist[v]`—locks every round to at most `1` additional flight hop.
 
-// 打印结果
-func (g *Graph) PrintSolution(dist []int, prev []int, src int) {
-    fmt.Printf("从顶点 %d 到其他顶点的最短距离：\n", src)
-    for i := 0; i < g.V; i++ {
-        if dist[i] == math.MaxInt32 {
-            fmt.Printf("%d : 不可达\n", i)
-        } else {
-            fmt.Printf("%d : %d\n", i, dist[i])
-            
-            // 打印路径
-            fmt.Printf("  路径: ")
-            printPath(prev, i)
-            fmt.Println()
-        }
-    }
-}
+![In-place dist updates illegally cascade multiple flights inside one round, whereas cloning prev enforces strictly 1 hop per round](../../../../assets/whiteboard/bellmanFord-k-stops-snapshot-en.jpg)
 
-// Bellman-Ford算法实现
-func (g *Graph) BellmanFord(src int) {
-    // 初始化距离数组和前驱数组
-    dist := make([]int, g.V)
-    prev := make([]int, g.V)
-    
-    // 初始化
-    for i := 0; i < g.V; i++ {
-        dist[i] = math.MaxInt32
-        prev[i] = -1
-    }
+#### 💻 Snapshot-Cloned Bellman-Ford for K-Stop Cheapest Flights (LC 787)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def find_cheapest_price(
+    n: int, flights: list[tuple[int, int, int]], src: int, dst: int, k: int
+) -> int:
+    dist = [float("inf")] * n
     dist[src] = 0
-    
-    // 松弛操作，V-1次
-    for i := 1; i < g.V; i++ {
-        for _, edge := range g.Edges {
-            u := edge.Src
-            v := edge.Dest
-            weight := edge.Weight
-            
-            // 如果u可达且可以通过u到v的路径更新v的距离
-            if dist[u] != math.MaxInt32 && dist[u]+weight < dist[v] {
-                dist[v] = dist[u] + weight
-                prev[v] = u
-            }
-        }
-    }
-    
-    // 检测负权环
-    hasNegativeCycle := false
-    for _, edge := range g.Edges {
-        u := edge.Src
-        v := edge.Dest
-        weight := edge.Weight
-        
-        // 如果仍然可以更新，说明有负权环
-        if dist[u] != math.MaxInt32 && dist[u]+weight < dist[v] {
-            hasNegativeCycle = true
-            fmt.Println("图中存在负权环，不存在最短路径。")
+
+    for _ in range(k + 1):
+        prev = dist.copy()
+        updated = False
+        for u, v, price in flights:
+            if prev[u] != float("inf") and prev[u] + price < dist[v]:
+                dist[v] = prev[u] + price
+                updated = True
+        if not updated:
             break
-        }
+
+    return -1 if dist[dst] == float("inf") else int(dist[dst])
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function findCheapestPrice(n, flights, src, dst, k) {
+  let dist = new Array(n).fill(Infinity);
+  dist[src] = 0;
+
+  // 最多中转 k 站 = 最多飞 k + 1 段航程
+  for (let round = 0; round <= k; round++) {
+    // 关键：拷贝上一轮快照，防止单轮内串层连飞多段！
+    const prev = dist.slice();
+    let updated = false;
+    for (const [u, v, price] of flights) {
+      if (prev[u] !== Infinity && prev[u] + price < dist[v]) {
+        dist[v] = prev[u] + price;
+        updated = true;
+      }
     }
-    
-    // 如果没有负权环，打印结果
-    if !hasNegativeCycle {
-        g.PrintSolution(dist, prev, src)
+    if (!updated) break;
+  }
+  return dist[dst] === Infinity ? -1 : dist[dst];
+}
+
+// 运行演示与自测（经典 LC 787 防串层测试用例）
+const flights = [
+  [0, 1, 100],
+  [1, 2, 100],
+  [2, 0, 100],
+  [1, 3, 600],
+  [2, 3, 200],
+];
+const k1Price = findCheapestPrice(4, flights, 0, 3, 1); // 最多 2 段：0->1->3 = 700
+const k2Price = findCheapestPrice(4, flights, 0, 3, 2); // 最多 3 段：0->1->2->3 = 400
+const k0Price = findCheapestPrice(4, flights, 0, 3, 0); // 直飞不可达：-1
+
+console.log("k=0 直飞:", k0Price, "| k=1 (1站中转):", k1Price, "| k=2 (2站中转):", k2Price);
+const ok = k0Price === -1 && k1Price === 700 && k2Price === 400;
+console.log(ok ? "✅ 防串层快照版 K 站中转最短路自测通过" : "❌ 检查快照逻辑");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function findCheapestPrice(
+  n: number,
+  flights: [number, number, number][],
+  src: number,
+  dst: number,
+  k: number
+): number {
+  const dist = new Array<number>(n).fill(Infinity);
+  dist[src] = 0;
+
+  for (let round = 0; round <= k; round++) {
+    const prev = dist.slice();
+    let updated = false;
+    for (const [u, v, price] of flights) {
+      if (prev[u] !== Infinity && prev[u] + price < dist[v]) {
+        dist[v] = prev[u] + price;
+        updated = true;
+      }
+    }
+    if (!updated) break;
+  }
+  return dist[dst] === Infinity ? -1 : dist[dst];
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.*;
+
+public class CheapestFlightsKStops {
+    public static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        int INF = Integer.MAX_VALUE / 4;
+        int[] dist = new int[n];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+
+        for (int round = 0; round <= k; round++) {
+            int[] prev = dist.clone();
+            boolean updated = false;
+            for (int[] f : flights) {
+                int u = f[0], v = f[1], price = f[2];
+                if (prev[u] != INF && prev[u] + price < dist[v]) {
+                    dist[v] = prev[u] + price;
+                    updated = true;
+                }
+            }
+            if (!updated) break;
+        }
+        return dist[dst] == INF ? -1 : dist[dst];
     }
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <limits>
+#include <tuple>
+#include <vector>
+
+int findCheapestPrice(
+    int n, const std::vector<std::tuple<int, int, int>>& flights,
+    int src, int dst, int k) {
+    const int INF = std::numeric_limits<int>::max() / 4;
+    std::vector<int> dist(n, INF);
+    dist[src] = 0;
+
+    for (int round = 0; round <= k; ++round) {
+        std::vector<int> prev = dist;
+        bool updated = false;
+        for (auto [u, v, price] : flights) {
+            if (prev[u] != INF && prev[u] + price < dist[v]) {
+                dist[v] = prev[u] + price;
+                updated = true;
+            }
+        }
+        if (!updated) break;
+    }
+    return dist[dst] == INF ? -1 : dist[dst];
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package graphalgo
+
+import "math"
+
+func FindCheapestPrice(n int, flights [][3]int, src, dst, k int) int {
+	const inf = math.MaxInt / 4
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[src] = 0
+
+	for round := 0; round <= k; round++ {
+		prev := make([]int, n)
+		copy(prev, dist)
+		updated := false
+		for _, f := range flights {
+			u, v, price := f[0], f[1], f[2]
+			if prev[u] != inf && prev[u]+price < dist[v] {
+				dist[v] = prev[u] + price
+				updated = true
+			}
+		}
+		if !updated {
+			break
+		}
+	}
+	if dist[dst] == inf {
+		return -1
+	}
+	return dist[dst]
+}
+```
+
+</details>
+
+
+## Key Variations and What to Learn Next
+
+Need to detect a negative cycle **anywhere** in a possibly disconnected graph (not just reachable from one source)? Initialize every `dist[i] = 0` (equivalent to connecting a virtual super-source with 0-weight edges to all vertices) and run $V$ passes. For sparse all-pairs shortest paths with negative weights, **Johnson's Algorithm** runs one Bellman-Ford pass to compute vertex potentials that reweight every edge non-negatively, then launches Min-Heap Dijkstra from every vertex in $O(VE \log V)$—beating [Floyd-Warshall](https://algo.codefather.cn/en/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)'s $O(V^3)$ on sparse graphs.
+
+Keep building your shortest-path mastery:
+
+1. Study Bellman-Ford's queue-driven sibling [SPFA](https://algo.codefather.cn/en/algorithms/graph/spfa?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to see when queue relaxation flies and when adversarial grids break it.
+2. Contrast all-pairs [Floyd-Warshall](https://algo.codefather.cn/en/algorithms/graph/floydWarshall?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and non-negative [Dijkstra](https://algo.codefather.cn/en/algorithms/graph/dijkstra?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Review [Edge List](https://algo.codefather.cn/en/data/graph/edgeList?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Dijkstra vs. Bellman-Ford](https://algo.codefather.cn/en/compare/dijkstra-vs-bellman-ford?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), then solve LC 787 (Cheapest Flights Within K Stops).
+
+## Curated LeetCode Practice
+
+- [#787 Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/) (Medium)
+- [#743 Network Delay Time](https://leetcode.com/problems/network-delay-time/) (Medium)
+- [#1334 Find the City With the Smallest Number of Neighbors at a Threshold Distance](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/) (Medium)
+- [#1514 Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/) (Medium)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Bellman-Ford Algorithm?**
+**Q: Why can Bellman-Ford handle negative edge weights while Dijkstra cannot?**
 
-Bellman-Ford Algorithm operates in O(VE) time and O(V) space.
+Dijkstra permanently locks the closest vertex assuming no future edge can shrink a path. Bellman-Ford never locks vertices early, systematically re-relaxing all edges up to V - 1 rounds so negative shortcuts always propagate accurately.
 
-**Q: What is the fastest way for beginners to master Bellman-Ford Algorithm?**
+**Q: How does Bellman-Ford's V-th pass detect a negative-weight cycle?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Without negative cycles, every shortest path has at most V - 1 edges and finishes converging by round V - 1. Any further decrease on round V proves a V-edge walk beat all simple paths, which by the Pigeonhole Principle contains a negative cycle.
 
-**Q: When should I choose Bellman-Ford Algorithm over alternatives?**
+**Q: How does Bellman-Ford detect currency exchange arbitrage?**
 
-Relax all edges V-1 times to handle negative weights, detect negative cycles, and solve K-stop routes. Inside Graph Algorithms workflows, reach for Bellman-Ford Algorithm whenever you see Bellman-Ford 算法, Bellman-Ford Algorithm, bellmanFord requirements or when a brute-force solution hits latency or timeout limits.
+Profitable arbitrage means a cycle whose exchange rates multiply past 1. Taking -ln(rate) turns multiplication into addition and turns product > 1 into a negative-weight sum < 0—making arbitrage detection a direct Bellman-Ford negative-cycle check.
 
-**Q: What are the most common interview pitfalls with Bellman-Ford Algorithm?**
+**Q: Why does LC 787 run K + 1 rounds and require cloning prev each round?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+At most K intermediate stops equals at most K + 1 flight edges, hence K + 1 rounds. Cloning prev before each round guarantees each pass extends paths by at most 1 edge instead of chaining multiple flights within one iteration.
 
-**Q: Where is Bellman-Ford Algorithm actually used in real-world software engineering?**
+**Q: Does adding early termination improve Bellman-Ford's worst-case time complexity?**
 
-As a core building block of Graph Algorithms, Bellman-Ford Algorithm powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Bellman-Ford Algorithm?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Graph Algorithms, then test your selection intuition in our Comparisons and Hot 100 sections.
+Early stop speeds up typical inputs dramatically (best case O(E)), yet worst-case time remains O(VE): ordering the edges of a V-node chain backward forces every round to advance only one hop across all V - 1 passes.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

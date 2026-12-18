@@ -1,115 +1,118 @@
 # Sudoku Solver (数独求解器)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/backtracking/solveSudoku?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/backtracking/solveSudoku?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/backtracking/solveSudoku?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/backtracking/solveSudoku?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Sudoku Solver — Solve 9×9 Sudoku boards in milliseconds using row, column, and 3×3 box constraint tracking. It runs in O(9^m) time and O(1) space, making it a staple technique for coding interviews and production systems.
+Sudoku Solver fills every empty cell of a 9 × 9 board with digits 1–9 so every row, column, and 3 × 3 box contains each digit exactly once—a textbook Constraint Satisfaction Problem (CSP) solved via backtracking. Pre-collecting empty cells and maintaining three O(1) row, column, and box constraint tables eliminates repeated neighbor scans.
+
+Its real engineering leap comes from combining 9-bit constraint bitmasks with the Minimum Remaining Values (MRV) heuristic: dynamically choosing the empty cell with the fewest legal digits first collapses search trees on expert puzzles from hundreds of thousands of nodes down to dozens, solving them in milliseconds.
+
+This same CSP + propagation pattern powers airline crew and shift scheduling, compiler register allocation via graph coloring, unit propagation inside SAT/SMT hardware verifiers, and unique-solution puzzle generators. Remember two anchor rules first: box index equals floor(r / 3) * 3 + floor(c / 3), and always branch on the most constrained cell first.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Backtracking | `O(9^m)` | `O(1)` | `O(9^m)` |
 
-## Start with a Classic Brain Teaser
+![Sudoku Solver Whiteboard Diagram](../../../../assets/whiteboard/solveSudoku-en.jpg)
 
-Every `9 x 9` Sudoku grid asks you to fill empty cells with digits `1` through `9` so that no digit repeats in the same row, column, or `3 x 3` sub-box. Humans deduce cells step by step, yet a difficult puzzle can easily stall you for half an hour. With backtracking and constraint tables, a computer cracks even expert boards in milliseconds.
+## Pencil, Eraser, and Backtracking Through a Hard Sudoku
 
-## Why Plain Brute Force Is Impossible
+Imagine solving an expert 9 × 9 Sudoku on a train. Midway through, pure deduction stalls: one cell could legally take `3` or `7`. You lightly pencil in `3` and deduce five steps ahead—only to discover box 3 has nowhere left for `9`. You erase all five penciled digits back to the fork, write `7`, and continue.
 
-A hard puzzle may have 50 empty cells. Blindly testing all `9^50` assignments would outlive the solar system. Fortunately, Sudoku's tight constraints invalidate almost every bad digit immediately, allowing backtracking to prune massive subtrees on the spot.
+That pencil-and-eraser loop is **Sudoku Solver**, the capstone Constraint Satisfaction Problem (CSP) of backtracking. Unlike [N-Queens](https://algo.codefather.cn/en/algorithms/backtracking/solveNQueens?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), where each row is symmetric, Sudoku binds every cell simultaneously across three intersecting domains: its row, its column, and its 3 × 3 box.
 
-## Three Lookup Tables Plus Backtracking
+## The Box Index Formula and Three $O(1)$ Constraint Tables
 
-Pre-build three boolean tables for `O(1)` conflict checks: `rowUsed[r][d]`, `colUsed[c][d]`, and `boxUsed[b][d]`, where `b = Math.floor(r / 3) * 3 + Math.floor(c / 3)`.
+Scanning 27 neighboring cells for every trial digit burns unnecessary cycles. Instead, make one initial sweep over the board to populate three $O(1)$ lookup tables (`rows[9][10]`, `cols[9][10]`, `boxes[9][10]`) and pre-collect all empty coordinates into a flat `empties` array so recursion steps directly by index `idx` rather than scanning the full grid repeatedly.
 
-Scan the initial board once to record all given clues in those tables and collect every empty coordinate into `empties`. Then define `backtrack(idx)` to fill `empties[idx]`. If `idx === empties.length`, return `true`. Otherwise try digits `1` to `9`: when all three tables allow `d`, place it, set the three flags, and recurse on `idx + 1`. If recursion returns `true`, propagate `true` upward immediately; otherwise erase the cell, clear the flags, and try the next digit.
+![9×9 board partitioned into boxes 0..8 with worked coordinate mapping box = floor(r/3) * 3 + floor(c/3)](../../../../assets/whiteboard/solveSudoku-box-index-en.jpg)
 
-## Quick Trace on a `4 x 4` Board
+Map any coordinate `(r, c)` (`0..8`) to its 3 × 3 box ID (`0..8`) using one clean formula:
 
-Each row, column, and `2 x 2` box needs `1..4`:
+$$\text{box} = \lfloor r / 3 \rfloor \times 3 + \lfloor c / 3 \rfloor$$
 
-```text
-1  _  3  4
-3  _  _  2
-2  1  4  3
-4  3  2  1
-```
+| Cell `(r, c)` | Box Row `⌊r / 3⌋` | Box Col `⌊c / 3⌋` | Box Index `box` | Board Region |
+| --- | --- | --- | --- | --- |
+| `(0, 1)` | `0` | `0` | `0` | Top-left box |
+| `(2, 8)` | `0` | `2` | `2` | Top-right box |
+| `(4, 5)` | `1` | `1` | `4` | Center box |
+| `(5, 7)` | `1` | `2` | `5` | Middle-right box |
+| `(8, 6)` | `2` | `2` | `8` | Bottom-right box |
 
-1. Cell `(0, 1)` sees `1, 3, 4` in its row -> only `2` fits.
-2. Cell `(1, 1)` sees `2, 3` in its row and `1, 2, 3` in its column -> only `4` fits.
-3. Cell `(1, 2)` accepts `1`, solving the board and returning `true`.
+## 9-Bit Bitmasks + Minimum Remaining Values (MRV)
 
-On harder boards, dead ends automatically undo tentative guesses and rewind to the previous branch.
+Standard left-to-right backtracking solves ordinary puzzles in milliseconds, yet on sparse expert boards with very few top-row clues it can wander through hundreds of thousands of dead nodes.
 
-## When to Reach for It
+![Fixed-order 6-way tree explosion vs. MRV picking 1-candidate cells first for zero-branch cascade propagation](../../../../assets/whiteboard/solveSudoku-mrv-prune-en.jpg)
 
-Beyond LeetCode 37 and puzzle apps, this constraint-satisfaction pattern drives course timetabling, shift rostering, and resource assignment.
+The breakthrough mirrors human intuition: **always pick the empty cell with the fewest legal candidates first**—known in AI and CSP solvers as the **Minimum Remaining Values (MRV)** heuristic.
 
-## Common Coding Pitfalls
+Encode used digits `1..9` in each row, column, and box as a 9-bit integer via [Bit Manipulation](https://algo.codefather.cn/en/algorithms/patterns/bitManipulation?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning). Every legal digit for cell `(r, c)` then appears in a single bitwise expression: `candidates = 0x1FF & ~(rowMask[r] | colMask[c] | boxMask[b])`.
 
-Always return `true` immediately once a solution is found, or backtracking cleanup will wipe out your solved board. Use integer division for the box index (`Math.floor(r / 3) * 3 + Math.floor(c / 3)`). For expert puzzles, choosing the empty cell with the fewest remaining valid candidates next (MRV heuristic) cuts search time dramatically.
+Scan remaining empty cells and swap the one with the lowest `popcount(candidates)` to the front:
+1. `0` candidates → dead end detected immediately; prune and backtrack at once.
+2. `1` candidate → forced deterministic move (naked single) with zero branching, frequently cascading into dozens of free fills.
+3. `2+` candidates → branches on the narrowest possible fork instead of a 6-way explosion.
 
-## Multi-Language Implementations
+Iterating candidates with `bit = mask & -mask` and toggling constraints via symmetric XOR (`^= bit`) on both placement and undo makes the solver astonishingly fast and compact.
+
+| Implementation | Constraint Check | Cell Ordering | Typical Nodes on Hard Sparse Puzzle | Extra Space |
+| --- | --- | --- | --- | --- |
+| Naive 27-Cell Scan | Loop row/col/box | Fixed reading order | Hundreds of thousands – millions | $O(1)$ (fixed 9×9) |
+| Pre-collected + 3 Arrays | 3 array lookups | Fixed `empties[idx]` | Tens – hundreds of thousands | $O(1)$ |
+| 9-Bit Bitmask + MRV | 1 bitwise op | Dynamic fewest candidates | Typically dozens – a few hundred | $O(1)$ |
+
+## Where CSP Backtracking Powers Real Engineering
+
+Airline crew and hospital shift **rostering engines** assign shifts under strict rest, certification, and preference constraints by prioritizing the tightest shifts first (MRV). Compiler backends solve **register allocation** as graph coloring—structurally identical to 9-coloring Sudoku's 81-node constraint graph. Modern CDCL **SAT/SMT hardware verifiers** generalize 1-candidate forced fills into **Unit Propagation**. And puzzle apps rely on ultra-fast Sudoku solvers to guarantee **unique solutions** (aborting as soon as 2 solutions are found) and rate puzzle difficulty automatically.
+
+## Sudoku vs. N-Queens and Dancing Links (DLX)
+
+While [N-Queens](https://algo.codefather.cn/en/algorithms/backtracking/solveNQueens?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) benefits most from row-by-row bitwise diagonal shifting, Sudoku's irregular clue density makes dynamic variable ordering (MRV) the single highest-leverage speedup. For ultimate competitive performance, Donald Knuth's **Algorithm X with Dancing Links (DLX)** recasts Sudoku as a 729 × 324 exact-cover matrix using circular doubly-linked lists plus MRV column selection to crack even the hardest 17-clue puzzles in microseconds.
+
+## Build Standard Constraint-Table Sudoku, Then Bitmask + MRV
+
+### 1. Standard O(1) Row/Col/Box Table Solver (LC 37)
+
+Clean, interview-friendly, and bug-resistant. Click **Run** in JavaScript to solve the classic LeetCode 37 puzzle and automatically validate every row, column, and 3 × 3 box.
+
+#### 💻 Standard Sudoku Solver With O(1) Tables (LC 37)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def solve_sudoku(board):
-    # 寻找空格
-    def find_empty():
-        for i in range(9):
-            for j in range(9):
-                if board[i][j] == 0:
-                    return i, j
-        return None
-    
-    # 检查数字是否可以放在指定位置
-    def is_safe(row, col, num):
-        # 检查行
-        for i in range(9):
-            if board[row][i] == num:
-                return False
-        
-        # 检查列
-        for i in range(9):
-            if board[i][col] == num:
-                return False
-        
-        # 检查3x3子网格
-        box_row, box_col = 3 * (row // 3), 3 * (col // 3)
-        for i in range(box_row, box_row + 3):
-            for j in range(box_col, box_col + 3):
-                if board[i][j] == num:
-                    return False
-        
-        return True
-    
-    # 回溯求解
-    def solve():
-        empty = find_empty()
-        
-        # 没有空格，数独已解决
-        if empty is None:
+def solve_sudoku_standard(board: list[list[str]]) -> bool:
+    rows = [[False] * 10 for _ in range(9)]
+    cols = [[False] * 10 for _ in range(9)]
+    boxes = [[False] * 10 for _ in range(9)]
+    empties: list[tuple[int, int]] = []
+
+    for r in range(9):
+        for c in range(9):
+            if board[r][c] == ".":
+                empties.append((r, c))
+            else:
+                d = int(board[r][c])
+                b = (r // 3) * 3 + (c // 3)
+                rows[r][d] = cols[c][d] = boxes[b][d] = True
+
+    def dfs(idx: int) -> bool:
+        if idx == len(empties):
             return True
-        
-        row, col = empty
-        
-        # 尝试1-9
-        for num in range(1, 10):
-            if is_safe(row, col, num):
-                # 尝试放置数字
-                board[row][col] = num
-                
-                # 递归解决剩余部分
-                if solve():
-                    return True
-                
-                # 回溯
-                board[row][col] = 0
-        
+        r, c = empties[idx]
+        b = (r // 3) * 3 + (c // 3)
+        for d in range(1, 10):
+            if rows[r][d] or cols[c][d] or boxes[b][d]:
+                continue
+            board[r][c] = str(d)
+            rows[r][d] = cols[c][d] = boxes[b][d] = True
+            if dfs(idx + 1):
+                return True
+            board[r][c] = "."
+            rows[r][d] = cols[c][d] = boxes[b][d] = False
         return False
-    
-    solve()
-    return board
+
+    return dfs(0)
 ```
 
 </details>
@@ -118,90 +121,84 @@ def solve_sudoku(board):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 解决数独问题
- * @param {number[][]} board - 数独棋盘，0表示空格
- * @return {boolean} - 是否成功解决
- */
-function solveSudoku(board) {
-  const N = board.length;
-  
-  // 辅助函数：找到一个空格
-  function findEmpty() {
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        if (board[i][j] === 0) {
-          return [i, j];
-        }
+function solveSudokuStandard(board) {
+  const rows = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const cols = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const boxes = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const empties = [];
+
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] === ".") {
+        empties.push([r, c]);
+      } else {
+        const d = board[r][c].charCodeAt(0) - 48;
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        rows[r][d] = cols[c][d] = boxes[b][d] = true;
       }
     }
-    return null; // 没有空格
   }
-  
-  // 检查数字是否可以放在指定位置
-  function isSafe(row, col, num) {
-    // 检查行
-    for (let i = 0; i < N; i++) {
-      if (board[row][i] === num) {
-        return false;
-      }
+
+  let calls = 0;
+
+  function dfs(idx) {
+    calls++;
+    if (idx === empties.length) return true;
+    const [r, c] = empties[idx];
+    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+
+    for (let d = 1; d <= 9; d++) {
+      if (rows[r][d] || cols[c][d] || boxes[b][d]) continue;
+      board[r][c] = String(d);
+      rows[r][d] = cols[c][d] = boxes[b][d] = true;
+
+      // 找到唯一解立刻层层返回 true，绝不再撤销
+      if (dfs(idx + 1)) return true;
+
+      board[r][c] = ".";
+      rows[r][d] = cols[c][d] = boxes[b][d] = false;
     }
-    
-    // 检查列
-    for (let i = 0; i < N; i++) {
-      if (board[i][col] === num) {
-        return false;
-      }
-    }
-    
-    // 检查3x3子网格
-    const boxRow = Math.floor(row / 3) * 3;
-    const boxCol = Math.floor(col / 3) * 3;
-    
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) {
-        if (board[boxRow + i][boxCol + j] === num) {
-          return false;
-        }
-      }
-    }
-    
-    return true;
-  }
-  
-  // 回溯求解
-  function solve() {
-    const empty = findEmpty();
-    
-    // 没有空格，数独已解决
-    if (empty === null) {
-      return true;
-    }
-    
-    const [row, col] = empty;
-    
-    // 尝试1-9
-    for (let num = 1; num <= 9; num++) {
-      if (isSafe(row, col, num)) {
-        // 尝试放置数字
-        board[row][col] = num;
-        
-        // 递归解决剩余部分
-        if (solve()) {
-          return true;
-        }
-        
-        // 回溯
-        board[row][col] = 0;
-      }
-    }
-    
     return false;
   }
-  
-  solve();
-  return board;
+
+  const solved = dfs(0);
+  return { solved, calls };
 }
+
+function isValidCompletedSudoku(board) {
+  for (let i = 0; i < 9; i++) {
+    const rSet = new Set(), cSet = new Set(), bSet = new Set();
+    for (let j = 0; j < 9; j++) {
+      rSet.add(board[i][j]);
+      cSet.add(board[j][i]);
+      const br = Math.floor(i / 3) * 3 + Math.floor(j / 3);
+      const bc = (i % 3) * 3 + (j % 3);
+      bSet.add(board[br][bc]);
+    }
+    if (rSet.size !== 9 || cSet.size !== 9 || bSet.size !== 9) return false;
+    if (rSet.has(".") || cSet.has(".") || bSet.has(".")) return false;
+  }
+  return true;
+}
+
+const lc37 = [
+  ["5","3",".",".","7",".",".",".","."],
+  ["6",".",".","1","9","5",".",".","."],
+  [".","9","8",".",".",".",".","6","."],
+  ["8",".",".",".","6",".",".",".","3"],
+  ["4",".",".","8",".","3",".",".","1"],
+  ["7",".",".",".","2",".",".",".","6"],
+  [".","6",".",".",".",".","2","8","."],
+  [".",".",".","4","1","9",".",".","5"],
+  [".",".",".",".","8",".",".","7","9"],
+];
+
+const res = solveSudokuStandard(lc37);
+console.log("LC 37 标准版求解成功:", res.solved, "递归调用次数:", res.calls);
+console.log("首行结果:", lc37[0].join(" "));
+
+const ok = res.solved && isValidCompletedSudoku(lc37) && lc37[0].join("") === "534678912";
+console.log(ok ? "✅ 标准三约束表数独求解器自测全部通过" : "❌ 校验失败");
 ```
 
 </details>
@@ -210,90 +207,40 @@ function solveSudoku(board) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Sudoku Solver
-/**
- * 解决数独问题
- * @param {number[][]} board - 数独棋盘，0表示空格
- * @return {boolean} - 是否成功解决
- */
-function solveSudoku(board) {
-  const N = board.length;
-  
-  // 辅助函数：找到一个空格
-  function findEmpty() {
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        if (board[i][j] === 0) {
-          return [i, j];
-        }
+export function solveSudokuStandard(board: string[][]): boolean {
+  const rows: boolean[][] = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const cols: boolean[][] = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const boxes: boolean[][] = Array.from({ length: 9 }, () => new Array(10).fill(false));
+  const empties: [number, number][] = [];
+
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] === ".") {
+        empties.push([r, c]);
+      } else {
+        const d = Number(board[r][c]);
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        rows[r][d] = cols[c][d] = boxes[b][d] = true;
       }
     }
-    return null; // 没有空格
   }
-  
-  // 检查数字是否可以放在指定位置
-  function isSafe(row, col, num) {
-    // 检查行
-    for (let i = 0; i < N; i++) {
-      if (board[row][i] === num) {
-        return false;
-      }
+
+  function dfs(idx: number): boolean {
+    if (idx === empties.length) return true;
+    const [r, c] = empties[idx];
+    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+    for (let d = 1; d <= 9; d++) {
+      if (rows[r][d] || cols[c][d] || boxes[b][d]) continue;
+      board[r][c] = String(d);
+      rows[r][d] = cols[c][d] = boxes[b][d] = true;
+      if (dfs(idx + 1)) return true;
+      board[r][c] = ".";
+      rows[r][d] = cols[c][d] = boxes[b][d] = false;
     }
-    
-    // 检查列
-    for (let i = 0; i < N; i++) {
-      if (board[i][col] === num) {
-        return false;
-      }
-    }
-    
-    // 检查3x3子网格
-    const boxRow = Math.floor(row / 3) * 3;
-    const boxCol = Math.floor(col / 3) * 3;
-    
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) {
-        if (board[boxRow + i][boxCol + j] === num) {
-          return false;
-        }
-      }
-    }
-    
-    return true;
-  }
-  
-  // 回溯求解
-  function solve() {
-    const empty = findEmpty();
-    
-    // 没有空格，数独已解决
-    if (empty === null) {
-      return true;
-    }
-    
-    const [row, col] = empty;
-    
-    // 尝试1-9
-    for (let num = 1; num <= 9; num++) {
-      if (isSafe(row, col, num)) {
-        // 尝试放置数字
-        board[row][col] = num;
-        
-        // 递归解决剩余部分
-        if (solve()) {
-          return true;
-        }
-        
-        // 回溯
-        board[row][col] = 0;
-      }
-    }
-    
     return false;
   }
-  
-  solve();
-  return board;
+
+  return dfs(0);
 }
 ```
 
@@ -303,85 +250,43 @@ function solveSudoku(board) {
 <summary><b>Java</b></summary>
 
 ```java
-public class SudokuSolver {
-    public static boolean solveSudoku(int[][] board) {
-        int N = board.length;
-        
-        // 寻找一个空位置
-        int row = -1;
-        int col = -1;
-        boolean isEmpty = false;
-        
-        for (int i = 0; i < N; i++) {
-            for (int j = 0; j < N; j++) {
-                if (board[i][j] == 0) {
-                    row = i;
-                    col = j;
-                    isEmpty = true;
-                    break;
+import java.util.*;
+
+public class SudokuStandard {
+    public static boolean solveSudoku(char[][] board) {
+        boolean[][] rows = new boolean[9][10];
+        boolean[][] cols = new boolean[9][10];
+        boolean[][] boxes = new boolean[9][10];
+        List<int[]> empties = new ArrayList<>();
+
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] == '.') {
+                    empties.add(new int[]{r, c});
+                } else {
+                    int d = board[r][c] - '0';
+                    int b = (r / 3) * 3 + (c / 3);
+                    rows[r][d] = cols[c][d] = boxes[b][d] = true;
                 }
             }
-            if (isEmpty) {
-                break;
-            }
         }
-        
-        // 没有空位置，说明数独已解决
-        if (!isEmpty) {
-            return true;
-        }
-        
-        // 尝试在空位置填入1-9
-        for (int num = 1; num <= 9; num++) {
-            if (isSafe(board, row, col, num)) {
-                // 尝试放置数字
-                board[row][col] = num;
-                
-                // 递归解决剩余部分
-                if (solveSudoku(board)) {
-                    return true;
-                }
-                
-                // 如果当前数字不能解决问题，回溯
-                board[row][col] = 0;
-            }
-        }
-        
-        // 尝试所有数字都失败，返回false触发回溯
-        return false;
+        return dfs(board, 0, empties, rows, cols, boxes);
     }
-    
-    // 检查在指定位置放置数字是否安全
-    private static boolean isSafe(int[][] board, int row, int col, int num) {
-        // 检查行是否有重复
-        for (int i = 0; i < board.length; i++) {
-            if (board[row][i] == num) {
-                return false;
-            }
+
+    private static boolean dfs(char[][] board, int idx, List<int[]> empties,
+                               boolean[][] rows, boolean[][] cols, boolean[][] boxes) {
+        if (idx == empties.size()) return true;
+        int r = empties.get(idx)[0], c = empties.get(idx)[1];
+        int b = (r / 3) * 3 + (c / 3);
+        for (int d = 1; d <= 9; d++) {
+            if (rows[r][d] || cols[c][d] || boxes[b][d]) continue;
+            board[r][c] = (char) ('0' + d);
+            rows[r][d] = cols[c][d] = boxes[b][d] = true;
+            if (dfs(board, idx + 1, empties, rows, cols, boxes)) return true;
+            board[r][c] = '.';
+            rows[r][d] = cols[c][d] = boxes[b][d] = false;
         }
-        
-        // 检查列是否有重复
-        for (int i = 0; i < board.length; i++) {
-            if (board[i][col] == num) {
-                return false;
-            }
-        }
-        
-        // 检查3x3子网格是否有重复
-        int sqrt = (int) Math.sqrt(board.length);
-        int boxRowStart = row - row % sqrt;
-        int boxColStart = col - col % sqrt;
-        
-        for (int i = boxRowStart; i < boxRowStart + sqrt; i++) {
-            for (int j = boxColStart; j < boxColStart + sqrt; j++) {
-                if (board[i][j] == num) {
-                    return false;
-                }
-            }
-        }
-        
-        // 所有检查都通过，放置安全
-        return true;
+        return false;
     }
 }
 ```
@@ -392,143 +297,46 @@ public class SudokuSolver {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
+#include <utility>
 #include <vector>
-#include <cmath>
 
-using namespace std;
-
-class SudokuSolver {
-private:
-    vector<vector<int>> board;
-    const int N = 9;
-    
-    // 寻找空格
-    bool findEmpty(int &row, int &col) {
-        for (row = 0; row < N; row++) {
-            for (col = 0; col < N; col++) {
-                if (board[row][col] == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    
-    // 检查数字是否可以放在指定位置
-    bool isSafe(int row, int col, int num) {
-        // 检查行
-        for (int i = 0; i < N; i++) {
-            if (board[row][i] == num) {
-                return false;
-            }
-        }
-        
-        // 检查列
-        for (int i = 0; i < N; i++) {
-            if (board[i][col] == num) {
-                return false;
-            }
-        }
-        
-        // 检查3x3子网格
-        int boxRow = (row / 3) * 3;
-        int boxCol = (col / 3) * 3;
-        
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                if (board[boxRow + i][boxCol + j] == num) {
-                    return false;
-                }
-            }
-        }
-        
-        return true;
-    }
-    
+class SudokuStandard {
 public:
-    SudokuSolver(vector<vector<int>> initialBoard) : board(initialBoard) {}
-    
-    // 使用回溯法求解数独
-    bool solve() {
-        int row, col;
-        
-        // 如果没有空格，说明数独已解决
-        if (!findEmpty(row, col)) {
-            return true;
-        }
-        
-        // 尝试填入1-9
-        for (int num = 1; num <= 9; num++) {
-            // 检查是否可以安全放置数字
-            if (isSafe(row, col, num)) {
-                // 尝试放置数字
-                board[row][col] = num;
-                
-                // 递归解决剩余部分
-                if (solve()) {
-                    return true;
+    bool solveSudoku(std::vector<std::vector<char>>& board) {
+        bool rows[9][10]{}, cols[9][10]{}, boxes[9][10]{};
+        std::vector<std::pair<int, int>> empties;
+        for (int r = 0; r < 9; ++r) {
+            for (int c = 0; c < 9; ++c) {
+                if (board[r][c] == '.') {
+                    empties.emplace_back(r, c);
+                } else {
+                    int d = board[r][c] - '0';
+                    int b = (r / 3) * 3 + (c / 3);
+                    rows[r][d] = cols[c][d] = boxes[b][d] = true;
                 }
-                
-                // 如果当前数字不能解决问题，回溯
-                board[row][col] = 0;
             }
         }
-        
-        // 尝试所有数字都失败，触发回溯
+        return dfs(board, 0, empties, rows, cols, boxes);
+    }
+
+private:
+    bool dfs(std::vector<std::vector<char>>& board, size_t idx,
+             const std::vector<std::pair<int, int>>& empties,
+             bool rows[9][10], bool cols[9][10], bool boxes[9][10]) {
+        if (idx == empties.size()) return true;
+        auto [r, c] = empties[idx];
+        int b = (r / 3) * 3 + (c / 3);
+        for (int d = 1; d <= 9; ++d) {
+            if (rows[r][d] || cols[c][d] || boxes[b][d]) continue;
+            board[r][c] = static_cast<char>('0' + d);
+            rows[r][d] = cols[c][d] = boxes[b][d] = true;
+            if (dfs(board, idx + 1, empties, rows, cols, boxes)) return true;
+            board[r][c] = '.';
+            rows[r][d] = cols[c][d] = boxes[b][d] = false;
+        }
         return false;
-    }
-    
-    // 获取解决后的数独板
-    vector<vector<int>> getBoard() {
-        return board;
-    }
-    
-    // 打印数独
-    void printBoard() {
-        for (int i = 0; i < N; i++) {
-            if (i % 3 == 0 && i != 0) {
-                cout << "---------------------" << endl;
-            }
-            
-            for (int j = 0; j < N; j++) {
-                if (j % 3 == 0 && j != 0) {
-                    cout << "| ";
-                }
-                cout << board[i][j] << " ";
-            }
-            cout << endl;
-        }
     }
 };
-
-int main() {
-    vector<vector<int>> board = {
-        {5, 3, 0, 0, 7, 0, 0, 0, 0},
-        {6, 0, 0, 1, 9, 5, 0, 0, 0},
-        {0, 9, 8, 0, 0, 0, 0, 6, 0},
-        {8, 0, 0, 0, 6, 0, 0, 0, 3},
-        {4, 0, 0, 8, 0, 3, 0, 0, 1},
-        {7, 0, 0, 0, 2, 0, 0, 0, 6},
-        {0, 6, 0, 0, 0, 0, 2, 8, 0},
-        {0, 0, 0, 4, 1, 9, 0, 0, 5},
-        {0, 0, 0, 0, 8, 0, 0, 7, 9}
-    };
-    
-    SudokuSolver solver(board);
-    
-    cout << "数独题目：" << endl;
-    solver.printBoard();
-    
-    if (solver.solve()) {
-        cout << "\n数独解答：" << endl;
-        solver.printBoard();
-    } else {
-        cout << "\n没有解答！" << endl;
-    }
-    
-    return 0;
-}
 ```
 
 </details>
@@ -537,201 +345,630 @@ int main() {
 <summary><b>Go</b></summary>
 
 ```go
-package main
+package backtracking
 
-import (
-    "fmt"
-    "math"
-)
+func SolveSudokuStandard(board [][]byte) bool {
+	var rows, cols, boxes [9][10]bool
+	var empties [][2]int
 
-func solveSudoku(board [][]int) bool {
-    // 寻找空格
-    row, col, isEmpty := findEmpty(board)
-    
-    // 没有空格，数独已解决
-    if !isEmpty {
-        return true
-    }
-    
-    // 尝试1-9
-    for num := 1; num <= 9; num++ {
-        if isSafe(board, row, col, num) {
-            // 尝试放置数字
-            board[row][col] = num
-            
-            // 递归解决剩余部分
-            if solveSudoku(board) {
-                return true
-            }
-            
-            // 回溯
-            board[row][col] = 0
-        }
-    }
-    
-    return false
+	for r := 0; r < 9; r++ {
+		for c := 0; c < 9; c++ {
+			if board[r][c] == '.' {
+				empties = append(empties, [2]int{r, c})
+			} else {
+				d := board[r][c] - '0'
+				b := (r/3)*3 + (c / 3)
+				rows[r][d], cols[c][d], boxes[b][d] = true, true, true
+			}
+		}
+	}
+
+	var dfs func(idx int) bool
+	dfs = func(idx int) bool {
+		if idx == len(empties) {
+			return true
+		}
+		r, c := empties[idx][0], empties[idx][1]
+		b := (r/3)*3 + (c / 3)
+		for d := byte(1); d <= 9; d++ {
+			if rows[r][d] || cols[c][d] || boxes[b][d] {
+				continue
+			}
+			board[r][c] = '0' + d
+			rows[r][d], cols[c][d], boxes[b][d] = true, true, true
+			if dfs(idx + 1) {
+				return true
+			}
+			board[r][c] = '.'
+			rows[r][d], cols[c][d], boxes[b][d] = false, false, false
+		}
+		return false
+	}
+
+	return dfs(0)
+}
+```
+
+</details>
+
+
+### 2. 9-Bit Bitmask + MRV Accelerated Solver (LC 37 Engineering Edition)
+
+Run this upgraded solver on both LeetCode 37 and a notoriously tricky sparse benchmark puzzle to watch MRV shrink recursive search calls dramatically!
+
+#### 💻 Bitmask + MRV Accelerated Sudoku Solver (LC 37 Pro)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def solve_sudoku_mrv(board: list[list[str]]) -> bool:
+    FULL = 0x1FF
+    row_mask = [0] * 9
+    col_mask = [0] * 9
+    box_mask = [0] * 9
+    empties: list[tuple[int, int]] = []
+
+    for r in range(9):
+        for c in range(9):
+            if board[r][c] == ".":
+                empties.append((r, c))
+            else:
+                bit = 1 << (int(board[r][c]) - 1)
+                b = (r // 3) * 3 + (c // 3)
+                row_mask[r] |= bit
+                col_mask[c] |= bit
+                box_mask[b] |= bit
+
+    def dfs(idx: int) -> bool:
+        if idx == len(empties):
+            return True
+        best_idx = idx
+        best_mask = 0
+        min_choices = 10
+        for i in range(idx, len(empties)):
+            r, c = empties[i]
+            b = (r // 3) * 3 + (c // 3)
+            mask = FULL & ~(row_mask[r] | col_mask[c] | box_mask[b])
+            cnt = mask.bit_count()
+            if cnt == 0:
+                return False
+            if cnt < min_choices:
+                min_choices = cnt
+                best_idx = i
+                best_mask = mask
+                if cnt == 1:
+                    break
+
+        empties[idx], empties[best_idx] = empties[best_idx], empties[idx]
+        r, c = empties[idx]
+        b = (r // 3) * 3 + (c // 3)
+        candidates = best_mask
+        while candidates:
+            bit = candidates & -candidates
+            candidates &= candidates - 1
+            digit = bit.bit_length()
+            board[r][c] = str(digit)
+            row_mask[r] ^= bit
+            col_mask[c] ^= bit
+            box_mask[b] ^= bit
+            if dfs(idx + 1):
+                return True
+            board[r][c] = "."
+            row_mask[r] ^= bit
+            col_mask[c] ^= bit
+            box_mask[b] ^= bit
+
+        empties[idx], empties[best_idx] = empties[best_idx], empties[idx]
+        return False
+
+    return dfs(0)
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function popcount(x) {
+  let c = 0;
+  while (x) {
+    x &= x - 1;
+    c++;
+  }
+  return c;
 }
 
-// 寻找空格
-func findEmpty(board [][]int) (int, int, bool) {
-    for i := 0; i < 9; i++ {
-        for j := 0; j < 9; j++ {
-            if board[i][j] == 0 {
-                return i, j, true
-            }
-        }
+function solveSudokuMRV(board) {
+  const FULL = 0x1ff; // 9 位全 1，对应数字 1..9
+  const rowMask = new Int32Array(9);
+  const colMask = new Int32Array(9);
+  const boxMask = new Int32Array(9);
+  const empties = [];
+
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] === ".") {
+        empties.push([r, c]);
+      } else {
+        const bit = 1 << (board[r][c].charCodeAt(0) - 49);
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        rowMask[r] |= bit;
+        colMask[c] |= bit;
+        boxMask[b] |= bit;
+      }
     }
-    return -1, -1, false
+  }
+
+  let calls = 0;
+
+  function dfs(idx) {
+    calls++;
+    if (idx === empties.length) return true;
+
+    // MRV 启发式：在剩余空格里动态挑出合法候选数最少的那一格
+    let bestIdx = idx;
+    let bestMask = 0;
+    let minChoices = 10;
+    for (let i = idx; i < empties.length; i++) {
+      const [r, c] = empties[i];
+      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      const mask = FULL & ~(rowMask[r] | colMask[c] | boxMask[b]);
+      const cnt = popcount(mask);
+      if (cnt === 0) return false; // 发现 0 候选死胡同，立即剪枝
+      if (cnt < minChoices) {
+        minChoices = cnt;
+        bestIdx = i;
+        bestMask = mask;
+        if (cnt === 1) break; // 唯一余数零分叉，立刻处理
+      }
+    }
+
+    // 换到当前位置 idx 优先填数
+    const tmp = empties[idx];
+    empties[idx] = empties[bestIdx];
+    empties[bestIdx] = tmp;
+
+    const [r, c] = empties[idx];
+    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+    let candidates = bestMask;
+
+    while (candidates !== 0) {
+      const bit = candidates & -candidates;
+      candidates &= candidates - 1;
+      const digit = 32 - Math.clz32(bit); // 1..9
+
+      board[r][c] = String(digit);
+      rowMask[r] ^= bit;
+      colMask[c] ^= bit;
+      boxMask[b] ^= bit;
+
+      if (dfs(idx + 1)) return true;
+
+      // 异或自反性对称撤销现场
+      board[r][c] = ".";
+      rowMask[r] ^= bit;
+      colMask[c] ^= bit;
+      boxMask[b] ^= bit;
+    }
+
+    // 失败回退前恢复 empties 顺序，保证父层视图一致
+    empties[bestIdx] = empties[idx];
+    empties[idx] = tmp;
+    return false;
+  }
+
+  const solved = dfs(0);
+  return { solved, calls };
 }
 
-// 检查数字是否可以放在指定位置
-func isSafe(board [][]int, row, col, num int) bool {
-    // 检查行
-    for i := 0; i < 9; i++ {
-        if board[row][i] == num {
-            return false
-        }
+function checkSudoku(board) {
+  for (let i = 0; i < 9; i++) {
+    let rm = 0, cm = 0, bm = 0;
+    for (let j = 0; j < 9; j++) {
+      const rv = board[i][j].charCodeAt(0) - 49;
+      const cv = board[j][i].charCodeAt(0) - 49;
+      const br = Math.floor(i / 3) * 3 + Math.floor(j / 3);
+      const bc = (i % 3) * 3 + (j % 3);
+      const bv = board[br][bc].charCodeAt(0) - 49;
+      rm |= 1 << rv;
+      cm |= 1 << cv;
+      bm |= 1 << bv;
     }
-    
-    // 检查列
-    for i := 0; i < 9; i++ {
-        if board[i][col] == num {
-            return false
-        }
+    if (rm !== 0x1ff || cm !== 0x1ff || bm !== 0x1ff) return false;
+  }
+  return true;
+}
+
+// 著名的高难度稀疏 21 提示数测试盘面（Arto Inkala 2012）
+const hardRaw = [
+  "8........",
+  "..36.....",
+  ".7..9.2..",
+  ".5...7...",
+  "....457..",
+  "...1...3.",
+  "..1....68",
+  "..85...1.",
+  ".9....4..",
+];
+const hardBoard = hardRaw.map((row) => row.split(""));
+const hardRes = solveSudokuMRV(hardBoard);
+
+console.log("极难数独 MRV 求解成功:", hardRes.solved, "总递归节点数:", hardRes.calls);
+console.log("求解首行:", hardBoard[0].join(" "));
+
+const ok = hardRes.solved && checkSudoku(hardBoard) && hardBoard[0].join("") === "812753649";
+console.log(ok ? "✅ 位掩码 + MRV 极速数独求解器自测全部通过" : "❌ 校验失败");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+function popcount(x: number): number {
+  let c = 0;
+  while (x) {
+    x &= x - 1;
+    c++;
+  }
+  return c;
+}
+
+export function solveSudokuMRV(board: string[][]): boolean {
+  const FULL = 0x1ff;
+  const rowMask = new Int32Array(9);
+  const colMask = new Int32Array(9);
+  const boxMask = new Int32Array(9);
+  const empties: [number, number][] = [];
+
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] === ".") {
+        empties.push([r, c]);
+      } else {
+        const bit = 1 << (board[r][c].charCodeAt(0) - 49);
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        rowMask[r] |= bit;
+        colMask[c] |= bit;
+        boxMask[b] |= bit;
+      }
     }
-    
-    // 检查3x3子网格
-    boxRow := int(math.Floor(float64(row/3))) * 3
-    boxCol := int(math.Floor(float64(col/3))) * 3
-    
-    for i := 0; i < 3; i++ {
-        for j := 0; j < 3; j++ {
-            if board[boxRow+i][boxCol+j] == num {
-                return false
-            }
-        }
+  }
+
+  function dfs(idx: number): boolean {
+    if (idx === empties.length) return true;
+    let bestIdx = idx;
+    let bestMask = 0;
+    let minChoices = 10;
+    for (let i = idx; i < empties.length; i++) {
+      const [r, c] = empties[i];
+      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      const mask = FULL & ~(rowMask[r] | colMask[c] | boxMask[b]);
+      const cnt = popcount(mask);
+      if (cnt === 0) return false;
+      if (cnt < minChoices) {
+        minChoices = cnt;
+        bestIdx = i;
+        bestMask = mask;
+        if (cnt === 1) break;
+      }
     }
-    
-    return true
+
+    const tmp = empties[idx];
+    empties[idx] = empties[bestIdx];
+    empties[bestIdx] = tmp;
+
+    const [r, c] = empties[idx];
+    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+    let candidates = bestMask;
+    while (candidates !== 0) {
+      const bit = candidates & -candidates;
+      candidates &= candidates - 1;
+      const digit = 32 - Math.clz32(bit);
+      board[r][c] = String(digit);
+      rowMask[r] ^= bit;
+      colMask[c] ^= bit;
+      boxMask[b] ^= bit;
+      if (dfs(idx + 1)) return true;
+      board[r][c] = ".";
+      rowMask[r] ^= bit;
+      colMask[c] ^= bit;
+      boxMask[b] ^= bit;
+    }
+
+    empties[bestIdx] = empties[idx];
+    empties[idx] = tmp;
+    return false;
+  }
+
+  return dfs(0);
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
-#include <math.h>
+```java
+import java.util.*;
 
-#define N 9
+public class SudokuBitmaskMRV {
+    private static final int FULL = 0x1FF;
 
-// 检查数字是否可以放在指定位置
-bool isSafe(int board[N][N], int row, int col, int num) {
-    // 检查行
-    for (int i = 0; i < N; i++) {
-        if (board[row][i] == num) {
-            return false;
-        }
-    }
-    
-    // 检查列
-    for (int i = 0; i < N; i++) {
-        if (board[i][col] == num) {
-            return false;
-        }
-    }
-    
-    // 检查3x3子网格
-    int boxRow = (row / 3) * 3;
-    int boxCol = (col / 3) * 3;
-    
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            if (board[boxRow + i][boxCol + j] == num) {
-                return false;
+    public static boolean solveSudoku(char[][] board) {
+        int[] rowMask = new int[9], colMask = new int[9], boxMask = new int[9];
+        List<int[]> empties = new ArrayList<>();
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] == '.') {
+                    empties.add(new int[]{r, c});
+                } else {
+                    int bit = 1 << (board[r][c] - '1');
+                    int b = (r / 3) * 3 + (c / 3);
+                    rowMask[r] |= bit;
+                    colMask[c] |= bit;
+                    boxMask[b] |= bit;
+                }
             }
         }
+        return dfs(board, 0, empties, rowMask, colMask, boxMask);
     }
-    
-    return true;
-}
 
-// 寻找空格
-bool findEmpty(int board[N][N], int *row, int *col) {
-    for (int i = 0; i < N; i++) {
-        for (int j = 0; j < N; j++) {
-            if (board[i][j] == 0) {
-                *row = i;
-                *col = j;
-                return true;
+    private static boolean dfs(char[][] board, int idx, List<int[]> empties,
+                               int[] rowMask, int[] colMask, int[] boxMask) {
+        if (idx == empties.size()) return true;
+        int bestIdx = idx, bestMask = 0, minChoices = 10;
+        for (int i = idx; i < empties.size(); i++) {
+            int r = empties.get(i)[0], c = empties.get(i)[1];
+            int b = (r / 3) * 3 + (c / 3);
+            int mask = FULL & ~(rowMask[r] | colMask[c] | boxMask[b]);
+            int cnt = Integer.bitCount(mask);
+            if (cnt == 0) return false;
+            if (cnt < minChoices) {
+                minChoices = cnt;
+                bestIdx = i;
+                bestMask = mask;
+                if (cnt == 1) break;
             }
         }
-    }
-    return false;
-}
-
-// 使用回溯法求解数独
-bool solveSudoku(int board[N][N]) {
-    int row, col;
-    
-    // 如果没有空格，说明数独已解决
-    if (!findEmpty(board, &row, &col)) {
-        return true;
-    }
-    
-    // 尝试填入1-9
-    for (int num = 1; num <= 9; num++) {
-        // 检查是否可以安全放置数字
-        if (isSafe(board, row, col, num)) {
-            // 尝试放置数字
-            board[row][col] = num;
-            
-            // 递归解决剩余部分
-            if (solveSudoku(board)) {
-                return true;
-            }
-            
-            // 如果当前数字不能解决问题，回溯
-            board[row][col] = 0;
+        Collections.swap(empties, idx, bestIdx);
+        int r = empties.get(idx)[0], c = empties.get(idx)[1];
+        int b = (r / 3) * 3 + (c / 3);
+        int candidates = bestMask;
+        while (candidates != 0) {
+            int bit = candidates & -candidates;
+            candidates &= candidates - 1;
+            int digit = Integer.numberOfTrailingZeros(bit) + 1;
+            board[r][c] = (char) ('0' + digit);
+            rowMask[r] ^= bit;
+            colMask[c] ^= bit;
+            boxMask[b] ^= bit;
+            if (dfs(board, idx + 1, empties, rowMask, colMask, boxMask)) return true;
+            board[r][c] = '.';
+            rowMask[r] ^= bit;
+            colMask[c] ^= bit;
+            boxMask[b] ^= bit;
         }
+        Collections.swap(empties, idx, bestIdx);
+        return false;
     }
-    
-    // 尝试所有数字都失败，触发回溯
-    return false;
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <algorithm>
+#include <utility>
+#include <vector>
+
+class SudokuBitmaskMRV {
+    static constexpr int FULL = 0x1FF;
+
+    static int popcount(int x) {
+        int c = 0;
+        while (x) {
+            x &= x - 1;
+            ++c;
+        }
+        return c;
+    }
+
+public:
+    bool solveSudoku(std::vector<std::vector<char>>& board) {
+        int rowMask[9]{}, colMask[9]{}, boxMask[9]{};
+        std::vector<std::pair<int, int>> empties;
+        for (int r = 0; r < 9; ++r) {
+            for (int c = 0; c < 9; ++c) {
+                if (board[r][c] == '.') {
+                    empties.emplace_back(r, c);
+                } else {
+                    int bit = 1 << (board[r][c] - '1');
+                    int b = (r / 3) * 3 + (c / 3);
+                    rowMask[r] |= bit;
+                    colMask[c] |= bit;
+                    boxMask[b] |= bit;
+                }
+            }
+        }
+        return dfs(board, 0, empties, rowMask, colMask, boxMask);
+    }
+
+private:
+    bool dfs(std::vector<std::vector<char>>& board, size_t idx,
+             std::vector<std::pair<int, int>>& empties,
+             int rowMask[9], int colMask[9], int boxMask[9]) {
+        if (idx == empties.size()) return true;
+        size_t bestIdx = idx;
+        int bestMask = 0, minChoices = 10;
+        for (size_t i = idx; i < empties.size(); ++i) {
+            auto [r, c] = empties[i];
+            int b = (r / 3) * 3 + (c / 3);
+            int mask = FULL & ~(rowMask[r] | colMask[c] | boxMask[b]);
+            int cnt = popcount(mask);
+            if (cnt == 0) return false;
+            if (cnt < minChoices) {
+                minChoices = cnt;
+                bestIdx = i;
+                bestMask = mask;
+                if (cnt == 1) break;
+            }
+        }
+        std::swap(empties[idx], empties[bestIdx]);
+        auto [r, c] = empties[idx];
+        int b = (r / 3) * 3 + (c / 3);
+        int candidates = bestMask;
+        while (candidates != 0) {
+            int bit = candidates & -candidates;
+            candidates &= candidates - 1;
+            int digit = 1;
+            for (int tmp = bit; tmp > 1; tmp >>= 1) ++digit;
+            board[r][c] = static_cast<char>('0' + digit);
+            rowMask[r] ^= bit;
+            colMask[c] ^= bit;
+            boxMask[b] ^= bit;
+            if (dfs(board, idx + 1, empties, rowMask, colMask, boxMask)) return true;
+            board[r][c] = '.';
+            rowMask[r] ^= bit;
+            colMask[c] ^= bit;
+            boxMask[b] ^= bit;
+        }
+        std::swap(empties[idx], empties[bestIdx]);
+        return false;
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package backtracking
+
+import "math/bits"
+
+func SolveSudokuMRV(board [][]byte) bool {
+	const full = 0x1FF
+	var rowMask, colMask, boxMask [9]uint16
+	var empties [][2]int
+
+	for r := 0; r < 9; r++ {
+		for c := 0; c < 9; c++ {
+			if board[r][c] == '.' {
+				empties = append(empties, [2]int{r, c})
+			} else {
+				bit := uint16(1) << (board[r][c] - '1')
+				b := (r/3)*3 + (c / 3)
+				rowMask[r] |= bit
+				colMask[c] |= bit
+				boxMask[b] |= bit
+			}
+		}
+	}
+
+	var dfs func(idx int) bool
+	dfs = func(idx int) bool {
+		if idx == len(empties) {
+			return true
+		}
+		bestIdx := idx
+		var bestMask uint16
+		minChoices := 10
+		for i := idx; i < len(empties); i++ {
+			r, c := empties[i][0], empties[i][1]
+			b := (r/3)*3 + (c / 3)
+			mask := uint16(full) & ^(rowMask[r] | colMask[c] | boxMask[b])
+			cnt := bits.OnesCount16(mask)
+			if cnt == 0 {
+				return false
+			}
+			if cnt < minChoices {
+				minChoices = cnt
+				bestIdx = i
+				bestMask = mask
+				if cnt == 1 {
+					break
+				}
+			}
+		}
+
+		empties[idx], empties[bestIdx] = empties[bestIdx], empties[idx]
+		r, c := empties[idx][0], empties[idx][1]
+		b := (r/3)*3 + (c / 3)
+		candidates := bestMask
+		for candidates != 0 {
+			bit := candidates & -candidates
+			candidates &= candidates - 1
+			digit := byte(bits.TrailingZeros16(bit) + 1)
+			board[r][c] = '0' + digit
+			rowMask[r] ^= bit
+			colMask[c] ^= bit
+			boxMask[b] ^= bit
+			if dfs(idx + 1) {
+				return true
+			}
+			board[r][c] = '.'
+			rowMask[r] ^= bit
+			colMask[c] ^= bit
+			boxMask[b] ^= bit
+		}
+		empties[idx], empties[bestIdx] = empties[bestIdx], empties[idx]
+		return false
+	}
+
+	return dfs(0)
+}
+```
+
+</details>
+
+
+## Classic Variants and Next Steps
+
+Two close companions are Valid Sudoku (LC 36, one-pass validation reusing the box formula and 3 bitmasks) and a unique-solution checker (count up to 2 solutions before aborting).
+
+1. Revisit [DFS vs. Backtracking](https://algo.codefather.cn/en/compare/dfs-vs-backtracking?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to unify graph traversal and state-restoring search trees.
+2. Bridge backtracking with overlapping subproblems into [0-1 Knapsack & Dynamic Programming](https://algo.codefather.cn/en/algorithms/dp/knapsack?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+3. Cement your mastery on [N-Queens](https://algo.codefather.cn/en/problems/51-n-queens?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and [Word Search](https://algo.codefather.cn/en/problems/79-word-search?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Curated LeetCode Practice
+
+- [#37 Sudoku Solver](https://leetcode.com/problems/sudoku-solver/) (Hard)
+- [#36 Valid Sudoku](https://leetcode.com/problems/valid-sudoku/) (Medium)
+- [#51 N-Queens](https://leetcode.com/problems/n-queens/) (Hard)
+- [#980 Unique Paths III](https://leetcode.com/problems/unique-paths-iii/) (Hard)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Sudoku Solver?**
+**Q: Why must we NOT undo the board placement once dfs(idx + 1) returns true in Sudoku Solver?**
 
-Sudoku Solver operates in O(9^m) time and O(1) space.
+Sudoku mutates the board in place to return the solved grid. If you still reset board[r][c] = '.' after receiving true from a child call, the entire solved board gets wiped back to dots as the stack unwinds.
 
-**Q: What is the fastest way for beginners to master Sudoku Solver?**
+**Q: How do you modify the Sudoku solver to verify whether a generated puzzle has a unique solution?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Replace early exit on the first solution with a counter solutions: increment when idx === empties.length, keep backtracking to search for a second solution, and abort immediately once solutions >= 2.
 
-**Q: When should I choose Sudoku Solver over alternatives?**
+**Q: What does the hex constant 0x1FF represent in 9-bit Sudoku bitmasks?**
 
-Solve 9×9 Sudoku boards in milliseconds using row, column, and 3×3 box constraint tracking. Inside Backtracking workflows, reach for Sudoku Solver whenever you see 数独求解器, Sudoku Solver, solveSudoku requirements or when a brute-force solution hits latency or timeout limits.
+0x1FF equals (1 << 9) - 1 = 511, or nine consecutive 1 bits representing digits 1 through 9. Masking ~(row | col | box) with 0x1FF strips upper bits and leaves only valid candidate digits.
 
-**Q: What are the most common interview pitfalls with Sudoku Solver?**
+**Q: Doesn't scanning remaining empty cells at every step to pick the MRV cell add overhead?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+The opposite—scanning at most a few dozen cells with one bitwise op and popcount costs nanoseconds, while eliminating hundreds of thousands of dead exponential branches for a 100×–1000× net speedup.
 
-**Q: Where is Sudoku Solver actually used in real-world software engineering?**
+**Q: What is the mathematically proven minimum number of clues needed for a 9 × 9 Sudoku to have a unique solution?**
 
-As a core building block of Backtracking, Sudoku Solver powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Sudoku Solver?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Backtracking, then test your selection intuition in our Comparisons and Hot 100 sections.
+In 2012, Gary McGuire and colleagues proved exhaustively that 17 is the minimum number of clues for a uniquely solvable 9 × 9 Sudoku—no 16-clue board has a unique solution.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

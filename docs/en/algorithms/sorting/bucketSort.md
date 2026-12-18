@@ -1,82 +1,125 @@
 # Bucket Sort (桶排序)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/algorithms/sorting/bucketSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/sorting/bucketSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/algorithms/sorting/bucketSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/algorithms/sorting/bucketSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Bucket Sort — Distribute values into ranged buckets, sort each bucket, and concatenate for near-O(n) average speed. It runs in O(n + k) time and O(n + k) space and is stable, making it a staple technique for coding interviews and production systems.
+Bucket Sort distributes elements into a sequence of ordered range buckets, sorts each bucket individually, and concatenates the buckets in order to produce the final sorted array.
+
+It lifts Counting Sort's small-integer constraint to handle continuous floating-point numbers and wide ranges smoothly. When data is uniformly distributed across buckets, average time approaches linear O(n + k), and stability is preserved whenever a stable inner sort (such as Insertion Sort) is used. Its vulnerability is skew: if nearly all elements pile into one bucket, an Insertion Sort fallback degrades to O(n²) (capped at O(n log n) if an O(n log n) inner sort is used).
+
+Bucket Sort powers distributed MapReduce/Spark TeraSort range partitioning, uniform latency/float analytics, spatial grid hashing, and linear-time frequency bucketing for Top-K Frequent Elements.
+
+Remember two core rules first: buckets are already globally ordered relative to each other, and performance hinges on keeping every bucket evenly balanced and shallow.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Sorting Algorithms | `O(n + k)` | `O(n + k)` | `O(n²)` |
 
-## Sorting Decimals That Counting Sort Cannot Touch
+![Bucket Sort Whiteboard Diagram](../../../../assets/whiteboard/bucketSort-en.jpg)
 
-Suppose Yupi collects 6 product satisfaction ratings between `0` and `1`, namely `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94]`.
+## Sorting 100 Decimal Ratings With Ranged Buckets
 
-Counting Sort breaks down here because decimals cannot index an array directly. Bucket Sort solves that by splitting `[0, 1)` into evenly spaced range buckets, dropping each value into its matching bucket, sorting each small bucket individually, and concatenating the buckets in order.
+Suppose Yupi receives `100` contest scores uniformly scattered as two-decimal floats between `0.00` and `1.00` (like `0.78`, `0.17`, `0.39`). [Counting Sort](https://algo.codefather.cn/en/algorithms/sorting/countingSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) cannot directly index continuous decimals—yet we do not have to fall back to $O(n \log n)$ comparisons.
 
-## Why Uniform Data Runs Near Linear Time
+Line up `5` ranged bins spanning `0.2` each: `[0.0, 0.2)`, `[0.2, 0.4)`, `[0.4, 0.6)`, `[0.6, 0.8)`, and `[0.8, 1.0)`. Compute `Math.floor(score * 5)` in one step to drop every rating straight into its bucket. Every value in bucket `0` is guaranteed smaller than every value in bucket `1`—**global order across buckets is established immediately**. Sort each tiny bucket with [Insertion Sort](https://algo.codefather.cn/en/algorithms/sorting/insertionSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), concatenate buckets `0` through `4`, and the entire leaderboard is sorted.
 
-When inputs are spread fairly evenly across their range, each bucket ends up holding only a handful of numbers. Sorting tiny buckets with Insertion Sort takes nearly constant work per bucket, giving $O(n + k)$ average time and $O(n + k)$ space. If the per-bucket sorter is stable, the full Bucket Sort stays stable too.
+That distribute-sort-concatenate pipeline is **Bucket Sort**.
 
-## Step-by-Step Hand Trace
+## Why Uniformly Distributed Data Runs in Near-Linear $O(n)$
 
-Divide `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94]` across 5 buckets using `bucketIndex = floor(val * 5)`.
+Distributing $n$ uniformly spread items across $k$ equal-width buckets puts roughly $m = \frac{n}{k}$ items into each bucket. Sorting each bucket gives:
 
-| Bucket & Range | Items Dropped In | Sorted Bucket |
+![Balanced uniform buckets running in O(n) vs. skewed data piling into Bucket 0 degrading to O(n²)](../../../../assets/whiteboard/bucketSort-uniform-vs-skew-en.jpg)
+
+$$T(n, k) = O(n) + k \cdot O\!\left(\frac{n}{k} \log \frac{n}{k}\right) = O\!\left(n + n \log \frac{n}{k}\right)$$
+
+When $k = \Theta(n)$ (for example $k = n$ or $k = n / 4$), $\frac{n}{k}$ becomes a small constant, collapsing average time straight down to linear $O(n + k) \approx O(n)$.
+
+**The catch is data skew.** If 99% of inputs cluster inside one narrow band, almost every item lands in a single bucket—degrading to $O(n^2)$ with Insertion Sort inside buckets, or falling back to $O(n \log n)$ if you guard large buckets with Merge Sort or Quick Sort.
+
+## Step-by-Step Trace From Bucketing to Concatenation
+
+Trace `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12]` with `k = 5` buckets (`idx = Math.floor(x * 5)`):
+
+| Bucket | Range | Raw Contents After Scatter | After Inner Insertion Sort |
+| --- | --- | --- | --- |
+| Bucket `0` | `[0.0, 0.2)` | `[0.17, 0.12]` | `[0.12, 0.17]` |
+| Bucket `1` | `[0.2, 0.4)` | `[0.39, 0.26, 0.21]` | `[0.21, 0.26, 0.39]` |
+| Bucket `2` | `[0.4, 0.6)` | `[]` | `[]` |
+| Bucket `3` | `[0.6, 0.8)` | `[0.78, 0.72]` | `[0.72, 0.78]` |
+| Bucket `4` | `[0.8, 1.0)` | `[0.94]` | `[0.94]` |
+
+Concatenating buckets `0..4` outputs `[0.12, 0.17, 0.21, 0.26, 0.39, 0.72, 0.78, 0.94]`. Because items append in original arrival order and Insertion Sort is stable, the full pipeline remains **stable**.
+
+| Metric | Performance | Reason |
 | --- | --- | --- |
-| Bucket 0 `[0.0, 0.2)` | `[0.17]` | `[0.17]` |
-| Bucket 1 `[0.2, 0.4)` | `[0.39, 0.26]` | `[0.26, 0.39]` |
-| Bucket 2 `[0.4, 0.6)` | `[]` | `[]` |
-| Bucket 3 `[0.6, 0.8)` | `[0.78, 0.72]` | `[0.72, 0.78]` |
-| Bucket 4 `[0.8, 1.0)` | `[0.94]` | `[0.94]` |
+| Best / Avg Time | $O(n + k)$ | Uniform scatter keeps expected items per bucket $O(1)$ |
+| Worst Time | $O(n^2)$ or $O(n \log n)$ | Extreme skew into 1 bucket (bounded by choice of inner sort) |
+| Auxiliary Space | $O(n + k)$ | Stores $k$ bucket arrays plus $n$ elements |
+| Stability | Stable (with stable inner sort) | Arrival-order scatter + stable Insertion/Merge sort per bucket |
 
-Reading buckets `0` through `4` yields `[0.17, 0.26, 0.39, 0.72, 0.78, 0.94]`.
+## Four Real-World Production Scenarios for Bucket Sort
 
-## When to Use It and Common Pitfalls
+**Distributed TeraSort (Hadoop MapReduce & Spark)** samples petabyte datasets to compute balanced range boundaries (buckets), shuffles each range to its own cluster node, sorts locally in parallel, and concatenates partitions.
 
-Bucket Sort excels on uniformly distributed floating-point values, frequency-bucket problems like Top K Frequent Elements, and external sorting where huge files on disk are partitioned into smaller range chunks.
+**Uniform floating-point & telemetry histograms** group bounded latencies, simulation outputs, or probability scores into fixed bands for linear sorting and live percentile reporting.
 
-Keep three hazards in mind. **Heavily skewed data piles into one bucket and degrades runtime to $O(n^2)$.** For general ranges `[min, max]`, clamp the computed index with `min(idx, bucketCount - 1)` so the maximum element never overflows. And exit early when `max == min` to prevent division by zero.
+**Spatial grid hashing in games & GIS** divides 2D/3D maps into uniform coordinate buckets so proximity sorting and collision detection inspect only neighboring cells instead of $O(n^2)$ pairs.
 
-## Multi-Language Implementations
+**Frequency bucketing for Top-K Frequent Elements (LC 347)** indexes buckets directly by occurrence count `1..n` to extract Top-K hot keys in strict $O(n)$ worst-case time without a heap.
+
+## Bucket Sort vs. Counting Sort vs. Radix Sort
+
+- **[Counting Sort](https://algo.codefather.cn/en/algorithms/sorting/countingSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)**: one exact slot per discrete integer, zero inner sorting, best for small integer spans.
+- **Bucket Sort**: ranged buckets + inner sort, handles continuous floats and distributed range partitioning, shines when inputs are uniformly spread.
+- **[Radix Sort](https://algo.codefather.cn/en/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)**: multi-pass digit-by-digit stable bucketing, immune to skew on fixed-width 32/64-bit integers and strings.
+
+## Build Floating-Point Bucket Sort, Then Frequency Bucket Top-K
+
+![Frequency Bucket Sort maps counts to indices 1..n and sweeps downward for strict O(n) Top-K](../../../../assets/whiteboard/bucketSort-freq-topk-en.jpg)
+
+### 1. General Continuous-Range Floating-Point Bucket Sort
+
+Guard two classic edge cases upfront: return immediately when `maxVal === minVal` (avoiding `0 / 0 = NaN`), and clamp `maxVal`'s index with `Math.min(bucketCount - 1, ...)` so it never overflows the last bucket.
+
+#### 💻 General Floating-Point Bucket Sort (With Stable Insertion Sort)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-def bucket_sort(arr, bucket_size=5):
-    if len(arr) == 0:
-        return arr
+from typing import List
 
-    # 寻找最小值和最大值
-    min_value, max_value = min(arr), max(arr)
-    
-    # 计算桶的数量
-    bucket_count = (max_value - min_value) // bucket_size + 1
-    buckets = [[] for _ in range(bucket_count)]
-    
-    # 将元素分配到桶中
-    for num in arr:
-        bucket_index = (num - min_value) // bucket_size
-        buckets[bucket_index].append(num)
-    
-    # 对每个桶进行排序，并合并结果
-    result = []
-    for bucket in buckets:
-        # 使用插入排序对桶内元素排序
-        insertion_sort(bucket)
-        result.extend(bucket)
-    
-    return result
 
-def insertion_sort(arr):
-    for i in range(1, len(arr)):
-        key = arr[i]
+def _insertion_sort(bucket: List[float]) -> None:
+    for i in range(1, len(bucket)):
+        cur = bucket[i]
         j = i - 1
-        while j >= 0 and arr[j] > key:
-            arr[j + 1] = arr[j]
+        while j >= 0 and bucket[j] > cur:
+            bucket[j + 1] = bucket[j]
             j -= 1
-        arr[j + 1] = key
+        bucket[j + 1] = cur
+
+
+def bucket_sort(nums: List[float], bucket_count: int = 0) -> List[float]:
+    if len(nums) <= 1:
+        return nums[:]
+    min_val, max_val = min(nums), max(nums)
+    if max_val == min_val:
+        return nums[:]
+
+    k = max(1, bucket_count or len(nums) // 2)
+    buckets: List[List[float]] = [[] for _ in range(k)]
+    span = max_val - min_val
+
+    for x in nums:
+        idx = min(k - 1, int(((x - min_val) / span) * k))
+        buckets[idx].append(x)
+
+    res: List[float] = []
+    for b in buckets:
+        _insertion_sort(b)
+        res.extend(b)
+    return res
 ```
 
 </details>
@@ -85,88 +128,65 @@ def insertion_sort(arr):
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 插入排序函数 - 用于对每个桶内的元素进行排序
- * @param {Array} arr - 需要排序的数组
- * @returns {Array} - 排序后的数组
- */
+// 通用浮点桶排序：支持任意 [min, max] 实数与负数，桶内用稳定插入排序
 function insertionSort(arr) {
-    for (let i = 1; i < arr.length; i++) {
-        let current = arr[i];    // 当前要插入的元素
-        let j = i - 1;           // 从当前元素的前一个位置开始比较
-        
-        // 当前面的元素大于current时，将其向后移动
-        while (j >= 0 && arr[j] > current) {
-            arr[j + 1] = arr[j]; // 元素后移一位
-            j--;                 // 继续向前比较
-        }
-        
-        arr[j + 1] = current;    // 找到合适位置，插入元素
+  for (let i = 1; i < arr.length; i++) {
+    const cur = arr[i];
+    let j = i - 1;
+    while (j >= 0 && arr[j] > cur) {
+      arr[j + 1] = arr[j];
+      j--;
     }
-    return arr;
+    arr[j + 1] = cur;
+  }
 }
 
-/**
- * 桶排序算法
- * @param {Array} arr - 需要排序的数组
- * @param {number} bucketSize - 桶的大小范围（可选）
- * @returns {Array} - 排序后的数组
- */
-function bucketSort(arr, bucketSize) {
-    // 空数组判断
-    if (arr.length === 0) {
-      return arr;
-    }
+function bucketSort(nums, bucketCount = Math.max(1, Math.floor(nums.length / 2))) {
+  if (nums.length <= 1) return nums.slice();
 
-    var i;
-    // 初始化最小值和最大值
-    var minValue = arr[0];
-    var maxValue = arr[0];
-    
-    // 遍历数组找出最大值和最小值
-    for (i = 1; i < arr.length; i++) {
-      if (arr[i] < minValue) {
-          minValue = arr[i];                // 输入数据的最小值
-      } else if (arr[i] > maxValue) {
-          maxValue = arr[i];                // 输入数据的最大值
-      }
-    }
+  let minVal = nums[0];
+  let maxVal = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    if (nums[i] < minVal) minVal = nums[i];
+    if (nums[i] > maxVal) maxVal = nums[i];
+  }
+  // 关键防坑：全等数组跨度为 0，避免除以零产生 NaN
+  if (maxVal === minVal) return nums.slice();
 
-    // 桶的初始化
-    var DEFAULT_BUCKET_SIZE = 10;           // 设置桶的默认大小为10
-    bucketSize = bucketSize || DEFAULT_BUCKET_SIZE;
-    
-    // 计算需要的桶数量：(最大值-最小值)/桶大小 + 1
-    var bucketCount = Math.floor((maxValue - minValue) / bucketSize) + 1;   
-    
-    // 创建桶数组
-    var buckets = new Array(bucketCount);
-    for (i = 0; i < buckets.length; i++) {
-        buckets[i] = [];          // 初始化每个桶为空数组
-    }
+  const k = Math.max(1, bucketCount);
+  const buckets = Array.from({ length: k }, () => []);
+  const range = maxVal - minVal;
 
-    // 利用映射函数将数据分配到各个桶中
-    for (i = 0; i < arr.length; i++) {
-        // 计算元素应该放入哪个桶
-        var bucketIndex = Math.floor((arr[i] - minValue) / bucketSize);
-        buckets[bucketIndex].push(arr[i]);  // 将元素加入对应的桶
-    }
+  // 1. 线性归一化入桶，并夹紧最大值防止越界到 k
+  for (let i = 0; i < nums.length; i++) {
+    const x = nums[i];
+    const idx = Math.min(k - 1, Math.floor(((x - minVal) / range) * k));
+    buckets[idx].push(x);
+  }
 
-    // 清空原数组，准备接收排序后的元素
-    arr.length = 0;
-    
-    // 对每个桶进行排序，并将元素依次放回原数组
-    for (i = 0; i < buckets.length; i++) {
-        insertionSort(buckets[i]);           // 对每个桶进行排序，这里使用了插入排序
-        
-        // 将排序后的桶内元素依次加入原数组
-        for (var j = 0; j < buckets[i].length; j++) {
-            arr.push(buckets[i][j]);         // 元素按顺序放回原数组
-        }
+  // 2. 桶内稳定插入排序并按桶序拼接
+  const res = [];
+  for (let b = 0; b < k; b++) {
+    insertionSort(buckets[b]);
+    for (let j = 0; j < buckets[b].length; j++) {
+      res.push(buckets[b][j]);
     }
-
-    return arr;  // 返回排序后的数组
+  }
+  return res;
 }
+
+// 运行演示与自测断言
+const demo = [0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12];
+console.log("小数评分排序:", bucketSort(demo, 5));
+
+const withNeg = [-3.5, 2.1, 0, -0.4, 10.8, -3.5, 4.2];
+const allEqual = [4.2, 4.2, 4.2, 4.2];
+const ok =
+  JSON.stringify(bucketSort(demo, 5)) === JSON.stringify([0.12, 0.17, 0.21, 0.26, 0.39, 0.72, 0.78, 0.94]) &&
+  JSON.stringify(bucketSort(withNeg, 4)) === JSON.stringify([-3.5, -3.5, -0.4, 0, 2.1, 4.2, 10.8]) &&
+  JSON.stringify(bucketSort(allEqual, 3)) === JSON.stringify([4.2, 4.2, 4.2, 4.2]) &&
+  JSON.stringify(bucketSort([])) === JSON.stringify([]);
+console.log(ok ? "✅ 通用浮点区间桶排序全部自测通过" : "❌ 自测失败");
 ```
 
 </details>
@@ -175,88 +195,43 @@ function bucketSort(arr, bucketSize) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Bucket Sort
-/**
- * 插入排序函数 - 用于对每个桶内的元素进行排序
- * @param {Array} arr - 需要排序的数组
- * @returns {Array} - 排序后的数组
- */
-function insertionSort(arr) {
-    for (let i = 1; i < arr.length; i++) {
-        let current = arr[i];    // 当前要插入的元素
-        let j = i - 1;           // 从当前元素的前一个位置开始比较
-        
-        // 当前面的元素大于current时，将其向后移动
-        while (j >= 0 && arr[j] > current) {
-            arr[j + 1] = arr[j]; // 元素后移一位
-            j--;                 // 继续向前比较
-        }
-        
-        arr[j + 1] = current;    // 找到合适位置，插入元素
+function insertionSort(arr: number[]): void {
+  for (let i = 1; i < arr.length; i++) {
+    const cur = arr[i];
+    let j = i - 1;
+    while (j >= 0 && arr[j] > cur) {
+      arr[j + 1] = arr[j];
+      j--;
     }
-    return arr;
+    arr[j + 1] = cur;
+  }
 }
 
-/**
- * 桶排序算法
- * @param {Array} arr - 需要排序的数组
- * @param {number} bucketSize - 桶的大小范围（可选）
- * @returns {Array} - 排序后的数组
- */
-function bucketSort(arr, bucketSize) {
-    // 空数组判断
-    if (arr.length === 0) {
-      return arr;
-    }
+function bucketSort(nums: number[], bucketCount = Math.max(1, Math.floor(nums.length / 2))): number[] {
+  if (nums.length <= 1) return [...nums];
+  let minVal = nums[0];
+  let maxVal = nums[0];
+  for (const x of nums) {
+    if (x < minVal) minVal = x;
+    if (x > maxVal) maxVal = x;
+  }
+  if (maxVal === minVal) return [...nums];
 
-    var i;
-    // 初始化最小值和最大值
-    var minValue = arr[0];
-    var maxValue = arr[0];
-    
-    // 遍历数组找出最大值和最小值
-    for (i = 1; i < arr.length; i++) {
-      if (arr[i] < minValue) {
-          minValue = arr[i];                // 输入数据的最小值
-      } else if (arr[i] > maxValue) {
-          maxValue = arr[i];                // 输入数据的最大值
-      }
-    }
+  const k = Math.max(1, bucketCount);
+  const buckets: number[][] = Array.from({ length: k }, () => []);
+  const range = maxVal - minVal;
 
-    // 桶的初始化
-    var DEFAULT_BUCKET_SIZE = 10;           // 设置桶的默认大小为10
-    bucketSize = bucketSize || DEFAULT_BUCKET_SIZE;
-    
-    // 计算需要的桶数量：(最大值-最小值)/桶大小 + 1
-    var bucketCount = Math.floor((maxValue - minValue) / bucketSize) + 1;   
-    
-    // 创建桶数组
-    var buckets = new Array(bucketCount);
-    for (i = 0; i < buckets.length; i++) {
-        buckets[i] = [];          // 初始化每个桶为空数组
-    }
+  for (const x of nums) {
+    const idx = Math.min(k - 1, Math.floor(((x - minVal) / range) * k));
+    buckets[idx].push(x);
+  }
 
-    // 利用映射函数将数据分配到各个桶中
-    for (i = 0; i < arr.length; i++) {
-        // 计算元素应该放入哪个桶
-        var bucketIndex = Math.floor((arr[i] - minValue) / bucketSize);
-        buckets[bucketIndex].push(arr[i]);  // 将元素加入对应的桶
-    }
-
-    // 清空原数组，准备接收排序后的元素
-    arr.length = 0;
-    
-    // 对每个桶进行排序，并将元素依次放回原数组
-    for (i = 0; i < buckets.length; i++) {
-        insertionSort(buckets[i]);           // 对每个桶进行排序，这里使用了插入排序
-        
-        // 将排序后的桶内元素依次加入原数组
-        for (var j = 0; j < buckets[i].length; j++) {
-            arr.push(buckets[i][j]);         // 元素按顺序放回原数组
-        }
-    }
-
-    return arr;  // 返回排序后的数组
+  const res: number[] = [];
+  for (const b of buckets) {
+    insertionSort(b);
+    res.push(...b);
+  }
+  return res;
 }
 ```
 
@@ -266,44 +241,47 @@ function bucketSort(arr, bucketSize) {
 <summary><b>Java</b></summary>
 
 ```java
-public static void bucketSort(int[] arr, int bucketSize) {
-    if (arr.length == 0) {
-        return;
-    }
-    
-    // 找到最小值和最大值
-    int minValue = arr[0];
-    int maxValue = arr[0];
-    for (int i = 1; i < arr.length; i++) {
-        if (arr[i] < minValue) {
-            minValue = arr[i];
-        } else if (arr[i] > maxValue) {
-            maxValue = arr[i];
+import java.util.ArrayList;
+import java.util.List;
+
+public class BucketSortFloat {
+    public static double[] bucketSort(double[] nums, int bucketCount) {
+        if (nums.length <= 1) return nums.clone();
+        double minVal = nums[0], maxVal = nums[0];
+        for (double x : nums) {
+            if (x < minVal) minVal = x;
+            if (x > maxVal) maxVal = x;
         }
+        if (maxVal == minVal) return nums.clone();
+
+        int k = Math.max(1, bucketCount);
+        List<List<Double>> buckets = new ArrayList<>(k);
+        for (int i = 0; i < k; i++) buckets.add(new ArrayList<>());
+
+        double range = maxVal - minVal;
+        for (double x : nums) {
+            int idx = Math.min(k - 1, (int) (((x - minVal) / range) * k));
+            buckets.get(idx).add(x);
+        }
+
+        double[] res = new double[nums.length];
+        int write = 0;
+        for (List<Double> b : buckets) {
+            insertionSort(b);
+            for (double v : b) res[write++] = v;
+        }
+        return res;
     }
-    
-    // 初始化桶
-    int DEFAULT_BUCKET_SIZE = 10;
-    bucketSize = bucketSize > 0 ? bucketSize : DEFAULT_BUCKET_SIZE;
-    int bucketCount = (maxValue - minValue) / bucketSize + 1;
-    List<List<Integer>> buckets = new ArrayList<>(bucketCount);
-    for (int i = 0; i < bucketCount; i++) {
-        buckets.add(new ArrayList<>());
-    }
-    
-    // 将元素分配到桶中
-    for (int i = 0; i < arr.length; i++) {
-        int bucketIndex = (arr[i] - minValue) / bucketSize;
-        buckets.get(bucketIndex).add(arr[i]);
-    }
-    
-    // 对每个桶进行排序并合并到原数组
-    int currentIndex = 0;
-    for (int i = 0; i < buckets.size(); i++) {
-        List<Integer> bucket = buckets.get(i);
-        Collections.sort(bucket); // 也可以使用自定义的插入排序
-        for (int value : bucket) {
-            arr[currentIndex++] = value;
+
+    private static void insertionSort(List<Double> list) {
+        for (int i = 1; i < list.size(); i++) {
+            double cur = list.get(i);
+            int j = i - 1;
+            while (j >= 0 && list.get(j) > cur) {
+                list.set(j + 1, list.get(j));
+                j--;
+            }
+            list.set(j + 1, cur);
         }
     }
 }
@@ -315,54 +293,43 @@ public static void bucketSort(int[] arr, int bucketSize) {
 <summary><b>C++</b></summary>
 
 ```cpp
-void insertionSort(std::vector<int>& arr) {
-    for (int i = 1; i < arr.size(); i++) {
-        int key = arr[i];
-        int j = i - 1;
-        
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
-            j--;
+#include <algorithm>
+#include <vector>
+
+static void insertionSort(std::vector<double>& b) {
+    for (size_t i = 1; i < b.size(); ++i) {
+        double cur = b[i];
+        int j = static_cast<int>(i) - 1;
+        while (j >= 0 && b[j] > cur) {
+            b[j + 1] = b[j];
+            --j;
         }
-        
-        arr[j + 1] = key;
+        b[j + 1] = cur;
     }
 }
 
-void bucketSort(std::vector<int>& arr, int bucketSize = 10) {
-    if (arr.empty()) return;
-    
-    // 找到最小值和最大值
-    int minValue = arr[0];
-    int maxValue = arr[0];
-    for (int i = 1; i < arr.size(); i++) {
-        if (arr[i] < minValue) {
-            minValue = arr[i];
-        } else if (arr[i] > maxValue) {
-            maxValue = arr[i];
-        }
+std::vector<double> bucketSort(const std::vector<double>& nums, int bucketCount = 0) {
+    if (nums.size() <= 1) return nums;
+    auto [minIt, maxIt] = std::minmax_element(nums.begin(), nums.end());
+    double minVal = *minIt, maxVal = *maxIt;
+    if (maxVal == minVal) return nums;
+
+    int k = std::max(1, bucketCount > 0 ? bucketCount : static_cast<int>(nums.size() / 2));
+    std::vector<std::vector<double>> buckets(k);
+    double range = maxVal - minVal;
+
+    for (double x : nums) {
+        int idx = std::min(k - 1, static_cast<int>(((x - minVal) / range) * k));
+        buckets[idx].push_back(x);
     }
-    
-    // 初始化桶
-    int bucketCount = (maxValue - minValue) / bucketSize + 1;
-    std::vector<std::vector<int>> buckets(bucketCount);
-    
-    // 将元素分配到桶中
-    for (int i = 0; i < arr.size(); i++) {
-        int bucketIndex = (arr[i] - minValue) / bucketSize;
-        buckets[bucketIndex].push_back(arr[i]);
+
+    std::vector<double> res;
+    res.reserve(nums.size());
+    for (auto& b : buckets) {
+        insertionSort(b);
+        res.insert(res.end(), b.begin(), b.end());
     }
-    
-    // 对每个桶进行排序，并合并结果
-    int index = 0;
-    for (int i = 0; i < bucketCount; i++) {
-        if (!buckets[i].empty()) {
-            insertionSort(buckets[i]);
-            for (int j = 0; j < buckets[i].size(); j++) {
-                arr[index++] = buckets[i][j];
-            }
-        }
-    }
+    return res;
 }
 ```
 
@@ -372,164 +339,326 @@ void bucketSort(std::vector<int>& arr, int bucketSize = 10) {
 <summary><b>Go</b></summary>
 
 ```go
-func insertionSort(arr []int) {
-    for i := 1; i < len(arr); i++ {
-        key := arr[i]
-        j := i - 1
-        
-        for j >= 0 && arr[j] > key {
-            arr[j+1] = arr[j]
-            j--
-        }
-        
-        arr[j+1] = key
-    }
+package main
+
+import "fmt"
+
+func insertionSortFloat(b []float64) {
+	for i := 1; i < len(b); i++ {
+		cur := b[i]
+		j := i - 1
+		for j >= 0 && b[j] > cur {
+			b[j+1] = b[j]
+			j--
+		}
+		b[j+1] = cur
+	}
 }
 
-func bucketSort(arr []int, bucketSize int) []int {
-    if len(arr) == 0 {
-        return arr
+func bucketSort(nums []float64, bucketCount int) []float64 {
+	if len(nums) <= 1 {
+		return append([]float64(nil), nums...)
+	}
+	minVal, maxVal := nums[0], nums[0]
+	for _, x := range nums[1:] {
+		if x < minVal {
+			minVal = x
+		}
+		if x > maxVal {
+			maxVal = x
+		}
+	}
+	if maxVal == minVal {
+		return append([]float64(nil), nums...)
+	}
+
+	k := bucketCount
+	if k <= 0 {
+		k = len(nums) / 2
+		if k < 1 {
+			k = 1
+		}
+	}
+	buckets := make([][]float64, k)
+	span := maxVal - minVal
+	for _, x := range nums {
+		idx := int(((x - minVal) / span) * float64(k))
+		if idx >= k {
+			idx = k - 1
+		}
+		buckets[idx] = append(buckets[idx], x)
+	}
+
+	res := make([]float64, 0, len(nums))
+	for _, b := range buckets {
+		insertionSortFloat(b)
+		res = append(res, b...)
+	}
+	return res
+}
+
+func main() {
+	fmt.Println(bucketSort([]float64{0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12}, 5))
+}
+```
+
+</details>
+
+
+### 2. Frequency Bucket Sort for O(n) Top-K Frequent Elements
+
+Because no element in an `n`-element array can appear more than `n` times, frequency itself lives in `[1..n]`. Count frequencies with a [Hash Map](https://algo.codefather.cn/en/data/hash/chainedHash?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning), drop items into `buckets[freq]`, and scan downward from `n` to collect Top K in strict $O(n)$ time.
+
+#### 💻 Frequency Bucket Sort: Strict O(n) Top-K Frequent Elements (LC 347)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+from collections import Counter
+from typing import List, TypeVar
+
+T = TypeVar("T")
+
+
+def top_k_frequent_bucket(nums: List[T], k: int) -> List[T]:
+    if k <= 0 or not nums:
+        return []
+    freq_map = Counter(nums)
+    buckets: List[List[T]] = [[] for _ in range(len(nums) + 1)]
+    for val, freq in freq_map.items():
+        buckets[freq].append(val)
+
+    res: List[T] = []
+    for f in range(len(nums), 0, -1):
+        for val in buckets[f]:
+            res.append(val)
+            if len(res) == k:
+                return res
+    return res
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// 频次桶排序：以出现次数 [1..n] 为桶下标，严格 O(n) 最坏时间求解前 K 高频元素
+function topKFrequentBucket(nums, k) {
+  if (k <= 0 || nums.length === 0) return [];
+
+  // 1. O(n) 统计每个元素的出现频次
+  const freqMap = new Map();
+  for (const x of nums) {
+    freqMap.set(x, (freqMap.get(x) || 0) + 1);
+  }
+
+  // 2. 构造 n + 1 个频次桶，buckets[f] 存放恰好出现 f 次的元素
+  const buckets = Array.from({ length: nums.length + 1 }, () => []);
+  for (const [val, freq] of freqMap.entries()) {
+    buckets[freq].push(val);
+  }
+
+  // 3. 从最高频桶倒序收集，满 k 个立即结束
+  const res = [];
+  for (let f = buckets.length - 1; f >= 1 && res.length < k; f--) {
+    for (const val of buckets[f]) {
+      res.push(val);
+      if (res.length === k) break;
     }
-    
-    // 找到最小值和最大值
-    minValue, maxValue := arr[0], arr[0]
-    for i := 1; i < len(arr); i++ {
-        if arr[i] < minValue {
-            minValue = arr[i]
-        } else if arr[i] > maxValue {
-            maxValue = arr[i]
-        }
+  }
+  return res;
+}
+
+// 运行演示与自测断言
+const logs = ["login", "pay", "login", "search", "login", "pay", "home"];
+const top2 = topKFrequentBucket(logs, 2);
+console.log("高频接口 Top-2:", top2);
+
+const numTop2 = topKFrequentBucket([1, 1, 1, 2, 2, 3, 4, 4, 4, 4], 2);
+console.log("高频数字 Top-2:", numTop2);
+
+const ok =
+  JSON.stringify(top2) === JSON.stringify(["login", "pay"]) &&
+  JSON.stringify(numTop2) === JSON.stringify([4, 1]) &&
+  JSON.stringify(topKFrequentBucket([9], 1)) === JSON.stringify([9]);
+console.log(ok ? "✅ 频次桶排序 Top-K 全部自测通过" : "❌ 自测失败");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+function topKFrequentBucket<T>(nums: T[], k: number): T[] {
+  if (k <= 0 || nums.length === 0) return [];
+  const freqMap = new Map<T, number>();
+  for (const x of nums) freqMap.set(x, (freqMap.get(x) ?? 0) + 1);
+
+  const buckets: T[][] = Array.from({ length: nums.length + 1 }, () => []);
+  for (const [val, freq] of freqMap.entries()) {
+    buckets[freq].push(val);
+  }
+
+  const res: T[] = [];
+  for (let f = buckets.length - 1; f >= 1 && res.length < k; f--) {
+    for (const val of buckets[f]) {
+      res.push(val);
+      if (res.length === k) break;
     }
-    
-    // 初始化桶
-    defaultBucketSize := 10
-    if bucketSize <= 0 {
-        bucketSize = defaultBucketSize
-    }
-    
-    bucketCount := (maxValue-minValue)/bucketSize + 1
-    buckets := make([][]int, bucketCount)
-    for i := 0; i < bucketCount; i++ {
-        buckets[i] = make([]int, 0)
-    }
-    
-    // 将元素分配到桶中
-    for i := 0; i < len(arr); i++ {
-        bucketIndex := (arr[i] - minValue) / bucketSize
-        buckets[bucketIndex] = append(buckets[bucketIndex], arr[i])
-    }
-    
-    // 对每个桶进行排序，并合并结果
-    result := make([]int, 0, len(arr))
-    for i := 0; i < len(buckets); i++ {
-        insertionSort(buckets[i])
-        result = append(result, buckets[i]...)
-    }
-    
-    return result
+  }
+  return res;
 }
 ```
 
 </details>
 
 <details>
-<summary><b>C</b></summary>
+<summary><b>Java</b></summary>
 
-```c
-void insertion_sort(int arr[], int n) {
-    int i, key, j;
-    for (i = 1; i < n; i++) {
-        key = arr[i];
-        j = i - 1;
-        
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
-            j = j - 1;
-        }
-        
-        arr[j + 1] = key;
-    }
-}
+```java
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-void bucket_sort(int arr[], int n, int bucket_size) {
-    if (n <= 0) return;
-    
-    // 找到最小值和最大值
-    int min_value = arr[0];
-    int max_value = arr[0];
-    for (int i = 1; i < n; i++) {
-        if (arr[i] < min_value) {
-            min_value = arr[i];
-        } else if (arr[i] > max_value) {
-            max_value = arr[i];
+public class TopKFrequentBucket {
+    public static int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> freqMap = new HashMap<>();
+        for (int x : nums) freqMap.merge(x, 1, Integer::sum);
+
+        @SuppressWarnings("unchecked")
+        List<Integer>[] buckets = new List[nums.length + 1];
+        for (Map.Entry<Integer, Integer> e : freqMap.entrySet()) {
+            int f = e.getValue();
+            if (buckets[f] == null) buckets[f] = new ArrayList<>();
+            buckets[f].add(e.getKey());
         }
-    }
-    
-    // 初始化桶
-    int DEFAULT_BUCKET_SIZE = 10;
-    if (bucket_size <= 0) {
-        bucket_size = DEFAULT_BUCKET_SIZE;
-    }
-    
-    int bucket_count = (max_value - min_value) / bucket_size + 1;
-    int** buckets = (int**)malloc(bucket_count * sizeof(int*));
-    int* bucket_sizes = (int*)calloc(bucket_count, sizeof(int));
-    
-    // 为每个桶分配足够大的空间
-    for (int i = 0; i < bucket_count; i++) {
-        buckets[i] = (int*)malloc(n * sizeof(int)); // 最坏情况下，所有元素都在一个桶中
-    }
-    
-    // 将元素分配到桶中
-    for (int i = 0; i < n; i++) {
-        int bucket_index = (arr[i] - min_value) / bucket_size;
-        buckets[bucket_index][bucket_sizes[bucket_index]++] = arr[i];
-    }
-    
-    // 对每个桶进行排序，并合并结果
-    int index = 0;
-    for (int i = 0; i < bucket_count; i++) {
-        if (bucket_sizes[i] > 0) {
-            insertion_sort(buckets[i], bucket_sizes[i]);
-            for (int j = 0; j < bucket_sizes[i]; j++) {
-                arr[index++] = buckets[i][j];
+
+        int[] res = new int[k];
+        int idx = 0;
+        for (int f = nums.length; f >= 1 && idx < k; f--) {
+            if (buckets[f] == null) continue;
+            for (int val : buckets[f]) {
+                res[idx++] = val;
+                if (idx == k) break;
             }
         }
-        free(buckets[i]);
+        return res;
     }
-    
-    free(buckets);
-    free(bucket_sizes);
 }
 ```
 
 </details>
 
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <unordered_map>
+#include <vector>
+
+std::vector<int> topKFrequentBucket(const std::vector<int>& nums, int k) {
+    std::unordered_map<int, int> freqMap;
+    for (int x : nums) ++freqMap[x];
+
+    std::vector<std::vector<int>> buckets(nums.size() + 1);
+    for (const auto& [val, freq] : freqMap) {
+        buckets[freq].push_back(val);
+    }
+
+    std::vector<int> res;
+    res.reserve(k);
+    for (int f = static_cast<int>(nums.size()); f >= 1 && static_cast<int>(res.size()) < k; --f) {
+        for (int val : buckets[f]) {
+            res.push_back(val);
+            if (static_cast<int>(res.size()) == k) break;
+        }
+    }
+    return res;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "fmt"
+
+func topKFrequentBucket(nums []int, k int) []int {
+	freqMap := make(map[int]int, len(nums))
+	for _, x := range nums {
+		freqMap[x]++
+	}
+
+	buckets := make([][]int, len(nums)+1)
+	for val, freq := range freqMap {
+		buckets[freq] = append(buckets[freq], val)
+	}
+
+	res := make([]int, 0, k)
+	for f := len(nums); f >= 1 && len(res) < k; f-- {
+		for _, val := range buckets[f] {
+			res = append(res, val)
+			if len(res) == k {
+				return res
+			}
+		}
+	}
+	return res
+}
+
+func main() {
+	fmt.Println(topKFrequentBucket([]int{1, 1, 1, 2, 2, 3, 4, 4, 4, 4}, 2))
+}
+```
+
+</details>
+
+
+## Tuning Bucket Counts and What to Learn Next
+
+Choosing `bucketCount` between `n / 4` and `n` keeps average bucket sizes small enough for Insertion Sort to excel in L1 cache, while sampling quantiles beforehand creates equal-weight buckets for skewed real-world data.
+
+Continue your sorting journey with:
+1. [Radix Sort](https://algo.codefather.cn/en/algorithms/sorting/radixSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to conquer skewed 32-bit and 64-bit integers in linear time.
+2. [Insertion Sort](https://algo.codefather.cn/en/algorithms/sorting/insertionSort?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to see why it is the go-to inner sort for shallow buckets.
+3. Practice [Top K Frequent Elements](https://algo.codefather.cn/en/problems/347-top-k-frequent-elements?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) right away using frequency buckets.
+
+## Curated LeetCode Practice
+
+- [#347 Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) (Medium)
+- [#451 Sort Characters By Frequency](https://leetcode.com/problems/sort-characters-by-frequency/) (Medium)
+- [#164 Maximum Gap](https://leetcode.com/problems/maximum-gap/) (Hard)
+- [#220 Contains Duplicate III](https://leetcode.com/problems/contains-duplicate-iii/) (Hard)
+
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Bucket Sort?**
+**Q: Which inner sorting algorithm works best inside each bucket of Bucket Sort?**
 
-Bucket Sort operates in O(n + k) time and O(n + k) space. Worst-case time can reach O(n²), so guard against adversarial inputs in production.
+Insertion Sort is the ideal default for shallow uniform buckets because of its tiny constant factor, cache speed, and stability. To defend against skewed inputs, fall back to Merge Sort whenever a single bucket exceeds ~32 elements, keeping both stability and an O(n log n) worst-case cap.
 
-**Q: What is the fastest way for beginners to master Bucket Sort?**
+**Q: Bucket Sort and Counting Sort look very similar—what is the fundamental difference?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Counting Sort is the special case where every bucket has width 1 for discrete integers—storing only tallies with zero inner sorting. Bucket Sort groups continuous value ranges (including floats) into buckets that must each be sorted internally before concatenation.
 
-**Q: When should I choose Bucket Sort over alternatives?**
+**Q: How does Bucket Sort solve LeetCode 164 (Maximum Gap) in O(n) without even sorting inside the buckets?**
 
-Distribute values into ranged buckets, sort each bucket, and concatenate for near-O(n) average speed. Inside Sorting Algorithms workflows, reach for Bucket Sort whenever you see 桶排序, Bucket Sort, bucketSort requirements or when a brute-force solution hits latency or timeout limits.
+By the Pigeonhole Principle, the maximum gap between adjacent sorted numbers is at least ceil((max - min) / (n - 1)). Setting bucket width <= that minimum possible gap guarantees the answer can never occur inside one bucket—only between one non-empty bucket's max and the next non-empty bucket's min, so buckets only track min and max.
 
-**Q: What are the most common interview pitfalls with Bucket Sort?**
+**Q: Can Bucket Sort handle negative numbers and arbitrary floating-point ranges?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Yes—inputs do not need to lie in [0, 1). Scan minVal and maxVal first, then linearly normalize each value via floor(((x - minVal) / (maxVal - minVal)) * (bucketCount - 1)) to map arbitrary negative or positive floats cleanly.
 
-**Q: Where is Bucket Sort actually used in real-world software engineering?**
+**Q: How do distributed frameworks like Spark prevent bucket skew during range-partitioned sorting?**
 
-As a core building block of Sorting Algorithms, Bucket Sort powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Bucket Sort?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Sorting Algorithms, then test your selection intuition in our Comparisons and Hot 100 sections.
+Instead of equal-width ranges, Spark runs reservoir sampling over the input, sorts the sample, and picks equal-frequency quantile split points as bucket boundaries—ensuring every worker node receives roughly the same number of records even under heavy skew.
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).

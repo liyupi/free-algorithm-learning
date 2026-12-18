@@ -1,6 +1,6 @@
 ---
 name: algo-nav
-description: Interactive algorithm, data structure, and LeetCode Hot 100 coding interview learning skill powered by Algorithm Nav (algo.codefather.cn) — 121 core visual guides, 100 original Hot 100 guides, 6 company lists, 6-language interview templates, 24 comparisons, measured Big-O benchmarks, and embeddable visualizers.
+description: Interactive algorithm, data structure, and LeetCode Hot 100 coding interview learning skill powered by Algorithm Nav (algo.codefather.cn) — 121 gold-standard visual guides with 800+ hand-drawn bilingual whiteboard diagrams & 231 runnable 6-language code labs, 100 original Hot 100 guides, 6 company lists, 8-language interview & ACM templates, 24 comparisons, measured Big-O benchmarks, and embeddable visualizers.
 ---
 
 # Algorithm Nav Skill (`algo.codefather.cn`)

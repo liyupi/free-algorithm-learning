@@ -1,85 +1,120 @@
 # 前缀和 (Prefix Sum)
 
-> **在线互动演示与沙盒运行**: [https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **在线互动演示与 6 语言可运行代码工坊**: [https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/algorithms/patterns/prefixSum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-前缀和（Prefix Sum），O(n) 预处理累加数组，把任意区间求和从 O(n) 降为 O(1)，配合哈希表秒杀「和为 K 的子数组」。它的典型时间复杂度为 O(n) / O(1)，空间复杂度为 O(n)，吃透核心不变量和边界处理后就能稳稳应对对应的高频面试与工程实战。
+前缀和是通过 $O(n)$ 预处理一条累计求和数组，把任意连续区间 `[L, R]` 的求和查询从 $O(n)$ 循环累加降为 $O(1)$ 一次减法的高频算法技巧。它的核心特点是用一份线性辅助空间换取极速静态区间查询，搭配哈希表还能轻松攻克包含负数的子数组计数问题。
+
+BI 数据看板的任意时间段营收汇总、计算机视觉的积分图滤波以及加权随机负载均衡路由，底层全都在用前缀和。
+
+初学者最需要记住的核心直觉是「开头多留一个零号哨兵位」。把前缀和数组开成 `n + 1` 长度并设 `pre[0] = 0`，就能用统一的减法公式 `pre[R + 1] - pre[L]` 通杀所有边界，绝不会漏算首位元素。
 
 | 分类 | 时间复杂度 | 空间复杂度 | 最坏情况 |
 | --- | --- | --- | --- |
 | 高频面试模式 | `O(n) / O(1)` | `O(n)` | `O(n) / O(1)` |
 
-## 记账本上的区间求和
+![前缀和 Whiteboard Diagram](../../../../assets/whiteboard/prefixSum-zh.jpg)
 
-鱼皮在记账本里写下了连续 5 天的日常开销 `[3, 1, 4, 2, 5]`。如果朋友只顺口问一次「第 `2` 天到第 `4` 天一共花了多少钱」，把 `1 + 4 + 2` 加一下毫不费力。
+## 营收看板上的记账本智慧
 
-可要是系统在一秒内连续追问十万次不同起止区间的总花销，你每次都从左边界老老实实加到右边界，计算量瞬间飙到 $O(n \cdot q)$，直接超时。
+鱼皮在给 [编程导航](https://www.codefather.cn) 做运营数据看板，数据库里记着连续 4 天的新增收入流水 `[2, 1, 4, 3]`（下标分别是 `0, 1, 2, 3`）。
 
-聪明的账房先生绝不会每次重拨算盘，而是提前多记了一列**累计支出账本**（也就是**前缀和数组 `pre`**），每天旁边都写好「从第 1 天到今天为止一共花了多少」。建这列账本只需 $O(n)$ 算一遍，后面不管查多少次任意区间 `[L, R]` 的总和，全都能用一次 $O(1)$ 减法瞬间出结果！
+如果运营同学只随口问一次「第 `1` 天到第 `3` 天一共进了多少流水」，拿计算器把 `1 + 4 + 3 = 8` 加一下眨眼就算出来了。可要是大促期间几十万用户和报表脚本每秒疯狂拉取不同起止日期的汇总数据，每次查询都从 `L` 老老实实循环加到 `R`，接口计算量立刻飙成 $O(n \cdot q)$，数据库和 CPU 直接被拖垮。
 
-## 为什么多留一个零号位
+聪明的账房先生绝不会每次重拨算盘，而是提前多抄了一列累计账本，也就是**前缀和数组（Prefix Sum）** `pre`。每格都记好「从第 0 天一路累计到当前位置一共攒了多少钱」。花 $O(n)$ 抄好这列账本之后，后面不管问哪一段 `[L, R]`，用右端累计减去左端之前的累计，一次 $O(1)$ 减法立刻出数。
 
-拿 `nums = [3, 1, 4, 2, 5]` 手动建出前缀和数组 `pre`，你一眼就会明白开头多留一个 `0` 有多省心。
+![前缀和与差分数组实现区间求和与批量修改](../../../../assets/whiteboard/array-prefix-diff-zh.jpg)
 
-| 位置 | `pre[0]` | `pre[1]` | `pre[2]` | `pre[3]` | `pre[4]` | `pre[5]` |
-| --- | --- | --- | --- | --- | --- | --- |
-| 含义 | 前 `0` 个数之和 | 前 `1` 个数之和 | 前 `2` 个数之和 | 前 `3` 个数之和 | 前 `4` 个数之和 | 前 `5` 个数之和 |
-| 对应原数组 | （空） | `nums[0]=3` | `nums[1]=1` | `nums[2]=4` | `nums[3]=2` | `nums[4]=5` |
-| `pre` 数值 | `0` | `3` | `4` | `8` | `10` | `15` |
+## 零号哨兵位与区间减法公式
 
-把数组长度多留 `1` 位后，求任意闭区间 `[L, R]` 的总和都有一条完全统一的公式。
+看一眼上面的白板对照图，原数组 `[2, 1, 4, 3]` 只有 `4` 个数字，为什么前缀和数组 `pre = [0, 2, 3, 7, 10]` 却故意多开了一格、把 `pre[0]` 填成 `0` 呢？
 
-$$\text{sum}(L, R) = pre[R + 1] - pre[L]$$
+这里藏着写前缀和最省心的一条工程约定。我们把 `pre[i]` 定义为「原数组前 `i` 个元素的总和」，也就是 `nums[0] + nums[1] + ... + nums[i - 1]`。既然前 `0` 个元素的和天然等于 `0`，`pre[0] = 0` 就成了完美兜底。
 
-现场验算两组查询。算下标 `1` 到 `3`（`[1, 4, 2]`）的和，套公式就是 `pre[4] - pre[1] = 10 - 3 = 7`；算从头开始 `0` 到 `2`（`[3, 1, 4]`）的和，套公式是 `pre[3] - pre[0] = 8 - 0 = 8`。
+于是任意闭区间 `[L, R]` 的元素总和都可以写成同一条极其干净的公式。
 
-正是提前垫了 `pre[0] = 0` 这个零号占位符，就算 `L = 0` 公式也照样严密成立，省得写丑陋的 `if (L === 0)` 特判分支。
+$$\text{sum}(L, R) = \text{pre}[R + 1] - \text{pre}[L]$$
 
-## 配合哈希表治负数求和
+我们拿 `nums = [2, 1, 4, 3]` 核对几组典型区间，看看零号哨兵位有多好用。
 
-基础前缀和已经很顺手了，但真正让它成为大厂面试高频常客的，是它和哈希表的组合技（经典题 LeetCode 560「和为 K 的子数组」）。
+| 查询区间 `[L, R]` | 对应原数组元素 | 套用公式 `pre[R + 1] - pre[L]` | 计算结果 |
+| --- | --- | --- | --- |
+| `[1, 3]` | `1, 4, 3` | `pre[4] - pre[1] = 10 - 2` | `8` |
+| `[0, 2]` | `2, 1, 4` | `pre[3] - pre[0] = 7 - 0` | `7` |
+| `[2, 2]` | `4` | `pre[3] - pre[2] = 7 - 3` | `4` |
+| `[0, 3]` | `2, 1, 4, 3` | `pre[4] - pre[0] = 10 - 0` | `10` |
 
-还记得滑动窗口怕负数的软肋吗？数组一出现负数，滑动窗口因为失去单调性直接歇菜，可前缀和配哈希表压根不怕负数！
+你会发现哪怕 `L = 0` 从数组最开头查起，也不用额外写 `if (L === 0)` 特判分支，因为 `pre[0]` 刚好等于 `0`，大大降低了数组越界 `pre[-1]` 的翻车风险。
 
-背后的推导只有一行小学移项。连续子数组 `nums[i..j]` 的和恰好等于 `k`，写成前缀和就是 `pre[j + 1] - pre[i] = k`，移个项瞬间变成下面这样。
+## 前缀和配哈希表破解负数难题
 
-$$pre[i] = pre[j + 1] - k$$
+如果前缀和只能算算静态区间总和，它在大厂面试里的出镜率还不至于这么高。真正让前缀和身价翻倍的黄金组合，是**前缀和搭配哈希表**。
 
-翻译成人话特别直白，从左往右遍历算出当前累计和 `sum` 时，只需要回头问哈希表一句，**「在我之前走过的位置里，前缀和正好等于 `sum - k` 的情况出现过几次？」**之前出现过几次，以当前位置结尾、总和恰好为 `k` 的合法子数组就有几个！
+![前缀和配哈希表利用 curSum - K 查找历史频次破解含负数子数组计数](../../../../assets/whiteboard/prefixSum-hashmap-k-zh.jpg)
 
-拿带负数的 `nums = [1, 2, 3, -1, 1]`、目标 `k = 3` 走一遍，初始在哈希表 `count` 里放好 `{ 0: 1 }`（代表遍历开始前空前缀和 `0` 已经出现过 `1` 次）。
+在前面学 [滑动窗口](https://algo.codefather.cn/algorithms/patterns/slidingWindow?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 时我们碰过一堵硬墙，一旦数组里允许出现负数和 `0`，统计「和恰好等于 $K$ 的连续子数组有多少个」（LeetCode 560）就没法直接滑窗了，因为窗口变长不一定让总和变大。
 
-| 步骤 | 当前元素 `x` | 最新累计和 `sum` | 查找历史 `sum - 3` 的次数 | 累计答案 `ans` | 更新后的哈希表 `count` |
-| --- | --- | --- | --- | --- | --- |
-| 第 1 步 | `1` | `1` | 查 `-2`，命中 `0` 次 | `0` | `{0:1, 1:1}` |
-| 第 2 步 | `2` | `3` | 查 `0`，命中 `1` 次（子数组 `[1, 2]`） | `1` | `{0:1, 1:1, 3:1}` |
-| 第 3 步 | `3` | `6` | 查 `3`，命中 `1` 次（子数组 `[3]`） | `2` | `{0:1, 1:1, 3:1, 6:1}` |
-| 第 4 步 | `-1` | `5` | 查 `2`，命中 `0` 次 | `2` | `{0:1, 1:1, 3:1, 6:1, 5:1}` |
-| 第 5 步 | `1` | `6` | 查 `3`，命中 `1` 次（子数组 `[3, -1, 1]`） | `3` | `{0:1, 1:1, 3:1, 6:2, 5:1}` |
+换上前缀和视角，把区间 `[i, j]` 的和等于 $K$ 写成数学等式，世界瞬间豁然开朗。
 
-短短 5 步一趟扫完，就算里面夹着负数 `-1`，照样一个不漏地找全了 `[1, 2]`、`[3]` 和 `[3, -1, 1]` 这 `3` 个答案，总耗时只要 $O(n)$。
+$$\text{pre}[j + 1] - \text{pre}[i] = K \iff \text{pre}[i] = \text{pre}[j + 1] - K$$
 
-## 两个新手必踩的坑
+盯着等式右边看三秒钟。当我们从左往右一边扫描一边维护当前累计前缀和 `curSum` 时，想找「以当前位置结尾、和恰好为 $K$ 的子数组有几个」，等价于问一句「在当前位置之前，值恰好等于 `curSum - K` 的历史前缀和出现过几次？」
 
-第一个坑是**忘写 `count.set(0, 1)` 初始化**。回看上面第 2 步，`sum` 刚加到 `3` 时 `sum - k = 0`，全靠表里提前垫了 `0: 1`，才统计到从下标 `0` 起步的 `[1, 2]`。漏掉这行，所有从数组开头就达标的子数组全都会失踪。
+这道题一秒就变成了两数之和同款的哈希表频次查找！我们顺手用一张哈希表 `map` 记录每个前缀和值出现过的次数，每到一个新元素只需 `O(1)` 查一次 `map.get(curSum - K)` 并累加到答案里，再把当前的 `curSum` 存进哈希表，哪怕数组里全是正负交替的乱序数字，整趟依然稳稳 $O(n)$ 拿下。
 
-第二个坑是**先更新哈希表再查答案**。务必先查 `count.get(sum - k)` 累加进 `ans`，再把当前 `sum` 存进表里！要是顺序写反了，遇上 `k = 0` 时，`sum - 0` 刚好命中刚塞进去的 `sum` 自己，程序会把「自己减自己」构成的空子数组错误地算成答案。
+**写前缀和配哈希表时，初始化必须先塞入 `map.set(0, 1)`，代表空前缀 `0` 已经出现过 1 次，否则从下标 0 开始刚好凑出 $K$ 的子数组会全部漏计。**
 
-## 多语言参考实现
+把几种区间求和方案放在一起对照，各种复杂度取舍一目了然。
+
+| 方案 | 预处理耗时 | 单次区间查询 | 单点修改耗时 | 适用前提 |
+| --- | --- | --- | --- | --- |
+| 朴素循环累加 | $O(1)$ | $O(n)$ | $O(1)$ | 查询极少或数组极短 |
+| 一维前缀和 | $O(n)$ | $O(1)$ | $O(n)$ | 数组静态不变，查询极其频繁 |
+| 二维前缀和 | $O(mn)$ | $O(1)$ | $O(mn)$ | 静态二维矩阵高频求子矩形和 |
+| 前缀和配哈希表 | $O(n)$ 边扫边建 | 整题 $O(n)$ | 不涉及 | 含负数或零的子数组和计数问题 |
+| 树状数组或线段树 | $O(n)$ 或 $O(n \log n)$ | $O(\log n)$ | $O(\log n)$ | 既要高频单点或区间改，又要高频区间查 |
+
+## 真实工程里前缀和都在干什么
+
+前缀和看似简单，在图形学、数据分析和分布式流量调度里却立了大功。
+
+计算机视觉里的**积分图（Integral Image，也叫 Summed-Area Table）**就是二维前缀和的经典工业应用。像 OpenCV 的均值模糊滤镜和经典人脸检测算法，需要对一张高分辨率图片上成千上万个不同尺寸的矩形区域求像素总和。提前花一次扫描算出二维积分图之后，不管方框是 5×5 还是 500×500，算出框内像素均值永远只要 4 次查表加减、严格 $O(1)$ 耗时。
+
+在 BI 商业分析与金融时序报表里，像 [面试鸭](https://www.mianshiya.com) 的学习刷题统计或电商大促流水看板，按天汇总的表在入库阶段就能顺手维护按日期累加的累计指标列。当业务人员在页面上拖动任意日期区间查累计营收或新增用户时，服务端只需读取首尾两天的累计值做一次减法就能秒回结果。
+
+在高并发后端的**加权随机路由与广告抽样**里，前缀和也是标配组件。假设三台后端服务器权重分别是 `[10, 30, 60]`，按权重分配流量时先把权重转成前缀和 `[10, 40, 100]`，每次请求在 `[1, 100]` 里掷一个随机数，再用 [二分查找](https://algo.codefather.cn/algorithms/search/binarySearch?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 定位第一个大于等于随机数的桶，就能在 $O(\log n)$ 时间内实现精准加权分流，连 A/B 实验分桶和游戏抽卡保底池底层都是这套写法。
+
+到了生物信息学领域，科研人员分析长达数亿碱基对的染色体序列时，会提前对 A、C、G、T 四种碱基分别建立前缀计数数组，查询任意基因片段的 GC 含量比例就能瞬间 $O(1)$ 命中。
+
+## 前缀和、差分数组与树状数组怎么选
+
+初学区间专题时，很容易把前缀和、差分数组和树状数组搞混，其实按「读多还是写多」一条主线就能一刀切清。
+
+前缀和与 [差分数组](https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 是一对互为逆运算的亲兄弟。前缀和解决的是「数据定死不动、频繁问区间总和」；差分数组解决的是「频繁给区间批量加减、全部改完再统一还原结果」。想对照详细案例，可以翻阅 [前缀和 vs 差分数组深度对比](https://algo.codefather.cn/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+那如果业务需求更苛刻，既要不断修改数组里的值，又要随时立刻查最新区间总和怎么办？普通前缀和改一个元素就得花 $O(n)$ 重建后缀，完全扛不住。这时候就要请出支持双 $O(\log n)$ 动态维护的 [树状数组](https://algo.codefather.cn/data/tree/binary-indexed-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 或 [线段树](https://algo.codefather.cn/data/tree/segment-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，具体选型可以看 [线段树 vs 树状数组深度对比](https://algo.codefather.cn/compare/segment-tree-vs-fenwick-tree?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)。
+
+## 动手实现基础前缀和与和为 K 的子数组
+
+接下来我们分两步把前缀和写进肌肉记忆。先封装一个干净的一维前缀和查询类，再升级成大厂面试最高频的「前缀和加哈希表」解 LC 560。
+
+### 1、基础封装一维区间求和查询
+
+下面这份 `PrefixSumArray` 严格采用 `n + 1` 长度加零号哨兵位，完美对应前面白板图里的 `[2, 1, 4, 3]` 演算过程。
+
+#### 💻 基础一维前缀和实现 O(1) 区间求和（LC 303）
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-from collections import defaultdict
+class PrefixSumArray:
+    def __init__(self, nums: list[int]):
+        self.pre = [0] * (len(nums) + 1)
+        for i, val in enumerate(nums):
+            self.pre[i + 1] = self.pre[i] + val
 
-def subarray_sum(nums: list[int], k: int) -> int:
-    count = defaultdict(int, {0: 1})
-    prefix = ans = 0
-    for x in nums:
-        prefix += x
-        ans += count[prefix - k]
-        count[prefix] += 1
-    return ans
+    def sum_range(self, left: int, right: int) -> int:
+        return self.pre[right + 1] - self.pre[left]
 ```
 
 </details>
@@ -88,17 +123,28 @@ def subarray_sum(nums: list[int], k: int) -> int:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-// LC 560: 和为 K 的子数组个数（支持负数）
-function subarraySum(nums, k) {
-  const count = new Map([[0, 1]]);
-  let sum = 0, ans = 0;
-  for (const x of nums) {
-    sum += x;
-    ans += count.get(sum - k) || 0;
-    count.set(sum, (count.get(sum) || 0) + 1);
+class PrefixSumArray {
+  constructor(nums) {
+    // 多留一个零号哨兵位 pre[0] = 0，消灭 L = 0 边界特判
+    this.pre = new Array(nums.length + 1).fill(0);
+    for (let i = 0; i < nums.length; i++) {
+      this.pre[i + 1] = this.pre[i] + nums[i];
+    }
   }
-  return ans;
+
+  // O(1) 查询闭区间 [left, right] 的元素总和
+  sumRange(left, right) {
+    return this.pre[right + 1] - this.pre[left];
+  }
 }
+
+// 运行白板样例 [2, 1, 4, 3] 自测
+const ps = new PrefixSumArray([2, 1, 4, 3]);
+const q1 = ps.sumRange(1, 3); // 1 + 4 + 3 = 8
+const q2 = ps.sumRange(0, 2); // 2 + 1 + 4 = 7
+const q3 = ps.sumRange(2, 2); // 4
+console.log("前缀和 pre:", JSON.stringify(ps.pre), "| 区间查询:", { q1, q2, q3 });
+console.log(q1 === 8 && q2 === 7 && q3 === 4 ? "✅ 一维前缀和区间查询自测通过" : "❌ 请检查公式下标");
 ```
 
 </details>
@@ -107,15 +153,19 @@ function subarraySum(nums, k) {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-export function subarraySum(nums: number[], k: number): number {
-  const count = new Map<number, number>([[0, 1]]);
-  let sum = 0, ans = 0;
-  for (const x of nums) {
-    sum += x;
-    ans += count.get(sum - k) ?? 0;
-    count.set(sum, (count.get(sum) ?? 0) + 1);
+export class PrefixSumArray {
+  private pre: number[];
+
+  constructor(nums: number[]) {
+    this.pre = new Array<number>(nums.length + 1).fill(0);
+    for (let i = 0; i < nums.length; i++) {
+      this.pre[i + 1] = this.pre[i] + nums[i];
+    }
   }
-  return ans;
+
+  sumRange(left: number, right: number): number {
+    return this.pre[right + 1] - this.pre[left];
+  }
 }
 ```
 
@@ -125,19 +175,18 @@ export function subarraySum(nums: number[], k: number): number {
 <summary><b>Java</b></summary>
 
 ```java
-import java.util.*;
+public class PrefixSumArray {
+    private final long[] pre;
 
-public class PrefixSum {
-    public static int subarraySum(int[] nums, int k) {
-        Map<Integer, Integer> count = new HashMap<>();
-        count.put(0, 1);
-        int sum = 0, ans = 0;
-        for (int x : nums) {
-            sum += x;
-            ans += count.getOrDefault(sum - k, 0);
-            count.merge(sum, 1, Integer::sum);
+    public PrefixSumArray(int[] nums) {
+        this.pre = new long[nums.length + 1];
+        for (int i = 0; i < nums.length; i++) {
+            pre[i + 1] = pre[i] + nums[i];
         }
-        return ans;
+    }
+
+    public long sumRange(int left, int right) {
+        return pre[right + 1] - pre[left];
     }
 }
 ```
@@ -149,17 +198,169 @@ public class PrefixSum {
 
 ```cpp
 #include <vector>
+
+class PrefixSumArray {
+    std::vector<long long> pre;
+
+public:
+    explicit PrefixSumArray(const std::vector<int>& nums) : pre(nums.size() + 1, 0) {
+        for (size_t i = 0; i < nums.size(); ++i) {
+            pre[i + 1] = pre[i] + nums[i];
+        }
+    }
+
+    long long sumRange(int left, int right) const {
+        return pre[right + 1] - pre[left];
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package patterns
+
+type PrefixSumArray struct {
+	pre []int64
+}
+
+func NewPrefixSumArray(nums []int) *PrefixSumArray {
+	pre := make([]int64, len(nums)+1)
+	for i, val := range nums {
+		pre[i+1] = pre[i] + int64(val)
+	}
+	return &PrefixSumArray{pre: pre}
+}
+
+func (p *PrefixSumArray) SumRange(left, right int) int64 {
+	return p.pre[right+1] - p.pre[left]
+}
+```
+
+</details>
+
+
+### 2、进阶实战前缀和配哈希表（LC 560）
+
+面对可以包含负数和零的数组，我们在遍历途中实时累加 `curSum`，同时查询历史前缀和哈希表里 `curSum - k` 出现了多少次。记住先查历史表再写入当前 `curSum`，防止 `k = 0` 时把自己误算成一个非空子数组！
+
+#### 💻 进阶前缀和配哈希表解和为 K 的子数组（LC 560）
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+def subarray_sum(nums: list[int], k: int) -> int:
+    prefix_count: dict[int, int] = {0: 1}
+    cur_sum = 0
+    total = 0
+
+    for num in nums:
+        cur_sum += num
+        total += prefix_count.get(cur_sum - k, 0)
+        prefix_count[cur_sum] = prefix_count.get(cur_sum, 0) + 1
+    return total
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+function subarraySum(nums, k) {
+  // 初始化空前缀 0 出现 1 次，确保从下标 0 开始凑出 k 的子数组被计入
+  const prefixCount = new Map([[0, 1]]);
+  let curSum = 0;
+  let total = 0;
+
+  for (const num of nums) {
+    curSum += num;
+    // 先查历史前缀表再写入 curSum，避免 k = 0 时把自己算进去
+    total += prefixCount.get(curSum - k) || 0;
+    prefixCount.set(curSum, (prefixCount.get(curSum) || 0) + 1);
+  }
+  return total;
+}
+
+// 运行包含负数与零的多组自测
+const s1 = subarraySum([1, 1, 1], 2);       // [1,1] 两段 -> 2
+const s2 = subarraySum([1, 2, 3], 3);       // [1,2], [3] -> 2
+const s3 = subarraySum([3, -3, 3], 3);      // [3], [3,-3,3], [3] -> 3
+const s4 = subarraySum([0, 0, 0], 0);       // 6 个子数组 -> 6
+console.log("和为 K 子数组个数:", { s1, s2, s3, s4 });
+console.log(s1 === 2 && s2 === 2 && s3 === 3 && s4 === 6 ? "✅ 前缀和配哈希表自测全部通过" : "❌ 请检查哈希表更新顺序");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+export function subarraySum(nums: number[], k: number): number {
+  const prefixCount = new Map<number, number>([[0, 1]]);
+  let curSum = 0;
+  let total = 0;
+
+  for (const num of nums) {
+    curSum += num;
+    total += prefixCount.get(curSum - k) ?? 0;
+    prefixCount.set(curSum, (prefixCount.get(curSum) ?? 0) + 1);
+  }
+  return total;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class SubarraySumEqualsK {
+    public static int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> prefixCount = new HashMap<>();
+        prefixCount.put(0, 1);
+        int curSum = 0, total = 0;
+
+        for (int num : nums) {
+            curSum += num;
+            total += prefixCount.getOrDefault(curSum - k, 0);
+            prefixCount.put(curSum, prefixCount.getOrDefault(curSum, 0) + 1);
+        }
+        return total;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
 #include <unordered_map>
+#include <vector>
 
 int subarraySum(const std::vector<int>& nums, int k) {
-    std::unordered_map<int, int> cnt{{0, 1}};
-    int sum = 0, ans = 0;
-    for (int x : nums) {
-        sum += x;
-        if (cnt.count(sum - k)) ans += cnt[sum - k];
-        cnt[sum]++;
+    std::unordered_map<int, int> prefixCount;
+    prefixCount[0] = 1;
+    int curSum = 0, total = 0;
+
+    for (int num : nums) {
+        curSum += num;
+        auto it = prefixCount.find(curSum - k);
+        if (it != prefixCount.end()) total += it->second;
+        ++prefixCount[curSum];
     }
-    return ans;
+    return total;
 }
 ```
 
@@ -172,64 +373,66 @@ int subarraySum(const std::vector<int>& nums, int k) {
 package patterns
 
 func SubarraySum(nums []int, k int) int {
-	cnt := map[int]int{0: 1}
-	sum, ans := 0, 0
-	for _, x := range nums {
-		sum += x
-		ans += cnt[sum-k]
-		cnt[sum]++
+	prefixCount := map[int]int{0: 1}
+	curSum, total := 0, 0
+
+	for _, num := range nums {
+		curSum += num
+		total += prefixCount[curSum-k]
+		prefixCount[curSum]++
 	}
-	return ans
+	return total
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-/* 1D Prefix Sum O(1) range query */
-void buildPrefix(const int nums[], int n, int pre[]) {
-    pre[0] = 0;
-    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
-}
-int rangeSum(const int pre[], int l, int r) { return pre[r + 1] - pre[l]; }
-```
+## 常见前缀和变种与下一步路线
 
-</details>
+吃透一维前缀和加哈希表后，下面四款高频进阶变种几乎覆盖了面试里的全部变形题。
+
+![二维前缀和容斥原理示意：大矩形减上方减左侧再补回左上角](../../../../assets/whiteboard/prefixSum-2d-inclusion-zh.jpg)
+
+第一款是**二维矩阵前缀和**（LC 304）。预处理 `pre[r + 1][c + 1]` 表示左上角 `(0, 0)` 到 `(r, c)` 的矩形和，查询任意子矩形 `(r1, c1)` 到 `(r2, c2)` 时套用容斥公式 `pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1]`，减去上方和左侧两块，再把多减了一遍的左上角加回来即可。
+
+第二款是**前缀异或和**。因为异或满足自反律 `a ^ a = 0`，把加减换成按位异或，就能用 `pxor[R + 1] ^ pxor[L]` 在 $O(1)$ 内秒算任意区间异或值。
+
+第三款是**前后缀分解**（对应除自身以外数组的乘积 LC 238）。题目不允许用除法时，先从左到右乘一遍前缀积，再从右到左乘一遍后缀积，把两者相乘就能绕开零除陷阱。
+
+第四款是**树上路径前缀和**（对应路径总和 III LC 437）。把数组一维遍历换成二叉树深搜，顺着根到当前节点的路径维护前缀和哈希表，递归返回父节点前记得把当前节点的路径前缀和频次减一做好回溯撤销。
+
+趁热打铁，下一步立刻学习前缀和的逆运算 [差分数组](https://algo.codefather.cn/algorithms/patterns/differenceArray?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，读一遍 [前缀和 vs 差分数组深度对比](https://algo.codefather.cn/compare/prefix-sum-vs-difference-array?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 把静态查与批量改彻底打通。刷题方面，马上攻克站内精讲 [和为 K 的子数组](https://algo.codefather.cn/problems/560-subarray-sum-equals-k?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)、[除自身以外数组的乘积](https://algo.codefather.cn/problems/238-product-of-array-except-self?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) 和 [路径总和 III](https://algo.codefather.cn/problems/437-path-sum-iii?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)，前缀和专题就能圆满收官。
 
 ## 配套 LeetCode 真题
 
-- [#560 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/) (Medium)
 - [#303 区域和检索 - 数组不可变](https://leetcode.cn/problems/range-sum-query-immutable/) (Easy)
 - [#304 二维区域和检索 - 矩阵不可变](https://leetcode.cn/problems/range-sum-query-2d-immutable/) (Medium)
+- [#560 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/) (Medium)
+- [#238 除自身以外数组的乘积](https://leetcode.cn/problems/product-of-array-except-self/) (Medium)
+- [#437 路径总和 III](https://leetcode.cn/problems/path-sum-iii/) (Medium)
 
 ## 常见问题 (FAQ)
 
-**Q: 构造前缀和数组时，为什么长度要设为 n + 1 并且让 pre[0] = 0？**
+**Q: 前缀和只能用来做加法求和吗，能不能算区间乘积或者区间异或？**
 
-让 pre[i] 表示前 i 个元素之和、pre[0] = 0 代表空前缀后，所有区间 [L, R] 的查询都能统一写成 pre[R + 1] - pre[L]。这样就算查询从下标 0 开始（L = 0），也不用单独写 if (L === 0) return pre[R] 的边界特殊判断，代码更简洁且不易发生下标错位。
+只要某种运算满足「存在逆运算」且满足结合律，都可以套前缀思想。加法有减法做逆运算，按位异或的逆运算是它自身（a ^ a = 0），因此前缀异或极其好用。乘法虽然有除法，但一旦数组里包含 0 就无法直接做除法，遇到带 0 的区间乘积通常会改用「前后缀乘积分解」（如 LC 238）；而求区间最大值因为没有逆运算，无法用普通前缀和，需要改用稀疏表（ST 表）或线段树。
 
-**Q: 做「和为 K 的子数组（LC 560）」时，为什么哈希表必须初始化为 {0: 1}，而且要先查再存？**
+**Q: 求「和可被 K 整除的子数组个数（LC 974）」也是前缀和加哈希表吗，遇到负数取模怎么处理？**
 
-初始化 {0: 1} 代表数组开始之前前缀和 0 已经出现过 1 次，确保当某个前缀本身总和恰好等于 k（此时 sum - k == 0）时能被正确计入答案。必须先查询 count[sum - k] 再把当前 sum 存入哈希表，是为了防止当 k = 0 时把当前前缀和与自己相减得到的空子数组误算成合法答案。
+完全是同一套思想。两个前缀和之差能被 K 整除，等价于它们对 K 同余。需要注意 JavaScript、Java 和 C++ 里负数取模结果会保留负号（如 -1 % 5 = -1），必须统一用 ((curSum % k) + k) % k 转成 [0, k - 1] 的非负余数再存入哈希表，并提前放入 map.set(0, 1)。
 
-**Q: 为什么数组里包含负数时，前缀和配合哈希表依然正确，而滑动窗口会失效？**
+**Q: 如果题目在频繁查询区间和的同时，还会高频修改原数组里的单个数字，前缀和还适用吗？**
 
-滑动窗口依赖「右扩总和变大、左缩总和变小」的单调性才能决定何时收缩左边界，负数会打破这一规律。而前缀和配合哈希表依靠的是严格的代数恒等式 pre[j+1] - pre[i] == k，只要之前存在等于 sum - k 的前缀和就必然对应一段合法子数组，无论元素是正、是负还是零，等式永远成立。
+不适用了。因为修改 nums[i] 会连带影响从 pre[i + 1] 到 pre[n] 的全部后缀，单次修改要花 O(n) 重算。只要读写都是高频混合操作，立刻升级为树状数组（Fenwick Tree）或线段树，把单点修改和区间求和双双控制在 O(log n)。
 
-**Q: 如果数组里的元素会频繁被修改，前缀和还适用吗？该换什么数据结构？**
+**Q: 二叉树上的路径总和 III（LC 437）是怎么把一维前缀和搬到树上的？**
 
-基础前缀和只适合「静态数组（不修改或极少修改）+ 频繁区间查询」，因为修改一个元素需要 O(n) 重新计算后续所有前缀和。如果题目是「批量区间加减 + 最后统一查询」，应使用前缀和的逆运算，也就是差分数组（Difference Array）；如果既有频繁单点修改又有频繁区间求和，应升级为树状数组（Fenwick Tree）或线段树（Segment Tree），将修改与查询都做到 O(log n)。
+沿着 DFS 从根节点一路往下走到当前节点，经过的祖先链条其实就构成了一个临时一维数组。进入节点时累计当前路径和 curSum、查询 map[curSum - target] 并把 curSum 频次加一；递归完左右子树准备退回父节点时，一定要把 curSum 的频次减一撤销，避免把左分支的前缀和污染到右分支。
 
-**Q: 二维前缀和（LC 304）怎么在 O(1) 时间内算出任意子矩阵的总和？为什么要把左上角加回来？**
+**Q: 二维前缀和数组的大小应该开多少，构建递推公式容易写错怎么办？**
 
-令 pre[r][c] 表示从 (0,0) 到 (r-1,c-1) 整个大矩形的和。查询左上角 (r1, c1) 到右下角 (r2, c2) 的子矩阵时，先拿大矩形 pre[r2+1][c2+1]，减去上方多余矩形 pre[r1][c2+1] 和左侧多余矩形 pre[r2+1][c1]。由于左上角重叠区域 pre[r1][c1] 被减了两次，根据容斥原理最后必须把它加回来 1 次：pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1]。
-
-**Q: 除了普通加法，前缀思想还能推广到哪些运算上？**
-
-只要运算具备可逆性（存在逆元）且满足结合律，都可以套用前缀技巧！面试里最常见的两个变体是「前缀异或和」（利用 a ^ a = 0 的自反性，O(1) 求任意区间异或值，如 LC 1310）和「同余前缀和」（把前缀和按 k 取模存入哈希表，若两处余数相同则中间子数组之和必被 k 整除，如 LC 974 和 LC 523）。
+同样建议多留一行零和一列零，把 m × n 矩阵的前缀和表开成 (m + 1) × (n + 1)。构建时记住「当前格加上方、加左方、减重复算的左上方」，即 pre[r+1][c+1] = mat[r][c] + pre[r][c+1] + pre[r+1][c] - pre[r][c]，查询时符号刚好相反，用容斥画个十字小方框一秒就能推出来绝不背混。
 
 ---
 👉 前往 [算法导航](https://algo.codefather.cn) 体验交互式动画与浏览器代码沙盒。

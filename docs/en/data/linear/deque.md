@@ -1,119 +1,113 @@
 # Deque (双端队列)
 
-> **Interactive Visualizer & Live JS Sandbox**: [https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
+> **Interactive Visualizer & 6-Language Runnable Code Lab**: [https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning](https://algo.codefather.cn/en/data/linear/deque?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning)
 
-Deque — Double-ended queue allowing O(1) push and pop at both ends — foundation of Monotonic Queue. Typical complexities: Access O(1) ends, Search O(n), Insert O(1), Delete O(1), Space O(n). Experiment directly in the interactive sandbox below.
+A Deque (Double-Ended Queue) supports O(1) insertion, deletion, and peeking at both its front and rear ends. Restrict operations to one end and it acts as a Stack; push rear and pop front and it acts as a Queue.
+
+Deques power Sliding Window Maximum (Monotonic Queue), 0-1 BFS shortest paths, bounded undo histories, and work-stealing thread schedulers in Java's ForkJoinPool and the Go runtime.
+
+The key intuition to lock in is two-ended O(1) control—especially how popping weaker candidates from the back and expired indices from the front unlocks linear-time sliding-window extrema.
 
 | Category | Time | Space | Worst |
 | --- | --- | --- | --- |
 | Linear Data Structures | `O(1)` | `O(n)` | `O(1)` |
 
-## When One Entry and One Exit Are Not Enough
+![Deque Whiteboard Diagram](../../../../assets/whiteboard/deque-en.jpg)
 
-Imagine Yupi designing a multi-threaded task scheduler. Normal jobs queue up at the back and run from the front. Soon two new needs show up: urgent alerts must jump straight to the front, and idle worker threads want to "steal" waiting jobs from the **back** of a busy thread's queue to avoid front-end contention.
+## Understanding Deques Through a Two-Ended Ticket Tray
 
-A stack only works at one end, and a standard queue only pushes at the back and pops at the front. Neither fits.
+Picture an open-ended transparent tray on your desk holding work tickets. Regular tickets enter from the right and get picked up from the left (like a normal Queue). Yet if an urgent outage ticket arrives, you can slide it straight into the front left slot, or pull back a mistaken ticket you just dropped into the right slot.
 
-## Opening Both Doors in O(1)
+A **Deque (Double-Ended Queue, pronounced "deck")** generalizes both Stacks and Queues by exposing strict $O(1)$ `pushFront`, `popFront`, `pushBack`, and `popBack`. Standard libraries like Java's `ArrayDeque` and Python's `collections.deque` are officially recommended as the default implementation for *both* stacks and queues.
 
-A **Deque** (Double-Ended Queue, pronounced "deck") opens both ends for full $O(1)$ insertion and removal: `pushFront`, `popFront`, `pushBack`, and `popBack`.
+## Three Common Backing Implementations
 
-**It subsumes both stacks and queues in one structure**, acting as a queue when you push back and pop front, or as a stack when you push and pop on the same end.
+Production standard libraries build deques in three ways: a **resizing circular array** (Java `ArrayDeque`, winning on cache speed), a **doubly linked list** (Java `LinkedList`, avoiding bulk resizes), or a **block-array / chunked deque** (C++ `std::deque` and Python `collections.deque`, blending contiguous block locality with zero full-array copies).
 
-Under the hood, a deque is built either with a doubly linked list or, more commonly in production, a circular dynamic array or chunked array (such as Java's `ArrayDeque`, Python's `collections.deque`, and C++ `std::deque`) for much better CPU cache locality.
+| Operation | Underlying Mechanics | Time Complexity |
+| --- | --- | --- |
+| `pushFront(x)` | Step `head` backward by 1 and write | Amortized $O(1)$ |
+| `pushBack(x)` | Write at `tail` and step forward by 1 | Amortized $O(1)$ |
+| `popFront()` | Read `head` and advance forward by 1 | $O(1)$ |
+| `popBack()` | Step `tail` backward by 1 and read | $O(1)$ |
+| `peekFront` / `peekBack` | Direct endpoint read | $O(1)$ |
+| Search interior item | Sequential scan | $O(n)$ |
 
-## 5-Step Trace on Both Ends
+## Real-World Engineering Applications
 
-Start with an empty deque `[]`:
-1. `pushBack(10)` -> `[10]`
-2. `pushBack(20)` -> `[10, 20]`
-3. `pushFront(5)` (urgent alert cuts to the front) -> `[5, 10, 20]`
-4. `popBack()` (idle thread steals `20`) -> returns `20`, deque is `[5, 10]`
-5. `popFront()` (main worker runs `5`) -> returns `5`, deque is `[10]`
+The crown jewel of deque engineering is **Work-Stealing Thread Scheduling** (powering Java's `ForkJoinPool`, Rust's `Tokio`, and the Go scheduler). Each worker thread owns a local deque: it pushes and pops its own subtasks LIFO from the local end for hot L1 CPU cache reuse, while idle peer threads steal older tasks FIFO from the opposite end with minimal lock contention.
 
-Every operation touches only an endpoint in $O(1)$ without shifting middle elements.
+![Work-stealing thread pool: local LIFO at bottom end, idle peer FIFO stealing at top end](../../../../assets/whiteboard/deque-work-stealing-en.jpg)
 
-## Monotonic Queue Power and Pitfalls
+Deques also power bounded undo histories (push new actions at the back, drop oldest action from the front in $O(1)$ once capacity exceeds 50) and **0-1 BFS** shortest paths (push weight-0 neighbors to the front and weight-1 neighbors to the back for linear $O(V + E)$ shortest paths).
 
-In coding interviews, deques power the **Monotonic Queue** pattern for Sliding Window Maximum (LC 239): pop smaller useless elements from the back while expiring out-of-window indices from the front, keeping the window maximum at the front in $O(n)$ total time.
+## The Monotonic Deque Superpower
 
-Watch one huge performance trap: never simulate a deque with Python `list.pop(0)` or JavaScript `array.shift()`/`unshift()`, because shifting all elements turns $O(1)$ into $O(n)$! Use `collections.deque` in Python, `ArrayDeque` in Java, or a lightweight circular array in JavaScript, and always check for emptiness before popping.
+In coding interviews, the #1 showcase for a deque is the [Monotonic Queue](https://algo.codefather.cn/en/algorithms/patterns/monotonicQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) pattern solving **Sliding Window Maximum (LeetCode 239)** in $O(n)$ time.
 
-## Multi-Language Implementations
+![Monotonic deque evicting weaker tail values and expired front indices for O(n) window max](../../../../assets/whiteboard/deque-monotonic-window-en.jpg)
+
+![Sliding window moving across an array while maintaining dynamic bounds](../../../../assets/whiteboard/slidingWindow-en.jpg)
+
+Store indices in the deque obeying two simple rules: pop smaller outdated values from the **back** (they are both smaller and older than the incoming element, so they can never be the maximum again), and pop expired indices outside `[i - k + 1, i]` from the **front**. The front index always points to the current window maximum in $O(1)$, and each element enters and leaves the deque at most once. Compare this with [Monotonic Stack vs. Monotonic Queue](https://algo.codefather.cn/en/compare/monotonic-stack-vs-monotonic-queue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
+
+## Hands-On: Circular Deque & Sliding Window Maximum
+
+### 1. Circular-Array Deque (MyCircularDeque)
+
+Watch the negative-modulo trap when stepping `head` backward: in JS, Java, C++, and Go, `-1 % cap` yields `-1`, so always wrap backward via `(head - 1 + cap) % cap`.
+
+#### 💻 Circular-Array Deque (MyCircularDeque)
 
 <details open>
 <summary><b>Python</b></summary>
 
 ```python
-from collections import deque
+class MyCircularDeque:
+    def __init__(self, capacity: int = 5):
+        self.cap = capacity
+        self.data = [None] * capacity
+        self.head = 0
+        self.tail = 0
+        self.size = 0
 
-# 创建双端队列
-deque_obj = deque()
+    def is_empty(self) -> bool:
+        return self.size == 0
 
-# 在前端添加元素
-deque_obj.appendleft(10)
-deque_obj.appendleft(20)
+    def is_full(self) -> bool:
+        return self.size == self.cap
 
-# 在后端添加元素
-deque_obj.append(30)
-deque_obj.append(40)
+    def push_front(self, val) -> bool:
+        if self.is_full():
+            return False
+        self.head = (self.head - 1 + self.cap) % self.cap
+        self.data[self.head] = val
+        self.size += 1
+        return True
 
-print("双端队列:", list(deque_obj))  # 输出: [20, 10, 30, 40]
+    def push_back(self, val) -> bool:
+        if self.is_full():
+            return False
+        self.data[self.tail] = val
+        self.tail = (self.tail + 1) % self.cap
+        self.size += 1
+        return True
 
-# 查看前端元素（不移除）
-first = deque_obj[0]
-print("前端元素:", first)  # 输出: 20
-
-# 查看后端元素（不移除）
-last = deque_obj[-1]
-print("后端元素:", last)  # 输出: 40
-
-# 从前端移除元素
-removed_first = deque_obj.popleft()
-print("从前端移除:", removed_first)  # 输出: 20
-
-# 从后端移除元素
-removed_last = deque_obj.pop()
-print("从后端移除:", removed_last)  # 输出: 40
-
-print("最终双端队列:", list(deque_obj))  # 输出: [10, 30]
-
-# 自定义双端队列实现
-class MyDeque:
-    def __init__(self):
-        self.items = []
-    
-    def add_first(self, item):
-        self.items.insert(0, item)
-    
-    def add_last(self, item):
-        self.items.append(item)
-    
-    def remove_first(self):
+    def pop_front(self):
         if self.is_empty():
-            return None
-        return self.items.pop(0)
-    
-    def remove_last(self):
+            raise IndexError("双端队列为空")
+        val = self.data[self.head]
+        self.head = (self.head + 1) % self.cap
+        self.size -= 1
+        return val
+
+    def pop_back(self):
         if self.is_empty():
-            return None
-        return self.items.pop()
-    
-    def peek_first(self):
-        if self.is_empty():
-            return None
-        return self.items[0]
-    
-    def peek_last(self):
-        if self.is_empty():
-            return None
-        return self.items[-1]
-    
-    def is_empty(self):
-        return len(self.items) == 0
-    
-    def size(self):
-        return len(self.items)
+            raise IndexError("双端队列为空")
+        self.tail = (self.tail - 1 + self.cap) % self.cap
+        val = self.data[self.tail]
+        self.size -= 1
+        return val
 ```
 
 </details>
@@ -122,112 +116,69 @@ class MyDeque:
 <summary><b>JavaScript</b></summary>
 
 ```javascript
-/**
- * 双端队列实现
- */
-class Deque {
-  constructor() {
-    this.items = {}; // 使用对象存储元素
-    this.frontIndex = 0; // 前端指针
-    this.backIndex = 0;  // 后端指针
+class MyCircularDeque {
+  constructor(capacity = 5) {
+    this.cap = capacity;
+    this.data = new Array(capacity);
+    this.head = 0; // 指向队头第一个有效元素
+    this.tail = 0; // 指向队尾下一个待写入空槽
+    this.size = 0;
   }
-  
-  // 在队列前端添加元素
-  addFront(element) {
-    // 减少前端索引
-    this.frontIndex--;
-    // 在前端位置添加新元素
-    this.items[this.frontIndex] = element;
+
+  isEmpty() { return this.size === 0; }
+  isFull() { return this.size === this.cap; }
+
+  // O(1) 队头入队：注意负数取模保护 (head - 1 + cap) % cap
+  pushFront(val) {
+    if (this.isFull()) return false;
+    this.head = (this.head - 1 + this.cap) % this.cap;
+    this.data[this.head] = val;
+    this.size++;
+    return true;
   }
-  
-  // 在队列后端添加元素
-  addBack(element) {
-    // 在后端位置添加新元素
-    this.items[this.backIndex] = element;
-    // 增加后端索引
-    this.backIndex++;
+
+  // O(1) 队尾入队
+  pushBack(val) {
+    if (this.isFull()) return false;
+    this.data[this.tail] = val;
+    this.tail = (this.tail + 1) % this.cap;
+    this.size++;
+    return true;
   }
-  
-  // 从队列前端移除元素
-  removeFront() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
-    }
-    
-    // 获取前端元素
-    const result = this.items[this.frontIndex];
-    // 删除前端元素
-    delete this.items[this.frontIndex];
-    // 增加前端索引
-    this.frontIndex++;
-    
-    return result;
+
+  // O(1) 队头出队
+  popFront() {
+    if (this.isEmpty()) throw new Error("双端队列为空");
+    const val = this.data[this.head];
+    this.head = (this.head + 1) % this.cap;
+    this.size--;
+    return val;
   }
-  
-  // 从队列后端移除元素
-  removeBack() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
-    }
-    
-    // 减少后端索引
-    this.backIndex--;
-    // 获取后端元素
-    const result = this.items[this.backIndex];
-    // 删除后端元素
-    delete this.items[this.backIndex];
-    
-    return result;
+
+  // O(1) 队尾出队
+  popBack() {
+    if (this.isEmpty()) throw new Error("双端队列为空");
+    this.tail = (this.tail - 1 + this.cap) % this.cap;
+    const val = this.data[this.tail];
+    this.size--;
+    return val;
   }
-  
-  // 查看队列前端元素
-  peekFront() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
-    }
-    
-    return this.items[this.frontIndex];
-  }
-  
-  // 查看队列后端元素
-  peekBack() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
-    }
-    
-    return this.items[this.backIndex - 1];
-  }
-  
-  // 检查队列是否为空
-  isEmpty() {
-    return this.size() === 0;
-  }
-  
-  // 获取队列大小
-  size() {
-    return this.backIndex - this.frontIndex;
-  }
-  
-  // 清空队列
-  clear() {
-    this.items = {};
-    this.frontIndex = 0;
-    this.backIndex = 0;
-  }
-  
-  // 转换为数组
-  toArray() {
-    const array = [];
-    for (let i = this.frontIndex; i < this.backIndex; i++) {
-      array.push(this.items[i]);
-    }
-    return array;
-  }
+
+  peekFront() { return this.isEmpty() ? undefined : this.data[this.head]; }
+  peekBack() { return this.isEmpty() ? undefined : this.data[(this.tail - 1 + this.cap) % this.cap]; }
 }
+
+// 运行演示与自测
+const dq = new MyCircularDeque(4);
+dq.pushBack(20);
+dq.pushBack(30);
+dq.pushFront(10); // [10, 20, 30]
+dq.pushFront(5);  // [5, 10, 20, 30] 满容
+const fullPush = dq.pushBack(99); // false
+const f = dq.popFront(); // 5
+const b = dq.popBack();  // 30
+console.log("满容拒收:", fullPush, "头出:", f, "尾出:", b, "剩余头尾:", dq.peekFront(), dq.peekBack());
+console.log(!fullPush && f === 5 && b === 30 && dq.peekFront() === 10 && dq.peekBack() === 20 ? "✅ 环形双端队列测试通过" : "❌ 检查实现");
 ```
 
 </details>
@@ -236,112 +187,296 @@ class Deque {
 <summary><b>TypeScript</b></summary>
 
 ```typescript
-// TypeScript edition of Deque
-/**
- * 双端队列实现
- */
-class Deque {
-  constructor() {
-    this.items = {}; // 使用对象存储元素
-    this.frontIndex = 0; // 前端指针
-    this.backIndex = 0;  // 后端指针
+class MyCircularDeque<T> {
+  private data: (T | undefined)[];
+  private head = 0;
+  private tail = 0;
+  public size = 0;
+
+  constructor(private readonly cap: number = 5) {
+    this.data = new Array<T | undefined>(cap);
   }
-  
-  // 在队列前端添加元素
-  addFront(element) {
-    // 减少前端索引
-    this.frontIndex--;
-    // 在前端位置添加新元素
-    this.items[this.frontIndex] = element;
+
+  isEmpty(): boolean { return this.size === 0; }
+  isFull(): boolean { return this.size === this.cap; }
+
+  pushFront(val: T): boolean {
+    if (this.isFull()) return false;
+    this.head = (this.head - 1 + this.cap) % this.cap;
+    this.data[this.head] = val;
+    this.size++;
+    return true;
   }
-  
-  // 在队列后端添加元素
-  addBack(element) {
-    // 在后端位置添加新元素
-    this.items[this.backIndex] = element;
-    // 增加后端索引
-    this.backIndex++;
+
+  pushBack(val: T): boolean {
+    if (this.isFull()) return false;
+    this.data[this.tail] = val;
+    this.tail = (this.tail + 1) % this.cap;
+    this.size++;
+    return true;
   }
-  
-  // 从队列前端移除元素
-  removeFront() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
+
+  popFront(): T {
+    if (this.isEmpty()) throw new Error("Deque is empty");
+    const val = this.data[this.head] as T;
+    this.head = (this.head + 1) % this.cap;
+    this.size--;
+    return val;
+  }
+
+  popBack(): T {
+    if (this.isEmpty()) throw new Error("Deque is empty");
+    this.tail = (this.tail - 1 + this.cap) % this.cap;
+    const val = this.data[this.tail] as T;
+    this.size--;
+    return val;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+```java
+public class MyCircularDeque {
+    private final int[] data;
+    private final int cap;
+    private int head = 0, tail = 0, size = 0;
+
+    public MyCircularDeque(int capacity) {
+        this.cap = capacity;
+        this.data = new int[capacity];
     }
-    
-    // 获取前端元素
-    const result = this.items[this.frontIndex];
-    // 删除前端元素
-    delete this.items[this.frontIndex];
-    // 增加前端索引
-    this.frontIndex++;
-    
-    return result;
-  }
-  
-  // 从队列后端移除元素
-  removeBack() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
+
+    public boolean pushFront(int val) {
+        if (size == cap) return false;
+        head = (head - 1 + cap) % cap;
+        data[head] = val;
+        size++;
+        return true;
     }
-    
-    // 减少后端索引
-    this.backIndex--;
-    // 获取后端元素
-    const result = this.items[this.backIndex];
-    // 删除后端元素
-    delete this.items[this.backIndex];
-    
-    return result;
-  }
-  
-  // 查看队列前端元素
-  peekFront() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
+
+    public boolean pushBack(int val) {
+        if (size == cap) return false;
+        data[tail] = val;
+        tail = (tail + 1) % cap;
+        size++;
+        return true;
     }
-    
-    return this.items[this.frontIndex];
-  }
-  
-  // 查看队列后端元素
-  peekBack() {
-    // 如果队列为空
-    if (this.isEmpty()) {
-      return undefined;
+
+    public int popFront() {
+        if (size == 0) throw new IllegalStateException("Deque is empty");
+        int val = data[head];
+        head = (head + 1) % cap;
+        size--;
+        return val;
     }
-    
-    return this.items[this.backIndex - 1];
-  }
-  
-  // 检查队列是否为空
-  isEmpty() {
-    return this.size() === 0;
-  }
-  
-  // 获取队列大小
-  size() {
-    return this.backIndex - this.frontIndex;
-  }
-  
-  // 清空队列
-  clear() {
-    this.items = {};
-    this.frontIndex = 0;
-    this.backIndex = 0;
-  }
-  
-  // 转换为数组
-  toArray() {
-    const array = [];
-    for (let i = this.frontIndex; i < this.backIndex; i++) {
-      array.push(this.items[i]);
+
+    public int popBack() {
+        if (size == 0) throw new IllegalStateException("Deque is empty");
+        tail = (tail - 1 + cap) % cap;
+        size--;
+        return data[tail];
     }
-    return array;
+}
+```
+
+</details>
+
+<details>
+<summary><b>C++</b></summary>
+
+```cpp
+#include <stdexcept>
+#include <vector>
+
+class MyCircularDeque {
+    std::vector<int> data;
+    int cap, head = 0, tail = 0, size = 0;
+
+public:
+    explicit MyCircularDeque(int capacity) : data(capacity), cap(capacity) {}
+
+    bool pushFront(int val) {
+        if (size == cap) return false;
+        head = (head - 1 + cap) % cap;
+        data[head] = val;
+        ++size;
+        return true;
+    }
+
+    bool pushBack(int val) {
+        if (size == cap) return false;
+        data[tail] = val;
+        tail = (tail + 1) % cap;
+        ++size;
+        return true;
+    }
+
+    int popFront() {
+        if (size == 0) throw std::underflow_error("Deque is empty");
+        int val = data[head];
+        head = (head + 1) % cap;
+        --size;
+        return val;
+    }
+
+    int popBack() {
+        if (size == 0) throw std::underflow_error("Deque is empty");
+        tail = (tail - 1 + cap) % cap;
+        --size;
+        return data[tail];
+    }
+};
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+```go
+package main
+
+import "errors"
+
+type MyCircularDeque struct {
+	data []int
+	cap  int
+	head int
+	tail int
+	size int
+}
+
+func NewCircularDeque(capacity int) *MyCircularDeque {
+	return &MyCircularDeque{data: make([]int, capacity), cap: capacity}
+}
+
+func (d *MyCircularDeque) PushFront(val int) bool {
+	if d.size == d.cap {
+		return false
+	}
+	d.head = (d.head - 1 + d.cap) % d.cap
+	d.data[d.head] = val
+	d.size++
+	return true
+}
+
+func (d *MyCircularDeque) PushBack(val int) bool {
+	if d.size == d.cap {
+		return false
+	}
+	d.data[d.tail] = val
+	d.tail = (d.tail + 1) % d.cap
+	d.size++
+	return true
+}
+
+func (d *MyCircularDeque) PopFront() (int, error) {
+	if d.size == 0 {
+		return 0, errors.New("deque is empty")
+	}
+	val := d.data[d.head]
+	d.head = (d.head + 1) % d.cap
+	d.size--
+	return val, nil
+}
+
+func (d *MyCircularDeque) PopBack() (int, error) {
+	if d.size == 0 {
+		return 0, errors.New("deque is empty")
+	}
+	d.tail = (d.tail - 1 + d.cap) % d.cap
+	d.size--
+	return d.data[d.tail], nil
+}
+```
+
+</details>
+
+
+### 2. Monotonic Deque for Sliding Window Maximum (LC 239)
+
+#### 💻 Monotonic Deque: O(n) Sliding Window Maximum (LC 239)
+
+<details open>
+<summary><b>Python</b></summary>
+
+```python
+from collections import deque
+
+
+def max_sliding_window(nums: list[int], k: int) -> list[int]:
+    dq = deque()
+    ans = []
+    for i, val in enumerate(nums):
+        while dq and nums[dq[-1]] <= val:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            ans.append(nums[dq[0]])
+    return ans
+```
+
+</details>
+
+<details open>
+<summary><b>JavaScript</b></summary>
+
+```javascript
+// O(n) 滑动窗口最大值：队尾清弱、队头清过期
+function maxSlidingWindow(nums, k) {
+  const dq = []; // 存放候选元素下标，对应数值从头到尾严格递减
+  let head = 0;  // 读指针替代 shift()，保证队头弹出严格 O(1)
+  const ans = [];
+
+  for (let i = 0; i < nums.length; i++) {
+    // 1. 队尾淘汰弱者：比新元素小且更早过期的旧下标全部出队
+    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) {
+      dq.pop();
+    }
+    dq.push(i);
+
+    // 2. 队头淘汰过期者：滑出当前窗口 [i - k + 1, i] 左侧的下标
+    if (dq[head] <= i - k) head++;
+
+    // 3. 窗口形成后，队头就是当前窗口最大值
+    if (i >= k - 1) ans.push(nums[dq[head]]);
   }
+  return ans;
+}
+
+// 运行演示与自测
+const nums = [1, 3, -1, -3, 5, 3, 6, 7];
+const res = maxSlidingWindow(nums, 3);
+console.log("数组:", nums, "k=3 最大值序列:", res);
+console.log(res.join(",") === "3,3,5,5,6,7" ? "✅ 单调双端队列滑窗最大值通过" : "❌ 检查实现");
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+```typescript
+function maxSlidingWindow(nums: number[], k: number): number[] {
+  const dq: number[] = [];
+  let head = 0;
+  const ans: number[] = [];
+
+  for (let i = 0; i < nums.length; i++) {
+    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) {
+      dq.pop();
+    }
+    dq.push(i);
+    if (dq[head] <= i - k) head++;
+    if (i >= k - 1) ans.push(nums[dq[head]]);
+  }
+  return ans;
 }
 ```
 
@@ -354,130 +489,17 @@ class Deque {
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-public class DequeExample {
-    public static void main(String[] args) {
-        // 使用Java标准库中的ArrayDeque
-        Deque<Integer> deque = new ArrayDeque<>();
-        
-        // 在前端添加元素
-        deque.addFirst(10);
-        deque.addFirst(20);
-        
-        // 在后端添加元素
-        deque.addLast(30);
-        deque.addLast(40);
-        
-        System.out.println("双端队列: " + deque);  // 输出: [20, 10, 30, 40]
-        System.out.println("前端元素: " + deque.peekFirst());  // 输出: 20
-        System.out.println("后端元素: " + deque.peekLast());   // 输出: 40
-        
-        System.out.println("从前端移除: " + deque.removeFirst());  // 输出: 20
-        System.out.println("从后端移除: " + deque.removeLast());   // 输出: 40
-        System.out.println("队列大小: " + deque.size());  // 输出: 2
-        System.out.println("最终双端队列: " + deque);  // 输出: [10, 30]
-    }
-}
-
-// 自定义双端队列实现
-class MyDeque<T> {
-    private Node<T> head;
-    private Node<T> tail;
-    private int size;
-    
-    private static class Node<T> {
-        T data;
-        Node<T> prev;
-        Node<T> next;
-        
-        Node(T data) {
-            this.data = data;
+public class SlidingWindowMax {
+    public static int[] maxSlidingWindow(int[] nums, int k) {
+        Deque<Integer> dq = new ArrayDeque<>();
+        int[] ans = new int[nums.length - k + 1];
+        for (int i = 0; i < nums.length; i++) {
+            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();
+            dq.offerLast(i);
+            if (dq.peekFirst() <= i - k) dq.pollFirst();
+            if (i >= k - 1) ans[i - k + 1] = nums[dq.peekFirst()];
         }
-    }
-    
-    public MyDeque() {
-        head = null;
-        tail = null;
-        size = 0;
-    }
-    
-    // 在前端添加元素
-    public void addFirst(T item) {
-        Node<T> newNode = new Node<>(item);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            newNode.next = head;
-            head.prev = newNode;
-            head = newNode;
-        }
-        size++;
-    }
-    
-    // 在后端添加元素
-    public void addLast(T item) {
-        Node<T> newNode = new Node<>(item);
-        if (isEmpty()) {
-            head = newNode;
-            tail = newNode;
-        } else {
-            newNode.prev = tail;
-            tail.next = newNode;
-            tail = newNode;
-        }
-        size++;
-    }
-    
-    // 从前端移除元素
-    public T removeFirst() {
-        if (isEmpty()) return null;
-        
-        T data = head.data;
-        if (head == tail) {
-            head = null;
-            tail = null;
-        } else {
-            head = head.next;
-            head.prev = null;
-        }
-        size--;
-        return data;
-    }
-    
-    // 从后端移除元素
-    public T removeLast() {
-        if (isEmpty()) return null;
-        
-        T data = tail.data;
-        if (head == tail) {
-            head = null;
-            tail = null;
-        } else {
-            tail = tail.prev;
-            tail.next = null;
-        }
-        size--;
-        return data;
-    }
-    
-    // 查看前端元素
-    public T peekFirst() {
-        return isEmpty() ? null : head.data;
-    }
-    
-    // 查看后端元素
-    public T peekLast() {
-        return isEmpty() ? null : tail.data;
-    }
-    
-    // 判断双端队列是否为空
-    public boolean isEmpty() {
-        return size == 0;
-    }
-    
-    // 获取双端队列大小
-    public int size() {
-        return size;
+        return ans;
     }
 }
 ```
@@ -488,43 +510,19 @@ class MyDeque<T> {
 <summary><b>C++</b></summary>
 
 ```cpp
-#include <iostream>
 #include <deque>
+#include <vector>
 
-int main() {
-    // 使用STL的deque
-    std::deque<int> deque;
-    
-    // 在前端添加元素
-    deque.push_front(10);
-    deque.push_front(20);
-    
-    // 在后端添加元素
-    deque.push_back(30);
-    deque.push_back(40);
-    
-    std::cout << "前端元素: " << deque.front() << std::endl;  // 输出: 20
-    std::cout << "后端元素: " << deque.back() << std::endl;   // 输出: 40
-    
-    // 从前端移除元素
-    deque.pop_front();
-    std::cout << "从前端移除后的前端元素: " << deque.front() << std::endl;  // 输出: 10
-    
-    // 从后端移除元素
-    deque.pop_back();
-    std::cout << "从后端移除后的后端元素: " << deque.back() << std::endl;   // 输出: 30
-    
-    std::cout << "队列大小: " << deque.size() << std::endl;  // 输出: 2
-    std::cout << "队列是否为空: " << (deque.empty() ? "是" : "否") << std::endl;  // 输出: 否
-    
-    // 使用迭代器遍历
-    std::cout << "双端队列内容: ";
-    for (const auto& item : deque) {
-        std::cout << item << " ";
+std::vector<int> maxSlidingWindow(const std::vector<int>& nums, int k) {
+    std::deque<int> dq;
+    std::vector<int> ans;
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+        while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();
+        dq.push_back(i);
+        if (dq.front() <= i - k) dq.pop_front();
+        if (i >= k - 1) ans.push_back(nums[dq.front()]);
     }
-    std::cout << std::endl;  // 输出: 10 30
-    
-    return 0;
+    return ans;
 }
 ```
 
@@ -536,257 +534,60 @@ int main() {
 ```go
 package main
 
-import (
-    "container/list"
-    "fmt"
-)
-
-// 使用双向链表实现双端队列
-type Deque struct {
-    list *list.List
-}
-
-// 创建新的双端队列
-func NewDeque() *Deque {
-    return &Deque{list: list.New()}
-}
-
-// 在前端添加元素
-func (d *Deque) AddFirst(value interface{}) {
-    d.list.PushFront(value)
-}
-
-// 在后端添加元素
-func (d *Deque) AddLast(value interface{}) {
-    d.list.PushBack(value)
-}
-
-// 从前端移除元素
-func (d *Deque) RemoveFirst() interface{} {
-    if d.IsEmpty() {
-        return nil
-    }
-    return d.list.Remove(d.list.Front())
-}
-
-// 从后端移除元素
-func (d *Deque) RemoveLast() interface{} {
-    if d.IsEmpty() {
-        return nil
-    }
-    return d.list.Remove(d.list.Back())
-}
-
-// 查看前端元素
-func (d *Deque) PeekFirst() interface{} {
-    if d.IsEmpty() {
-        return nil
-    }
-    return d.list.Front().Value
-}
-
-// 查看后端元素
-func (d *Deque) PeekLast() interface{} {
-    if d.IsEmpty() {
-        return nil
-    }
-    return d.list.Back().Value
-}
-
-// 判断双端队列是否为空
-func (d *Deque) IsEmpty() bool {
-    return d.list.Len() == 0
-}
-
-// 获取双端队列大小
-func (d *Deque) Size() int {
-    return d.list.Len()
-}
-
-func main() {
-    deque := NewDeque()
-    
-    deque.AddFirst(10)
-    deque.AddFirst(20)
-    deque.AddLast(30)
-    deque.AddLast(40)
-    
-    fmt.Println("前端元素:", deque.PeekFirst())  // 输出: 20
-    fmt.Println("后端元素:", deque.PeekLast())   // 输出: 40
-    
-    fmt.Println("从前端移除:", deque.RemoveFirst())  // 输出: 20
-    fmt.Println("从后端移除:", deque.RemoveLast())   // 输出: 40
-    
-    fmt.Println("队列大小:", deque.Size())  // 输出: 2
+func MaxSlidingWindow(nums []int, k int) []int {
+	dq := make([]int, 0, len(nums))
+	ans := make([]int, 0, len(nums)-k+1)
+	for i, val := range nums {
+		for len(dq) > 0 && nums[dq[len(dq)-1]] <= val {
+			dq = dq[:len(dq)-1]
+		}
+		dq = append(dq, i)
+		if dq[0] <= i-k {
+			dq = dq[1:]
+		}
+		if i >= k-1 {
+			ans = append(ans, nums[dq[0]])
+		}
+	}
+	return ans
 }
 ```
 
 </details>
 
-<details>
-<summary><b>C</b></summary>
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
+## What to Learn Next
 
-#define MAX_SIZE 100
+1. Deep-dive into [Circular Queue](https://algo.codefather.cn/en/data/linear/circularQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) to master ring-buffer full/empty checks and power-of-two bitmask tricks.
+2. Explore [Monotonic Queue](https://algo.codefather.cn/en/algorithms/patterns/monotonicQueue?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning) and solve [Sliding Window Maximum](https://algo.codefather.cn/en/problems/239-sliding-window-maximum?utm_source=github&utm_medium=readme&utm_campaign=free-algorithm-learning).
 
-typedef struct {
-    int array[MAX_SIZE];
-    int front;
-    int rear;
-    int size;
-} Deque;
+## Curated LeetCode Practice
 
-// 初始化双端队列
-void initialize(Deque* deque) {
-    deque->front = 0;
-    deque->rear = 0;
-    deque->size = 0;
-}
-
-// 判断双端队列是否为空
-bool isEmpty(Deque* deque) {
-    return deque->size == 0;
-}
-
-// 判断双端队列是否已满
-bool isFull(Deque* deque) {
-    return deque->size == MAX_SIZE;
-}
-
-// 在前端添加元素
-bool addFirst(Deque* deque, int item) {
-    if (isFull(deque)) {
-        return false;
-    }
-    
-    // 前端指针向前移动（循环）
-    deque->front = (deque->front - 1 + MAX_SIZE) % MAX_SIZE;
-    deque->array[deque->front] = item;
-    deque->size++;
-    return true;
-}
-
-// 在后端添加元素
-bool addLast(Deque* deque, int item) {
-    if (isFull(deque)) {
-        return false;
-    }
-    
-    deque->array[deque->rear] = item;
-    deque->rear = (deque->rear + 1) % MAX_SIZE;
-    deque->size++;
-    return true;
-}
-
-// 从前端移除元素
-bool removeFirst(Deque* deque, int* result) {
-    if (isEmpty(deque)) {
-        return false;
-    }
-    
-    *result = deque->array[deque->front];
-    deque->front = (deque->front + 1) % MAX_SIZE;
-    deque->size--;
-    return true;
-}
-
-// 从后端移除元素
-bool removeLast(Deque* deque, int* result) {
-    if (isEmpty(deque)) {
-        return false;
-    }
-    
-    deque->rear = (deque->rear - 1 + MAX_SIZE) % MAX_SIZE;
-    *result = deque->array[deque->rear];
-    deque->size--;
-    return true;
-}
-
-// 查看前端元素
-bool peekFirst(Deque* deque, int* result) {
-    if (isEmpty(deque)) {
-        return false;
-    }
-    
-    *result = deque->array[deque->front];
-    return true;
-}
-
-// 查看后端元素
-bool peekLast(Deque* deque, int* result) {
-    if (isEmpty(deque)) {
-        return false;
-    }
-    
-    int index = (deque->rear - 1 + MAX_SIZE) % MAX_SIZE;
-    *result = deque->array[index];
-    return true;
-}
-
-// 获取双端队列大小
-int size(Deque* deque) {
-    return deque->size;
-}
-
-int main() {
-    Deque deque;
-    initialize(&deque);
-    
-    addFirst(&deque, 10);
-    addFirst(&deque, 20);
-    addLast(&deque, 30);
-    addLast(&deque, 40);
-    
-    int first, last;
-    peekFirst(&deque, &first);
-    peekLast(&deque, &last);
-    
-    printf("前端元素: %d\n", first);  // 输出: 20
-    printf("后端元素: %d\n", last);   // 输出: 40
-    
-    int removedFirst, removedLast;
-    removeFirst(&deque, &removedFirst);
-    removeLast(&deque, &removedLast);
-    
-    printf("从前端移除: %d\n", removedFirst);  // 输出: 20
-    printf("从后端移除: %d\n", removedLast);   // 输出: 40
-    printf("队列大小: %d\n", size(&deque));    // 输出: 2
-    
-    return 0;
-}
-```
-
-</details>
+- [#239 Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/) (Hard)
+- [#3 Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) (Medium)
+- [#76 Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/) (Hard)
 
 ## Frequently Asked Questions
 
-**Q: What are the time and space complexities of Deque?**
+**Q: How is 'Deque' pronounced, and is it the same word as 'dequeue'?**
 
-Deque operates in O(1) time and O(n) space.
+Deque stands for Double-Ended Queue and is pronounced 'deck', whereas dequeue is the verb meaning to remove an element from the front of a queue.
 
-**Q: What is the fastest way for beginners to master Deque?**
+**Q: Why do Java and Python standard libraries recommend Deque for both stacks and queues?**
 
-Skip rote syntax memorization: grasp the mental picture from the whiteboard first, step through the embedded workshop to watch state transitions, modify and execute the browser JS sandbox, and then solve 2 linked practice problems.
+Standard deques offer fast O(1) operations at both ends with cache-friendly implementations, avoiding both Python list.pop(0)'s O(n) shift trap and Java's legacy synchronized Stack.
 
-**Q: When should I choose Deque over alternatives?**
+**Q: How does C++ std::deque differ from std::vector?**
 
-Double-ended queue allowing O(1) push and pop at both ends — foundation of Monotonic Queue. Inside Linear Data Structures workflows, reach for Deque whenever you see 双端队列, Deque, deque requirements or when a brute-force solution hits latency or timeout limits.
+std::vector uses one contiguous block (O(n) front insert, full reallocation on resize), while std::deque uses chunked fixed blocks indexed by a map (O(1) at both ends with no full relocation, at the cost of slightly slower random access).
 
-**Q: What are the most common interview pitfalls with Deque?**
+**Q: Why should a monotonic deque store array indices instead of values in Sliding Window Maximum?**
 
-The top interview pitfalls are skipping empty or single-element edge cases, off-by-one loop boundaries, and hidden memory overhead from recursion stacks or array slices. Always state your invariant and Big-O aloud before coding.
+Storing indices lets you both read nums[idx] for value comparisons and test idx < i - k + 1 to evict expired elements cleanly even when duplicate values exist.
 
-**Q: Where is Deque actually used in real-world software engineering?**
+**Q: What is 0-1 BFS and why does it require a Deque?**
 
-As a core building block of Linear Data Structures, Deque powers internals inside database engines, caching layers, UI reconciliation schedulers, and high-throughput backend services.
-
-**Q: What should I learn right after mastering Deque?**
-
-Explore the related topic cards at the bottom of this page to contrast closely related techniques inside Linear Data Structures, then test your selection intuition in our Comparisons and Hot 100 sections.
+In graphs with only 0 and 1 edge weights, pushing 0-weight neighbors to the front and 1-weight neighbors to the back keeps queue distances sorted without a heap, finding shortest paths in O(V + E).
 
 ---
 👉 Try the live interactive playground & browser JS sandbox on [Algorithm Nav](https://algo.codefather.cn/en).
