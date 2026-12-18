@@ -1,0 +1,42 @@
+name: SEO & GEO Indexing Push (IndexNow + Bing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (verify sitemap without pushing)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  schedule:
+    # Weekly Monday 02:00 UTC (10:00 Beijing Time) automatic refresh
+    - cron: "0 2 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  seo-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Push sitemap URLs to IndexNow & Bing Webmaster API
+        env:
+          NEXT_PUBLIC_SITE_URL: https://algo.codefather.cn
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/submit-seo.mjs --dry-run
+          else
+            node scripts/submit-seo.mjs
+          fi
